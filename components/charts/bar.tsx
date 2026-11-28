@@ -11,7 +11,6 @@ import {
   useChartStable,
   useYScale,
 } from "./chart-context";
-import { useChartLegendHover } from "./chart-legend-hover";
 import { transitionWithDelay } from "./motion-utils";
 
 type ScaleBand<Domain extends { toString(): string }> = ReturnType<
@@ -223,8 +222,6 @@ const BarInner = memo(function BarInner({
   const isHorizontal = orientation === "horizontal";
 
   // Find the index of this bar series among all bar series
-  const { hoveredIndex: legendHoveredIndex } = useChartLegendHover();
-
   const seriesIndex = useMemo(() => {
     const idx = lines.findIndex((l) => l.dataKey === dataKey);
     return idx >= 0 ? idx : 0;
@@ -232,9 +229,6 @@ const BarInner = memo(function BarInner({
 
   const seriesConfig = lines[seriesIndex];
   const valueScale = useYScale(yAxisId ?? seriesConfig?.yAxisId);
-
-  const isLegendDimmed =
-    legendHoveredIndex !== null && legendHoveredIndex !== seriesIndex;
 
   const seriesCount = lines.length;
   const isLastSeries = seriesIndex === seriesCount - 1;
@@ -386,7 +380,7 @@ const BarInner = memo(function BarInner({
         }
 
         const isFaded =
-          (hoveredBarIndex !== null && hoveredBarIndex !== i) || isLegendDimmed;
+          hoveredBarIndex !== null && hoveredBarIndex !== i;
 
         // Use categoryValue as key since it's the unique identifier from data
         const barKey = `bar-${dataKey}-${categoryValue}`;

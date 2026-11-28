@@ -188,11 +188,6 @@ export function Area({
     notifyLoadingPulseComplete
   );
 
-  const seriesIndex = useMemo(() => {
-    const index = lines.findIndex((line) => line.dataKey === dataKey);
-    return index >= 0 ? index : 0;
-  }, [lines, dataKey]);
-
   const pathRef = useRef<SVGPathElement>(null);
   // yScale must be a dep: a y-domain recompute that lands on a later render
   // than the one that changed renderData's identity would otherwise leave
@@ -320,7 +315,6 @@ export function Area({
       <SeriesHoverDim
         dimOpacity={0.6}
         enabled={showHighlight}
-        seriesIndex={seriesIndex}
       >
         {useViewportEdgeFade ? (
           <g mask={`url(#${edgeMaskId})`}>{seriesLayers}</g>

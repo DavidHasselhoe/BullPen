@@ -276,11 +276,6 @@ export function Line({
     notifyLoadingPulseComplete?.();
   }, [notifyLoadingPulseComplete, onLoadingPulseCycleComplete, pulseMode]);
 
-  const seriesIndex = useMemo(() => {
-    const index = lines.findIndex((line) => line.dataKey === dataKey);
-    return index >= 0 ? index : 0;
-  }, [lines, dataKey]);
-
   const pathRef = useRef<SVGPathElement>(null);
   // yScale must be a dep: when not animating (useDataTransitionPath false),
   // nothing else here tracks the y-domain, so a y-domain recompute that
@@ -341,7 +336,6 @@ export function Line({
       <SeriesHoverDim
         dimOpacity={0.3}
         enabled={effectiveShowHighlight}
-        seriesIndex={seriesIndex}
       >
         <LineSeriesStroke
           animatedPathD={animatedPathD}

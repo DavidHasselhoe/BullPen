@@ -14,13 +14,9 @@ export interface ReferenceLineProps {
 
 /**
  * Plain horizontal threshold line at a fixed y-value (RSI's 30/50/70 bands,
- * MACD's 0 baseline). No `ReferenceArea`/`ReferenceLine` component was
- * installed from Bklit's registry — `reference-area-config.ts`/
- * `reference-area-geometry.ts` are extraction/geometry utilities for one
- * that was never added. This is a minimal standalone child component
- * (same architecture as `session-line.tsx`) rather than a full port of
- * whatever the real `ReferenceArea` component does, since a plain line is
- * all the oscillator panels need.
+ * MACD's 0 baseline). A minimal standalone child component (same
+ * architecture as `session-line.tsx`) rather than a port of Bklit's
+ * `ReferenceArea`, since a plain line is all the oscillator panels need.
  */
 export function ReferenceLine({
   y,

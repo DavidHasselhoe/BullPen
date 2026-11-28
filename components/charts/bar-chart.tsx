@@ -42,7 +42,6 @@ import {
   resolveRestingChartPhase,
 } from "./chart-phase";
 import { BarLoadingSkeleton } from "./loading-sweep";
-import { extractReferenceAreaConfigs } from "./reference-area-config";
 import { useScheduledTooltip } from "./use-scheduled-tooltip";
 import {
   buildYScalesForLines,
@@ -681,11 +680,6 @@ const ChartCore = memo(function ChartCore({
     }
   });
 
-  const referenceAreas = useMemo(
-    () => extractReferenceAreaConfigs(children),
-    [children]
-  );
-
   const contextValue = {
     ...DEFAULT_CHART_LIFECYCLE,
     chartPhase: resolveRestingChartPhase(status),
@@ -707,7 +701,6 @@ const ChartCore = memo(function ChartCore({
     setTooltipData,
     containerRef,
     lines,
-    referenceAreas,
     isLoaded,
     animationDuration,
     animationEasing,

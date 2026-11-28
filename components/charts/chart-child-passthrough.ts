@@ -65,7 +65,6 @@ const CLIP_EXCLUDED_COMPONENT_NAMES = new Set([
 ]);
 
 const UNDERLAY_COMPONENT_NAMES = new Set([
-  "ReferenceArea",
   "BarColumnTrack",
   "MarketClosedBands",
   "SessionDividers",
