@@ -13,6 +13,7 @@
     "lint": "eslint",
     "typecheck": "node scripts/typecheck-diff.mjs",
     "typecheck:update": "node scripts/typecheck-diff.mjs --update",
+    "typecheck-ratchet": "tsx scripts/typecheck-ratchet.ts",
     "i18n:pseudo": "node scripts/generate-pseudo-locale.mjs",
     "i18n:translate": "tsx scripts/translate-locales.ts",
     "test-health-score": "tsx scripts/test-health-score.ts",

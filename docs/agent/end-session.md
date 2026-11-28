@@ -22,7 +22,7 @@ Never commit a whole pile of unrelated uncommitted files as a single sweep — t
 ```bash
 npm run lint
 ```
-Fix any errors before proceeding. Warnings are acceptable.
+Fix any errors before proceeding. Warnings are acceptable. Then `npm run typecheck-ratchet`: it fails if the tsc error count rose above `scripts/typecheck-baseline.json` (fix the new errors, never raise the number), and when it drops, commit the lowered baseline.
 
 **2b. Smoke the write paths**
 ```bash
