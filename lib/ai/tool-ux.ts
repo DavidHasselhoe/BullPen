@@ -131,14 +131,6 @@ export function followupKey(english: string): string {
   return 'followup_' + english.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
 }
 
-/** Every label this module can show, as i18n key -> English. Feeds the en locale file. */
-export function toolUxEnglishStrings(): Record<string, string> {
-  const out: Record<string, string> = { toolStatus_default: 'Working…' };
-  for (const [tool, label] of Object.entries(STATUS_LABELS)) out[`toolStatus_${tool}`] = label;
-  for (const list of Object.values(FOLLOWUPS)) for (const f of list) out[followupKey(f)] = f;
-  return out;
-}
-
 /** Human-readable status label for a tool name, e.g. "Checking financial health…". */
 export function getToolStatusLabel(toolName: string | null, translate?: ToolUxTranslate): string | null {
   if (!toolName) return null;

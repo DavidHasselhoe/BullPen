@@ -69,10 +69,6 @@ export function checkDateOfBirth(value: string, now: Date = new Date()): AgeGate
   return null;
 }
 
-export function isOldEnough(value: string, now: Date = new Date()): boolean {
-  return checkDateOfBirth(value, now) === null;
-}
-
 /** Latest date that still passes, for the date input's `max`. */
 export function maxAllowedDobValue(now: Date = new Date()): string {
   const d = new Date(Date.UTC(now.getUTCFullYear() - MIN_SIGNUP_AGE_YEARS, now.getUTCMonth(), now.getUTCDate()));

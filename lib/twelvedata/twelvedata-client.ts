@@ -4,7 +4,6 @@
  * News is NOT included — use Finnhub or another provider.
  */
 
-import { isDuplicateShareClass } from '@/lib/market-data/dual-class-shares';
 import { assertNoTickerCollision, NAME_FIXES } from '@/lib/market-data/ticker-overrides';
 import { fetchNasdaqEarningsDay } from '@/lib/market-data/nasdaq-earnings-calendar';
 import { sessionDateET, tradingMinutesET } from '@/lib/market-data/trading-day';
@@ -219,22 +218,6 @@ export interface StockCandles {
   session?: Array<'pre' | 'regular' | 'post'>;
 }
 
-export interface MarketMover {
-  symbol: string;
-  name?: string;
-  price: number;
-  change: number;
-  changePercent: number;
-  previousClose: number;
-  volume?: number;
-  logoUrl?: string;
-}
-
-export interface TopMovers {
-  gainers: MarketMover[];
-  losers: MarketMover[];
-}
-
 export interface EarningsCalendar {
   date: string;
   epsActual: number | null;
@@ -256,13 +239,6 @@ export interface CompanyEarnings {
   symbol: string;
   year: number;
 }
-
-export const POPULAR_STOCKS = [
-  'AAPL', 'MSFT', 'GOOGL', 'AMZN', 'NVDA', 'META', 'TSLA', 'NFLX',
-  'JPM', 'V', 'JNJ', 'WMT', 'PG', 'MA', 'UNH', 'HD', 'DIS', 'VZ',
-  'BAC', 'ADBE', 'PYPL', 'CMCSA', 'NKE', 'MRK', 'PFE', 'TMO', 'AVGO',
-  'COST', 'ABT', 'TXN', 'ACN', 'DHR', 'QCOM', 'NEE', 'LIN', 'CVX',
-];
 
 // -------- Quote --------
 
@@ -724,57 +700,6 @@ export async function getStockCandlesLongRange(
   };
 }
 
-// -------- Market Movers --------
-
-// Mega-cap stocks (~top 50 by market cap) — ensures movers are always large-cap.
-// A 3% move by NVDA is more important than a 50% move by a $500M-cap company.
-// GOOGL is kept over GOOG (same company, dual share class — see dual-class-shares.ts)
-// so movers doesn't show Alphabet twice; filtered below rather than just omitted from
-// the literal so the exclusion stays visible and in sync with the screener's list.
-export const MEGA_CAP_TICKERS = [
-  'NVDA', 'AAPL', 'MSFT', 'AMZN', 'GOOGL', 'GOOG', 'META', 'BRK.B',
-  'TSLA', 'AVGO', 'LLY', 'JPM', 'WMT', 'V', 'MA', 'UNH', 'XOM',
-  'COST', 'ORCL', 'HD', 'PG', 'JNJ', 'BAC', 'NFLX', 'ABBV',
-  'CRM', 'AMD', 'MRK', 'CVX', 'KO', 'CSCO', 'PEP', 'TMO', 'ADBE',
-  'ACN', 'LIN', 'MCD', 'ABT', 'NOW', 'PM', 'TXN', 'NEE', 'GS',
-  'IBM', 'RTX', 'ISRG', 'INTU', 'AMGN', 'CAT', 'SPGI',
-].filter((t) => !isDuplicateShareClass(t));
-
-/**
- * Returns today's top gainers/losers from the mega-cap universe.
- *
- * Uses batch quotes for MEGA_CAP_TICKERS instead of the /market_movers/stocks
- * endpoint, which returns biggest % movers and tends to surface small-cap stocks
- * with extreme moves. Fetching quotes for a curated large-cap list guarantees
- * results are market-cap-significant (Nvidia at +3% beats a $500M company at +50%).
- *
- * Same answer for every user, so it is shared in Redis rather than costing ~50
- * credits per dashboard render and per movers-stream connection. The whole
- * universe is cached so every `limit` reads one entry; prepost is in the key so
- * a session switch never serves the other session's prices.
- */
-export async function getMarketMovers(
-  _market: 'stocks' | 'etf' = 'stocks',
-  limit: number = 5
-): Promise<TopMovers> {
-  // Dynamic import, same reason as ws-manager below: keep server-only deps out of client bundles.
-  const { rget, rset, getMarketSession } = await import('@/lib/cache/redis-cache');
-  const key = `movers:mega:${isExtendedHoursET() ? 'prepost' : 'regular'}`;
-  let all = await rget<TopMovers>(key);
-  if (!all) {
-    all = await getTopMoversForSymbols(MEGA_CAP_TICKERS, MEGA_CAP_TICKERS.length);
-    // 60s is plenty while trading: the SSE stream layers live ticks on top.
-    void rset(key, all, getMarketSession() === 'closed' ? 300 : 60);
-  }
-  return { gainers: all.gainers.slice(0, limit), losers: all.losers.slice(0, limit) };
-}
-
-// -------- Top movers (computed from quotes) --------
-
-export async function getTopMovers(limit: number = 5): Promise<TopMovers> {
-  return getMarketMovers('stocks', limit);
-}
-
 /** True when the ET clock is in an active pre- or post-market window (weekdays only). */
 export function isExtendedHoursET(): boolean {
   const etStr = new Date().toLocaleTimeString('en-US', { timeZone: 'America/New_York', hour12: false });
@@ -806,52 +731,6 @@ export function isOutsideRegularSessionET(): boolean {
   const day = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/New_York' })).getDay();
   if (day === 0 || day === 6) return true;
   return !(etMins >= 570 && etMins < 960);
-}
-
-export async function getTopMoversForSymbols(
-  symbols: string[],
-  limit: number = 5
-): Promise<TopMovers> {
-  if (symbols.length === 0) return { gainers: [], losers: [] };
-  const prepost = isExtendedHoursET();
-  const quotes = await getStockQuotes(symbols, { prepost });
-  const movers: MarketMover[] = Array.from(quotes.entries())
-    .filter(([_, q]) => q.c > 0 && q.pc > 0)
-    .map(([sym, q]) => ({
-      symbol: sym,
-      price: q.c,
-      change: q.d,
-      changePercent: q.dp,
-      previousClose: q.pc,
-    }))
-    .filter((m) => !isNaN(m.changePercent));
-
-  // Seed WsManager prevClose so the WebSocket stream can compute change on first tick.
-  // Dynamic import keeps the ws package out of any client bundle.
-  if (typeof window === 'undefined') {
-    try {
-      const { WsManager } = await import('@/lib/market-data/ws-manager');
-      for (const m of movers) {
-        WsManager.seedPrevClose(m.symbol, m.previousClose);
-      }
-    } catch {
-      // Non-critical — stream will still show REST data as fallback
-    }
-  }
-
-  // Sort by |changePercent| descending within the (already large-cap) universe.
-  // When called with MEGA_CAP_TICKERS, any stock here is already market-significant,
-  // so pure % change is the right ranking criterion.
-  const gainers = movers
-    .filter((m) => m.changePercent > 0)
-    .sort((a, b) => b.changePercent - a.changePercent)
-    .slice(0, limit);
-  const losers = movers
-    .filter((m) => m.changePercent < 0)
-    .sort((a, b) => a.changePercent - b.changePercent)
-    .slice(0, limit);
-
-  return { gainers, losers };
 }
 
 // -------- Earnings calendar --------

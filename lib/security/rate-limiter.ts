@@ -122,17 +122,6 @@ export async function checkRateLimit(
 }
 
 /**
- * Sync in-memory rate limit (for backward compatibility).
- * Prefer checkRateLimit for production — it uses Upstash when configured.
- */
-export function rateLimit(
-  identifier: string,
-  options: RateLimitOptions = { windowMs: 60 * 1000, maxRequests: 60 }
-): RateLimitResult {
-  return rateLimitMemory(identifier, options);
-}
-
-/**
  * Get client identifier from request (IP address).
  * Tries several headers so Vercel / Cloudflare / proxies still identify the real client.
  */
