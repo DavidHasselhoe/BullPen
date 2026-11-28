@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getCompanyProfile, withRateLimitRetry, TwelveDataRateLimitError, TwelveDataInvalidSymbolError } from '@/lib/twelvedata/twelvedata-client';
 import { getCached, setCached, COMPANY_PROFILE_TTL_SECONDS } from '@/lib/cache/market-data-cache';
-import { withRateLimit, addSecurityHeaders } from '@/lib/security/api-security';
+import { withRateLimit } from '@/lib/security/api-security';
 import { translateText } from '@/lib/i18n/translate';
 
 export const dynamic = 'force-dynamic';
@@ -24,12 +24,11 @@ async function handler(
       if (profile.description) {
         profile.description = await translateText(profile.description, lang);
       }
-      return addSecurityHeaders(
+      return (
         NextResponse.json(
           { success: true, symbol: sym, profile },
           { headers: { 'Cache-Control': 'public, s-maxage=86400, stale-while-revalidate=3600' } },
-        ),
-      );
+        ));
     }
 
     // Retry-wrapped because a transient network blip here (common intermittently
@@ -45,25 +44,22 @@ async function handler(
       translatedProfile.description = await translateText(translatedProfile.description, lang);
     }
 
-    return addSecurityHeaders(
+    return (
       NextResponse.json(
         { success: true, symbol: sym, profile: translatedProfile },
         { headers: { 'Cache-Control': 'public, s-maxage=86400, stale-while-revalidate=3600' } },
-      ),
-    );
+      ));
   } catch (err) {
     if (err instanceof TwelveDataRateLimitError) {
-      return addSecurityHeaders(
-        NextResponse.json({ success: false, error: 'rate_limited' }, { status: 429 }),
-      );
+      return (
+        NextResponse.json({ success: false, error: 'rate_limited' }, { status: 429 }));
     }
     // Positively confirmed by TwelveData ("symbol ... invalid"), not merely a
     // failed fetch — the only case the stock page should treat as evidence
     // this ticker doesn't exist. See TwelveDataInvalidSymbolError's doc comment.
     if (err instanceof TwelveDataInvalidSymbolError) {
-      return addSecurityHeaders(
-        NextResponse.json({ success: false, error: 'invalid_symbol', invalidSymbol: true }),
-      );
+      return (
+        NextResponse.json({ success: false, error: 'invalid_symbol', invalidSymbol: true }));
     }
     const msg = err instanceof Error ? err.message : 'Unknown error';
     // Previously silent — a genuine failure here (post-retry network error, plan
@@ -71,9 +67,8 @@ async function handler(
     // logs, which is exactly what made the 2026-08-27 $SNOW false-positive 404
     // impossible to confirm from logs alone. Logged now so the next one is traceable.
     console.error(`[company-profile] ${sym} failed:`, msg);
-    return addSecurityHeaders(
-      NextResponse.json({ success: false, error: msg }, { status: 500 }),
-    );
+    return (
+      NextResponse.json({ success: false, error: msg }, { status: 500 }));
   }
 }
 

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { withRateLimit, addSecurityHeaders } from '@/lib/security/api-security';
+import { withRateLimit } from '@/lib/security/api-security';
 import { getStockCandles, withRateLimitRetry, TwelveDataRateLimitError, type StockCandles } from '@/lib/twelvedata/twelvedata-client';
 import { slugToSymbol, inferAssetType, has24hTrading } from '@/lib/assets/asset-type';
 import { getCached, setCached } from '@/lib/cache/market-data-cache';
@@ -112,7 +112,7 @@ async function handler(
     const rKey = `candles:1D:${symbol}:${todayDateET ?? '24h'}`;
     const cached = await rget<Record<string, unknown>>(rKey);
     if (cached) {
-      return addSecurityHeaders(
+      return (
         NextResponse.json(cached, { headers: { 'Cache-Control': cacheHeader } })
       );
     }
@@ -136,7 +136,7 @@ async function handler(
   if (cacheKey) {
     const cachedBody = await getCached<Record<string, unknown>>(cacheKey);
     if (cachedBody) {
-      return addSecurityHeaders(
+      return (
         NextResponse.json(cachedBody, { headers: { 'Cache-Control': cacheHeader } })
       );
     }
@@ -177,7 +177,7 @@ async function handler(
 
     if (!candles || candles.s === 'no_data' || candles.t.length === 0) {
       // Don't cache empty results — could be transient (weekend crypto edge, fresh listing)
-      return addSecurityHeaders(
+      return (
         NextResponse.json({ success: true, candles: null, message: 'No data available' })
       );
     }
@@ -205,17 +205,17 @@ async function handler(
       void setCached(cacheKey, symbol, 'candles', responseBody, cacheTtlSeconds);
     }
 
-    return addSecurityHeaders(
+    return (
       NextResponse.json(responseBody, { headers: { 'Cache-Control': cacheHeader } })
     );
   } catch (err) {
     if (err instanceof TwelveDataRateLimitError) {
-      return addSecurityHeaders(
+      return (
         NextResponse.json({ success: false, error: 'Rate limit exceeded' }, { status: 429 })
       );
     }
     console.error(`[candles] Error for ${symbol}:`, err);
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: 'Failed to fetch candles' }, { status: 500 })
     );
   }

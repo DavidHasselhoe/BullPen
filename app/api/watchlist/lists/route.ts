@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { withAuth, addSecurityHeaders } from '@/lib/security/api-security';
+import { withAuth } from '@/lib/security/api-security';
 import { createServerClient } from '@/lib/supabase/client';
 import { canCreateWatchlist } from '@/lib/watchlist/limits';
 
@@ -19,13 +19,13 @@ async function getHandler(
     .order('created_at', { ascending: true });
 
   if (listsError) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: 'Failed to fetch lists' }, { status: 500 })
     );
   }
 
   if (!lists || lists.length === 0) {
-    return addSecurityHeaders(NextResponse.json({ success: true, lists: [] }));
+    return NextResponse.json({ success: true, lists: [] });
   }
 
   // Fetch item counts per list
@@ -37,7 +37,7 @@ async function getHandler(
     .in('list_id', listIds);
 
   if (countError) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: 'Failed to fetch item counts' }, { status: 500 })
     );
   }
@@ -54,7 +54,7 @@ async function getHandler(
     item_count: countMap[l.id] ?? 0,
   }));
 
-  return addSecurityHeaders(NextResponse.json({ success: true, lists: result }));
+  return NextResponse.json({ success: true, lists: result });
 }
 
 const COLOR_RE = /^#[0-9A-Fa-f]{6}$/;
@@ -70,13 +70,13 @@ async function postHandler(
   const color = (body?.color as string | undefined)?.trim() || null;
 
   if (!name || name.length < 1 || name.length > 60) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: 'name must be 1–60 characters' }, { status: 400 })
     );
   }
 
   if (color && !COLOR_RE.test(color)) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: 'color must be a valid hex color (e.g. #FF5733)' }, { status: 400 })
     );
   }
@@ -94,13 +94,13 @@ async function postHandler(
   const proBonusUntil = (userRow as { pro_bonus_until?: string | null } | null)?.pro_bonus_until ?? null;
 
   if (countError) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: 'Failed to check list count' }, { status: 500 })
     );
   }
 
   if (!canCreateWatchlist(count ?? 0, tier, role, proBonusUntil)) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json(
         { error: 'upgrade_required' },
         { status: 403 }
@@ -115,12 +115,12 @@ async function postHandler(
     .single();
 
   if (error) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: 'Failed to create list' }, { status: 500 })
     );
   }
 
-  return addSecurityHeaders(NextResponse.json({ success: true, list: data }, { status: 201 }));
+  return NextResponse.json({ success: true, list: data }, { status: 201 });
 }
 
 export const GET = withAuth(getHandler);

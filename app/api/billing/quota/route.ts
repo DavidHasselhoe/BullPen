@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { withAuth, addSecurityHeaders } from '@/lib/security/api-security';
+import { withAuth } from '@/lib/security/api-security';
 import { checkQuota, QUOTAS, type QuotaFeature } from '@/lib/billing/quotas';
 
 /**
@@ -16,13 +16,13 @@ async function handler(
   const feature = request.nextUrl.searchParams.get('feature') as QuotaFeature | null;
 
   if (!feature || !(feature in QUOTAS)) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ error: 'invalid_feature' }, { status: 400 })
     );
   }
 
   const state = await checkQuota(session.userId, feature);
-  return addSecurityHeaders(
+  return (
     NextResponse.json({ feature, ...state })
   );
 }

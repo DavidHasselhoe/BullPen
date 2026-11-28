@@ -11,7 +11,7 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
-import { withAuth, addSecurityHeaders } from '@/lib/security/api-security';
+import { withAuth } from '@/lib/security/api-security';
 import { createServerClient } from '@/lib/supabase/client';
 import { STUCK_COMMIT_MS } from '@/lib/import/undo-import';
 
@@ -36,10 +36,10 @@ async function handler(_request: NextRequest, _context: unknown, session: { user
     .maybeSingle();
 
   if (error) {
-    return addSecurityHeaders(NextResponse.json({ import: null }));
+    return NextResponse.json({ import: null });
   }
 
-  return addSecurityHeaders(NextResponse.json({ import: data ?? null }));
+  return NextResponse.json({ import: data ?? null });
 }
 
 export const GET = withAuth(handler);

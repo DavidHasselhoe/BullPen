@@ -3,7 +3,6 @@
 
 import { NextRequest, NextResponse } from 'next/server';
 import { checkRateLimit, getClientIdentifier } from './rate-limiter';
-import { validateTicker, validateSearchQuery } from './input-validation';
 
 /**
  * Rate limiting middleware for API routes.
@@ -75,17 +74,6 @@ export function rejectIfTooLarge(request: NextRequest, maxBytes: number): NextRe
 }
 
 /**
- * Validates ticker parameter from route
- */
-export function validateTickerParam(ticker: string | undefined): { valid: boolean; normalized?: string; error?: string } {
-  if (!ticker) {
-    return { valid: false, error: 'Ticker parameter is required' };
-  }
-
-  return validateTicker(ticker);
-}
-
-/**
  * Get session for API routes. Returns userId if authenticated, null otherwise.
  * Use in Route Handlers; never trust client-provided userId.
  */
@@ -97,32 +85,6 @@ export async function getSessionForApiRoute(): Promise<{ userId: string } | null
   } catch {
     return null;
   }
-}
-
-/**
- * Validates search query from request
- */
-export function validateSearchQueryParam(query: string | null): { valid: boolean; sanitized?: string; error?: string } {
-  if (!query) {
-    return { valid: true, sanitized: '' }; // Empty query is valid (returns empty results)
-  }
-
-  return validateSearchQuery(query);
-}
-
-/**
- * Requires authentication. Returns { userId } or 401 Response.
- * Use at the start of handlers that perform costly operations.
- */
-export async function requireAuth(): Promise<{ userId: string } | NextResponse> {
-  const session = await getSessionForApiRoute();
-  if (!session) {
-    return NextResponse.json(
-      { success: false, error: 'Authentication required' },
-      { status: 401 }
-    );
-  }
-  return session;
 }
 
 /**
@@ -161,35 +123,4 @@ export function withOptionalAuth(
     return handler(request, context ?? {}, session);
   };
   return options.rateLimit ? withRateLimit(base, options.rateLimit) : base;
-}
-
-/**
- * Adds security headers to response
- */
-export function addSecurityHeaders(response: NextResponse): NextResponse {
-  // Content Security Policy
-  response.headers.set(
-    'Content-Security-Policy',
-    "default-src 'self'; script-src 'self' 'unsafe-eval' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https: wss:;"
-  );
-
-  // XSS Protection
-  response.headers.set('X-XSS-Protection', '1; mode=block');
-
-  // Prevent MIME sniffing
-  response.headers.set('X-Content-Type-Options', 'nosniff');
-
-  // Frame protection
-  response.headers.set('X-Frame-Options', 'DENY');
-
-  // Referrer policy
-  response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
-
-  // Permissions policy
-  response.headers.set(
-    'Permissions-Policy',
-    'geolocation=(), microphone=(), camera=()'
-  );
-
-  return response;
 }

@@ -14,7 +14,8 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
-import { withRateLimit, addSecurityHeaders, validateTickerParam } from '@/lib/security/api-security';
+import { withRateLimit } from '@/lib/security/api-security';
+import { validateTicker } from '@/lib/security/input-validation';
 import { readRecap } from '@/lib/ai/earnings-recap';
 import { readPriceReactionAsOf } from '@/lib/instagram/content/price-reaction';
 import { rget, rset } from '@/lib/cache/redis-cache';
@@ -26,12 +27,12 @@ const TTL_SECONDS = 5 * 60;
 
 async function handler(_request: NextRequest, context: unknown): Promise<NextResponse> {
   const { ticker } = await (context as { params: Promise<{ ticker: string }> }).params;
-  const check = validateTickerParam(ticker);
+  const check = validateTicker(ticker);
   if (!check.valid || !check.normalized) {
-    return addSecurityHeaders(NextResponse.json({ success: false, error: 'Invalid ticker' }, { status: 400 }));
+    return NextResponse.json({ success: false, error: 'Invalid ticker' }, { status: 400 });
   }
   const symbol = check.normalized;
-  const none = () => addSecurityHeaders(NextResponse.json({ success: true, reaction: null }, { headers: { 'Cache-Control': 'public, s-maxage=300' } }));
+  const none = () => NextResponse.json({ success: true, reaction: null }, { headers: { 'Cache-Control': 'public, s-maxage=300' } });
 
   const recap = await readRecap(symbol);
   const releasedAt = recap?.filedAt ? Math.floor(Date.parse(recap.filedAt) / 1000) : NaN;
@@ -40,17 +41,17 @@ async function handler(_request: NextRequest, context: unknown): Promise<NextRes
 
   const key = `earnings-reaction:${symbol}:${recap.accession}`;
   const cached = await rget<{ reaction: EarningsReaction | null }>(key);
-  if (cached) return addSecurityHeaders(NextResponse.json({ success: true, reaction: cached.reaction }, { headers: { 'Cache-Control': 'public, s-maxage=60' } }));
+  if (cached) return NextResponse.json({ success: true, reaction: cached.reaction }, { headers: { 'Cache-Control': 'public, s-maxage=60' } });
   if (!(await tryReserveOrganicCredits(1))) return none();
 
   try {
     const r = await readPriceReactionAsOf(symbol, releasedAt, now, now - releasedAt > 86400 ? '5' : '1');
     const reaction = r ? { reportDate: recap.reportDate, changePercent: r.changePercent, asOf: r.asOf } : null;
     void rset(key, { reaction }, TTL_SECONDS);
-    return addSecurityHeaders(NextResponse.json({ success: true, reaction }, { headers: { 'Cache-Control': 'public, s-maxage=60' } }));
+    return NextResponse.json({ success: true, reaction }, { headers: { 'Cache-Control': 'public, s-maxage=60' } });
   } catch (err) {
     // A 500 makes the client retry, which spends more credits against the same limit.
-    if (err instanceof TwelveDataRateLimitError) return addSecurityHeaders(NextResponse.json({ success: true, reaction: null, error: 'plan_restricted' }));
+    if (err instanceof TwelveDataRateLimitError) return NextResponse.json({ success: true, reaction: null, error: 'plan_restricted' });
     return none();
   }
 }

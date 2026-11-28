@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { withRateLimit, addSecurityHeaders } from '@/lib/security/api-security';
+import { withRateLimit } from '@/lib/security/api-security';
 import { createServerClient } from '@/lib/supabase/client';
 import type { PublicUser } from '../search/route';
 import { isProfilePublic, areHoldingsPublic } from '@/lib/social/visibility';
@@ -22,7 +22,7 @@ async function handler(
   const { username } = await context.params;
 
   if (!username || username.length < 1 || username.length > 60) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: 'Invalid username' }, { status: 400 })
     );
   }
@@ -56,7 +56,7 @@ async function handler(
     }
 
     if (!userRow) {
-      return addSecurityHeaders(
+      return (
         NextResponse.json({ success: false, error: 'User not found' }, { status: 404 })
       );
     }
@@ -64,7 +64,7 @@ async function handler(
     // Respect profile_public setting
     const settings = (userRow.settings as Record<string, unknown>) ?? {};
     if (!isProfilePublic(settings)) {
-      return addSecurityHeaders(
+      return (
         NextResponse.json({ success: false, error: 'This profile is private' }, { status: 403 })
       );
     }
@@ -101,11 +101,11 @@ async function handler(
 
     profile.holdings_count = holdings.length;
 
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: true, profile, holdings })
     );
   } catch {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: 'Internal server error' }, { status: 500 })
     );
   }

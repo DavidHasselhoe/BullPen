@@ -6,7 +6,7 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
-import { withAuth, addSecurityHeaders } from '@/lib/security/api-security';
+import { withAuth } from '@/lib/security/api-security';
 import { createServerClient } from '@/lib/supabase/client';
 import { getTier, isPro } from '@/lib/billing/tier';
 import type { CourseFinalQuiz } from '@/types/academy';
@@ -27,7 +27,7 @@ async function handler(
     .maybeSingle<{ id: string; requires_pro: boolean }>();
 
   if (!course) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: 'Course not found' }, { status: 404 })
     );
   }
@@ -39,7 +39,7 @@ async function handler(
     .maybeSingle<{ questions: CourseFinalQuiz['questions']; pass_threshold: number }>();
 
   if (!quizRow) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: 'No final quiz for this course' }, { status: 404 })
     );
   }
@@ -48,7 +48,7 @@ async function handler(
   const locked = course.requires_pro && !isPro(tier);
 
   if (locked) {
-    return addSecurityHeaders(NextResponse.json({ success: true, quiz: null, locked }));
+    return NextResponse.json({ success: true, quiz: null, locked });
   }
 
   const quiz: CourseFinalQuiz = {
@@ -56,7 +56,7 @@ async function handler(
     passThreshold: quizRow.pass_threshold,
   };
 
-  return addSecurityHeaders(
+  return (
     NextResponse.json({ success: true, quiz, locked })
   );
 }

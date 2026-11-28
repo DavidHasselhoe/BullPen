@@ -3,7 +3,7 @@ import { generateText } from 'ai';
 import { anthropic } from '@ai-sdk/anthropic';
 import { getCached, setCached } from '@/lib/cache/market-data-cache';
 import { createServerClient } from '@/lib/supabase/client';
-import { withRateLimit, addSecurityHeaders, getSessionForApiRoute } from '@/lib/security/api-security';
+import { withRateLimit, getSessionForApiRoute } from '@/lib/security/api-security';
 import { logAiCall } from '@/lib/billing/log-ai-call';
 import { getCompanyProfile, filterQuotable, type CompanyProfile } from '@/lib/twelvedata/twelvedata-client';
 
@@ -67,11 +67,10 @@ async function handler(
   try {
     const cached = await getCached<CompetitorEntry[]>(key);
     if (cached) {
-      return addSecurityHeaders(
+      return (
         NextResponse.json({ competitors: cached }, {
           headers: { 'Cache-Control': 'public, s-maxage=86400, stale-while-revalidate=3600' },
-        }),
-      );
+        }));
     }
 
     const context = await getCompanyContext(sym);
@@ -112,7 +111,7 @@ async function handler(
 
     if (tickers.length === 0) {
       // Not cached — next visit retries
-      return addSecurityHeaders(NextResponse.json({ competitors: [] }));
+      return NextResponse.json({ competitors: [] });
     }
 
     // A ticker with no quote has no detail page to open, and the model invents
@@ -122,7 +121,7 @@ async function handler(
     const listed = await filterQuotable(tickers);
     if (listed.length === 0) {
       // Not cached — next visit retries
-      return addSecurityHeaders(NextResponse.json({ competitors: [] }));
+      return NextResponse.json({ competitors: [] });
     }
 
     // Single batch DB lookup
@@ -142,14 +141,13 @@ async function handler(
 
     await setCached(key, sym, 'competitors', competitors, TTL_SECONDS);
 
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ competitors }, {
         headers: { 'Cache-Control': 'public, s-maxage=86400, stale-while-revalidate=3600' },
-      }),
-    );
+      }));
   } catch (err) {
     console.error('[competitors]', err);
-    return addSecurityHeaders(NextResponse.json({ competitors: [] }));
+    return NextResponse.json({ competitors: [] });
   }
 }
 

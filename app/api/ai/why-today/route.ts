@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import Anthropic from '@anthropic-ai/sdk';
-import { withAuth, addSecurityHeaders, rejectIfTooLarge } from '@/lib/security/api-security';
+import { withAuth, rejectIfTooLarge } from '@/lib/security/api-security';
 import { checkRateLimit } from '@/lib/security/rate-limiter';
 import { checkQuota } from '@/lib/billing/quotas';
 import { logAiCall } from '@/lib/billing/log-ai-call';
@@ -33,7 +33,7 @@ async function handler(
   //  which never matched. Free users had been slipping through.)
   const quota = await checkQuota(session.userId, 'why_today');
   if (!quota.allowed) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ error: 'upgrade_required', quota }, { status: 402 })
     );
   }
@@ -42,7 +42,7 @@ async function handler(
   const rateLimitKey = `why-today:${session.userId}`;
   const limit = await checkRateLimit(rateLimitKey, { windowMs: 60_000, maxRequests: 10 });
   if (!limit.allowed) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ error: 'Rate limit exceeded. Please try again later.' }, { status: 429 })
     );
   }
@@ -60,7 +60,7 @@ async function handler(
     language = whyTodayLanguage(body.language);
     if (!clientMove.ticker) throw new Error('missing ticker');
   } catch {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ error: 'Invalid request body' }, { status: 400 })
     );
   }

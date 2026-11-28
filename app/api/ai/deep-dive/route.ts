@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createServerClient } from '@/lib/supabase/client';
-import { withAuth, addSecurityHeaders } from '@/lib/security/api-security';
+import { withAuth } from '@/lib/security/api-security';
 import type { Verdict } from '@/lib/ai/deep-dive/schema';
 
 export interface SavedDivePreview {
@@ -35,7 +35,7 @@ async function getHandler(
     .returns<ListRow[]>();
 
   if (error) {
-    return addSecurityHeaders(NextResponse.json({ error: error.message }, { status: 500 }));
+    return NextResponse.json({ error: error.message }, { status: 500 });
   }
 
   const dives: SavedDivePreview[] = (data ?? []).map((row) => ({
@@ -47,7 +47,7 @@ async function getHandler(
     createdAt: row.created_at,
   }));
 
-  return addSecurityHeaders(NextResponse.json({ dives }));
+  return NextResponse.json({ dives });
 }
 
 // DELETE: remove a saved dive by id (scoped to the owner).
@@ -57,11 +57,11 @@ async function deleteHandler(
   session: { userId: string }
 ): Promise<NextResponse> {
   const { id } = await req.json().catch(() => ({}));
-  if (!id) return addSecurityHeaders(NextResponse.json({ error: 'Missing id' }, { status: 400 }));
+  if (!id) return NextResponse.json({ error: 'Missing id' }, { status: 400 });
 
   const supabase = createServerClient();
   await supabase.from('stock_deep_dives').delete().eq('id', id).eq('user_id', session.userId);
-  return addSecurityHeaders(NextResponse.json({ ok: true }));
+  return NextResponse.json({ ok: true });
 }
 
 export const GET = withAuth(getHandler);

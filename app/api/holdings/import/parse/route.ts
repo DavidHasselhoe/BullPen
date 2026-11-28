@@ -12,7 +12,7 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
-import { withAuth, addSecurityHeaders, rejectIfTooLarge } from '@/lib/security/api-security';
+import { withAuth, rejectIfTooLarge } from '@/lib/security/api-security';
 import { checkRateLimit } from '@/lib/security/rate-limiter';
 import { checkQuota } from '@/lib/billing/quotas';
 import { logAiCall } from '@/lib/billing/log-ai-call';
@@ -37,36 +37,36 @@ async function handler(request: NextRequest, _ctx: unknown, session: { userId: s
 
   const quota = await checkQuota(session.userId, 'csv_import');
   if (!quota.allowed) {
-    return addSecurityHeaders(NextResponse.json({ error: 'quota_exceeded', quota }, { status: 402 }));
+    return NextResponse.json({ error: 'quota_exceeded', quota }, { status: 402 });
   }
   const limit = await checkRateLimit(`csv-import:${session.userId}`, { windowMs: 60_000, maxRequests: 3 });
   if (!limit.allowed) {
-    return addSecurityHeaders(NextResponse.json({ error: 'Too many imports in a short time. Please wait a moment and try again.' }, { status: 429 }));
+    return NextResponse.json({ error: 'Too many imports in a short time. Please wait a moment and try again.' }, { status: 429 });
   }
 
   let body: { fileBase64?: string; fileName?: string };
   try {
     body = await request.json();
   } catch {
-    return addSecurityHeaders(NextResponse.json({ error: 'Invalid request body' }, { status: 400 }));
+    return NextResponse.json({ error: 'Invalid request body' }, { status: 400 });
   }
   if (!body.fileBase64 || !body.fileName) {
-    return addSecurityHeaders(NextResponse.json({ error: 'fileBase64 and fileName are required' }, { status: 400 }));
+    return NextResponse.json({ error: 'fileBase64 and fileName are required' }, { status: 400 });
   }
   // Matches the file picker's own accept list (CSVImportModal.tsx) — the picker is
   // just a UI hint, so anything hitting this route directly still needs enforcing.
   if (!/\.(csv|txt|pdf)$/i.test(body.fileName)) {
-    return addSecurityHeaders(NextResponse.json({ error: 'Only .csv, .txt or .pdf files are supported.' }, { status: 400 }));
+    return NextResponse.json({ error: 'Only .csv, .txt or .pdf files are supported.' }, { status: 400 });
   }
 
   let bytes: Uint8Array;
   try {
     bytes = Uint8Array.from(Buffer.from(body.fileBase64, 'base64'));
   } catch {
-    return addSecurityHeaders(NextResponse.json({ error: 'Invalid file encoding' }, { status: 400 }));
+    return NextResponse.json({ error: 'Invalid file encoding' }, { status: 400 });
   }
   if (bytes.byteLength > MAX_FILE_BYTES) {
-    return addSecurityHeaders(NextResponse.json({ error: `File is too large. Max ${(MAX_FILE_BYTES / 1024 / 1024).toFixed(0)}MB.` }, { status: 413 }));
+    return NextResponse.json({ error: `File is too large. Max ${(MAX_FILE_BYTES / 1024 / 1024).toFixed(0)}MB.` }, { status: 413 });
   }
 
   let parsed;
@@ -85,15 +85,15 @@ async function handler(request: NextRequest, _ctx: unknown, session: { userId: s
           metadata: { fileName: body.fileName, step: 'pdf_extract' },
         });
       }
-      return addSecurityHeaders(NextResponse.json({ error: err.message }, { status: 422 }));
+      return NextResponse.json({ error: err.message }, { status: 422 });
     }
     if (err instanceof ImportParseError) {
-      return addSecurityHeaders(NextResponse.json({ error: err.message }, { status: 422 }));
+      return NextResponse.json({ error: err.message }, { status: 422 });
     }
     console.error('[holdings/import/parse] parse failed:', err);
     void logAiCall({ userId: session.userId, feature: 'csv_import', model: 'unknown', status: 'error' });
     const classified = classifyAiError(err);
-    return addSecurityHeaders(NextResponse.json({ error: classified.message }, { status: classified.status }));
+    return NextResponse.json({ error: classified.message }, { status: classified.status });
   }
 
   if (parsed.pdfExtraction) {
@@ -188,7 +188,7 @@ async function handler(request: NextRequest, _ctx: unknown, session: { userId: s
 
   if (error || !row) {
     console.error('[holdings/import/parse] failed to persist draft:', error);
-    return addSecurityHeaders(NextResponse.json({ error: 'Failed to save import draft' }, { status: 500 }));
+    return NextResponse.json({ error: 'Failed to save import draft' }, { status: 500 });
   }
 
   const resolvedSecurities = Object.values(resolutions).filter((r) => r.status === 'resolved').length;
@@ -197,7 +197,7 @@ async function handler(request: NextRequest, _ctx: unknown, session: { userId: s
       ? [...bySecurity.entries()].filter(([key]) => resolutions[key]?.status !== 'resolved').reduce((n, [, txns]) => n + txns.length, 0)
       : 0) + parsed.rowErrors.length;
 
-  return addSecurityHeaders(
+  return (
     NextResponse.json({
       success: true,
       importId: row.id,

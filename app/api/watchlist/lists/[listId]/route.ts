@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { withAuth, addSecurityHeaders } from '@/lib/security/api-security';
+import { withAuth } from '@/lib/security/api-security';
 import { createServerClient } from '@/lib/supabase/client';
 import { getLogoUrlsForTickers } from '@/lib/logos/logos-db';
 import { getDisplayNames } from '@/lib/market-data/display-names';
@@ -37,7 +37,7 @@ async function getHandler(
 
   const list = await verifyListOwnership(supabase, listId, session.userId);
   if (!list) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: 'List not found' }, { status: 404 })
     );
   }
@@ -50,7 +50,7 @@ async function getHandler(
     .order('added_at', { ascending: false });
 
   if (error) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: 'Failed to fetch items' }, { status: 500 })
     );
   }
@@ -64,7 +64,7 @@ async function getHandler(
     display_name: displayNames.get(row.symbol.toUpperCase()) ?? null,
   }));
 
-  return addSecurityHeaders(NextResponse.json({ success: true, items }));
+  return NextResponse.json({ success: true, items });
 }
 
 const COLOR_RE = /^#[0-9A-Fa-f]{6}$/;
@@ -83,19 +83,19 @@ async function patchHandler(
   const color = body?.color !== undefined ? (body.color as string | null) : undefined;
 
   if (name === undefined && color === undefined) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: 'At least one of name or color is required' }, { status: 400 })
     );
   }
 
   if (name !== undefined && (name.length < 1 || name.length > 60)) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: 'name must be 1–60 characters' }, { status: 400 })
     );
   }
 
   if (color !== undefined && color !== null && !COLOR_RE.test(color)) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: 'color must be a valid hex color (e.g. #FF5733)' }, { status: 400 })
     );
   }
@@ -104,7 +104,7 @@ async function patchHandler(
 
   const list = await verifyListOwnership(supabase, listId, session.userId);
   if (!list) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: 'List not found' }, { status: 404 })
     );
   }
@@ -122,12 +122,12 @@ async function patchHandler(
     .single();
 
   if (error) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: 'Failed to update list' }, { status: 500 })
     );
   }
 
-  return addSecurityHeaders(NextResponse.json({ success: true, list: data }));
+  return NextResponse.json({ success: true, list: data });
 }
 
 /** DELETE /api/watchlist/lists/[listId] — delete the list (cascades items) */
@@ -142,7 +142,7 @@ async function deleteHandler(
 
   const list = await verifyListOwnership(supabase, listId, session.userId);
   if (!list) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: 'List not found' }, { status: 404 })
     );
   }
@@ -154,12 +154,12 @@ async function deleteHandler(
     .eq('user_id', session.userId);
 
   if (error) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: 'Failed to delete list' }, { status: 500 })
     );
   }
 
-  return addSecurityHeaders(NextResponse.json({ success: true }));
+  return NextResponse.json({ success: true });
 }
 
 export const GET = withAuth(getHandler);

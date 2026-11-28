@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { withAuth, addSecurityHeaders } from '@/lib/security/api-security';
+import { withAuth } from '@/lib/security/api-security';
 import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';
 
@@ -55,7 +55,7 @@ async function getHandler(
 
   const targetId = await resolveTargetUserId(supabase, slug);
   if (!targetId) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: 'User not found' }, { status: 404 })
     );
   }
@@ -66,7 +66,7 @@ async function getHandler(
     supabase.from('user_follows').select('follower_id').eq('follower_id', session.userId).eq('following_id', targetId).maybeSingle(),
   ]);
 
-  return addSecurityHeaders(
+  return (
     NextResponse.json({
       success: true,
       followers: followersRes.count ?? 0,
@@ -88,13 +88,13 @@ async function postHandler(
 
   const targetId = await resolveTargetUserId(supabase, slug);
   if (!targetId) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: 'User not found' }, { status: 404 })
     );
   }
 
   if (targetId === session.userId) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: 'Cannot follow yourself' }, { status: 400 })
     );
   }
@@ -104,12 +104,12 @@ async function postHandler(
     .upsert({ follower_id: session.userId, following_id: targetId }, { onConflict: 'follower_id,following_id', ignoreDuplicates: true });
 
   if (error) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: 'Failed to follow' }, { status: 500 })
     );
   }
 
-  return addSecurityHeaders(NextResponse.json({ success: true }));
+  return NextResponse.json({ success: true });
 }
 
 /** DELETE /api/social/follow/[username] — unfollow */
@@ -124,7 +124,7 @@ async function deleteHandler(
 
   const targetId = await resolveTargetUserId(supabase, slug);
   if (!targetId) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: 'User not found' }, { status: 404 })
     );
   }
@@ -135,7 +135,7 @@ async function deleteHandler(
     .eq('follower_id', session.userId)
     .eq('following_id', targetId);
 
-  return addSecurityHeaders(NextResponse.json({ success: true }));
+  return NextResponse.json({ success: true });
 }
 
 export const GET = withAuth(getHandler);

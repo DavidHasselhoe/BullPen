@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { withAuth, addSecurityHeaders } from '@/lib/security/api-security';
+import { withAuth } from '@/lib/security/api-security';
 import { createServerClient as createServiceClient } from '@/lib/supabase/client';
 import { isProfilePublic } from '@/lib/social/visibility';
 
@@ -44,14 +44,14 @@ async function handler(
     .limit(100);
 
   if (error) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: 'Failed to fetch leaderboard' }, { status: 500 })
     );
   }
 
   const rows = (statRows ?? []) as { user_id: string; total_xp: number; level: number; current_streak: number }[];
   if (rows.length === 0) {
-    return addSecurityHeaders(NextResponse.json({ success: true, leaderboard: [] }));
+    return NextResponse.json({ success: true, leaderboard: [] });
   }
 
   const statMap = new Map(rows.map((r) => [r.user_id, r]));
@@ -79,7 +79,7 @@ async function handler(
     .slice(0, 20);
 
   const leaderboard: LeaderboardEntry[] = entries.map((e, i) => ({ ...e, rank: i + 1 }));
-  return addSecurityHeaders(NextResponse.json({ success: true, leaderboard }));
+  return NextResponse.json({ success: true, leaderboard });
 }
 
 export const GET = withAuth(handler);

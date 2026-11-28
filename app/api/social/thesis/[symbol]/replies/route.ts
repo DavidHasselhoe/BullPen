@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { withAuth, addSecurityHeaders } from '@/lib/security/api-security';
+import { withAuth } from '@/lib/security/api-security';
 import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';
 import { loadAuthorLabels, canPost } from '@/lib/social/authors';
@@ -49,13 +49,13 @@ async function getHandler(
     .limit(100);
 
   if (error) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: 'Failed to fetch replies' }, { status: 500 })
     );
   }
 
   if (!rows || rows.length === 0) {
-    return addSecurityHeaders(NextResponse.json({ success: true, replies: [] }));
+    return NextResponse.json({ success: true, replies: [] });
   }
 
   const userIds = [...new Set(rows.map((r) => r.user_id))];
@@ -69,7 +69,7 @@ async function getHandler(
     return { ...r, username: p.username ?? null, full_name: p.full_name ?? null, avatar_url: p.avatar_url ?? null, is_own: r.user_id === session.userId };
   });
 
-  return addSecurityHeaders(NextResponse.json({ success: true, replies }));
+  return NextResponse.json({ success: true, replies });
 }
 
 /** POST /api/social/thesis/[symbol]/replies */
@@ -84,12 +84,12 @@ async function postHandler(
   const content = (body?.content as string | undefined)?.trim();
 
   if (!content || content.length < 1 || content.length > 280) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: 'Content must be 1–280 characters' }, { status: 400 })
     );
   }
   if (!(await canPost(session.userId))) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: 'profile_private' }, { status: 403 })
     );
   }
@@ -105,7 +105,7 @@ async function postHandler(
     .single();
 
   if (!thesis) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: 'Thesis not found' }, { status: 404 })
     );
   }
@@ -117,12 +117,12 @@ async function postHandler(
     .single();
 
   if (error) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: 'Failed to post reply' }, { status: 500 })
     );
   }
 
-  return addSecurityHeaders(NextResponse.json({ success: true, reply: data }));
+  return NextResponse.json({ success: true, reply: data });
 }
 
 export const GET  = withAuth(getHandler);

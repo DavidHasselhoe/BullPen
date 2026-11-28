@@ -13,7 +13,7 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
-import { withAuth, addSecurityHeaders } from '@/lib/security/api-security';
+import { withAuth } from '@/lib/security/api-security';
 import { createServerClient } from '@/lib/supabase/client';
 import { getTier } from '@/lib/billing/tier';
 import { entitlementsFor } from '@/lib/billing/entitlements';
@@ -33,7 +33,7 @@ async function get(_request: NextRequest, _context: unknown, session: { userId: 
     getTier(session.userId),
   ]);
   if (error) {
-    return addSecurityHeaders(NextResponse.json({ success: false, error: 'holdings_unavailable' }, { status: 500 }));
+    return NextResponse.json({ success: false, error: 'holdings_unavailable' }, { status: 500 });
   }
 
   // One entry per symbol; lots of the same stock add up. A lot without a share count makes the whole amount unknown.
@@ -66,7 +66,7 @@ async function get(_request: NextRequest, _context: unknown, session: { userId: 
   }
   holdings.sort((a, b) => (a.next?.payDate ?? a.next?.exDate ?? '9999').localeCompare(b.next?.payDate ?? b.next?.exDate ?? '9999'));
 
-  return addSecurityHeaders(NextResponse.json({
+  return NextResponse.json({
     success: true,
     today,
     pro,
@@ -82,7 +82,7 @@ async function get(_request: NextRequest, _context: unknown, session: { userId: 
       hasProjected: entries.some((e) => e.kind === 'projected'),
       unknownShares: holdings.filter((h) => h.shares == null).map((h) => h.symbol),
     } : null,
-  }, { headers: { 'Cache-Control': 'private, no-store' } }));
+  }, { headers: { 'Cache-Control': 'private, no-store' } });
 }
 
 export const GET = withAuth(get, { rateLimit: { windowMs: 60_000, maxRequests: 30 } });

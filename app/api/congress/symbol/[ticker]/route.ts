@@ -8,7 +8,7 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
-import { withRateLimit, addSecurityHeaders } from '@/lib/security/api-security';
+import { withRateLimit } from '@/lib/security/api-security';
 import { getTradesForSymbols } from '@/lib/congress/insights';
 import { slugToSymbol } from '@/lib/assets/asset-type';
 
@@ -19,9 +19,9 @@ async function handler(_request: NextRequest, context?: unknown) {
     const trades = await getTradesForSymbols([symbol], 365, 50);
     const res = NextResponse.json({ success: true, symbol, trades });
     res.headers.set('Cache-Control', 'public, s-maxage=3600, stale-while-revalidate=86400');
-    return addSecurityHeaders(res);
+    return res;
   } catch {
-    return addSecurityHeaders(NextResponse.json({ success: false, error: 'Failed to load' }, { status: 500 }));
+    return NextResponse.json({ success: false, error: 'Failed to load' }, { status: 500 });
   }
 }
 

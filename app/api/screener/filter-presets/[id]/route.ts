@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { withAuth, addSecurityHeaders } from '@/lib/security/api-security';
+import { withAuth } from '@/lib/security/api-security';
 import { createServerClient } from '@/lib/supabase/client';
 import { canUseScreenAlerts, isSavedScreenScope, PRESET_COLUMNS, type SavedScreenScope } from '@/lib/screener/saved-screen-limits';
 import { screenMatches } from '@/lib/screener/saved-screen-alerts';
@@ -30,15 +30,15 @@ async function patchHandler(
       data: { filters: Record<string, unknown> | null; scope: SavedScreenScope; alert_enabled: boolean } | null;
       error: { message: string } | null;
     };
-  if (readErr) return addSecurityHeaders(NextResponse.json({ error: readErr.message }, { status: 500 }));
-  if (!current) return addSecurityHeaders(NextResponse.json({ error: 'Not found' }, { status: 404 }));
+  if (readErr) return NextResponse.json({ error: readErr.message }, { status: 500 });
+  if (!current) return NextResponse.json({ error: 'Not found' }, { status: 404 });
 
   const updates: Record<string, unknown> = { updated_at: new Date().toISOString() };
 
   if (body.name !== undefined) {
     const name = body.name.toString().trim();
-    if (!name) return addSecurityHeaders(NextResponse.json({ error: 'Name cannot be empty' }, { status: 400 }));
-    if (name.length > 60) return addSecurityHeaders(NextResponse.json({ error: 'Name too long' }, { status: 400 }));
+    if (!name) return NextResponse.json({ error: 'Name cannot be empty' }, { status: 400 });
+    if (name.length > 60) return NextResponse.json({ error: 'Name too long' }, { status: 400 });
     updates.name = name;
   }
 
@@ -46,17 +46,17 @@ async function patchHandler(
     updates.filters = body.filters;
   }
   if (body.scope !== undefined) {
-    if (!isSavedScreenScope(body.scope)) return addSecurityHeaders(NextResponse.json({ error: 'Invalid scope' }, { status: 400 }));
+    if (!isSavedScreenScope(body.scope)) return NextResponse.json({ error: 'Invalid scope' }, { status: 400 });
     updates.scope = body.scope;
   }
 
   if (body.alert_enabled !== undefined) {
-    if (typeof body.alert_enabled !== 'boolean') return addSecurityHeaders(NextResponse.json({ error: 'Invalid alert_enabled' }, { status: 400 }));
+    if (typeof body.alert_enabled !== 'boolean') return NextResponse.json({ error: 'Invalid alert_enabled' }, { status: 400 });
     if (body.alert_enabled) {
       const { data: u } = await supabase.from('users').select('account_tier, role, pro_bonus_until').eq('id', session.userId).maybeSingle();
       const row = u as { account_tier: number | null; role: string | null; pro_bonus_until: string | null } | null;
       if (!canUseScreenAlerts(row?.account_tier ?? null, row?.role ?? null, row?.pro_bonus_until ?? null)) {
-        return addSecurityHeaders(NextResponse.json({ error: 'upgrade_required' }, { status: 403 }));
+        return NextResponse.json({ error: 'upgrade_required' }, { status: 403 });
       }
     }
     updates.alert_enabled = body.alert_enabled;
@@ -71,7 +71,7 @@ async function patchHandler(
     const scope = (updates.scope ?? current.scope) as SavedScreenScope;
     const filters = (updates.filters ?? current.filters ?? {}) as Record<string, unknown>;
     const { tickers, error } = await screenMatches(supabase, filters, scope);
-    if (error) return addSecurityHeaders(NextResponse.json({ error: 'Failed to check the screen' }, { status: 500 }));
+    if (error) return NextResponse.json({ error: 'Failed to check the screen' }, { status: 500 });
     updates.last_matches = tickers;
     updates.checked_at = new Date().toISOString();
   }
@@ -85,10 +85,10 @@ async function patchHandler(
     .select(PRESET_COLUMNS)
     .single();
 
-  if (error) return addSecurityHeaders(NextResponse.json({ error: error.message }, { status: 500 }));
-  if (!data) return addSecurityHeaders(NextResponse.json({ error: 'Not found' }, { status: 404 }));
+  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (!data) return NextResponse.json({ error: 'Not found' }, { status: 404 });
 
-  return addSecurityHeaders(NextResponse.json({ preset: data }));
+  return NextResponse.json({ preset: data });
 }
 
 // DELETE /api/screener/filter-presets/[id]
@@ -106,7 +106,7 @@ async function deleteHandler(
     .eq('id', id)
     .eq('user_id', session.userId);
 
-  if (error) return addSecurityHeaders(NextResponse.json({ error: error.message }, { status: 500 }));
+  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
   return new NextResponse(null, { status: 204 });
 }
 

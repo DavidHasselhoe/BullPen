@@ -8,7 +8,7 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
-import { withAuth, addSecurityHeaders } from '@/lib/security/api-security';
+import { withAuth } from '@/lib/security/api-security';
 import { createServerClient } from '@/lib/supabase/client';
 
 interface FollowRow {
@@ -27,7 +27,7 @@ async function handler(
     .eq('user_id', session.userId);
 
   if (error) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: 'Failed to load follows' }, { status: 500 })
     );
   }
@@ -36,7 +36,7 @@ async function handler(
     .map((row) => row.congress_politicians?.slug)
     .filter((s): s is string => !!s);
 
-  return addSecurityHeaders(NextResponse.json({ success: true, slugs }));
+  return NextResponse.json({ success: true, slugs });
 }
 
 export const GET = withAuth(handler, { rateLimit: { windowMs: 60 * 1000, maxRequests: 60 } });

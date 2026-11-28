@@ -12,7 +12,7 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
-import { withAuth, addSecurityHeaders } from '@/lib/security/api-security';
+import { withAuth } from '@/lib/security/api-security';
 import { createServerClient } from '@/lib/supabase/client';
 import { OPEN_POSITION_FILTER } from '@/lib/holdings/open-position';
 import { areHoldingsPublic } from '@/lib/social/visibility';
@@ -180,10 +180,10 @@ async function handler(req: NextRequest, _ctx: unknown, session: { userId: strin
       .sort((a, b) => b.date.localeCompare(a.date))
       .slice(0, MAX_ITEMS);
 
-    return addSecurityHeaders(NextResponse.json({ success: true, feed }));
+    return NextResponse.json({ success: true, feed });
   } catch (err) {
     console.error('[social/feed] failed:', err);
-    return addSecurityHeaders(NextResponse.json({ success: false, error: 'Failed to fetch feed' }, { status: 500 }));
+    return NextResponse.json({ success: false, error: 'Failed to fetch feed' }, { status: 500 });
   }
 }
 

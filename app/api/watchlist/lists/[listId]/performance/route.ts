@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { withAuth, addSecurityHeaders } from '@/lib/security/api-security';
+import { withAuth } from '@/lib/security/api-security';
 import { createServerClient } from '@/lib/supabase/client';
 import { getTier, isPro } from '@/lib/billing/tier';
 import { TwelveDataRateLimitError } from '@/lib/twelvedata/twelvedata-client';
@@ -37,10 +37,10 @@ async function handler(
     supabase.from('watchlist_lists').select('id').eq('id', listId).eq('user_id', session.userId).maybeSingle(),
   ]);
   if (!list) {
-    return addSecurityHeaders(NextResponse.json({ success: false, error: 'List not found' }, { status: 404 }));
+    return NextResponse.json({ success: false, error: 'List not found' }, { status: 404 });
   }
   if (!isPro(tier)) {
-    return addSecurityHeaders(NextResponse.json({ success: false, error: 'pro_required' }, { status: 403 }));
+    return NextResponse.json({ success: false, error: 'pro_required' }, { status: 403 });
   }
 
   const [{ data: rows }, { data: removals }] = await Promise.all([
@@ -63,7 +63,7 @@ async function handler(
     })),
   ];
   if (picks.length === 0) {
-    return addSecurityHeaders(NextResponse.json({ success: true, points: [] }));
+    return NextResponse.json({ success: true, points: [] });
   }
 
   // Every month from the first pick's (less a week of runway the cache already
@@ -80,7 +80,7 @@ async function handler(
     result = await getMonthCloses(symbols.flatMap((symbol) => months.map((month) => ({ symbol, month }))));
   } catch (error) {
     if (error instanceof TwelveDataRateLimitError) {
-      return addSecurityHeaders(NextResponse.json({ success: false, error: 'plan_restricted' }, { status: 200 }));
+      return NextResponse.json({ success: false, error: 'plan_restricted' }, { status: 200 });
     }
     throw error;
   }
@@ -97,7 +97,7 @@ async function handler(
 
   const points = scoreHistory(picks, (s) => series.get(s), series.get(BENCHMARK) ?? []);
 
-  return addSecurityHeaders(
+  return (
     NextResponse.json({ success: true, incomplete: result.incomplete, points })
   );
 }

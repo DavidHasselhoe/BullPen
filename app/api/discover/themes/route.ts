@@ -11,7 +11,6 @@
 
 import { NextResponse } from 'next/server';
 import { createServerClient } from '@/lib/supabase/client';
-import { addSecurityHeaders } from '@/lib/security/api-security';
 import { THEME_DISPLAY_ORDER } from '@/lib/discover/theme-config';
 import { scoreToGrade, type HealthGrade } from '@/lib/finance/health-score';
 import { getLogoManifest, logoUrlFromManifest } from '@/lib/logos/logo-manifest';
@@ -79,5 +78,5 @@ export async function GET(): Promise<NextResponse> {
 
   const response = NextResponse.json({ success: true, themes });
   response.headers.set('Cache-Control', 'public, s-maxage=3600, stale-while-revalidate=86400');
-  return addSecurityHeaders(response);
+  return response;
 }

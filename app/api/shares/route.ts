@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { withAuth, addSecurityHeaders } from '@/lib/security/api-security';
+import { withAuth } from '@/lib/security/api-security';
 import { createServerClient } from '@/lib/supabase/client';
 import { OPEN_POSITION_FILTER } from '@/lib/holdings/open-position';
 import { computeTodaySparkline, getTodayCandlesForSymbol, type SparklineHolding, type CandleData } from '@/lib/holdings/today-sparkline';
@@ -60,7 +60,7 @@ async function handler(
     .map((h) => ({ symbol: h.symbol.toUpperCase(), quantity: h.quantity as number, micCode: h.mic_code }));
 
   if (positions.length === 0) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: 'no_holdings' }, { status: 200 })
     );
   }
@@ -93,7 +93,7 @@ async function handler(
 
   const result = computeTodaySparkline(eligible, candlesBySymbol);
   if (!result) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: 'no_data_yet' }, { status: 200 })
     );
   }
@@ -119,19 +119,19 @@ async function handler(
 
     if (!error) {
       const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? new URL(request.url).origin;
-      return addSecurityHeaders(
+      return (
         NextResponse.json({ success: true, id, url: `${appUrl}/share/${id}` })
       );
     }
     if (error.code !== '23505') {
-      return addSecurityHeaders(
+      return (
         NextResponse.json({ success: false, error: 'insert_failed' }, { status: 500 })
       );
     }
     // 23505 = unique_violation — loop and try a fresh id.
   }
 
-  return addSecurityHeaders(
+  return (
     NextResponse.json({ success: false, error: 'insert_failed' }, { status: 500 })
   );
 }

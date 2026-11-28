@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getExtendedHoursQuote, TwelveDataRateLimitError } from '@/lib/twelvedata/twelvedata-client';
-import { withRateLimit, addSecurityHeaders } from '@/lib/security/api-security';
+import { withRateLimit } from '@/lib/security/api-security';
 import { slugToSymbol, inferAssetType, has24hTrading } from '@/lib/assets/asset-type';
 
 async function handler(
@@ -12,7 +12,7 @@ async function handler(
 
   // Crypto trades 24/7 — no "extended hours" concept
   if (has24hTrading(inferAssetType(symbol))) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json(
         { success: true, data: null, reason: 'not_applicable' },
         { headers: { 'Cache-Control': 'public, s-maxage=3600' } }
@@ -23,14 +23,14 @@ async function handler(
   try {
     const data = await getExtendedHoursQuote(symbol);
     if (!data) {
-      return addSecurityHeaders(
+      return (
         NextResponse.json(
           { success: true, data: null, reason: 'no_extended_data' },
           { headers: { 'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=30' } }
         )
       );
     }
-    return addSecurityHeaders(
+    return (
       NextResponse.json(
         { success: true, data },
         { headers: { 'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=30' } }
@@ -38,12 +38,12 @@ async function handler(
     );
   } catch (err) {
     if (err instanceof TwelveDataRateLimitError) {
-      return addSecurityHeaders(
+      return (
         NextResponse.json({ success: false, error: 'rate_limited' }, { status: 429 })
       );
     }
     const msg = err instanceof Error ? err.message : 'Unknown error';
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: msg }, { status: 500 })
     );
   }

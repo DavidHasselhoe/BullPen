@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { withRateLimit, addSecurityHeaders } from '@/lib/security/api-security';
+import { withRateLimit } from '@/lib/security/api-security';
 import { checkAndInvalidateFundamentals } from '@/lib/cache/fundamentals-freshness';
 
 /**
@@ -20,7 +20,7 @@ async function handler(
 
   const result = await checkAndInvalidateFundamentals(symbol);
 
-  return addSecurityHeaders(
+  return (
     NextResponse.json({
       symbol,
       ...result,

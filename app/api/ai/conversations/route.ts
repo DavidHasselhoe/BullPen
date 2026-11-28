@@ -5,7 +5,7 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
-import { withAuth, addSecurityHeaders } from '@/lib/security/api-security';
+import { withAuth } from '@/lib/security/api-security';
 import { createServerClient } from '@/lib/supabase/client';
 
 async function handler(
@@ -23,12 +23,12 @@ async function handler(
     .limit(20);
 
   if (error) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: 'Database error' }, { status: 500 })
     );
   }
 
-  return addSecurityHeaders(
+  return (
     NextResponse.json({ success: true, conversations: conversations ?? [] })
   );
 }

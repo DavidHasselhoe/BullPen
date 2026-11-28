@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { withAuth, addSecurityHeaders } from '@/lib/security/api-security';
+import { withAuth } from '@/lib/security/api-security';
 import { createServerClient } from '@/lib/supabase/client';
 import { getTier, isPro } from '@/lib/billing/tier';
 
@@ -12,7 +12,7 @@ async function handler(
 
   // Pro-only — same gate as /api/briefs/today.
   if (!isPro(await getTier(session.userId))) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: 'upgrade_required' }, { status: 403 })
     );
   }
@@ -27,12 +27,12 @@ async function handler(
     .limit(14);
 
   if (error) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: 'Database error' }, { status: 500 })
     );
   }
 
-  return addSecurityHeaders(
+  return (
     NextResponse.json(
       { success: true, briefs: briefs ?? [] },
       { headers: { 'Cache-Control': 'private, max-age=300, stale-while-revalidate=600' } }

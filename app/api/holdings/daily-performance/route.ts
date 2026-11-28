@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { withAuth, addSecurityHeaders } from '@/lib/security/api-security';
+import { withAuth } from '@/lib/security/api-security';
 import { TwelveDataRateLimitError } from '@/lib/twelvedata/twelvedata-client';
 import { getMonthCloses, monthClosesKey, LOOKBACK_DAYS } from '@/lib/market-data/month-closes';
 import { createServerClient } from '@/lib/supabase/client';
@@ -30,7 +30,7 @@ async function handler(
   const month = new URL(request.url).searchParams.get('month') ?? currentMonthKey();
 
   if (!isValidMonthKey(month)) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: 'invalid_month' }, { status: 400 })
     );
   }
@@ -42,7 +42,7 @@ async function handler(
 
   // Month lies entirely in the future — nothing to price.
   if (windowEnd < windowStart) {
-    return addSecurityHeaders(NextResponse.json({ success: true, month, days: [] }));
+    return NextResponse.json({ success: true, month, days: [] });
   }
 
   const supabase = createServerClient();
@@ -96,7 +96,7 @@ async function handler(
   }
 
   if (symbols.size === 0) {
-    return addSecurityHeaders(NextResponse.json({ success: true, month, days: [] }));
+    return NextResponse.json({ success: true, month, days: [] });
   }
 
   // Synthesise a zero-quantity holding for symbols that only survive in
@@ -133,7 +133,7 @@ async function handler(
     // Non-fatal: compute from whatever came back, so a single bad symbol
     // doesn't blank the whole month.
     if (result.incomplete && Object.keys(closes).length === 0) {
-      return addSecurityHeaders(
+      return (
         NextResponse.json({ success: false, error: 'unavailable' }, { status: 200 })
       );
     }
@@ -141,7 +141,7 @@ async function handler(
     if (error instanceof TwelveDataRateLimitError) {
       // Status 200 with a gated marker so the widget renders a plan-gated
       // message rather than an error state, and nothing retries into the limit.
-      return addSecurityHeaders(
+      return (
         NextResponse.json({ success: false, error: 'plan_restricted' }, { status: 200 })
       );
     }
@@ -167,7 +167,7 @@ async function handler(
   });
   const holidays = await holidaysPromise;
 
-  return addSecurityHeaders(
+  return (
     NextResponse.json(
       { success: true, month, days, holidays },
       { headers: { 'Cache-Control': 'private, max-age=60' } }

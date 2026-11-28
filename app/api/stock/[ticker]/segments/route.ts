@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse, after } from 'next/server';
-import { addSecurityHeaders, withRateLimit } from '@/lib/security/api-security';
+import { withRateLimit } from '@/lib/security/api-security';
 import { fetchRevenueFacts } from '@/lib/segments/edgar-facts';
 import { selectBreakdown } from '@/lib/segments/select-breakdown';
 import { getStoredBreakdown, storeBreakdown } from '@/lib/segments/segments-db';
@@ -34,7 +34,7 @@ async function handler(req: NextRequest, context?: unknown) {
   const revenue = Number(params.get('revenue'));
   const period = params.get('period') === 'quarterly' ? 'quarterly' : 'annual';
 
-  const empty = () => addSecurityHeaders(NextResponse.json({ success: true, parts: null, basis: null }));
+  const empty = () => NextResponse.json({ success: true, parts: null, basis: null });
 
   if (!/^[A-Z0-9.\-]{1,12}$/.test(ticker)) return empty();
   if (!/^\d{4}-\d{2}-\d{2}$/.test(periodEnd)) return empty();
@@ -65,13 +65,12 @@ async function handler(req: NextRequest, context?: unknown) {
     storedTotal > 0 && Math.abs(storedTotal - revenue) / revenue <= REVENUE_MATCH_TOLERANCE;
 
   if (stored?.fresh && reconciles) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({
         success: true,
         parts: stored.breakdown?.parts ?? null,
         basis: stored.breakdown?.basis ?? null,
-      }),
-    );
+      }));
   }
 
   // Fill in the background. This reader gets today's chart; the next view of
@@ -113,13 +112,12 @@ async function handler(req: NextRequest, context?: unknown) {
   // A stale breakdown that still adds up is worth showing while the refresh
   // above runs. One that does not add up is not, however fresh it is.
   if (!stored || !reconciles) return empty();
-  return addSecurityHeaders(
+  return (
     NextResponse.json({
       success: true,
       parts: stored.breakdown?.parts ?? null,
       basis: stored.breakdown?.basis ?? null,
-    }),
-  );
+    }));
 }
 
 export const GET = withRateLimit(handler, { windowMs: 60_000, maxRequests: 60 });

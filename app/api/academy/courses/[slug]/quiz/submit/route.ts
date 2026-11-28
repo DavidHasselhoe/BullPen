@@ -13,7 +13,7 @@
 
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
-import { withAuth, addSecurityHeaders } from '@/lib/security/api-security';
+import { withAuth } from '@/lib/security/api-security';
 import { createServerClient } from '@/lib/supabase/client';
 import { getTier, isPro } from '@/lib/billing/tier';
 import { applyActivityAndXp, fetchStatsRow } from '@/lib/academy/streak';
@@ -34,7 +34,7 @@ async function handler(
   try {
     body = BodySchema.parse(await req.json());
   } catch {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: 'Invalid body' }, { status: 400 })
     );
   }
@@ -54,7 +54,7 @@ async function handler(
     .maybeSingle<{ id: string; order_index: number; requires_pro: boolean }>();
 
   if (!course) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: 'Course not found' }, { status: 404 })
     );
   }
@@ -64,7 +64,7 @@ async function handler(
   if (course.requires_pro) {
     const tier = await getTier(session.userId);
     if (!isPro(tier)) {
-      return addSecurityHeaders(
+      return (
         NextResponse.json({ success: false, error: 'Pro subscription required' }, { status: 403 })
       );
     }
@@ -77,7 +77,7 @@ async function handler(
     .maybeSingle<{ questions: CourseFinalQuiz['questions']; pass_threshold: number }>();
 
   if (!quizRow) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: 'No final quiz for this course' }, { status: 404 })
     );
   }
@@ -85,7 +85,7 @@ async function handler(
   const { questions, pass_threshold: passThreshold } = quizRow;
 
   if (body.answers.length !== questions.length) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: 'Answer count does not match question count' }, { status: 400 })
     );
   }
@@ -136,7 +136,7 @@ async function handler(
     nextCourseSlug = nextCourse?.slug ?? null;
   }
 
-  return addSecurityHeaders(
+  return (
     NextResponse.json({ success: true, passed, score, nextCourseSlug, stats })
   );
 }

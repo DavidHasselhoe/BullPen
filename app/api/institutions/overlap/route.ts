@@ -10,7 +10,7 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
-import { withAuth, addSecurityHeaders } from '@/lib/security/api-security';
+import { withAuth } from '@/lib/security/api-security';
 import { createServerClient } from '@/lib/supabase/client';
 import { getTier, isPro } from '@/lib/billing/tier';
 import { getPeek } from '@/lib/billing/free-peek';
@@ -40,12 +40,12 @@ async function get(_request: NextRequest, _context: unknown, session: { userId: 
     const peek = isPro(tier) ? null : await getPeek(session.userId);
     if (peek && peek.state !== 'open') {
       const funds = [...new Map(moves.map((m) => [m.fund.slug, m.fund])).values()];
-      return addSecurityHeaders(NextResponse.json({ ...base, locked: true, symbols, funds, peek: peek.state }));
+      return NextResponse.json({ ...base, locked: true, symbols, funds, peek: peek.state });
     }
-    return addSecurityHeaders(NextResponse.json({ ...base, locked: false, moves, peekUntil: peek?.state === 'open' ? peek.until : null }));
+    return NextResponse.json({ ...base, locked: false, moves, peekUntil: peek?.state === 'open' ? peek.until : null });
   } catch (err) {
     console.error('[institutions/overlap] failed:', err instanceof Error ? err.message : err);
-    return addSecurityHeaders(NextResponse.json({ success: false, error: 'Failed to load' }, { status: 500 }));
+    return NextResponse.json({ success: false, error: 'Failed to load' }, { status: 500 });
   }
 }
 

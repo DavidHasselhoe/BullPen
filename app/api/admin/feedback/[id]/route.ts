@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { withAuth, addSecurityHeaders } from '@/lib/security/api-security';
+import { withAuth } from '@/lib/security/api-security';
 import { createServerClient } from '@/lib/supabase/client';
 import { getTier, isAdmin } from '@/lib/billing/tier';
 import { logSecurityEvent } from '@/lib/security/security-events';
@@ -20,7 +20,7 @@ async function handler(
 ): Promise<NextResponse> {
   if (!isAdmin(await getTier(session.userId))) {
     logSecurityEvent('admin_access_denied', { userId: session.userId, path: '/api/admin/feedback/[id]' });
-    return addSecurityHeaders(NextResponse.json({ error: 'not_found' }, { status: 404 }));
+    return NextResponse.json({ error: 'not_found' }, { status: 404 });
   }
 
   const { id } = await context.params;
@@ -29,7 +29,7 @@ async function handler(
   try {
     body = await request.json();
   } catch {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: 'Invalid request body' }, { status: 400 })
     );
   }
@@ -38,7 +38,7 @@ async function handler(
 
   if (body.status !== undefined) {
     if (!VALID_STATUSES.includes(body.status)) {
-      return addSecurityHeaders(
+      return (
         NextResponse.json({ success: false, error: 'Invalid status' }, { status: 400 })
       );
     }
@@ -50,7 +50,7 @@ async function handler(
   }
 
   if (Object.keys(patch).length === 0) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: 'Nothing to update' }, { status: 400 })
     );
   }
@@ -59,12 +59,12 @@ async function handler(
   const { error } = await supabase.from('feedback_reports').update(patch as never).eq('id', id);
 
   if (error) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: 'Failed to update report' }, { status: 500 })
     );
   }
 
-  return addSecurityHeaders(NextResponse.json({ success: true }));
+  return NextResponse.json({ success: true });
 }
 
 export const PATCH = withAuth(handler, { rateLimit: { windowMs: 60_000, maxRequests: 20 } });

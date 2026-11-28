@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { withAuth, addSecurityHeaders } from '@/lib/security/api-security';
+import { withAuth } from '@/lib/security/api-security';
 import { createServerClient } from '@/lib/supabase/client';
 import { getTier, isPro } from '@/lib/billing/tier';
 import { getTradesForSymbols } from '@/lib/congress/insights';
@@ -49,12 +49,12 @@ async function handler(
     getTier(session.userId),
   ]);
   if (!list) {
-    return addSecurityHeaders(NextResponse.json({ success: false, error: 'List not found' }, { status: 404 }));
+    return NextResponse.json({ success: false, error: 'List not found' }, { status: 404 });
   }
 
   const symbols = new Set(((rows ?? []) as { symbol: string }[]).map((r) => r.symbol.toUpperCase()));
   if (symbols.size === 0) {
-    return addSecurityHeaders(NextResponse.json({ success: true, index: [], congress: [], congressLocked: 0 }));
+    return NextResponse.json({ success: true, index: [], congress: [], congressLocked: 0 });
   }
 
   const since = addDays(todayET(), -(DAYS - 1));
@@ -67,7 +67,7 @@ async function handler(
     const disclosed = trades.filter((t) => t.disclosureDate && t.disclosureDate >= since);
     const pro = isPro(tier);
 
-    return addSecurityHeaders(NextResponse.json({
+    return NextResponse.json({
       success: true,
       index,
       congress: pro
@@ -80,10 +80,10 @@ async function handler(
           }))
         : [],
       congressLocked: pro ? 0 : disclosed.length,
-    }));
+    });
   } catch (err) {
     console.error('[watchlist/events] failed:', err instanceof Error ? err.message : err);
-    return addSecurityHeaders(NextResponse.json({ success: false, error: 'Failed to load' }, { status: 500 }));
+    return NextResponse.json({ success: false, error: 'Failed to load' }, { status: 500 });
   }
 }
 

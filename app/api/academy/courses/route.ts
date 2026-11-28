@@ -13,7 +13,7 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
-import { withOptionalAuth, addSecurityHeaders } from '@/lib/security/api-security';
+import { withOptionalAuth } from '@/lib/security/api-security';
 import { listCoursesWithProgress } from '@/lib/academy/course-list';
 
 async function handler(
@@ -22,7 +22,7 @@ async function handler(
   session: { userId: string } | null
 ): Promise<NextResponse> {
   const courses = await listCoursesWithProgress(session);
-  return addSecurityHeaders(NextResponse.json({ success: true, courses }));
+  return NextResponse.json({ success: true, courses });
 }
 
 export const GET = withOptionalAuth(handler);

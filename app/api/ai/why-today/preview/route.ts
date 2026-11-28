@@ -12,7 +12,7 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
-import { withAuth, addSecurityHeaders } from '@/lib/security/api-security';
+import { withAuth } from '@/lib/security/api-security';
 import { rget } from '@/lib/cache/redis-cache';
 import { isStale, whyTodayKey, whyTodayLanguage, whyTodayTeaser, type CachedWhyToday } from '@/lib/ai/why-today';
 
@@ -23,15 +23,15 @@ async function get(request: NextRequest): Promise<NextResponse> {
   const ticker = (params.get('ticker') ?? '').toUpperCase().slice(0, 10);
   const pct = Number(params.get('pct'));
   if (!/^[A-Z0-9.\-/]+$/.test(ticker) || !Number.isFinite(pct)) {
-    return addSecurityHeaders(NextResponse.json({ success: false, error: 'Invalid request' }, { status: 400 }));
+    return NextResponse.json({ success: false, error: 'Invalid request' }, { status: 400 });
   }
 
   const language = whyTodayLanguage(params.get('lang'));
   const cached = await rget<CachedWhyToday>(whyTodayKey(ticker, language));
-  if (!cached || isStale(cached, pct)) return addSecurityHeaders(NextResponse.json(NONE));
+  if (!cached || isStale(cached, pct)) return NextResponse.json(NONE);
   const teaser = whyTodayTeaser(cached.text, language);
-  if (!teaser) return addSecurityHeaders(NextResponse.json(NONE));
-  return addSecurityHeaders(NextResponse.json({ success: true, ...teaser }));
+  if (!teaser) return NextResponse.json(NONE);
+  return NextResponse.json({ success: true, ...teaser });
 }
 
 export const GET = withAuth(get, { rateLimit: { windowMs: 60 * 1000, maxRequests: 30 } });

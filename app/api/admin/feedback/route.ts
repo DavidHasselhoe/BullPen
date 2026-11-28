@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { withAuth, addSecurityHeaders } from '@/lib/security/api-security';
+import { withAuth } from '@/lib/security/api-security';
 import { createServerClient } from '@/lib/supabase/client';
 import { getTier, isAdmin } from '@/lib/billing/tier';
 import { logSecurityEvent } from '@/lib/security/security-events';
@@ -47,7 +47,7 @@ async function handler(
   // one — same UX as the page-level `notFound()` guard on /admin/feedback.
   if (!isAdmin(await getTier(session.userId))) {
     logSecurityEvent('admin_access_denied', { userId: session.userId, path: '/api/admin/feedback' });
-    return addSecurityHeaders(NextResponse.json({ error: 'not_found' }, { status: 404 }));
+    return NextResponse.json({ error: 'not_found' }, { status: 404 });
   }
 
   const supabase = createServerClient();
@@ -58,7 +58,7 @@ async function handler(
     .order('created_at', { ascending: false });
 
   if (error) {
-    return addSecurityHeaders(NextResponse.json({ error: error.message }, { status: 500 }));
+    return NextResponse.json({ error: error.message }, { status: 500 });
   }
 
   const reportRows = (rows ?? []) as RawReportRow[];
@@ -78,7 +78,7 @@ async function handler(
   }));
 
   const response: FeedbackListResponse = { reports };
-  return addSecurityHeaders(NextResponse.json(response));
+  return NextResponse.json(response);
 }
 
 export const GET = withAuth(handler, { rateLimit: { windowMs: 60_000, maxRequests: 30 } });

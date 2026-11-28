@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { withAuth, addSecurityHeaders } from '@/lib/security/api-security';
+import { withAuth } from '@/lib/security/api-security';
 import { addWatchlistItem, isValidWatchSymbol } from '@/lib/watchlist/add-item';
 import { removeWatchlistItems } from '@/lib/watchlist/remove-item';
 import { createServerClient } from '@/lib/supabase/client';
@@ -38,7 +38,7 @@ async function postHandler(
   const company_name = (body?.company_name as string | undefined)?.trim() || symbol;
 
   if (!isValidWatchSymbol(symbol)) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: 'Invalid symbol' }, { status: 400 })
     );
   }
@@ -47,7 +47,7 @@ async function postHandler(
 
   const list = await verifyListOwnership(supabase, listId, session.userId);
   if (!list) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: 'List not found' }, { status: 404 })
     );
   }
@@ -60,12 +60,12 @@ async function postHandler(
   );
 
   if (error || !data) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: 'Failed to add item to list' }, { status: 500 })
     );
   }
 
-  return addSecurityHeaders(NextResponse.json({ success: true, item: data }, { status: 201 }));
+  return NextResponse.json({ success: true, item: data }, { status: 201 });
 }
 
 /** DELETE /api/watchlist/lists/[listId]/items?symbol=AAPL — remove symbol from specific list */
@@ -78,7 +78,7 @@ async function deleteHandler(
   const symbol = req.nextUrl.searchParams.get('symbol')?.toUpperCase().trim();
 
   if (!symbol) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: 'symbol query param is required' }, { status: 400 })
     );
   }
@@ -87,7 +87,7 @@ async function deleteHandler(
 
   const list = await verifyListOwnership(supabase, listId, session.userId);
   if (!list) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: 'List not found' }, { status: 404 })
     );
   }
@@ -95,12 +95,12 @@ async function deleteHandler(
   const { error } = await removeWatchlistItems(supabase, { user_id: session.userId, symbol, list_id: listId });
 
   if (error) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: 'Failed to remove item from list' }, { status: 500 })
     );
   }
 
-  return addSecurityHeaders(NextResponse.json({ success: true }));
+  return NextResponse.json({ success: true });
 }
 
 export const POST = withAuth(postHandler);

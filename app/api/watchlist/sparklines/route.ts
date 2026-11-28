@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { withAuth, addSecurityHeaders } from '@/lib/security/api-security';
+import { withAuth } from '@/lib/security/api-security';
 import { batchFetch, TwelveDataRateLimitError } from '@/lib/twelvedata/twelvedata-client';
 import { inferAssetType, has24hTrading } from '@/lib/assets/asset-type';
 import { strayExtendedPrints } from '@/lib/market-data/extended-hours-spikes';
@@ -23,7 +23,7 @@ async function handler(
     .split(',').map(s => s.trim().toUpperCase()).filter(Boolean).slice(0, 20);
 
   if (symbols.length === 0) {
-    return addSecurityHeaders(NextResponse.json({ success: true, sparklines: {} }));
+    return NextResponse.json({ success: true, sparklines: {} });
   }
 
   const apiKey = process.env.TWELVE_DATA_API_KEY ?? '';
@@ -87,19 +87,19 @@ async function handler(
       if (closes.length > 1) sparklines[sym] = closes;
     }
 
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: true, sparklines, previousSession }, {
         headers: { 'Cache-Control': 'public, s-maxage=120, stale-while-revalidate=300' },
       })
     );
   } catch (err) {
     if (err instanceof TwelveDataRateLimitError) {
-      return addSecurityHeaders(
+      return (
         NextResponse.json({ success: false, error: 'rate_limited' }, { status: 429 })
       );
     }
     // Non-fatal: return empty sparklines so cards still render without charts
-    return addSecurityHeaders(NextResponse.json({ success: true, sparklines: {} }));
+    return NextResponse.json({ success: true, sparklines: {} });
   }
 }
 

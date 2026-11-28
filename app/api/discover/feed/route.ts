@@ -7,7 +7,7 @@
  * prefetch failed or the cached copy went stale.
  */
 import { NextResponse } from 'next/server';
-import { getSessionForApiRoute, addSecurityHeaders } from '@/lib/security/api-security';
+import { getSessionForApiRoute } from '@/lib/security/api-security';
 import { TwelveDataRateLimitError } from '@/lib/twelvedata/twelvedata-client';
 import { buildDiscoverFeed } from '@/lib/discover/feed';
 
@@ -26,13 +26,13 @@ export async function GET(): Promise<NextResponse> {
       'Cache-Control',
       userId ? 'private, max-age=60' : 'public, s-maxage=60, stale-while-revalidate=120',
     );
-    return addSecurityHeaders(response);
+    return response;
   } catch (err) {
     if (err instanceof TwelveDataRateLimitError) {
-      return addSecurityHeaders(NextResponse.json({ success: false, error: 'plan_restricted' }, { status: 200 }));
+      return NextResponse.json({ success: false, error: 'plan_restricted' }, { status: 200 });
     }
     console.error('[discover/feed] failed:', err);
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: 'Failed to load the feed' }, { status: 500 })
     );
   }

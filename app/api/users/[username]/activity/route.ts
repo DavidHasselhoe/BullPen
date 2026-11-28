@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { withRateLimit, addSecurityHeaders } from '@/lib/security/api-security';
+import { withRateLimit } from '@/lib/security/api-security';
 import { createServerClient } from '@/lib/supabase/client';
 import { isProfilePublic, areHoldingsPublic } from '@/lib/social/visibility';
 
@@ -33,7 +33,7 @@ async function handler(
   const cursor = req.nextUrl.searchParams.get('cursor') ?? new Date().toISOString();
 
   if (!username || username.length < 1 || username.length > 60) {
-    return addSecurityHeaders(NextResponse.json({ success: false, error: 'Invalid username' }, { status: 400 }));
+    return NextResponse.json({ success: false, error: 'Invalid username' }, { status: 400 });
   }
 
   try {
@@ -53,12 +53,12 @@ async function handler(
     }
 
     if (!userRow) {
-      return addSecurityHeaders(NextResponse.json({ success: false, error: 'User not found' }, { status: 404 }));
+      return NextResponse.json({ success: false, error: 'User not found' }, { status: 404 });
     }
 
     const settings = userRow.settings ?? {};
     if (!isProfilePublic(settings)) {
-      return addSecurityHeaders(NextResponse.json({ success: false, error: 'This profile is private' }, { status: 403 }));
+      return NextResponse.json({ success: false, error: 'This profile is private' }, { status: 403 });
     }
     const holdingsPublic = areHoldingsPublic(settings);
     const targetId = userRow.id;
@@ -90,7 +90,7 @@ async function handler(
     ]);
 
     if (thesesRes.error || repliesRes.error || portfolioRes.error) {
-      return addSecurityHeaders(NextResponse.json({ success: false, error: 'Failed to fetch activity' }, { status: 500 }));
+      return NextResponse.json({ success: false, error: 'Failed to fetch activity' }, { status: 500 });
     }
 
     const theses = thesesRes.data ?? [];
@@ -107,7 +107,7 @@ async function handler(
         .select('id, symbol, user_id')
         .in('id', thesisIds);
       if (parentThesesError) {
-        return addSecurityHeaders(NextResponse.json({ success: false, error: 'Failed to fetch activity' }, { status: 500 }));
+        return NextResponse.json({ success: false, error: 'Failed to fetch activity' }, { status: 500 });
       }
       const parentMap = new Map((parentTheses ?? []).map((t) => [t.id, t]));
 
@@ -116,7 +116,7 @@ async function handler(
         ? await supabase.from('users').select('id, username').in('id', authorIds)
         : { data: [] as { id: string; username: string | null }[], error: null };
       if (authorRowsError) {
-        return addSecurityHeaders(NextResponse.json({ success: false, error: 'Failed to fetch activity' }, { status: 500 }));
+        return NextResponse.json({ success: false, error: 'Failed to fetch activity' }, { status: 500 });
       }
       const authorMap = new Map((authorRows ?? []).map((u) => [u.id, u.username]));
 
@@ -161,9 +161,9 @@ async function handler(
     // silently excluded from both pages. Accepted as an extremely unlikely edge case.
     const nextCursor = merged.length === PAGE_SIZE ? merged[merged.length - 1].created_at : null;
 
-    return addSecurityHeaders(NextResponse.json({ success: true, items: merged, nextCursor }));
+    return NextResponse.json({ success: true, items: merged, nextCursor });
   } catch {
-    return addSecurityHeaders(NextResponse.json({ success: false, error: 'Internal server error' }, { status: 500 }));
+    return NextResponse.json({ success: false, error: 'Internal server error' }, { status: 500 });
   }
 }
 

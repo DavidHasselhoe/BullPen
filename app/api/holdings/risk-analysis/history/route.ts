@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createServerClient } from '@/lib/supabase/client';
-import { withAuth, addSecurityHeaders } from '@/lib/security/api-security';
+import { withAuth } from '@/lib/security/api-security';
 import type { Database } from '@/lib/supabase/types';
 
 export interface SavedRiskAnalysis {
@@ -34,7 +34,7 @@ async function getHandler(
     .returns<RiskRow[]>();
 
   if (error) {
-    return addSecurityHeaders(NextResponse.json({ error: error.message }, { status: 500 }));
+    return NextResponse.json({ error: error.message }, { status: 500 });
   }
 
   const analyses: SavedRiskAnalysis[] = (data ?? []).map((row) => {
@@ -49,7 +49,7 @@ async function getHandler(
     };
   });
 
-  return addSecurityHeaders(NextResponse.json({ analyses }));
+  return NextResponse.json({ analyses });
 }
 
 async function deleteHandler(
@@ -58,11 +58,11 @@ async function deleteHandler(
   session: { userId: string }
 ): Promise<NextResponse> {
   const { id } = await req.json().catch(() => ({}));
-  if (!id) return addSecurityHeaders(NextResponse.json({ error: 'Missing id' }, { status: 400 }));
+  if (!id) return NextResponse.json({ error: 'Missing id' }, { status: 400 });
 
   const supabase = createServerClient();
   await supabase.from('risk_analyses').delete().eq('id', id).eq('user_id', session.userId);
-  return addSecurityHeaders(NextResponse.json({ ok: true }));
+  return NextResponse.json({ ok: true });
 }
 
 // GET a saved analysis by ID (to restore it)
@@ -75,16 +75,16 @@ async function getOneHandler(id: string, userId: string): Promise<NextResponse> 
     .eq('user_id', userId)
     .maybeSingle();
 
-  if (error) return addSecurityHeaders(NextResponse.json({ error: error.message }, { status: 500 }));
-  if (!data) return addSecurityHeaders(NextResponse.json({ error: 'Not found' }, { status: 404 }));
+  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (!data) return NextResponse.json({ error: 'Not found' }, { status: 404 });
 
-  return addSecurityHeaders(NextResponse.json({
+  return NextResponse.json({
     id: data.id,
     currency: data.currency,
     holdingsCount: data.holdings_count,
     createdAt: data.created_at,
     analysis: data.analysis,
-  }));
+  });
 }
 
 async function combinedGetHandler(

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { withAuth, addSecurityHeaders } from '@/lib/security/api-security';
+import { withAuth } from '@/lib/security/api-security';
 import { createServerClient } from '@/lib/supabase/client';
 
 export const dynamic = 'force-dynamic';
@@ -22,8 +22,8 @@ async function patchHandler(
 
   if (body.name !== undefined) {
     const name = body.name.toString().trim();
-    if (!name) return addSecurityHeaders(NextResponse.json({ error: 'Name cannot be empty' }, { status: 400 }));
-    if (name.length > 60) return addSecurityHeaders(NextResponse.json({ error: 'Name too long' }, { status: 400 }));
+    if (!name) return NextResponse.json({ error: 'Name cannot be empty' }, { status: 400 });
+    if (name.length > 60) return NextResponse.json({ error: 'Name too long' }, { status: 400 });
     updates.name = name;
   }
 
@@ -41,10 +41,10 @@ async function patchHandler(
     .select('id, name, tickers, position, created_at, updated_at')
     .single();
 
-  if (error) return addSecurityHeaders(NextResponse.json({ error: error.message }, { status: 500 }));
-  if (!data) return addSecurityHeaders(NextResponse.json({ error: 'Not found' }, { status: 404 }));
+  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (!data) return NextResponse.json({ error: 'Not found' }, { status: 404 });
 
-  return addSecurityHeaders(NextResponse.json({ view: data }));
+  return NextResponse.json({ view: data });
 }
 
 // DELETE /api/screener/views/[id]
@@ -62,7 +62,7 @@ async function deleteHandler(
     .eq('id', id)
     .eq('user_id', session.userId);
 
-  if (error) return addSecurityHeaders(NextResponse.json({ error: error.message }, { status: 500 }));
+  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
   return new NextResponse(null, { status: 204 });
 }
 

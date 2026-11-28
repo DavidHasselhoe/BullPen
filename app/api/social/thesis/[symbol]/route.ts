@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { withAuth, addSecurityHeaders } from '@/lib/security/api-security';
+import { withAuth } from '@/lib/security/api-security';
 import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';
 import { loadAuthorLabels, canPost } from '@/lib/social/authors';
@@ -61,13 +61,13 @@ async function getHandler(
   const { data: rows, error } = await query;
 
   if (error) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: 'Failed to fetch theses' }, { status: 500 })
     );
   }
 
   if (!rows || rows.length === 0) {
-    return addSecurityHeaders(NextResponse.json({ success: true, theses: [] }));
+    return NextResponse.json({ success: true, theses: [] });
   }
 
   // Join with user profiles + reply counts in parallel
@@ -93,7 +93,7 @@ async function getHandler(
     return { ...r, username, full_name, avatar_url, is_own: r.user_id === session.userId, reply_count: replyCountMap.get(r.id) ?? 0 };
   });
 
-  return addSecurityHeaders(NextResponse.json({ success: true, theses }));
+  return NextResponse.json({ success: true, theses });
 }
 
 /** POST /api/social/thesis/[symbol] — create or update own thesis */
@@ -110,17 +110,17 @@ async function postHandler(
   const sentiment = body?.sentiment as string | undefined;
 
   if (!content || content.length < 1 || content.length > 500) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: 'Content must be 1–500 characters' }, { status: 400 })
     );
   }
   if (!sentiment || !['bull', 'bear', 'neutral'].includes(sentiment)) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: 'Invalid sentiment' }, { status: 400 })
     );
   }
   if (!(await canPost(session.userId))) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: 'profile_private' }, { status: 403 })
     );
   }
@@ -145,12 +145,12 @@ async function postHandler(
     .single();
 
   if (error) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: 'Failed to save thesis' }, { status: 500 })
     );
   }
 
-  return addSecurityHeaders(NextResponse.json({ success: true, thesis: data }));
+  return NextResponse.json({ success: true, thesis: data });
 }
 
 export const GET = withAuth(getHandler);

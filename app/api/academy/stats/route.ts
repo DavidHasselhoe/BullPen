@@ -4,7 +4,7 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
-import { withAuth, addSecurityHeaders } from '@/lib/security/api-security';
+import { withAuth } from '@/lib/security/api-security';
 import { createServerClient } from '@/lib/supabase/client';
 import { levelForXp } from '@/types/academy';
 import type { AcademyStats } from '@/types/academy';
@@ -48,7 +48,7 @@ async function handler(
       }
     : EMPTY_STATS;
 
-  return addSecurityHeaders(NextResponse.json({ success: true, stats }));
+  return NextResponse.json({ success: true, stats });
 }
 
 export const GET = withAuth(handler);

@@ -9,8 +9,8 @@ import {
   rankByRelevance,
   symbolOrderFromResults,
 } from '@/lib/search/twelvedata-symbol-search-rank';
-import { withRateLimit, addSecurityHeaders, validateSearchQueryParam } from '@/lib/security/api-security';
-import { validateLimit } from '@/lib/security/input-validation';
+import { withRateLimit } from '@/lib/security/api-security';
+import { validateLimit, validateSearchQuery } from '@/lib/security/input-validation';
 import { logger } from '@/lib/utils/logger';
 import { getCached, setCached } from '@/lib/cache/market-data-cache';
 import { createServerClient } from '@/lib/supabase/client';
@@ -67,7 +67,7 @@ async function handler(request: NextRequest) {
     const qParam = searchParams.get('q');
     const limitParam = searchParams.get('limit');
 
-    const queryValidation = validateSearchQueryParam(qParam);
+    const queryValidation = validateSearchQuery(qParam);
     if (!queryValidation.valid) {
       return NextResponse.json(
         { success: false, error: queryValidation.error || 'Invalid search query' },
@@ -78,7 +78,7 @@ async function handler(request: NextRequest) {
     const limit = validateLimit(limitParam, 30, 15);
 
     if (!queryValidation.sanitized || queryValidation.sanitized.trim().length === 0) {
-      return addSecurityHeaders(NextResponse.json({ success: true, results: [] }));
+      return NextResponse.json({ success: true, results: [] });
     }
 
     const query = queryValidation.sanitized.trim();
@@ -87,7 +87,7 @@ async function handler(request: NextRequest) {
     type SearchResult = { ticker: string; name: string; exchange: string; country: string; currency: string; instrument_type: string; has_data: boolean; cik: string; logo_url: null };
     const cachedResults = await getCached<SearchResult[]>(searchCacheKey);
     if (cachedResults) {
-      return addSecurityHeaders(NextResponse.json({ success: true, results: cachedResults.slice(0, limit) }));
+      return NextResponse.json({ success: true, results: cachedResults.slice(0, limit) });
     }
 
     // Fetch extra matches: TwelveData returns many cross-listings per company; we collapse to one primary per ticker.
@@ -138,12 +138,12 @@ async function handler(request: NextRequest) {
 
     void setCached(searchCacheKey, query, 'search', allResults, SEARCH_TTL_SECONDS);
 
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: true, results: allResults.slice(0, limit) })
     );
   } catch (error) {
     if (error instanceof TwelveDataRateLimitError) {
-      return addSecurityHeaders(
+      return (
         NextResponse.json(
           { success: false, error: 'Rate limit exceeded' },
           { status: 429, headers: { 'Retry-After': '60' } }
@@ -151,7 +151,7 @@ async function handler(request: NextRequest) {
       );
     }
     logger.error('Symbol search error', error);
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: 'Search failed' }, { status: 500 })
     );
   }

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { withRateLimit, addSecurityHeaders } from '@/lib/security/api-security';
+import { withRateLimit } from '@/lib/security/api-security';
 import { createServerClient } from '@/lib/supabase/client';
 import { OPEN_POSITION_FILTER } from '@/lib/holdings/open-position';
 import { areHoldingsPublic } from '@/lib/social/visibility';
@@ -93,7 +93,7 @@ async function handler(request: NextRequest): Promise<NextResponse> {
 
     const { data: rows, error } = await query;
     if (error) {
-      return addSecurityHeaders(
+      return (
         NextResponse.json({ success: false, error: 'Search failed' }, { status: 500 })
       );
     }
@@ -125,9 +125,9 @@ async function handler(request: NextRequest): Promise<NextResponse> {
       )
       .slice(0, limit);
 
-    return addSecurityHeaders(NextResponse.json({ success: true, results }));
+    return NextResponse.json({ success: true, results });
   } catch {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: 'Internal server error' }, { status: 500 })
     );
   }

@@ -4,7 +4,7 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
-import { withAuth, addSecurityHeaders } from '@/lib/security/api-security';
+import { withAuth } from '@/lib/security/api-security';
 import { createServerClient } from '@/lib/supabase/client';
 import { getTier, isPro } from '@/lib/billing/tier';
 import type { Course, LessonType, LessonWithCompletion } from '@/types/academy';
@@ -50,7 +50,7 @@ async function handler(
     .maybeSingle<CourseRow>();
 
   if (!course) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: 'Course not found' }, { status: 404 })
     );
   }
@@ -120,7 +120,7 @@ async function handler(
     unitLabel: course.unit_label,
   };
 
-  return addSecurityHeaders(
+  return (
     NextResponse.json({
       success: true,
       course: courseDto,

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { withAuth, addSecurityHeaders } from '@/lib/security/api-security';
+import { withAuth } from '@/lib/security/api-security';
 import { createServerClient } from '@/lib/supabase/client';
 import { catLabel, HEALTH_CATEGORIES, type CategoryScore, type HealthGrade } from '@/lib/finance/health-score';
 
@@ -24,7 +24,7 @@ async function handler(req: NextRequest): Promise<NextResponse> {
   const body = await req.json().catch(() => null);
 
   if (!body || !Array.isArray(body.symbols)) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: 'symbols must be an array' }, { status: 400 })
     );
   }
@@ -32,7 +32,7 @@ async function handler(req: NextRequest): Promise<NextResponse> {
   const symbols = (body.symbols as string[]).map((s) => String(s).toUpperCase().trim()).filter(Boolean);
 
   if (symbols.length === 0) {
-    return addSecurityHeaders(NextResponse.json({ success: true, data: {} }));
+    return NextResponse.json({ success: true, data: {} });
   }
 
   const { data, error } = await createServerClient()
@@ -42,7 +42,7 @@ async function handler(req: NextRequest): Promise<NextResponse> {
     .returns<({ ticker: string; health_score: number | null; health_score_grade: string | null } & Record<(typeof HEALTH_CATEGORIES)[number]['column'], number | null>)[]>();
 
   if (error) {
-    return addSecurityHeaders(NextResponse.json({ success: false, error: 'query_failed' }, { status: 500 }));
+    return NextResponse.json({ success: false, error: 'query_failed' }, { status: 500 });
   }
 
   const out: Record<string, TickerHealth> = {};
@@ -69,7 +69,7 @@ async function handler(req: NextRequest): Promise<NextResponse> {
     };
   }
 
-  return addSecurityHeaders(NextResponse.json({ success: true, data: out }));
+  return NextResponse.json({ success: true, data: out });
 }
 
 export const POST = withAuth(handler, { rateLimit: { windowMs: 60_000, maxRequests: 60 } });

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { withAuth, addSecurityHeaders } from '@/lib/security/api-security';
+import { withAuth } from '@/lib/security/api-security';
 import { createServerClient } from '@/lib/supabase/client';
 
 export type FeedbackType = 'bug' | 'feature';
@@ -30,7 +30,7 @@ async function handler(
   try {
     body = await request.json();
   } catch {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: 'Invalid request body' }, { status: 400 })
     );
   }
@@ -41,12 +41,12 @@ async function handler(
   const pageUrl = body.pageUrl?.trim();
 
   if (type !== 'bug' && type !== 'feature') {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: 'Invalid report type' }, { status: 400 })
     );
   }
   if (!title || title.length < TITLE_MIN || title.length > TITLE_MAX) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json(
         { success: false, error: `Title must be between ${TITLE_MIN} and ${TITLE_MAX} characters` },
         { status: 400 }
@@ -54,7 +54,7 @@ async function handler(
     );
   }
   if (!description || description.length < DESCRIPTION_MIN || description.length > DESCRIPTION_MAX) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json(
         {
           success: false,
@@ -75,12 +75,12 @@ async function handler(
   } as never);
 
   if (error) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: 'Failed to submit report' }, { status: 500 })
     );
   }
 
-  return addSecurityHeaders(NextResponse.json({ success: true }));
+  return NextResponse.json({ success: true });
 }
 
 // A low-frequency action — the cap exists to stop spam, not to constrain

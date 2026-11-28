@@ -12,7 +12,6 @@
 
 import { NextRequest, NextResponse } from 'next/server';
 import { TwelveDataRateLimitError } from '@/lib/twelvedata/twelvedata-client';
-import { addSecurityHeaders } from '@/lib/security/api-security';
 import { getCalendarRange, type CalendarKind, type CalendarRow } from '@/lib/market-data/calendar-days';
 import { attachCalendarMeta } from '@/lib/market-data/calendar-market-cap';
 import { getActiveUniverse } from '@/lib/market-data/screener-universe';
@@ -112,7 +111,7 @@ export async function handleCalendarRequest(
       data.push(row);
     }
 
-    return addSecurityHeaders(
+    return (
       NextResponse.json(
         { success: true, data, day_totals: dayTotals, partial, missing_dates: missingDates },
         {
@@ -129,12 +128,12 @@ export async function handleCalendarRequest(
     );
   } catch (err) {
     if (err instanceof TwelveDataRateLimitError) {
-      return addSecurityHeaders(
+      return (
         NextResponse.json({ success: false, error: 'rate_limited' }, { status: 429 })
       );
     }
     const msg = err instanceof Error ? err.message : 'Unknown error';
     console.error(`[calendar/${opts.kind}] ${from}..${to} failed:`, msg);
-    return addSecurityHeaders(NextResponse.json({ success: false, error: msg }, { status: 500 }));
+    return NextResponse.json({ success: false, error: msg }, { status: 500 });
   }
 }

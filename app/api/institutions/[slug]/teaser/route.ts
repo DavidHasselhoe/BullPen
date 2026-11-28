@@ -12,7 +12,7 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
-import { withRateLimit, addSecurityHeaders } from '@/lib/security/api-security';
+import { withRateLimit } from '@/lib/security/api-security';
 import { isInstitutionalFundSlug } from '@/lib/institutions/fund-list';
 import { buildFundTeaser } from '@/lib/institutions/fund-teaser';
 import { isValidLocale } from '@/lib/i18n/language-names';
@@ -22,7 +22,7 @@ export type { FundTeaser } from '@/lib/institutions/fund-teaser';
 async function handler(request: NextRequest, context?: unknown): Promise<NextResponse> {
   const { slug } = await (context as { params: Promise<{ slug: string }> }).params;
   if (!isInstitutionalFundSlug(slug)) {
-    return addSecurityHeaders(NextResponse.json({ success: false, error: 'not_found' }, { status: 404 }));
+    return NextResponse.json({ success: false, error: 'not_found' }, { status: 404 });
   }
   const requested = request.nextUrl.searchParams.get('lang') ?? 'en';
   const lang = isValidLocale(requested) ? requested : 'en';
@@ -30,9 +30,9 @@ async function handler(request: NextRequest, context?: unknown): Promise<NextRes
   try {
     const result = await buildFundTeaser(slug, lang);
     if (!result.ok) {
-      return addSecurityHeaders(NextResponse.json({ success: false, error: result.error }, { status: result.status }));
+      return NextResponse.json({ success: false, error: result.error }, { status: result.status });
     }
-    return addSecurityHeaders(
+    return (
       NextResponse.json(
         { success: true, ...result.teaser },
         { headers: { 'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=600' } }
@@ -40,7 +40,7 @@ async function handler(request: NextRequest, context?: unknown): Promise<NextRes
     );
   } catch (err) {
     console.error(`[institutions/${slug}/teaser] failed:`, err);
-    return addSecurityHeaders(NextResponse.json({ success: false, error: 'Failed to load' }, { status: 500 }));
+    return NextResponse.json({ success: false, error: 'Failed to load' }, { status: 500 });
   }
 }
 

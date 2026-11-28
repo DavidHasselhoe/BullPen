@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createServerClient } from '@/lib/supabase/client';
 import { getLogoManifest, logoUrlFromManifest } from '@/lib/logos/logo-manifest';
-import { withRateLimit, addSecurityHeaders, validateTickerParam } from '@/lib/security/api-security';
+import { withRateLimit } from '@/lib/security/api-security';
+import { validateTicker } from '@/lib/security/input-validation';
 import { logger } from '@/lib/utils/logger';
 import type { Company } from '@/lib/types/database';
 
@@ -13,9 +14,9 @@ async function handler(
     const params = await context.params;
     const ticker = params.ticker;
 
-    const tickerValidation = validateTickerParam(ticker);
+    const tickerValidation = validateTicker(ticker);
     if (!tickerValidation.valid) {
-      return addSecurityHeaders(
+      return (
         NextResponse.json(
           { success: false, error: tickerValidation.error || 'Invalid ticker' },
           { status: 400 }
@@ -34,7 +35,7 @@ async function handler(
     ]);
 
     if (error || !data) {
-      return addSecurityHeaders(
+      return (
         NextResponse.json(
           { success: false, error: 'Company not found' },
           { status: 404 }
@@ -47,12 +48,12 @@ async function handler(
       ...company,
       logo_url: company.logo_url || logoUrlFromManifest(logoManifest, company.ticker),
     };
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: true, company: enriched })
     );
   } catch (error) {
     logger.error('Error fetching company', error);
-    return addSecurityHeaders(
+    return (
       NextResponse.json(
         { success: false, error: 'Internal server error' },
         { status: 500 }

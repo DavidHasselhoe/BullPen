@@ -9,7 +9,7 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
-import { withRateLimit, addSecurityHeaders } from '@/lib/security/api-security';
+import { withRateLimit } from '@/lib/security/api-security';
 import { createServerClient } from '@/lib/supabase/client';
 import { validateTicker } from '@/lib/security/input-validation';
 
@@ -27,7 +27,7 @@ async function handler(request: NextRequest): Promise<NextResponse> {
     ),
   ].slice(0, MAX_SYMBOLS);
 
-  if (symbols.length === 0) return addSecurityHeaders(NextResponse.json({ scores: {} }));
+  if (symbols.length === 0) return NextResponse.json({ scores: {} });
 
   const { data } = await createServerClient()
     .from('screener_stats')
@@ -40,7 +40,7 @@ async function handler(request: NextRequest): Promise<NextResponse> {
     if (row.health_score_grade) scores[row.ticker] = { score: row.health_score, grade: row.health_score_grade };
   }
 
-  return addSecurityHeaders(
+  return (
     NextResponse.json({ scores }, { headers: { 'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=600' } })
   );
 }

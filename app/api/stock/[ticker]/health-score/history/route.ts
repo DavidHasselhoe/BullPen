@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { withRateLimit, addSecurityHeaders } from '@/lib/security/api-security';
+import { withRateLimit } from '@/lib/security/api-security';
 import { createServerClient } from '@/lib/supabase/client';
 import { HEALTH_SCORE_METHOD } from '@/lib/finance/health-score';
 
@@ -33,7 +33,7 @@ async function handler(
 
     const rows = (data ?? []) as HealthScoreHistoryRow[];
 
-    return addSecurityHeaders(
+    return (
       NextResponse.json(
         {
           success: true,
@@ -50,7 +50,7 @@ async function handler(
     );
   } catch (err) {
     console.error(`[health-score-history] Error for ${symbol}:`, err);
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: 'Failed to fetch health score history' }, { status: 500 })
     );
   }

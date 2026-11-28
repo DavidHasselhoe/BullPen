@@ -12,7 +12,7 @@
  * never cause a generation, so trusting the client's number here is safe.
  */
 import { NextRequest, NextResponse } from 'next/server';
-import { withAuth, addSecurityHeaders } from '@/lib/security/api-security';
+import { withAuth } from '@/lib/security/api-security';
 import { rget } from '@/lib/cache/redis-cache';
 import { WHY_TODAY_MIN_MOVE } from '@/lib/ai/why-today-shared';
 import { needsRewrite, whyTodayKey, whyTodayLanguage, type CachedWhyToday } from '@/lib/ai/why-today';
@@ -24,13 +24,13 @@ async function handler(request: NextRequest, context: unknown): Promise<NextResp
   const ticker = raw.toUpperCase();
   const pct = Number(request.nextUrl.searchParams.get('pct'));
   if (!TICKER_RE.test(ticker) || !Number.isFinite(pct) || Math.abs(pct) < WHY_TODAY_MIN_MOVE) {
-    return addSecurityHeaders(NextResponse.json({ why: null }));
+    return NextResponse.json({ why: null });
   }
 
   const language = whyTodayLanguage(request.nextUrl.searchParams.get('lang'));
   const cached = await rget<CachedWhyToday>(whyTodayKey(ticker, language));
   const why = cached && !(await needsRewrite(ticker, cached, pct)) ? { text: cached.text, changePct: cached.changePct } : null;
-  return addSecurityHeaders(NextResponse.json({ why }));
+  return NextResponse.json({ why });
 }
 
 export const GET = withAuth(handler, { rateLimit: { windowMs: 60_000, maxRequests: 60 } });

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createServerClient } from '@/lib/supabase/client';
 import { OPEN_POSITION_FILTER } from '@/lib/holdings/open-position';
-import { withRateLimit, requireAuth } from '@/lib/security/api-security';
+import { withRateLimit, getSessionForApiRoute } from '@/lib/security/api-security';
 import { SP500_TICKERS } from '@/lib/market-data/sp500';
 import { SP500_SECTORS } from '@/lib/market-data/sp500-sectors';
 import { logger } from '@/lib/utils/logger';
@@ -425,9 +425,9 @@ async function heatmapHandler(request: NextRequest): Promise<NextResponse> {
   const mode = request.nextUrl.searchParams.get('mode') === 'my-stocks' ? 'my-stocks' : 'sp500';
 
   if (mode === 'my-stocks') {
-    const authResult = await requireAuth();
-    if (authResult instanceof NextResponse) return authResult;
-    return handleMyStocks(authResult.userId);
+    const session = await getSessionForApiRoute();
+    if (!session) return NextResponse.json({ success: false, error: 'Authentication required' }, { status: 401 });
+    return handleMyStocks(session.userId);
   }
 
   return handleSp500();

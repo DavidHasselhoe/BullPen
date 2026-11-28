@@ -7,7 +7,7 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
-import { withRateLimit, addSecurityHeaders } from '@/lib/security/api-security';
+import { withRateLimit } from '@/lib/security/api-security';
 import { computeMarketMood } from '@/lib/market/mood';
 
 export type { MoodSignal, MarketMoodData } from '@/lib/market/mood';
@@ -18,7 +18,7 @@ async function handler(_request: NextRequest): Promise<NextResponse> {
     return NextResponse.json({ error: 'Failed to fetch market data' }, { status: 503 });
   }
 
-  return addSecurityHeaders(
+  return (
     NextResponse.json(data, {
       headers: {
         'Cache-Control': 'public, s-maxage=900, stale-while-revalidate=300',

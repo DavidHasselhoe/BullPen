@@ -13,7 +13,7 @@
 
 import Anthropic from '@anthropic-ai/sdk';
 import { NextRequest, NextResponse, after } from 'next/server';
-import { withAuth, addSecurityHeaders, rejectIfTooLarge } from '@/lib/security/api-security';
+import { withAuth, rejectIfTooLarge } from '@/lib/security/api-security';
 import { checkRateLimit } from '@/lib/security/rate-limiter';
 import { checkQuota } from '@/lib/billing/quotas';
 import { logAiCall } from '@/lib/billing/log-ai-call';
@@ -375,14 +375,14 @@ async function postHandler(req: NextRequest, _context: unknown, session: { userI
 
   const limit = await checkRateLimit(`risk-analysis:${session.userId}`, { windowMs: 60_000, maxRequests: 10 });
   if (!limit.allowed) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ error: 'Rate limit exceeded. Please try again in a minute.' }, { status: 429 })
     );
   }
 
   const quota = await checkQuota(session.userId, 'risk_analysis');
   if (!quota.allowed) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ error: 'quota_exceeded', quota }, { status: 402 })
     );
   }
@@ -406,7 +406,7 @@ async function postHandler(req: NextRequest, _context: unknown, session: { userI
     if (typeof body.scenario?.generationId === 'string' && share) {
       const scenario = await buildRiskScenario(session.userId, body.scenario.generationId, share);
       if (!scenario) {
-        return addSecurityHeaders(
+        return (
           NextResponse.json({ success: false, error: 'scenario_unavailable' }, { status: 400 })
         );
       }
@@ -416,12 +416,12 @@ async function postHandler(req: NextRequest, _context: unknown, session: { userI
     }
 
     if (!Array.isArray(holdings) || holdings.length === 0) {
-      return addSecurityHeaders(
+      return (
         NextResponse.json({ success: false, error: 'No holdings provided' }, { status: 400 })
       );
     }
   } catch {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: 'Invalid request body' }, { status: 400 })
     );
   }
@@ -444,14 +444,14 @@ async function postHandler(req: NextRequest, _context: unknown, session: { userI
 
   if (insertErr || !inserted) {
     console.error('[risk-analysis] failed to create pending row:', insertErr?.message);
-    return addSecurityHeaders(NextResponse.json({ error: 'Failed to start analysis' }, { status: 500 }));
+    return NextResponse.json({ error: 'Failed to start analysis' }, { status: 500 });
   }
 
   const id = inserted.id as string;
 
   after(() => runRiskAnalysis({ id, userId: session.userId, holdings, currency, scenarioNote, scenarioSummary }));
 
-  return addSecurityHeaders(NextResponse.json({ id, status: 'pending' }));
+  return NextResponse.json({ id, status: 'pending' });
 }
 
 // ─── GET: poll a specific analysis by id, or check for one still pending ──────
@@ -469,10 +469,10 @@ async function getStatusHandler(req: NextRequest, _context: unknown, session: { 
       .maybeSingle();
 
     if (error || !data) {
-      return addSecurityHeaders(NextResponse.json({ success: false, error: 'Not found' }, { status: 404 }));
+      return NextResponse.json({ success: false, error: 'Not found' }, { status: 404 });
     }
 
-    return addSecurityHeaders(NextResponse.json({
+    return NextResponse.json({
       success: true,
       id: data.id,
       status: data.status,
@@ -483,7 +483,7 @@ async function getStatusHandler(req: NextRequest, _context: unknown, session: { 
       errorCode: data.error_code ?? null,
       errorMessage: data.error_message ?? null,
       createdAt: data.created_at,
-    }));
+    });
   }
 
   // No id: is there an analysis still running for this user? (resume-on-mount)
@@ -496,11 +496,11 @@ async function getStatusHandler(req: NextRequest, _context: unknown, session: { 
     .limit(1)
     .maybeSingle();
 
-  return addSecurityHeaders(NextResponse.json({
+  return NextResponse.json({
     success: true,
     pendingId: pendingRow?.id ?? null,
     pendingPhase: (pendingRow?.phase as RiskPhase | null) ?? null,
-  }));
+  });
 }
 
 export const POST = withAuth(postHandler);

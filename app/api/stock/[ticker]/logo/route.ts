@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getLogoUrl, TwelveDataRateLimitError } from '@/lib/twelvedata/twelvedata-client';
-import { addSecurityHeaders, withRateLimit } from '@/lib/security/api-security';
+import { withRateLimit } from '@/lib/security/api-security';
 
 /**
  * GET /api/stock/[ticker]/logo
@@ -23,12 +23,12 @@ async function handler(
     const logoUrl = await getLogoUrl(sym);
 
     if (!logoUrl) {
-      return addSecurityHeaders(
+      return (
         NextResponse.json({ success: false, logoUrl: null, error: 'Logo not found' }, { status: 404 })
       );
     }
 
-    return addSecurityHeaders(
+    return (
       NextResponse.json(
         { success: true, logoUrl },
         { headers: { 'Cache-Control': 'public, s-maxage=86400, stale-while-revalidate=3600' } }
@@ -36,14 +36,14 @@ async function handler(
     );
   } catch (error) {
     if (error instanceof TwelveDataRateLimitError) {
-      return addSecurityHeaders(
+      return (
         NextResponse.json(
           { success: false, logoUrl: null, error: 'Rate limit exceeded' },
           { status: 429, headers: { 'Retry-After': '60' } }
         )
       );
     }
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, logoUrl: null, error: 'Failed to fetch logo' }, { status: 500 })
     );
   }

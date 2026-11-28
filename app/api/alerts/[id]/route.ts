@@ -8,7 +8,7 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
-import { withAuth, addSecurityHeaders } from '@/lib/security/api-security';
+import { withAuth } from '@/lib/security/api-security';
 import { createServerClient } from '@/lib/supabase/client';
 import { humanizeError } from '@/lib/errors/humanize';
 import { PatchAlertPayloadSchema } from '@/types/alerts';
@@ -24,7 +24,7 @@ async function patchHandler(
   try {
     payload = PatchAlertPayloadSchema.parse(await req.json());
   } catch (err) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: humanizeError(err) }, { status: 400 })
     );
   }
@@ -40,11 +40,11 @@ async function patchHandler(
     .eq('user_id', session.userId);
 
   if (error) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: humanizeError(error) }, { status: 500 })
     );
   }
-  return addSecurityHeaders(NextResponse.json({ success: true }));
+  return NextResponse.json({ success: true });
 }
 
 async function deleteHandler(
@@ -61,11 +61,11 @@ async function deleteHandler(
     .eq('user_id', session.userId);
 
   if (error) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: humanizeError(error) }, { status: 500 })
     );
   }
-  return addSecurityHeaders(NextResponse.json({ success: true }));
+  return NextResponse.json({ success: true });
 }
 
 export const PATCH  = withAuth(patchHandler,  { rateLimit: { windowMs: 60_000, maxRequests: 60 } });

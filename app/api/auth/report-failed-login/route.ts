@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { addSecurityHeaders, withRateLimit } from '@/lib/security/api-security';
+import { withRateLimit } from '@/lib/security/api-security';
 import { reportFailedLogin, clearLoginFailures } from '@/lib/security/login-lockout';
 import { logSecurityEvent } from '@/lib/security/security-events';
 
@@ -18,7 +18,7 @@ async function handler(request: NextRequest): Promise<NextResponse> {
   const outcome = body?.outcome === 'success' ? 'success' : body?.outcome === 'failure' ? 'failure' : null;
 
   if (!identifier || !outcome) {
-    return addSecurityHeaders(NextResponse.json({ error: 'Invalid request' }, { status: 400 }));
+    return NextResponse.json({ error: 'Invalid request' }, { status: 400 });
   }
 
   if (outcome === 'success') {
@@ -30,7 +30,7 @@ async function handler(request: NextRequest): Promise<NextResponse> {
     }
   }
 
-  return addSecurityHeaders(NextResponse.json({ success: true }));
+  return NextResponse.json({ success: true });
 }
 
 export const POST = withRateLimit(handler, { windowMs: 60_000, maxRequests: 30, scope: 'report-failed-login' });

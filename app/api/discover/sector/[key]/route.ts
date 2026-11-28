@@ -15,7 +15,7 @@
 
 import { NextRequest, NextResponse } from 'next/server';
 import { createServerClient } from '@/lib/supabase/client';
-import { withRateLimit, addSecurityHeaders } from '@/lib/security/api-security';
+import { withRateLimit } from '@/lib/security/api-security';
 import { getStockQuotes, withRateLimitRetry, TwelveDataRateLimitError, type StockQuote } from '@/lib/twelvedata/twelvedata-client';
 import { rget, rset } from '@/lib/cache/redis-cache';
 import { getDisplayNames } from '@/lib/market-data/display-names';
@@ -43,7 +43,7 @@ async function handler(_request: NextRequest, context: unknown): Promise<NextRes
 
   const sector = SECTOR_BY_KEY.get(key);
   if (!sector) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: 'Unknown sector' }, { status: 404 })
     );
   }
@@ -51,7 +51,7 @@ async function handler(_request: NextRequest, context: unknown): Promise<NextRes
   const cacheKey = `discover:sector:${key}:v3`;
   const cached = await rget<TickerItem[]>(cacheKey);
   if (cached) {
-    return addSecurityHeaders(NextResponse.json({ success: true, key, items: cached, cached: true }));
+    return NextResponse.json({ success: true, key, items: cached, cached: true });
   }
 
   const tickers = sector.tickers.slice(0, STOCKS_PER_SECTOR);
@@ -94,13 +94,13 @@ async function handler(_request: NextRequest, context: unknown): Promise<NextRes
     // Only a complete answer is shared. A failed quote batch used to be cached
     // here as eleven dashes for five minutes, for everyone who opened the sector.
     if (quotes.size === tickers.length) void rset(cacheKey, items, CACHE_TTL_SECONDS);
-    return addSecurityHeaders(NextResponse.json({ success: true, key, items }));
+    return NextResponse.json({ success: true, key, items });
   } catch (err) {
     if (err instanceof TwelveDataRateLimitError) {
-      return addSecurityHeaders(NextResponse.json({ success: false, error: 'plan_restricted' }, { status: 200 }));
+      return NextResponse.json({ success: false, error: 'plan_restricted' }, { status: 200 });
     }
     console.error(`[discover/sector/${key}] failed:`, err);
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: 'Failed to load sector' }, { status: 500 })
     );
   }

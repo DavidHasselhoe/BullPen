@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse, after } from 'next/server';
 import Anthropic from '@anthropic-ai/sdk';
-import { withAuth, addSecurityHeaders, rejectIfTooLarge } from '@/lib/security/api-security';
+import { withAuth, rejectIfTooLarge } from '@/lib/security/api-security';
 import { checkRateLimit } from '@/lib/security/rate-limiter';
 import { checkQuota } from '@/lib/billing/quotas';
 import { logAiCall, anthropicUsage } from '@/lib/billing/log-ai-call';
@@ -182,7 +182,7 @@ async function postHandler(
   // Quota: free 1/month, Pro soft-capped. Viewing saved dives is free (GET, below).
   const quota = await checkQuota(session.userId, 'deep_dive');
   if (!quota.allowed) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ error: 'quota_exceeded', quota }, { status: 402 })
     );
   }
@@ -190,7 +190,7 @@ async function postHandler(
   // Per-minute rate limit — each run is expensive (thinking + web search).
   const limit = await checkRateLimit(`deep-dive:${session.userId}`, { windowMs: 60_000, maxRequests: 3 });
   if (!limit.allowed) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ error: 'Rate limit exceeded. Please wait a minute and try again.' }, { status: 429 })
     );
   }
@@ -241,14 +241,14 @@ async function postHandler(
 
   if (insertErr || !inserted) {
     console.error('[deep-dive] failed to create pending row:', insertErr?.message);
-    return addSecurityHeaders(NextResponse.json({ error: 'Failed to start generation' }, { status: 500 }));
+    return NextResponse.json({ error: 'Failed to start generation' }, { status: 500 });
   }
 
   const id = inserted.id as string;
 
   after(() => runDeepDive({ id, userId: session.userId, symbol, experienceLevel, checkFit, excludeTickers }));
 
-  return addSecurityHeaders(NextResponse.json({ id, status: 'pending' }));
+  return NextResponse.json({ id, status: 'pending' });
 }
 
 // ─── GET: poll a specific generation by id, or the latest saved + any pending ─
@@ -273,10 +273,10 @@ async function getHandler(
       .maybeSingle();
 
     if (error || !data) {
-      return addSecurityHeaders(NextResponse.json({ success: false, error: 'Not found' }, { status: 404 }));
+      return NextResponse.json({ success: false, error: 'Not found' }, { status: 404 });
     }
 
-    return addSecurityHeaders(NextResponse.json({
+    return NextResponse.json({
       success: true,
       id: data.id,
       status: data.status,
@@ -285,7 +285,7 @@ async function getHandler(
       errorCode: data.error_code ?? null,
       errorMessage: data.error_message ?? null,
       createdAt: data.created_at,
-    }));
+    });
   }
 
   const [{ data: latestDone }, { data: pendingRow }] = await Promise.all([
@@ -309,7 +309,7 @@ async function getHandler(
       .maybeSingle(),
   ]);
 
-  return addSecurityHeaders(
+  return (
     NextResponse.json({
       success: true,
       report: latestDone?.report ?? null,

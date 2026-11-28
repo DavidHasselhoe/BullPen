@@ -9,7 +9,7 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
-import { withRateLimit, addSecurityHeaders } from '@/lib/security/api-security';
+import { withRateLimit } from '@/lib/security/api-security';
 import { loadCongressMembers } from '@/lib/congress/member-data';
 
 export type { CongressMemberSummary } from '@/lib/congress/member-data';
@@ -19,12 +19,11 @@ async function handler(_request: NextRequest) {
     const res = NextResponse.json({ success: true, members: await loadCongressMembers() });
     // Same list for every visitor: let the CDN answer before the DB cache is even asked.
     res.headers.set('Cache-Control', 'public, s-maxage=900, stale-while-revalidate=86400');
-    return addSecurityHeaders(res);
+    return res;
   } catch (err) {
     console.error('[api/congress]', err);
-    return addSecurityHeaders(
-      NextResponse.json({ success: false, error: 'Failed to load members' }, { status: 500 }),
-    );
+    return (
+      NextResponse.json({ success: false, error: 'Failed to load members' }, { status: 500 }));
   }
 }
 

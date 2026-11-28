@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { withAuth, addSecurityHeaders } from '@/lib/security/api-security';
+import { withAuth } from '@/lib/security/api-security';
 import { createServerClient } from '@/lib/supabase/client';
 import { getTier, isAdmin } from '@/lib/billing/tier';
 import { logSecurityEvent } from '@/lib/security/security-events';
@@ -41,7 +41,7 @@ async function handler(
   // to non-admins (anonymous, free, or pro users).
   if (!isAdmin(await getTier(session.userId))) {
     logSecurityEvent('admin_access_denied', { userId: session.userId, path: '/api/admin/refresh-fundamentals' });
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ error: 'not_found' }, { status: 404 })
     );
   }
@@ -64,7 +64,7 @@ async function handler(
       .limit(limit);
 
     if (error) {
-      return addSecurityHeaders(
+      return (
         NextResponse.json({ error: 'Failed to query companies' }, { status: 500 })
       );
     }
@@ -73,7 +73,7 @@ async function handler(
   }
 
   if (tickers.length === 0) {
-    return addSecurityHeaders(NextResponse.json({ processed: 0, totalExpired: 0 }));
+    return NextResponse.json({ processed: 0, totalExpired: 0 });
   }
 
   // Process in rate-limited batches
@@ -107,7 +107,7 @@ async function handler(
     }
   }
 
-  return addSecurityHeaders(
+  return (
     NextResponse.json({
       processed: results.length,
       totalExpired,

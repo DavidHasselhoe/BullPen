@@ -13,7 +13,7 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
-import { withRateLimit, addSecurityHeaders } from '@/lib/security/api-security';
+import { withRateLimit } from '@/lib/security/api-security';
 import {
   getStockQuotes,
   getStockCandles,
@@ -118,7 +118,7 @@ async function handler(_req: NextRequest, context: { params: Promise<{ slug: str
   const { slug } = await context.params;
   const commodity = findCommodity(slug);
   if (!commodity) {
-    return addSecurityHeaders(NextResponse.json({ success: false, error: 'not_a_commodity' }, { status: 404 }));
+    return NextResponse.json({ success: false, error: 'not_a_commodity' }, { status: 404 });
   }
 
   try {
@@ -132,15 +132,15 @@ async function handler(_req: NextRequest, context: { params: Promise<{ slug: str
       }),
     ]);
     const data: CommodityData = { ...quotes, history };
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: true, data }, { headers: { 'Cache-Control': 'private, max-age=60' } })
     );
   } catch (err) {
     if (err instanceof TwelveDataRateLimitError) {
-      return addSecurityHeaders(NextResponse.json({ success: false, error: 'plan_restricted' }, { status: 200 }));
+      return NextResponse.json({ success: false, error: 'plan_restricted' }, { status: 200 });
     }
     console.error(`[commodity] failed for ${commodity.ticker}:`, err);
-    return addSecurityHeaders(NextResponse.json({ success: false, error: 'Failed to load' }, { status: 500 }));
+    return NextResponse.json({ success: false, error: 'Failed to load' }, { status: 500 });
   }
 }
 

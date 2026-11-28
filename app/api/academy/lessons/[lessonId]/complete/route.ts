@@ -11,7 +11,7 @@
 
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
-import { withAuth, addSecurityHeaders } from '@/lib/security/api-security';
+import { withAuth } from '@/lib/security/api-security';
 import { createServerClient } from '@/lib/supabase/client';
 import { getTier, isPro } from '@/lib/billing/tier';
 import { applyActivityAndXp, fetchStatsRow } from '@/lib/academy/streak';
@@ -32,7 +32,7 @@ async function handler(
   try {
     body = BodySchema.parse(await req.json().catch(() => ({})));
   } catch {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: 'Invalid body' }, { status: 400 })
     );
   }
@@ -69,7 +69,7 @@ async function handler(
   ]);
 
   if (!lesson) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: 'Lesson not found' }, { status: 404 })
     );
   }
@@ -86,7 +86,7 @@ async function handler(
   if (courseGate?.requires_pro) {
     const tier = await getTier(session.userId);
     if (!isPro(tier) && !(await isProSampleLesson(supabase, lesson.course_id, lessonId))) {
-      return addSecurityHeaders(
+      return (
         NextResponse.json({ success: false, error: 'Pro subscription required' }, { status: 403 })
       );
     }
@@ -142,7 +142,7 @@ async function handler(
     applyActivityAndXp({ supabase: db, userId: session.userId, xpToAdd: xpAwarded, statsRow }),
   ]);
 
-  return addSecurityHeaders(
+  return (
     NextResponse.json({
       success: true,
       xpAwarded,

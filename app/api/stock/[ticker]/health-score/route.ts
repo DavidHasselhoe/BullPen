@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { withRateLimit, addSecurityHeaders } from '@/lib/security/api-security';
+import { withRateLimit } from '@/lib/security/api-security';
 import { TwelveDataRateLimitError } from '@/lib/twelvedata/twelvedata-client';
 import { getHealthScoreForSymbol } from '@/lib/finance/get-health-score';
 
@@ -17,7 +17,7 @@ async function handler(
     // must not be cached — caching it would pin an incomplete/N-A score in the client's
     // HTTP cache for an hour even after the underlying data becomes available on a
     // later request (e.g. once /financials repopulates the shared cache on refresh).
-    return addSecurityHeaders(
+    return (
       NextResponse.json(
         { success: true, data: healthScore },
         { headers: { 'Cache-Control': degraded ? 'private, no-store' : 'private, max-age=3600' } }
@@ -25,18 +25,18 @@ async function handler(
     );
   } catch (err) {
     if (err instanceof TwelveDataRateLimitError) {
-      return addSecurityHeaders(
+      return (
         NextResponse.json({ success: false, error: 'Rate limit exceeded' }, { status: 429 })
       );
     }
     const msg = err instanceof Error ? err.message : String(err);
     if (/enterprise plan|higher plan|not available.*plan/i.test(msg)) {
-      return addSecurityHeaders(
+      return (
         NextResponse.json({ success: false, error: 'plan_restricted' }, { status: 403 })
       );
     }
     console.error(`[health-score] Error for ${symbol}:`, err);
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: 'Failed to compute health score' }, { status: 500 })
     );
   }

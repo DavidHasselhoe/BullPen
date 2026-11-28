@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { withAuth, addSecurityHeaders } from '@/lib/security/api-security';
+import { withAuth } from '@/lib/security/api-security';
 import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';
 
@@ -32,19 +32,19 @@ async function handler(
     .single();
 
   if (!existing) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: 'Thesis not found' }, { status: 404 })
     );
   }
   if ((existing as { user_id: string }).user_id !== session.userId) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: 'Forbidden' }, { status: 403 })
     );
   }
 
   await supabase.from('stock_theses').delete().eq('id', id);
 
-  return addSecurityHeaders(NextResponse.json({ success: true }));
+  return NextResponse.json({ success: true });
 }
 
 export const DELETE = withAuth(handler);

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { withRateLimit, addSecurityHeaders } from '@/lib/security/api-security';
+import { withRateLimit } from '@/lib/security/api-security';
 import { getStatistics, TwelveDataRateLimitError } from '@/lib/twelvedata/twelvedata-client';
 import { getCachedWithMeta, getCachedStaleWithMeta, setCached } from '@/lib/cache/market-data-cache';
 import { coalesce } from '@/lib/cache/request-coalesce';
@@ -18,7 +18,7 @@ async function handler(
   try {
     const cached = await getCachedWithMeta<Awaited<ReturnType<typeof getStatistics>>>(cacheKey);
     if (cached) {
-      return addSecurityHeaders(NextResponse.json({ success: true, stats: cached.payload, fetchedAt: cached.fetchedAt }));
+      return NextResponse.json({ success: true, stats: cached.payload, fetchedAt: cached.fetchedAt });
     }
 
     // Snapshot route seeds snap-stats:<sym> — reuse it to avoid a duplicate 50-credit fetch
@@ -26,7 +26,7 @@ async function handler(
     const snapCached = await getCachedWithMeta<Awaited<ReturnType<typeof getStatistics>>>(`snap-stats:${symbol}`);
     if (snapCached) {
       void setCached(cacheKey, symbol, 'statistics', snapCached.payload, STATS_TTL_SECONDS);
-      return addSecurityHeaders(NextResponse.json({ success: true, stats: snapCached.payload, fetchedAt: snapCached.fetchedAt }));
+      return NextResponse.json({ success: true, stats: snapCached.payload, fetchedAt: snapCached.fetchedAt });
     }
 
     // Reserve against the shared per-minute credit budget (see
@@ -36,29 +36,29 @@ async function handler(
     if (!(await tryReserveOrganicCredits(50))) {
       const stale = await getCachedStaleWithMeta<Awaited<ReturnType<typeof getStatistics>>>(cacheKey);
       if (stale) {
-        return addSecurityHeaders(NextResponse.json({ success: true, stats: stale.payload, fetchedAt: stale.fetchedAt }));
+        return NextResponse.json({ success: true, stats: stale.payload, fetchedAt: stale.fetchedAt });
       }
-      return addSecurityHeaders(NextResponse.json({ success: false, error: 'rate_limited' }, { status: 429 }));
+      return NextResponse.json({ success: false, error: 'rate_limited' }, { status: 429 });
     }
 
     const fetchedAt = new Date().toISOString();
     const stats = await coalesce(cacheKey, () => getStatistics(symbol));
     await setCached(cacheKey, symbol, 'statistics', stats, STATS_TTL_SECONDS);
-    return addSecurityHeaders(NextResponse.json({ success: true, stats, fetchedAt }));
+    return NextResponse.json({ success: true, stats, fetchedAt });
   } catch (err) {
     if (err instanceof TwelveDataRateLimitError) {
-      return addSecurityHeaders(
+      return (
         NextResponse.json({ success: false, error: 'Rate limit exceeded' }, { status: 429 })
       );
     }
     const msg = err instanceof Error ? err.message : String(err);
     if (/enterprise plan|higher plan|not available.*plan/i.test(msg)) {
-      return addSecurityHeaders(
+      return (
         NextResponse.json({ success: false, error: 'plan_restricted' }, { status: 403 })
       );
     }
     console.error(`[statistics] Error for ${symbol}:`, err);
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: 'Failed to fetch statistics' }, { status: 500 })
     );
   }

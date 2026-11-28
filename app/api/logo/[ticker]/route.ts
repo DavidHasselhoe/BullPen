@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { uploadLogoToStorage } from '@/lib/logos/logos-storage';
 import { resolveFromTwelveData, resolveFromLogoDev } from '@/lib/logos/resolve-logo';
-import { addSecurityHeaders } from '@/lib/security/api-security';
 import { createServerClient } from '@/lib/supabase/client';
 import { getCached, setCached } from '@/lib/cache/market-data-cache';
 import { slugToSymbol } from '@/lib/assets/asset-type';
@@ -49,12 +48,12 @@ function redirectTo(url: string): NextResponse {
   // by browsers caching the redirect itself; the optimizer caches the final image.
   const res = NextResponse.redirect(withLogoVersion(url), 302);
   res.headers.set('Cache-Control', 'public, s-maxage=86400, stale-while-revalidate=604800');
-  return addSecurityHeaders(res);
+  return res;
 }
 
 function notFound(): NextResponse {
   // Short cache so a newly-added logo upstream becomes available within ~1 day.
-  return addSecurityHeaders(
+  return (
     new NextResponse(null, {
       status: 404,
       headers: { 'Cache-Control': 'public, s-maxage=86400' },

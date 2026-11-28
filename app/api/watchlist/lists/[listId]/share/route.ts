@@ -1,7 +1,7 @@
 import { randomBytes } from 'crypto';
 import { revalidatePath } from 'next/cache';
 import { NextRequest, NextResponse } from 'next/server';
-import { withAuth, addSecurityHeaders } from '@/lib/security/api-security';
+import { withAuth } from '@/lib/security/api-security';
 import { createServerClient } from '@/lib/supabase/client';
 
 interface RouteContext {
@@ -25,8 +25,8 @@ async function ownList(listId: string, userId: string) {
 async function post(_req: NextRequest, ctx: RouteContext, session: { userId: string }): Promise<NextResponse> {
   const { listId } = await ctx.params;
   const list = await ownList(listId, session.userId);
-  if (!list) return addSecurityHeaders(NextResponse.json({ success: false, error: 'List not found' }, { status: 404 }));
-  if (list.share_token) return addSecurityHeaders(NextResponse.json({ success: true, token: list.share_token }));
+  if (!list) return NextResponse.json({ success: false, error: 'List not found' }, { status: 404 });
+  if (list.share_token) return NextResponse.json({ success: true, token: list.share_token });
 
   // 12 random bytes: 16 url-safe characters, unguessable.
   const token = randomBytes(12).toString('base64url');
@@ -35,8 +35,8 @@ async function post(_req: NextRequest, ctx: RouteContext, session: { userId: str
     .update({ share_token: token, shared_at: new Date().toISOString() } as never)
     .eq('id', listId)
     .eq('user_id', session.userId);
-  if (error) return addSecurityHeaders(NextResponse.json({ success: false, error: 'Failed to share list' }, { status: 500 }));
-  return addSecurityHeaders(NextResponse.json({ success: true, token }));
+  if (error) return NextResponse.json({ success: false, error: 'Failed to share list' }, { status: 500 });
+  return NextResponse.json({ success: true, token });
 }
 
 /**
@@ -47,16 +47,16 @@ async function post(_req: NextRequest, ctx: RouteContext, session: { userId: str
 async function del(_req: NextRequest, ctx: RouteContext, session: { userId: string }): Promise<NextResponse> {
   const { listId } = await ctx.params;
   const list = await ownList(listId, session.userId);
-  if (!list) return addSecurityHeaders(NextResponse.json({ success: false, error: 'List not found' }, { status: 404 }));
+  if (!list) return NextResponse.json({ success: false, error: 'List not found' }, { status: 404 });
 
   const { error } = await createServerClient()
     .from('watchlist_lists')
     .update({ share_token: null, shared_at: null } as never)
     .eq('id', listId)
     .eq('user_id', session.userId);
-  if (error) return addSecurityHeaders(NextResponse.json({ success: false, error: 'Failed to stop sharing' }, { status: 500 }));
+  if (error) return NextResponse.json({ success: false, error: 'Failed to stop sharing' }, { status: 500 });
   if (list.share_token) revalidatePath(`/lists/${list.share_token}`);
-  return addSecurityHeaders(NextResponse.json({ success: true }));
+  return NextResponse.json({ success: true });
 }
 
 export const POST = withAuth(post, { rateLimit: { windowMs: 60_000, maxRequests: 20 } });

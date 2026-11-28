@@ -19,7 +19,7 @@
  */
 
 import { NextResponse } from 'next/server';
-import { withAuth, addSecurityHeaders } from '@/lib/security/api-security';
+import { withAuth } from '@/lib/security/api-security';
 import { createServerClient } from '@/lib/supabase/client';
 import { ACADEMY_ROADMAP, ACADEMY_ROADMAP_V2 } from '@/lib/academy/academy-roadmap';
 
@@ -72,18 +72,18 @@ async function handler(
     if (next) {
       // A slipped month drops to "Launching soon" instead of promising a date already gone.
       const targetMonth = next.targetMonth && next.targetMonth >= new Date().toISOString().slice(0, 7) ? next.targetMonth : undefined;
-      return addSecurityHeaders(NextResponse.json({
+      return NextResponse.json({
         show: true, status: 'planned', daysUntil: null, title: next.title, targetMonth,
-      }));
+      });
     }
-    return addSecurityHeaders(NextResponse.json({ show: false, status: null, daysUntil: null }));
+    return NextResponse.json({ show: false, status: null, daysUntil: null });
   }
 
   if (hasPendingDraft) {
-    return addSecurityHeaders(NextResponse.json({ show: true, status: 'reviewing', daysUntil: null }));
+    return NextResponse.json({ show: true, status: 'reviewing', daysUntil: null });
   }
 
-  return addSecurityHeaders(
+  return (
     NextResponse.json({ show: true, status: 'scheduled', daysUntil: daysUntilNextMondayUTC() })
   );
 }

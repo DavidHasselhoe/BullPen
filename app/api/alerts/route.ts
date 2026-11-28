@@ -6,7 +6,7 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
-import { withAuth, addSecurityHeaders } from '@/lib/security/api-security';
+import { withAuth } from '@/lib/security/api-security';
 import { createServerClient } from '@/lib/supabase/client';
 import { getTier, isPro } from '@/lib/billing/tier';
 import { getStockCandlesLongRange } from '@/lib/twelvedata/twelvedata-client';
@@ -63,13 +63,13 @@ async function listHandler(
     .limit(100);
 
   if (error) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: humanizeError(error) }, { status: 500 })
     );
   }
 
   const alerts = ((data ?? []) as AlertRow[]).map(toClient);
-  return addSecurityHeaders(NextResponse.json({ success: true, alerts }));
+  return NextResponse.json({ success: true, alerts });
 }
 
 // ─── POST /api/alerts ────────────────────────────────────────────────────────
@@ -86,7 +86,7 @@ async function createHandler(
   try {
     payload = CreateAlertPayloadSchema.parse(await req.json());
   } catch (err) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: 'Invalid alert details. ' + humanizeError(err) }, { status: 400 })
     );
   }
@@ -105,7 +105,7 @@ async function createHandler(
     const activeSymbols = new Set((activeRows ?? []).map((r) => r.symbol as string));
     const isNewSymbol = !activeSymbols.has(payload.symbol);
     if (isNewSymbol && activeSymbols.size >= FREE_ACTIVE_ALERT_LIMIT) {
-      return addSecurityHeaders(
+      return (
         NextResponse.json(
           {
             success: false,
@@ -153,12 +153,12 @@ async function createHandler(
     .single();
 
   if (error) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: humanizeError(error) }, { status: 500 })
     );
   }
 
-  return addSecurityHeaders(
+  return (
     NextResponse.json({ success: true, alert: toClient(data as AlertRow) }, { status: 201 })
   );
 }

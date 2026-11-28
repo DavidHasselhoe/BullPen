@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createServerClient } from '@/lib/supabase/client';
 import { sendEmail } from '@/lib/email/resend';
 import { EMAIL_FOOTER_MARKER } from '@/lib/email/footer';
-import { withRateLimit, addSecurityHeaders } from '@/lib/security/api-security';
+import { withRateLimit } from '@/lib/security/api-security';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MAX_MESSAGE_LENGTH = 5000;
@@ -25,17 +25,17 @@ async function handler(req: NextRequest): Promise<NextResponse> {
   const message = typeof body?.message === 'string' ? body.message.trim() : '';
 
   if (!name || name.length > MAX_NAME_LENGTH) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: 'Please enter a valid name.' }, { status: 400 })
     );
   }
   if (!email || !EMAIL_RE.test(email)) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: 'Please enter a valid email address.' }, { status: 400 })
     );
   }
   if (!message || message.length > MAX_MESSAGE_LENGTH) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: 'Please enter a message.' }, { status: 400 })
     );
   }
@@ -45,7 +45,7 @@ async function handler(req: NextRequest): Promise<NextResponse> {
 
   if (error) {
     console.error('[contact] insert failed:', error.message);
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: 'Something went wrong. Please try again.' }, { status: 500 })
     );
   }
@@ -66,7 +66,7 @@ async function handler(req: NextRequest): Promise<NextResponse> {
     console.error('[contact] notification email failed:', err instanceof Error ? err.message : err);
   });
 
-  return addSecurityHeaders(NextResponse.json({ success: true }, { status: 201 }));
+  return NextResponse.json({ success: true }, { status: 201 });
 }
 
 export const POST = withRateLimit(handler, { windowMs: 60_000, maxRequests: 5, scope: 'contact' });

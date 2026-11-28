@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { withRateLimit, addSecurityHeaders } from '@/lib/security/api-security';
+import { withRateLimit } from '@/lib/security/api-security';
 import { getCached, getCachedStale, setCached } from '@/lib/cache/market-data-cache';
 import { coalesce } from '@/lib/cache/request-coalesce';
 import { STATEMENTS_TTL_SECONDS } from '@/lib/cache/fundamentals-freshness';
@@ -91,13 +91,13 @@ async function handler(
   const respond = async (rows: unknown) => {
     const isStatement = Array.isArray(rows) && (type === 'income' || type === 'balance' || type === 'cashflow');
     const usd = isStatement ? await statementsInUsd(symbol, rows as object[]) : null;
-    return addSecurityHeaders(NextResponse.json({
+    return NextResponse.json({
       success: true,
       data: withFiscal(usd ? usd.rows : rows, await calendar, period),
       type,
       period,
       ...(usd && { currency: usd.currency, fx: usd.fx }),
-    }));
+    });
   };
 
   try {
@@ -115,7 +115,7 @@ async function handler(
         // already have this in flight on a cold stock page load.
         const outcome = await fetchGatedStatement(cacheKey, 101, () => getIncomeStatement(symbol, period));
         if (outcome.denied) {
-          return addSecurityHeaders(NextResponse.json({ success: false, error: 'rate_limited', type, period }, { status: 429 }));
+          return NextResponse.json({ success: false, error: 'rate_limited', type, period }, { status: 429 });
         }
         result = outcome.data;
         break;
@@ -123,7 +123,7 @@ async function handler(
       case 'balance': {
         const outcome = await fetchGatedStatement(cacheKey, 101, () => getBalanceSheet(symbol, period));
         if (outcome.denied) {
-          return addSecurityHeaders(NextResponse.json({ success: false, error: 'rate_limited', type, period }, { status: 429 }));
+          return NextResponse.json({ success: false, error: 'rate_limited', type, period }, { status: 429 });
         }
         result = outcome.data;
         break;
@@ -131,7 +131,7 @@ async function handler(
       case 'cashflow': {
         const outcome = await fetchGatedStatement(cacheKey, 101, () => getCashFlow(symbol, period));
         if (outcome.denied) {
-          return addSecurityHeaders(NextResponse.json({ success: false, error: 'rate_limited', type, period }, { status: 429 }));
+          return NextResponse.json({ success: false, error: 'rate_limited', type, period }, { status: 429 });
         }
         result = outcome.data;
         break;
@@ -143,7 +143,7 @@ async function handler(
         result = await withRateLimitRetry(() => getSplits(symbol));
         break;
       default:
-        return addSecurityHeaders(
+        return (
           NextResponse.json({ success: false, error: 'Invalid type' }, { status: 400 })
         );
     }
@@ -157,18 +157,18 @@ async function handler(
     return respond(result);
   } catch (err) {
     if (err instanceof TwelveDataRateLimitError) {
-      return addSecurityHeaders(
+      return (
         NextResponse.json({ success: false, error: 'Rate limit exceeded' }, { status: 429 })
       );
     }
     const msg = err instanceof Error ? err.message : String(err);
     if (/enterprise plan|higher plan|not available.*plan/i.test(msg)) {
-      return addSecurityHeaders(
+      return (
         NextResponse.json({ success: false, error: 'plan_restricted', type, period }, { status: 403 })
       );
     }
     console.error(`[financials] Error for ${symbol} type=${type}:`, err);
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: 'Failed to fetch financial data' }, { status: 500 })
     );
   }

@@ -17,7 +17,7 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
-import { withRateLimit, addSecurityHeaders } from '@/lib/security/api-security';
+import { withRateLimit } from '@/lib/security/api-security';
 import { TwelveDataRateLimitError } from '@/lib/twelvedata/twelvedata-client';
 import { getCachedPerformance } from '@/lib/picks/performance';
 import { QUARTER_RE } from '@/lib/picks/quarters';
@@ -26,18 +26,18 @@ async function handler(request: NextRequest): Promise<NextResponse> {
   // ?quarter=2026-Q3 scopes the record to picks made in that quarter.
   const param = request.nextUrl.searchParams.get('quarter');
   if (param && !QUARTER_RE.test(param)) {
-    return addSecurityHeaders(NextResponse.json({ success: false, error: 'Invalid quarter' }, { status: 400 }));
+    return NextResponse.json({ success: false, error: 'Invalid quarter' }, { status: 400 });
   }
 
   try {
     const result = await getCachedPerformance(param ?? undefined);
-    return addSecurityHeaders(NextResponse.json({ success: true, ...result }));
+    return NextResponse.json({ success: true, ...result });
   } catch (err) {
     if (err instanceof TwelveDataRateLimitError) {
-      return addSecurityHeaders(NextResponse.json({ success: false, error: 'plan_restricted' }, { status: 200 }));
+      return NextResponse.json({ success: false, error: 'plan_restricted' }, { status: 200 });
     }
     console.error('[picks/performance] failed:', err);
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: 'Failed to compute track record' }, { status: 500 })
     );
   }

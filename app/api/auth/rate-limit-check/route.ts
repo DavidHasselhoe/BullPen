@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { checkRateLimit, getClientIdentifier } from '@/lib/security/rate-limiter';
-import { addSecurityHeaders } from '@/lib/security/api-security';
 import { logSecurityEvent } from '@/lib/security/security-events';
 import { isLockedOut } from '@/lib/security/login-lockout';
 
@@ -27,11 +26,11 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
 
   const limits = LIMITS[action];
   if (!limits || !identifier) {
-    return addSecurityHeaders(NextResponse.json({ error: 'Invalid request' }, { status: 400 }));
+    return NextResponse.json({ error: 'Invalid request' }, { status: 400 });
   }
 
   if (action === 'login' && (await isLockedOut(identifier))) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json(
         { allowed: false, error: 'Too many failed attempts. Please wait 15 minutes and try again.' },
         { status: 429 }
@@ -52,7 +51,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       path: `/api/auth/rate-limit-check:${action}`,
       metadata: { ip, ipBlocked: !ipResult.allowed, identifierBlocked: !identifierResult.allowed },
     });
-    return addSecurityHeaders(
+    return (
       NextResponse.json(
         { allowed: false, error: 'Too many attempts. Please try again later.' },
         { status: 429, headers: { 'Retry-After': Math.ceil((resetTime - Date.now()) / 1000).toString() } }
@@ -60,5 +59,5 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     );
   }
 
-  return addSecurityHeaders(NextResponse.json({ allowed: true }));
+  return NextResponse.json({ allowed: true });
 }

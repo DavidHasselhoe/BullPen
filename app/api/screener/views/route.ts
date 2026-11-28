@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { withAuth, addSecurityHeaders } from '@/lib/security/api-security';
+import { withAuth } from '@/lib/security/api-security';
 import { createServerClient } from '@/lib/supabase/client';
 
 export const dynamic = 'force-dynamic';
@@ -19,8 +19,8 @@ async function getHandler(
     .order('position', { ascending: true })
     .order('created_at', { ascending: true });
 
-  if (error) return addSecurityHeaders(NextResponse.json({ error: error.message }, { status: 500 }));
-  return addSecurityHeaders(NextResponse.json({ views: data ?? [] }));
+  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  return NextResponse.json({ views: data ?? [] });
 }
 
 // POST /api/screener/views
@@ -37,8 +37,8 @@ async function postHandler(
     .map((t: unknown) => String(t).trim().toUpperCase())
     .filter(Boolean);
 
-  if (!name) return addSecurityHeaders(NextResponse.json({ error: 'Name is required' }, { status: 400 }));
-  if (name.length > 60) return addSecurityHeaders(NextResponse.json({ error: 'Name too long' }, { status: 400 }));
+  if (!name) return NextResponse.json({ error: 'Name is required' }, { status: 400 });
+  if (name.length > 60) return NextResponse.json({ error: 'Name too long' }, { status: 400 });
 
   const { count } = await supabase
     .from('screener_views')
@@ -51,8 +51,8 @@ async function postHandler(
     .select('id, name, tickers, position, created_at, updated_at')
     .single();
 
-  if (error) return addSecurityHeaders(NextResponse.json({ error: error.message }, { status: 500 }));
-  return addSecurityHeaders(NextResponse.json({ view: data }, { status: 201 }));
+  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  return NextResponse.json({ view: data }, { status: 201 });
 }
 
 export const GET = withAuth(getHandler);

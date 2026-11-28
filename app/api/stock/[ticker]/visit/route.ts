@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createServerClient } from '@/lib/supabase/client';
 import { logger } from '@/lib/utils/logger';
-import { withRateLimit, validateTickerParam, getSessionForApiRoute } from '@/lib/security/api-security';
+import { withRateLimit, getSessionForApiRoute } from '@/lib/security/api-security';
+import { validateTicker } from '@/lib/security/input-validation';
 
 /**
  * POST /api/stock/[ticker]/visit
@@ -14,7 +15,7 @@ async function handler(
   try {
     const params = await context.params;
     const raw = params.ticker?.toUpperCase();
-    const { valid, normalized, error: validateError } = validateTickerParam(raw);
+    const { valid, normalized, error: validateError } = validateTicker(raw);
     if (!valid || !normalized) {
       return NextResponse.json(
         { success: false, error: validateError || 'Invalid ticker' },

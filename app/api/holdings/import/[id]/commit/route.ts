@@ -8,7 +8,7 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
-import { withAuth, addSecurityHeaders } from '@/lib/security/api-security';
+import { withAuth } from '@/lib/security/api-security';
 import { createServerClient } from '@/lib/supabase/client';
 import { planReplay, type ExistingHolding } from '@/lib/import/plan-replay';
 import { executeReplay, type ResolvedSecurityInfo } from '@/lib/import/execute-replay';
@@ -49,10 +49,10 @@ async function handler(request: NextRequest, context: unknown, session: { userId
     .maybeSingle();
 
   if (error || !row) {
-    return addSecurityHeaders(NextResponse.json({ error: 'Import not found' }, { status: 404 }));
+    return NextResponse.json({ error: 'Import not found' }, { status: 404 });
   }
   if (row.status !== 'draft') {
-    return addSecurityHeaders(NextResponse.json({ error: `This import is already "${row.status}".` }, { status: 409 }));
+    return NextResponse.json({ error: `This import is already "${row.status}".` }, { status: 409 });
   }
 
   const draft = row.parsed as DraftShape;
@@ -66,12 +66,12 @@ async function handler(request: NextRequest, context: unknown, session: { userId
     .filter((t) => draft.resolutions[t.securityKey]?.status !== 'resolved')
     .map((t) => t.sourceLine);
   if (unresolvedLines.length > 0) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ error: 'Some transactions still need a ticker match before saving.', sourceLines: unresolvedLines }, { status: 422 })
     );
   }
   if (activeTransactions.length === 0) {
-    return addSecurityHeaders(NextResponse.json({ error: 'No transactions to save.' }, { status: 422 }));
+    return NextResponse.json({ error: 'No transactions to save.' }, { status: 422 });
   }
 
   const bySecurityKey = new Map<string, { symbol: string; name: string | null }>();
@@ -125,7 +125,7 @@ async function handler(request: NextRequest, context: unknown, session: { userId
 
   const plan = planReplay(activeTransactions, bySecurityKey, existingHoldings);
   if (plan.blocked) {
-    return addSecurityHeaders(NextResponse.json({ error: 'Some transactions need attention before saving.', flags: plan.flags }, { status: 422 }));
+    return NextResponse.json({ error: 'Some transactions need attention before saving.', flags: plan.flags }, { status: 422 });
   }
 
   const { data: userRow } = await supabase.from('users').select('settings').eq('id', session.userId).single();
@@ -144,7 +144,7 @@ async function handler(request: NextRequest, context: unknown, session: { userId
     });
     if (clearError) {
       const notDraft = clearError.message.includes('import_not_draft');
-      return addSecurityHeaders(
+      return (
         NextResponse.json(
           { error: notDraft ? 'This import is already being saved.' : 'Could not clear your portfolio, so nothing was changed.' },
           { status: notDraft ? 409 : 500 }
@@ -167,7 +167,7 @@ async function handler(request: NextRequest, context: unknown, session: { userId
       p_import_id: id,
       p_reset_to_draft: true,
     });
-    return addSecurityHeaders(
+    return (
       NextResponse.json(
         {
           error: restoreError
@@ -180,12 +180,12 @@ async function handler(request: NextRequest, context: unknown, session: { userId
   }
 
   if (!result.success) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ error: result.error ?? 'Import failed partway through.', appliedCount: result.appliedCount, totalCount: result.totalCount }, { status: 500 })
     );
   }
 
-  return addSecurityHeaders(NextResponse.json({ success: true, appliedCount: result.appliedCount, totalCount: result.totalCount }));
+  return NextResponse.json({ success: true, appliedCount: result.appliedCount, totalCount: result.totalCount });
 }
 
 export const POST = withAuth(handler);

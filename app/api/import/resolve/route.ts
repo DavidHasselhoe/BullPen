@@ -12,7 +12,7 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
-import { withAuth, addSecurityHeaders } from '@/lib/security/api-security';
+import { withAuth } from '@/lib/security/api-security';
 import { checkRateLimit } from '@/lib/security/rate-limiter';
 import { symbolSearch } from '@/lib/twelvedata/twelvedata-client';
 import { rankForImport, type ImportCandidate } from '@/lib/import/rank-import-candidates';
@@ -21,7 +21,7 @@ import { getQuoteMeta } from '@/lib/import/quote-verify';
 async function handler(request: NextRequest, _ctx: unknown, session: { userId: string }): Promise<NextResponse> {
   const limit = await checkRateLimit(`import-resolve:${session.userId}`, { windowMs: 60_000, maxRequests: 30 });
   if (!limit.allowed) {
-    return addSecurityHeaders(NextResponse.json({ error: 'Too many searches. Please slow down.' }, { status: 429 }));
+    return NextResponse.json({ error: 'Too many searches. Please slow down.' }, { status: 429 });
   }
 
   const { searchParams } = request.nextUrl;
@@ -32,27 +32,27 @@ async function handler(request: NextRequest, _ctx: unknown, session: { userId: s
     const expectedCurrency = searchParams.get('currency') || null;
     const quote = await getQuoteMeta(symbol, micCode);
     if (!quote) {
-      return addSecurityHeaders(NextResponse.json({ status: 'unmatched' }));
+      return NextResponse.json({ status: 'unmatched' });
     }
     if (expectedCurrency && quote.currency && quote.currency !== expectedCurrency) {
-      return addSecurityHeaders(NextResponse.json({ status: 'unmatched', reason: 'currency_mismatch' }));
+      return NextResponse.json({ status: 'unmatched', reason: 'currency_mismatch' });
     }
-    return addSecurityHeaders(NextResponse.json({ status: 'resolved', quote }));
+    return NextResponse.json({ status: 'resolved', quote });
   }
 
   const q = searchParams.get('q')?.trim();
   if (!q || q.length < 1) {
-    return addSecurityHeaders(NextResponse.json({ candidates: [] }));
+    return NextResponse.json({ candidates: [] });
   }
 
   try {
     const results = await symbolSearch(q, 20);
     const candidates: ImportCandidate[] = results.map((r) => ({ ...r, provenance: 'name' as const }));
     const ranked = rankForImport(candidates, { rowName: q });
-    return addSecurityHeaders(NextResponse.json({ candidates: ranked.slice(0, 10) }));
+    return NextResponse.json({ candidates: ranked.slice(0, 10) });
   } catch (err) {
     console.error('[import/resolve] search failed:', err);
-    return addSecurityHeaders(NextResponse.json({ candidates: [] }));
+    return NextResponse.json({ candidates: [] });
   }
 }
 

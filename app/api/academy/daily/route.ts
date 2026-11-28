@@ -10,7 +10,7 @@
 
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
-import { withAuth, addSecurityHeaders } from '@/lib/security/api-security';
+import { withAuth } from '@/lib/security/api-security';
 import { createServerClient } from '@/lib/supabase/client';
 import { applyActivityAndXp, todayInET } from '@/lib/academy/streak';
 import type { AcademyStats } from '@/types/academy';
@@ -50,7 +50,7 @@ async function getHandler(
     .maybeSingle<Pick<ChallengeRow, 'id' | 'question' | 'options' | 'xp_reward'>>();
 
   if (!challenge) {
-    return addSecurityHeaders(NextResponse.json({ success: true, challenge: null }));
+    return NextResponse.json({ success: true, challenge: null });
   }
 
   const { data: attempt } = await supabase
@@ -61,7 +61,7 @@ async function getHandler(
     .maybeSingle<AttemptRow>();
 
   // correct_index is intentionally NOT selected — never leaked to the client.
-  return addSecurityHeaders(
+  return (
     NextResponse.json({
       success: true,
       challenge: {
@@ -93,7 +93,7 @@ async function postHandler(
   try {
     body = BodySchema.parse(await req.json());
   } catch {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: 'Invalid body' }, { status: 400 })
     );
   }
@@ -111,14 +111,14 @@ async function postHandler(
     .maybeSingle<Pick<ChallengeRow, 'id' | 'challenge_date' | 'correct_index' | 'explanation' | 'xp_reward'>>();
 
   if (!challenge) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: 'Challenge not found' }, { status: 404 })
     );
   }
 
   // Guard against answering a stale/non-today challenge.
   if (challenge.challenge_date !== today) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: 'This challenge is no longer active.' }, { status: 409 })
     );
   }
@@ -150,7 +150,7 @@ async function postHandler(
       lastActivityDate: statsRow?.last_activity_date ?? null,
       level: statsRow?.level ?? 1,
     };
-    return addSecurityHeaders(
+    return (
       NextResponse.json({
         success: true,
         alreadyDoneToday: true,
@@ -177,7 +177,7 @@ async function postHandler(
   // Tick the streak (once per day, shared with lesson completion) + accrue XP.
   const stats = await applyActivityAndXp({ supabase: db, userId: session.userId, xpToAdd: xpAwarded });
 
-  return addSecurityHeaders(
+  return (
     NextResponse.json({
       success: true,
       alreadyDoneToday: false,

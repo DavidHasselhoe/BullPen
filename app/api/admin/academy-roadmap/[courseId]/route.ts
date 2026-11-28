@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse, after } from 'next/server';
 import { notifyNewAcademyCourse } from '@/lib/notifications/notification-creators';
-import { withAuth, addSecurityHeaders } from '@/lib/security/api-security';
+import { withAuth } from '@/lib/security/api-security';
 import { createServerClient } from '@/lib/supabase/client';
 import { getTier, isAdmin } from '@/lib/billing/tier';
 import { logSecurityEvent } from '@/lib/security/security-events';
@@ -12,7 +12,7 @@ async function approveHandler(
 ): Promise<NextResponse> {
   if (!isAdmin(await getTier(session.userId))) {
     logSecurityEvent('admin_access_denied', { userId: session.userId, path: '/api/admin/academy-roadmap/[courseId]' });
-    return addSecurityHeaders(NextResponse.json({ error: 'not_found' }, { status: 404 }));
+    return NextResponse.json({ error: 'not_found' }, { status: 404 });
   }
 
   const { courseId } = await context.params;
@@ -28,7 +28,7 @@ async function approveHandler(
     };
 
   if (error) {
-    return addSecurityHeaders(NextResponse.json({ error: error.message }, { status: 500 }));
+    return NextResponse.json({ error: error.message }, { status: 500 });
   }
 
   // Only when this request is the one that flipped it, so a double click
@@ -41,7 +41,7 @@ async function approveHandler(
     );
   }
 
-  return addSecurityHeaders(NextResponse.json({ success: true }));
+  return NextResponse.json({ success: true });
 }
 
 async function rejectHandler(
@@ -51,7 +51,7 @@ async function rejectHandler(
 ): Promise<NextResponse> {
   if (!isAdmin(await getTier(session.userId))) {
     logSecurityEvent('admin_access_denied', { userId: session.userId, path: '/api/admin/academy-roadmap/[courseId]' });
-    return addSecurityHeaders(NextResponse.json({ error: 'not_found' }, { status: 404 }));
+    return NextResponse.json({ error: 'not_found' }, { status: 404 });
   }
 
   const { courseId } = await context.params;
@@ -69,10 +69,10 @@ async function rejectHandler(
     .eq('is_published', false);
 
   if (error) {
-    return addSecurityHeaders(NextResponse.json({ error: error.message }, { status: 500 }));
+    return NextResponse.json({ error: error.message }, { status: 500 });
   }
 
-  return addSecurityHeaders(NextResponse.json({ success: true }));
+  return NextResponse.json({ success: true });
 }
 
 export const POST = withAuth(approveHandler, { rateLimit: { windowMs: 60_000, maxRequests: 20 } });

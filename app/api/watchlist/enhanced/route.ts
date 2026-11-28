@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { withAuth, addSecurityHeaders } from '@/lib/security/api-security';
+import { withAuth } from '@/lib/security/api-security';
 import { createServerClient } from '@/lib/supabase/client';
 import { getCached } from '@/lib/cache/market-data-cache';
 import type { CompanyStatistics, EarningsCalendarItem } from '@/lib/twelvedata/twelvedata-client';
@@ -57,7 +57,7 @@ async function handler(
   const body = await req.json().catch(() => null);
 
   if (!body || !Array.isArray(body.symbols)) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: 'symbols must be an array' }, { status: 400 })
     );
   }
@@ -65,7 +65,7 @@ async function handler(
   const rawSymbols: string[] = body.symbols;
 
   if (rawSymbols.length > 50) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: 'symbols array must have at most 50 items' }, { status: 400 })
     );
   }
@@ -73,7 +73,7 @@ async function handler(
   const symbols = rawSymbols.map((s: string) => String(s).toUpperCase().trim()).filter(Boolean);
 
   if (symbols.length === 0) {
-    return addSecurityHeaders(NextResponse.json({ success: true, data: {} }));
+    return NextResponse.json({ success: true, data: {} });
   }
 
   const supabase = createServerClient();
@@ -179,7 +179,7 @@ async function handler(
     };
   }
 
-  return addSecurityHeaders(NextResponse.json({ success: true, data: results }));
+  return NextResponse.json({ success: true, data: results });
 }
 
 export const POST = withAuth(handler);

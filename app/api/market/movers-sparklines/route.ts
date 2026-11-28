@@ -9,7 +9,7 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
-import { withRateLimit, addSecurityHeaders } from '@/lib/security/api-security';
+import { withRateLimit } from '@/lib/security/api-security';
 import { getStockCandles } from '@/lib/twelvedata/twelvedata-client';
 import { slugToSymbol, inferAssetType, has24hTrading } from '@/lib/assets/asset-type';
 
@@ -44,7 +44,7 @@ async function handler(request: NextRequest): Promise<NextResponse> {
     .slice(0, MAX_SYMBOLS);
 
   if (symbols.length === 0) {
-    return addSecurityHeaders(NextResponse.json({ sparklines: {} }));
+    return NextResponse.json({ sparklines: {} });
   }
 
   const settled = await Promise.allSettled(
@@ -62,7 +62,7 @@ async function handler(request: NextRequest): Promise<NextResponse> {
     }
   }
 
-  return addSecurityHeaders(
+  return (
     NextResponse.json({ sparklines }, {
       headers: {
         // Shared edge cache: 5 min fresh, 2 min stale-while-revalidate.

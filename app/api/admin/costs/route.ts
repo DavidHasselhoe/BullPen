@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { withAuth, addSecurityHeaders } from '@/lib/security/api-security';
+import { withAuth } from '@/lib/security/api-security';
 import { createServerClient } from '@/lib/supabase/client';
 import { getTier, isAdmin } from '@/lib/billing/tier';
 import { logSecurityEvent } from '@/lib/security/security-events';
@@ -43,7 +43,7 @@ async function handler(
   // — same UX as the page-level `notFound()` guard.
   if (!isAdmin(await getTier(session.userId))) {
     logSecurityEvent('admin_access_denied', { userId: session.userId, path: '/api/admin/costs' });
-    return addSecurityHeaders(NextResponse.json({ error: 'not_found' }, { status: 404 }));
+    return NextResponse.json({ error: 'not_found' }, { status: 404 });
   }
 
   const supabase = createServerClient();
@@ -57,7 +57,7 @@ async function handler(
     .order('created_at', { ascending: false });
 
   if (error) {
-    return addSecurityHeaders(NextResponse.json({ error: error.message }, { status: 500 }));
+    return NextResponse.json({ error: error.message }, { status: 500 });
   }
 
   const allRows: UsageRow[] = (rows ?? []) as UsageRow[];
@@ -127,7 +127,7 @@ async function handler(
     recent,
   };
 
-  return addSecurityHeaders(NextResponse.json(response));
+  return NextResponse.json(response);
 }
 
 function maskEmail(email: string | null): string | null {

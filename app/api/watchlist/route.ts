@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { withAuth, addSecurityHeaders } from '@/lib/security/api-security';
+import { withAuth } from '@/lib/security/api-security';
 import { createServerClient } from '@/lib/supabase/client';
 import { addWatchlistItem, isValidWatchSymbol } from '@/lib/watchlist/add-item';
 import { removeWatchlistItems } from '@/lib/watchlist/remove-item';
@@ -13,9 +13,9 @@ async function getHandler(
 ): Promise<NextResponse> {
   try {
     const watchlist = await listWatchlistItems(session.userId);
-    return addSecurityHeaders(NextResponse.json({ success: true, watchlist }));
+    return NextResponse.json({ success: true, watchlist });
   } catch {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: 'Failed to fetch watchlist' }, { status: 500 })
     );
   }
@@ -33,7 +33,7 @@ async function postHandler(
   let list_id = (body?.list_id as string | undefined) ?? null;
 
   if (!isValidWatchSymbol(symbol)) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: 'Invalid symbol' }, { status: 400 })
     );
   }
@@ -49,7 +49,7 @@ async function postHandler(
       .eq('user_id', session.userId)
       .maybeSingle();
     if (!listRow) {
-      return addSecurityHeaders(
+      return (
         NextResponse.json({ success: false, error: 'List not found' }, { status: 404 })
       );
     }
@@ -89,7 +89,7 @@ async function postHandler(
             .limit(1)
             .maybeSingle();
       if (!resolved) {
-        return addSecurityHeaders(
+        return (
           NextResponse.json({ success: false, error: 'Failed to create a default watchlist' }, { status: 500 })
         );
       }
@@ -106,12 +106,12 @@ async function postHandler(
   }, { restore: body?.restore === true });
 
   if (error || !data) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: 'Failed to add to watchlist' }, { status: 500 })
     );
   }
 
-  return addSecurityHeaders(NextResponse.json({ success: true, item: data }));
+  return NextResponse.json({ success: true, item: data });
 }
 
 /** DELETE /api/watchlist?symbol=AAPL[&list_id=uuid] — remove a symbol */
@@ -124,7 +124,7 @@ async function deleteHandler(
   const list_id = req.nextUrl.searchParams.get('list_id') ?? null;
 
   if (!symbol) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: 'symbol is required' }, { status: 400 })
     );
   }
@@ -134,7 +134,7 @@ async function deleteHandler(
   const { error } = await removeWatchlistItems(supabase, { user_id: session.userId, symbol, list_id });
 
   if (error) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: 'Failed to remove from watchlist' }, { status: 500 })
     );
   }
@@ -158,7 +158,7 @@ async function deleteHandler(
       });
   }
 
-  return addSecurityHeaders(NextResponse.json({ success: true }));
+  return NextResponse.json({ success: true });
 }
 
 /** PATCH /api/watchlist — toggle alerts_enabled for a symbol */
@@ -172,7 +172,7 @@ async function patchHandler(
   const alerts_enabled = body?.alerts_enabled;
 
   if (!symbol || typeof alerts_enabled !== 'boolean') {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: 'symbol and alerts_enabled are required' }, { status: 400 })
     );
   }
@@ -186,12 +186,12 @@ async function patchHandler(
     .eq('symbol', symbol);
 
   if (error) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: 'Failed to update alert setting' }, { status: 500 })
     );
   }
 
-  return addSecurityHeaders(NextResponse.json({ success: true, alerts_enabled }));
+  return NextResponse.json({ success: true, alerts_enabled });
 }
 
 export const GET = withAuth(getHandler);

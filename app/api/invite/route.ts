@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { withAuth, addSecurityHeaders } from '@/lib/security/api-security';
+import { withAuth } from '@/lib/security/api-security';
 import { createServerClient } from '@/lib/supabase/client';
 import { SITE_URL } from '@/lib/site';
 
@@ -16,11 +16,11 @@ async function handler(_request: NextRequest, _ctx: unknown, session: { userId: 
 
   const code = (user as { invite_code: string } | null)?.invite_code;
   if (!code) {
-    return addSecurityHeaders(NextResponse.json({ success: false, error: 'not_found' }, { status: 404 }));
+    return NextResponse.json({ success: false, error: 'not_found' }, { status: 404 });
   }
 
   const rows = (referrals ?? []) as Array<{ referrer_rewarded: boolean }>;
-  return addSecurityHeaders(
+  return (
     NextResponse.json({
       success: true,
       url: `${SITE_URL}/invite/${code}`,

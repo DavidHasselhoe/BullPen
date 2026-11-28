@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getCompanyProfile, TwelveDataRateLimitError } from '@/lib/twelvedata/twelvedata-client';
-import { withRateLimit, addSecurityHeaders } from '@/lib/security/api-security';
+import { withRateLimit } from '@/lib/security/api-security';
 import { slugToSymbol, inferAssetType, COMMODITIES } from '@/lib/assets/asset-type';
 
 async function handler(
@@ -18,7 +18,7 @@ async function handler(
     const profile = await getCompanyProfile(symbol);
     const assetType = inferAssetType(symbol, profile.type ?? undefined);
 
-    return addSecurityHeaders(
+    return (
       NextResponse.json(
         {
           success: true,
@@ -38,13 +38,13 @@ async function handler(
     );
   } catch (err) {
     if (err instanceof TwelveDataRateLimitError) {
-      return addSecurityHeaders(
+      return (
         NextResponse.json({ success: false, error: 'rate_limited' }, { status: 429 })
       );
     }
     // For unknown assets, fall back to type inference from symbol alone
     const assetType = inferAssetType(symbol);
-    return addSecurityHeaders(
+    return (
       NextResponse.json({
         success: true,
         symbol,

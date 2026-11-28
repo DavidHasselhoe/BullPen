@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse, after } from 'next/server';
 import Anthropic from '@anthropic-ai/sdk';
-import { withAuth, addSecurityHeaders, rejectIfTooLarge } from '@/lib/security/api-security';
+import { withAuth, rejectIfTooLarge } from '@/lib/security/api-security';
 import { checkRateLimit } from '@/lib/security/rate-limiter';
 import { checkQuota } from '@/lib/billing/quotas';
 import { logAiCall, anthropicUsage } from '@/lib/billing/log-ai-call';
@@ -264,10 +264,10 @@ async function getStatusHandler(
       .maybeSingle();
 
     if (error || !data) {
-      return addSecurityHeaders(NextResponse.json({ success: false, error: 'Not found' }, { status: 404 }));
+      return NextResponse.json({ success: false, error: 'Not found' }, { status: 404 });
     }
 
-    return addSecurityHeaders(NextResponse.json({
+    return NextResponse.json({
       success: true,
       id: data.id,
       thesis: data.thesis,
@@ -279,7 +279,7 @@ async function getStatusHandler(
       errorCode: data.error_code ?? null,
       errorMessage: data.error_message ?? null,
       createdAt: data.created_at,
-    }));
+    });
   }
 
   // No id: is there a build still running for this user? (resume-on-mount)
@@ -292,12 +292,12 @@ async function getStatusHandler(
     .limit(1)
     .maybeSingle();
 
-  return addSecurityHeaders(NextResponse.json({
+  return NextResponse.json({
     success: true,
     pendingId: pendingRow?.id ?? null,
     pendingThesis: pendingRow?.thesis ?? null,
     pendingPhase: pendingRow?.phase ?? null,
-  }));
+  });
 }
 
 /**

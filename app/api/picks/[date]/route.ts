@@ -8,7 +8,7 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
-import { withAuth, withOptionalAuth, addSecurityHeaders } from '@/lib/security/api-security';
+import { withAuth, withOptionalAuth } from '@/lib/security/api-security';
 import { TwelveDataRateLimitError } from '@/lib/twelvedata/twelvedata-client';
 import { resolveThesisAccess } from '@/lib/picks/thesis-access';
 import { getPickRowByDate, toDetail } from '@/lib/picks/picks-db';
@@ -25,7 +25,7 @@ async function load(
   const { date } = await (context as { params: Promise<{ date: string }> }).params;
 
   if (!DATE_RE.test(date)) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: 'Invalid date' }, { status: 400 })
     );
   }
@@ -33,7 +33,7 @@ async function load(
   try {
     const row = await getPickRowByDate(date);
     if (!row) {
-      return addSecurityHeaders(
+      return (
         NextResponse.json({ success: false, error: 'Pick not found' }, { status: 404 })
       );
     }
@@ -43,15 +43,15 @@ async function load(
       livePerformanceFor(row),
     ]);
 
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: true, pick: toDetail(row, perf, access) })
     );
   } catch (err) {
     if (err instanceof TwelveDataRateLimitError) {
-      return addSecurityHeaders(NextResponse.json({ success: false, error: 'plan_restricted' }, { status: 200 }));
+      return NextResponse.json({ success: false, error: 'plan_restricted' }, { status: 200 });
     }
     console.error(`[picks/${date}] failed:`, err);
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: 'Failed to load pick' }, { status: 500 })
     );
   }

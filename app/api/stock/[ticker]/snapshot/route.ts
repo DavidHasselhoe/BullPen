@@ -9,7 +9,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { buildSnapshot } from '@/lib/stock/snapshot';
 import { TwelveDataRateLimitError } from '@/lib/twelvedata/twelvedata-client';
-import { withRateLimit, addSecurityHeaders } from '@/lib/security/api-security';
+import { withRateLimit } from '@/lib/security/api-security';
 
 async function handler(
   _req: NextRequest,
@@ -18,17 +18,17 @@ async function handler(
   const { ticker } = await context.params;
   try {
     const snapshot = await buildSnapshot(ticker);
-    return addSecurityHeaders(
+    return (
       NextResponse.json(snapshot, { headers: { 'Cache-Control': 'private, max-age=60' } })
     );
   } catch (err) {
     if (err instanceof TwelveDataRateLimitError) {
-      return addSecurityHeaders(
+      return (
         NextResponse.json({ success: false, error: 'Rate limit exceeded' }, { status: 429 })
       );
     }
     console.error(`[snapshot] Error for ${ticker}:`, err);
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: 'Failed to fetch snapshot' }, { status: 500 })
     );
   }

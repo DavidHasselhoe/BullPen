@@ -6,7 +6,7 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
-import { withAuth, addSecurityHeaders } from '@/lib/security/api-security';
+import { withAuth } from '@/lib/security/api-security';
 import { validateUUID } from '@/lib/security/input-validation';
 import { createServerClient } from '@/lib/supabase/client';
 
@@ -19,7 +19,7 @@ async function getHandler(
 ): Promise<NextResponse> {
   const { id } = await (context as RouteContext).params;
   if (!validateUUID(id)) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: 'Invalid conversation id' }, { status: 400 })
     );
   }
@@ -33,17 +33,17 @@ async function getHandler(
     .maybeSingle();
 
   if (error) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: 'Database error' }, { status: 500 })
     );
   }
   if (!conversation) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: 'not_found' }, { status: 404 })
     );
   }
 
-  return addSecurityHeaders(NextResponse.json({ success: true, conversation }));
+  return NextResponse.json({ success: true, conversation });
 }
 
 async function deleteHandler(
@@ -53,7 +53,7 @@ async function deleteHandler(
 ): Promise<NextResponse> {
   const { id } = await (context as RouteContext).params;
   if (!validateUUID(id)) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: 'Invalid conversation id' }, { status: 400 })
     );
   }
@@ -66,12 +66,12 @@ async function deleteHandler(
     .eq('user_id', session.userId);
 
   if (error) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: 'Database error' }, { status: 500 })
     );
   }
 
-  return addSecurityHeaders(NextResponse.json({ success: true }));
+  return NextResponse.json({ success: true });
 }
 
 export const GET = withAuth(getHandler);

@@ -8,7 +8,7 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
-import { withRateLimit, addSecurityHeaders } from '@/lib/security/api-security';
+import { withRateLimit } from '@/lib/security/api-security';
 import { loadFundSummaries } from '@/lib/institutions/fund-summaries';
 
 export type { SectorWeight, InstitutionalFundSummary } from '@/lib/institutions/fund-summaries';
@@ -20,10 +20,10 @@ async function handler(_request: NextRequest): Promise<NextResponse> {
     // anyway): from the CDN, Discover's fund row doesn't wait on a function
     // (4.4s cold on 2026-11-15).
     res.headers.set('Cache-Control', 'public, s-maxage=3600, stale-while-revalidate=86400');
-    return addSecurityHeaders(res);
+    return res;
   } catch (err) {
     console.error('[institutions] failed:', err);
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: 'Failed to load institutional investors' }, { status: 500 })
     );
   }

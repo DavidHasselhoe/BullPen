@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { withAuth, addSecurityHeaders } from '@/lib/security/api-security';
+import { withAuth } from '@/lib/security/api-security';
 import { batchFetch, TwelveDataRateLimitError } from '@/lib/twelvedata/twelvedata-client';
 import { rget, rset } from '@/lib/cache/redis-cache';
 
@@ -20,7 +20,7 @@ async function handler(
     .split(',').map(s => s.trim().toUpperCase()).filter(Boolean).slice(0, 60);
 
   if (symbols.length === 0) {
-    return addSecurityHeaders(NextResponse.json({ success: true, sparklines: {} }));
+    return NextResponse.json({ success: true, sparklines: {} });
   }
 
   // Check Redis for each symbol — only fetch the true misses from TwelveData.
@@ -43,7 +43,7 @@ async function handler(
   }
 
   if (missing.length === 0) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: true, sparklines }, {
         headers: { 'Cache-Control': 'public, s-maxage=1200, stale-while-revalidate=300' },
       })
@@ -72,19 +72,19 @@ async function handler(
       void rset(`sparkline:1M:${sym}`, closes, TTL);
     }
 
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: true, sparklines }, {
         headers: { 'Cache-Control': 'public, s-maxage=1200, stale-while-revalidate=300' },
       })
     );
   } catch (err) {
     if (err instanceof TwelveDataRateLimitError) {
-      return addSecurityHeaders(
+      return (
         NextResponse.json({ success: false, error: 'rate_limited' }, { status: 429 })
       );
     }
     // Non-fatal: return whatever we got from cache so rows still render.
-    return addSecurityHeaders(NextResponse.json({ success: true, sparklines }));
+    return NextResponse.json({ success: true, sparklines });
   }
 }
 

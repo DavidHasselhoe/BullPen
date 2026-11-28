@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { withAuth, addSecurityHeaders } from '@/lib/security/api-security';
+import { withAuth } from '@/lib/security/api-security';
 import { loadPositions } from '@/lib/holdings/portfolio-positions';
 
 export const dynamic = 'force-dynamic';
@@ -17,7 +17,7 @@ export const dynamic = 'force-dynamic';
  */
 async function handler(_req: NextRequest, _context: unknown, session: { userId: string }) {
   const { positions, basis } = await loadPositions(session.userId);
-  return addSecurityHeaders(NextResponse.json({ success: true, positions, basis }));
+  return NextResponse.json({ success: true, positions, basis });
 }
 
 export const GET = withAuth(handler, { rateLimit: { windowMs: 60_000, maxRequests: 30 } });

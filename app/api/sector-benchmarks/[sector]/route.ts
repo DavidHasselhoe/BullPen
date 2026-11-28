@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { addSecurityHeaders } from '@/lib/security/api-security';
 import { getBenchmarks } from '@/lib/finance/sector-benchmarks';
 
 /**
@@ -27,11 +26,11 @@ export async function GET(
       benchmarks: result?.benchmarks ?? {},
     });
     res.headers.set('Cache-Control', 'public, s-maxage=43200, stale-while-revalidate=86400');
-    return addSecurityHeaders(res);
+    return res;
   } catch {
     // Never fail the page over benchmark context — return an empty set.
     const res = NextResponse.json({ success: true, groupType: null, groupLabel: null, benchmarks: {} });
     res.headers.set('Cache-Control', 'public, s-maxage=300');
-    return addSecurityHeaders(res);
+    return res;
   }
 }

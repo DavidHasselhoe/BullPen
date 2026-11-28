@@ -14,7 +14,7 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
-import { withRateLimit, addSecurityHeaders } from '@/lib/security/api-security';
+import { withRateLimit } from '@/lib/security/api-security';
 import { createServerClient } from '@/lib/supabase/client';
 import { slugToSymbol } from '@/lib/assets/asset-type';
 import { validateTicker } from '@/lib/security/input-validation';
@@ -80,7 +80,7 @@ async function handler(_request: NextRequest, context?: unknown) {
   const { params } = (context ?? {}) as { params: Promise<{ ticker: string }> };
   const check = validateTicker(slugToSymbol((await params).ticker));
   if (!check.valid || !check.normalized) {
-    return addSecurityHeaders(NextResponse.json({ success: false, error: 'Invalid ticker' }, { status: 400 }));
+    return NextResponse.json({ success: false, error: 'Invalid ticker' }, { status: 400 });
   }
   const symbol = check.normalized.toUpperCase();
   const db = createServerClient();
@@ -150,10 +150,10 @@ async function handler(_request: NextRequest, context?: unknown) {
 
     const res = NextResponse.json({ success: true, spotlight: body });
     res.headers.set('Cache-Control', 'public, s-maxage=3600, stale-while-revalidate=86400');
-    return addSecurityHeaders(res);
+    return res;
   } catch (err) {
     console.error(`[spotlight] ${symbol} failed`, err);
-    return addSecurityHeaders(NextResponse.json({ success: false, error: 'Failed to load' }, { status: 500 }));
+    return NextResponse.json({ success: false, error: 'Failed to load' }, { status: 500 });
   }
 }
 

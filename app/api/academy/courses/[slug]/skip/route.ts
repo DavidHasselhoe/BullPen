@@ -7,7 +7,7 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
-import { withAuth, addSecurityHeaders } from '@/lib/security/api-security';
+import { withAuth } from '@/lib/security/api-security';
 import { createServerClient } from '@/lib/supabase/client';
 
 async function handler(
@@ -30,7 +30,7 @@ async function handler(
     .maybeSingle<{ id: string; order_index: number; is_optional: boolean }>();
 
   if (!course) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: 'Course not found' }, { status: 404 })
     );
   }
@@ -38,7 +38,7 @@ async function handler(
   // Security backstop: server-side optional gate, independent of the UI —
   // a required course must never be skippable by calling this route directly.
   if (!course.is_optional) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: 'not_optional' }, { status: 403 })
     );
   }
@@ -62,7 +62,7 @@ async function handler(
       .maybeSingle<{ slug: string }>(),
   ]);
 
-  return addSecurityHeaders(
+  return (
     NextResponse.json({ success: true, nextCourseSlug: nextCourse?.slug ?? null })
   );
 }

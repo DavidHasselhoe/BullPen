@@ -11,7 +11,7 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
-import { withAuth, addSecurityHeaders } from '@/lib/security/api-security';
+import { withAuth } from '@/lib/security/api-security';
 import { createServerClient } from '@/lib/supabase/client';
 import { isInstitutionalFundSlug } from '@/lib/institutions/fund-list';
 
@@ -35,13 +35,13 @@ async function handler(
 ): Promise<NextResponse> {
   const { slug } = await (context as { params: Promise<{ slug: string }> }).params;
   if (!isInstitutionalFundSlug(slug)) {
-    return addSecurityHeaders(NextResponse.json({ success: false, error: 'not_found' }, { status: 404 }));
+    return NextResponse.json({ success: false, error: 'not_found' }, { status: 404 });
   }
 
   const supabase = createServerClient();
   const investorId = await resolveInvestorId(supabase, slug);
   if (!investorId) {
-    return addSecurityHeaders(NextResponse.json({ success: false, error: 'not_found' }, { status: 404 }));
+    return NextResponse.json({ success: false, error: 'not_found' }, { status: 404 });
   }
 
   if (request.method === 'DELETE') {
@@ -51,9 +51,9 @@ async function handler(
       .eq('user_id', session.userId)
       .eq('investor_id', investorId);
     if (error) {
-      return addSecurityHeaders(NextResponse.json({ success: false, error: 'unfollow_failed' }, { status: 500 }));
+      return NextResponse.json({ success: false, error: 'unfollow_failed' }, { status: 500 });
     }
-    return addSecurityHeaders(NextResponse.json({ success: true, following: false }));
+    return NextResponse.json({ success: true, following: false });
   }
 
   // Upsert rather than insert so a double-tap is a no-op instead of a 409.
@@ -64,9 +64,9 @@ async function handler(
       { onConflict: 'user_id,investor_id', ignoreDuplicates: false }
     );
   if (error) {
-    return addSecurityHeaders(NextResponse.json({ success: false, error: 'follow_failed' }, { status: 500 }));
+    return NextResponse.json({ success: false, error: 'follow_failed' }, { status: 500 });
   }
-  return addSecurityHeaders(NextResponse.json({ success: true, following: true }));
+  return NextResponse.json({ success: true, following: true });
 }
 
 const options = { rateLimit: { windowMs: 60 * 1000, maxRequests: 30 } };

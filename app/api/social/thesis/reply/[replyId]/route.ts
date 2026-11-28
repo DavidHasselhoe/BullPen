@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { withAuth, addSecurityHeaders } from '@/lib/security/api-security';
+import { withAuth } from '@/lib/security/api-security';
 import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';
 
@@ -28,7 +28,7 @@ async function patchHandler(
   const body = await req.json().catch(() => ({}));
   const content = typeof body.content === 'string' ? body.content.trim() : '';
   if (!content || content.length > 280) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: 'Content must be 1–280 characters' }, { status: 400 })
     );
   }
@@ -43,12 +43,12 @@ async function patchHandler(
     .eq('user_id', session.userId); // RLS + explicit author check
 
   if (error) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: 'Failed to update reply' }, { status: 500 })
     );
   }
 
-  return addSecurityHeaders(NextResponse.json({ success: true }));
+  return NextResponse.json({ success: true });
 }
 
 /** DELETE /api/social/thesis/reply/[replyId] */
@@ -68,12 +68,12 @@ async function deleteHandler(
     .eq('user_id', session.userId); // RLS + explicit author check
 
   if (error) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: 'Failed to delete reply' }, { status: 500 })
     );
   }
 
-  return addSecurityHeaders(NextResponse.json({ success: true }));
+  return NextResponse.json({ success: true });
 }
 
 export const PATCH = withAuth(patchHandler);

@@ -10,7 +10,7 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
-import { withAuth, addSecurityHeaders } from '@/lib/security/api-security';
+import { withAuth } from '@/lib/security/api-security';
 import { undoImport } from '@/lib/import/undo-import';
 
 export const maxDuration = 300;
@@ -21,7 +21,7 @@ async function handler(_request: NextRequest, context: unknown, session: { userI
   const result = await undoImport(session.userId, id);
 
   if (!result.success) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json(
         { error: result.error ?? 'Could not undo this import.', revertedCount: result.revertedCount ?? 0 },
         { status: result.blocked ? 409 : 500 }
@@ -29,7 +29,7 @@ async function handler(_request: NextRequest, context: unknown, session: { userI
     );
   }
 
-  return addSecurityHeaders(NextResponse.json({ success: true, revertedCount: result.revertedCount ?? 0 }));
+  return NextResponse.json({ success: true, revertedCount: result.revertedCount ?? 0 });
 }
 
 export const POST = withAuth(handler);

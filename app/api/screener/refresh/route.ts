@@ -39,7 +39,7 @@
 
 import { NextRequest, NextResponse } from 'next/server';
 import { TwelveDataRateLimitError } from '@/lib/twelvedata/twelvedata-client';
-import { withRateLimit, addSecurityHeaders, getSessionForApiRoute } from '@/lib/security/api-security';
+import { withRateLimit, getSessionForApiRoute } from '@/lib/security/api-security';
 import { createServerClient } from '@/lib/supabase/client';
 import { getTier, isAdmin } from '@/lib/billing/tier';
 import {
@@ -107,7 +107,7 @@ async function handler(request: NextRequest): Promise<NextResponse> {
   // Same 404 strategy as other admin-only routes so it's invisible to
   // non-admins (anonymous, free, or pro users) rather than a visible 403.
   if (!(await isAuthorized(request))) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ error: 'not_found' }, { status: 404 })
     );
   }
@@ -117,7 +117,7 @@ async function handler(request: NextRequest): Promise<NextResponse> {
   const batchIndex = parseInt(sp.get('batch') ?? '0', 10);
 
   if (!process.env.TWELVE_DATA_API_KEY) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: 'TWELVE_DATA_API_KEY not configured' }, { status: 500 })
     );
   }
@@ -143,7 +143,7 @@ async function handler(request: NextRequest): Promise<NextResponse> {
   }
 
   if (symbols.length === 0) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: true, done: true, mode, totalBatches })
     );
   }
@@ -156,7 +156,7 @@ async function handler(request: NextRequest): Promise<NextResponse> {
 
     if (mode === 'discovery') {
       // Self-consuming: "done" once a sweep returns fewer than a full batch.
-      return addSecurityHeaders(
+      return (
         NextResponse.json({
           success: true,
           mode,
@@ -169,7 +169,7 @@ async function handler(request: NextRequest): Promise<NextResponse> {
     }
 
     const nextBatch = totalBatches != null && batchIndex + 1 < totalBatches ? batchIndex + 1 : null;
-    return addSecurityHeaders(
+    return (
       NextResponse.json({
         success: true,
         mode,
@@ -184,11 +184,11 @@ async function handler(request: NextRequest): Promise<NextResponse> {
     );
   } catch (err) {
     if (err instanceof TwelveDataRateLimitError) {
-      return addSecurityHeaders(
+      return (
         NextResponse.json({ success: false, error: 'rate_limited' }, { status: 429 })
       );
     }
-    return addSecurityHeaders(
+    return (
       NextResponse.json(
         { success: false, error: err instanceof Error ? err.message : 'Unknown error' },
         { status: 500 }

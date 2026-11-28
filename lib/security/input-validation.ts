@@ -5,7 +5,7 @@
  * Validates ticker symbol format
  * Tickers are typically 1-5 uppercase letters/numbers
  */
-export function validateTicker(ticker: string): { valid: boolean; normalized?: string; error?: string } {
+export function validateTicker(ticker: string | null | undefined): { valid: boolean; normalized?: string; error?: string } {
   if (!ticker || typeof ticker !== 'string') {
     return { valid: false, error: 'Ticker must be a string' };
   }
@@ -48,10 +48,8 @@ export function validateUUID(uuid: string): boolean {
  * Validates search query
  * Prevents injection and limits length
  */
-export function validateSearchQuery(query: string): { valid: boolean; sanitized?: string; error?: string } {
-  if (!query || typeof query !== 'string') {
-    return { valid: false, error: 'Search query must be a string' };
-  }
+export function validateSearchQuery(query: string | null): { valid: boolean; sanitized?: string; error?: string } {
+  if (!query) return { valid: true, sanitized: '' }; // empty search returns empty results
 
   const trimmed = query.trim();
 

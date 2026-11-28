@@ -8,7 +8,7 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
-import { withRateLimit, addSecurityHeaders } from '@/lib/security/api-security';
+import { withRateLimit } from '@/lib/security/api-security';
 import { loadCongressMember } from '@/lib/congress/member-data';
 
 export type { CongressMemberDetail, CongressHoldingRow } from '@/lib/congress/member-data';
@@ -20,20 +20,18 @@ async function handler(_request: NextRequest, context?: unknown) {
   try {
     const detail = await loadCongressMember(slug);
     if (!detail) {
-      return addSecurityHeaders(
-        NextResponse.json({ success: false, error: 'Member not found' }, { status: 404 }),
-      );
+      return (
+        NextResponse.json({ success: false, error: 'Member not found' }, { status: 404 }));
     }
     // Public, identical for every visitor, and only changes when the weekly
     // refresh runs, so the CDN can serve it; a 30 min lag is invisible here.
     const res = NextResponse.json({ success: true, member: detail });
     res.headers.set('Cache-Control', 'public, s-maxage=1800, stale-while-revalidate=86400');
-    return addSecurityHeaders(res);
+    return res;
   } catch (err) {
     console.error('[api/congress/[slug]]', err);
-    return addSecurityHeaders(
-      NextResponse.json({ success: false, error: 'Failed to load member' }, { status: 500 }),
-    );
+    return (
+      NextResponse.json({ success: false, error: 'Failed to load member' }, { status: 500 }));
   }
 }
 

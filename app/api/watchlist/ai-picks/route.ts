@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { withAuth, withRateLimit, addSecurityHeaders, rejectIfTooLarge } from '@/lib/security/api-security';
+import { withAuth, withRateLimit, rejectIfTooLarge } from '@/lib/security/api-security';
 import { reserveQuota, releaseQuota } from '@/lib/billing/quotas';
 import { classifyAiError } from '@/lib/ai/provider-error';
 import { logger } from '@/lib/utils/logger';
@@ -20,7 +20,7 @@ async function handler(req: NextRequest, _ctx: unknown, session: { userId: strin
   const theme = typeof body?.theme === 'string' ? body.theme.replace(/\s+/g, ' ').trim() : '';
   const locale = typeof body?.locale === 'string' ? body.locale : 'en';
   if (theme.length < 3 || theme.length > AI_THEME_MAX_CHARS) {
-    return addSecurityHeaders(NextResponse.json({ error: 'invalid_theme' }, { status: 400 }));
+    return NextResponse.json({ error: 'invalid_theme' }, { status: 400 });
   }
 
   // Check and count in one step, before any model call: a run counts whether
@@ -30,22 +30,22 @@ async function handler(req: NextRequest, _ctx: unknown, session: { userId: strin
     quota = await reserveQuota(session.userId, 'watchlist_ai_fill', AI_PICK_MODEL, { theme });
   } catch (err) {
     logger.error('[watchlist/ai-picks] reserve', err);
-    return addSecurityHeaders(NextResponse.json({ error: 'unknown' }, { status: 500 }));
+    return NextResponse.json({ error: 'unknown' }, { status: 500 });
   }
   const { reservationId, ...quotaState } = quota;
   if (!reservationId) {
-    return addSecurityHeaders(NextResponse.json({ error: 'quota_exceeded', quota: quotaState }, { status: 402 }));
+    return NextResponse.json({ error: 'quota_exceeded', quota: quotaState }, { status: 402 });
   }
 
   try {
     const picks = await pickStocksForTheme(session.userId, theme, locale, reservationId);
-    return addSecurityHeaders(NextResponse.json({ picks }));
+    return NextResponse.json({ picks });
   } catch (err) {
     // The user got an error, not an answer: give the search back.
     await releaseQuota(reservationId);
     logger.error('[watchlist/ai-picks]', err);
     const safe = classifyAiError(err);
-    return addSecurityHeaders(NextResponse.json({ error: safe.code }, { status: safe.status }));
+    return NextResponse.json({ error: safe.code }, { status: safe.status });
   }
 }
 

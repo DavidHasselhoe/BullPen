@@ -8,7 +8,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import Anthropic from '@anthropic-ai/sdk';
 import { z } from 'zod';
-import { withAuth, addSecurityHeaders, rejectIfTooLarge } from '@/lib/security/api-security';
+import { withAuth, rejectIfTooLarge } from '@/lib/security/api-security';
 import { checkQuota } from '@/lib/billing/quotas';
 import { checkRateLimit } from '@/lib/security/rate-limiter';
 import { logAiCall } from '@/lib/billing/log-ai-call';
@@ -39,7 +39,7 @@ async function handler(
   // ── Per-user daily quota (30/day, applies to all tiers since cache absorbs repeats) ──
   const quota = await checkQuota(session.userId, 'academy_explain');
   if (!quota.allowed) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ error: 'quota_exceeded', quota }, { status: 402 })
     );
   }
@@ -50,7 +50,7 @@ async function handler(
     maxRequests: 8,
   });
   if (!burst.allowed) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ error: 'Rate limit exceeded. Please try again later.' }, { status: 429 })
     );
   }
@@ -60,7 +60,7 @@ async function handler(
   try {
     body = BodySchema.parse(await req.json());
   } catch {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ error: 'Invalid request body' }, { status: 400 })
     );
   }

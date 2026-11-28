@@ -14,7 +14,7 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
-import { withAuth, addSecurityHeaders } from '@/lib/security/api-security';
+import { withAuth } from '@/lib/security/api-security';
 import { createServerClient } from '@/lib/supabase/client';
 import { getTier, isPro } from '@/lib/billing/tier';
 import { getPeek } from '@/lib/billing/free-peek';
@@ -71,11 +71,11 @@ async function get(_request: NextRequest, _context: unknown, session: { userId: 
     if (peek && peek.state !== 'open') {
       const people = [...new Map(trades.map((t) => [t.slug, { slug: t.slug, displayName: t.displayName }])).values()];
       // How many of their stocks have news, not which: that is the Pro view.
-      return addSecurityHeaders(NextResponse.json({ ...base, locked: true, symbols, people, newStocks: newSymbols.size, peek: peek.state }));
+      return NextResponse.json({ ...base, locked: true, symbols, people, newStocks: newSymbols.size, peek: peek.state });
     }
-    return addSecurityHeaders(NextResponse.json({ ...base, locked: false, trades, peekUntil: peek?.state === 'open' ? peek.until : null }));
+    return NextResponse.json({ ...base, locked: false, trades, peekUntil: peek?.state === 'open' ? peek.until : null });
   } catch {
-    return addSecurityHeaders(NextResponse.json({ success: false, error: 'Failed to load' }, { status: 500 }));
+    return NextResponse.json({ success: false, error: 'Failed to load' }, { status: 500 });
   }
 }
 
@@ -86,9 +86,9 @@ async function post(_request: NextRequest, _context: unknown, session: { userId:
   const { error } = await createServerClient().from('users').update(next.store as never).eq('id', session.userId);
   if (error) {
     console.error('[congress/overlap] could not record the visit:', error.message);
-    return addSecurityHeaders(NextResponse.json({ success: false }, { status: 500 }));
+    return NextResponse.json({ success: false }, { status: 500 });
   }
-  return addSecurityHeaders(NextResponse.json({ success: true }));
+  return NextResponse.json({ success: true });
 }
 
 export const GET = withAuth(get, { rateLimit: { windowMs: 60 * 1000, maxRequests: 30 } });

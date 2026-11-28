@@ -11,7 +11,7 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
-import { withAuth, addSecurityHeaders } from '@/lib/security/api-security';
+import { withAuth } from '@/lib/security/api-security';
 import { createServerClient } from '@/lib/supabase/client';
 import { fetchAllPages } from '@/lib/supabase/paging';
 
@@ -31,7 +31,7 @@ async function getHandler(
     .maybeSingle();
 
   if (error || !row) {
-    return addSecurityHeaders(NextResponse.json({ error: 'Import not found' }, { status: 404 }));
+    return NextResponse.json({ error: 'Import not found' }, { status: 404 });
   }
 
   // The user's recorded trades, so the review grid can flag file rows that
@@ -53,7 +53,7 @@ async function getHandler(
     ];
   }
 
-  return addSecurityHeaders(NextResponse.json({ success: true, import: row, existingTrades }));
+  return NextResponse.json({ success: true, import: row, existingTrades });
 }
 
 async function patchHandler(
@@ -72,20 +72,20 @@ async function patchHandler(
     .maybeSingle();
 
   if (lookupErr || !existing) {
-    return addSecurityHeaders(NextResponse.json({ error: 'Import not found' }, { status: 404 }));
+    return NextResponse.json({ error: 'Import not found' }, { status: 404 });
   }
   if (existing.status !== 'draft') {
-    return addSecurityHeaders(NextResponse.json({ error: `Cannot edit an import with status "${existing.status}"` }, { status: 409 }));
+    return NextResponse.json({ error: `Cannot edit an import with status "${existing.status}"` }, { status: 409 });
   }
 
   let body: { parsed?: unknown };
   try {
     body = await request.json();
   } catch {
-    return addSecurityHeaders(NextResponse.json({ error: 'Invalid request body' }, { status: 400 }));
+    return NextResponse.json({ error: 'Invalid request body' }, { status: 400 });
   }
   if (!body.parsed || typeof body.parsed !== 'object') {
-    return addSecurityHeaders(NextResponse.json({ error: 'parsed is required' }, { status: 400 }));
+    return NextResponse.json({ error: 'parsed is required' }, { status: 400 });
   }
 
   const { error: updateErr } = await supabase
@@ -95,10 +95,10 @@ async function patchHandler(
     .eq('user_id', session.userId);
 
   if (updateErr) {
-    return addSecurityHeaders(NextResponse.json({ error: 'Failed to save changes' }, { status: 500 }));
+    return NextResponse.json({ error: 'Failed to save changes' }, { status: 500 });
   }
 
-  return addSecurityHeaders(NextResponse.json({ success: true }));
+  return NextResponse.json({ success: true });
 }
 
 export const GET = withAuth(getHandler);

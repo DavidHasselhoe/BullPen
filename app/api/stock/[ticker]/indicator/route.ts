@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getIndicator, TwelveDataRateLimitError } from '@/lib/twelvedata/twelvedata-client';
-import { withRateLimit, addSecurityHeaders } from '@/lib/security/api-security';
+import { withRateLimit } from '@/lib/security/api-security';
 import { slugToSymbol } from '@/lib/assets/asset-type';
 
 const ALLOWED_INDICATORS = new Set(['sma', 'ema', 'rsi', 'macd', 'bbands']);
@@ -27,7 +27,7 @@ async function handler(
 
   const type = (searchParams.get('type') ?? '').toLowerCase();
   if (!ALLOWED_INDICATORS.has(type)) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: `Unknown indicator: ${type}` }, { status: 400 })
     );
   }
@@ -49,7 +49,7 @@ async function handler(
 
   try {
     const result = await getIndicator(symbol, type, extraParams);
-    return addSecurityHeaders(
+    return (
       NextResponse.json(
         { success: true, symbol, type, data: result.values, meta: result.meta },
         { headers: { 'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=60' } }
@@ -57,12 +57,12 @@ async function handler(
     );
   } catch (err) {
     if (err instanceof TwelveDataRateLimitError) {
-      return addSecurityHeaders(
+      return (
         NextResponse.json({ success: false, error: 'rate_limited' }, { status: 429 })
       );
     }
     const msg = err instanceof Error ? err.message : 'Unknown error';
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: msg }, { status: 500 })
     );
   }

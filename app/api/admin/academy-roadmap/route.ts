@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { withAuth, addSecurityHeaders } from '@/lib/security/api-security';
+import { withAuth } from '@/lib/security/api-security';
 import { createServerClient } from '@/lib/supabase/client';
 import { getTier, isAdmin } from '@/lib/billing/tier';
 import { logSecurityEvent } from '@/lib/security/security-events';
@@ -39,7 +39,7 @@ async function handler(
   // Admin-only. 404, not 403 — same UX as /admin/feedback's page-level guard.
   if (!isAdmin(await getTier(session.userId))) {
     logSecurityEvent('admin_access_denied', { userId: session.userId, path: '/api/admin/academy-roadmap' });
-    return addSecurityHeaders(NextResponse.json({ error: 'not_found' }, { status: 404 }));
+    return NextResponse.json({ error: 'not_found' }, { status: 404 });
   }
 
   const supabase = createServerClient();
@@ -51,7 +51,7 @@ async function handler(
     .order('order_index');
 
   if (error) {
-    return addSecurityHeaders(NextResponse.json({ error: error.message }, { status: 500 }));
+    return NextResponse.json({ error: error.message }, { status: 500 });
   }
 
   const courseRows = (courses ?? []) as Array<{
@@ -61,7 +61,7 @@ async function handler(
   }>;
 
   if (courseRows.length === 0) {
-    return addSecurityHeaders(NextResponse.json({ drafts: [] }));
+    return NextResponse.json({ drafts: [] });
   }
 
   const { data: lessons } = await supabase
@@ -93,7 +93,7 @@ async function handler(
     lessons: lessonsByCourse.get(c.id) ?? [],
   }));
 
-  return addSecurityHeaders(NextResponse.json({ drafts }));
+  return NextResponse.json({ drafts });
 }
 
 export const GET = withAuth(handler, { rateLimit: { windowMs: 60_000, maxRequests: 30 } });

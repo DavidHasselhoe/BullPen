@@ -19,7 +19,7 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
-import { withOptionalAuth, withRateLimit, addSecurityHeaders } from '@/lib/security/api-security';
+import { withOptionalAuth, withRateLimit } from '@/lib/security/api-security';
 import { getTier, isPro } from '@/lib/billing/tier';
 import { isInstitutionalFundSlug } from '@/lib/institutions/fund-list';
 import { freeLatestView, loadFundHoldings } from '@/lib/institutions/load-holdings';
@@ -30,7 +30,7 @@ const PUBLIC_CACHE = 'public, s-maxage=3600, stale-while-revalidate=86400';
 const PRIVATE_CACHE = 'private, no-store';
 
 function json(body: unknown, status: number, cache: string): NextResponse {
-  return addSecurityHeaders(NextResponse.json(body, { status, headers: { 'Cache-Control': cache } }));
+  return NextResponse.json(body, { status, headers: { 'Cache-Control': cache } });
 }
 
 async function slugOf(context: unknown): Promise<string> {
@@ -60,7 +60,7 @@ async function privateHandler(
   if (!session) {
     const url = new URL(`/api/institutions/${slug}/holdings`, request.nextUrl.origin);
     url.searchParams.set('view', 'free');
-    return addSecurityHeaders(NextResponse.redirect(url, 307));
+    return NextResponse.redirect(url, 307);
   }
 
   const pro = isPro(await getTier(session.userId));

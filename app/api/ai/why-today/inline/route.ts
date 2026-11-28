@@ -15,7 +15,7 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
-import { withAuth, addSecurityHeaders, rejectIfTooLarge } from '@/lib/security/api-security';
+import { withAuth, rejectIfTooLarge } from '@/lib/security/api-security';
 import { checkRateLimit } from '@/lib/security/rate-limiter';
 import { createServerClient } from '@/lib/supabase/client';
 import { getTier, isPro } from '@/lib/billing/tier';
@@ -40,7 +40,7 @@ async function handler(request: NextRequest, _ctx: unknown, session: { userId: s
 
   const limit = await checkRateLimit(`why-today-inline:${session.userId}`, { windowMs: 60_000, maxRequests: 30 });
   if (!limit.allowed) {
-    return addSecurityHeaders(NextResponse.json({ error: 'rate_limited' }, { status: 429 }));
+    return NextResponse.json({ error: 'rate_limited' }, { status: 429 });
   }
 
   let requested: string[];
@@ -52,7 +52,7 @@ async function handler(request: NextRequest, _ctx: unknown, session: { userId: s
       .slice(0, 5) as string[];
     language = whyTodayLanguage(body.language);
   } catch {
-    return addSecurityHeaders(NextResponse.json({ error: 'Invalid request body' }, { status: 400 }));
+    return NextResponse.json({ error: 'Invalid request body' }, { status: 400 });
   }
 
   const supabase = createServerClient();
@@ -75,7 +75,7 @@ async function handler(request: NextRequest, _ctx: unknown, session: { userId: s
 
   const explanations: Record<string, InlineWhy> = {};
   for (const t of requested) explanations[t] = { status: 'skipped' };
-  if (tickers.length === 0) return addSecurityHeaders(NextResponse.json({ explanations }));
+  if (tickers.length === 0) return NextResponse.json({ explanations });
 
   const micCodes: Record<string, string> = {};
   for (const t of tickers) { const mic = listingMic(mics.get(t)); if (mic) micCodes[t] = mic; }
@@ -101,7 +101,7 @@ async function handler(request: NextRequest, _ctx: unknown, session: { userId: s
     }),
   );
 
-  return addSecurityHeaders(NextResponse.json({ explanations }));
+  return NextResponse.json({ explanations });
 }
 
 export const POST = withAuth(handler);

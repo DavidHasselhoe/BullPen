@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { withAuth, addSecurityHeaders } from '@/lib/security/api-security';
+import { withAuth } from '@/lib/security/api-security';
 import { createServerClient } from '@/lib/supabase/client';
 import { getTier, isPro } from '@/lib/billing/tier';
 import { toTeaser } from '@/lib/briefs/teaser';
@@ -34,12 +34,12 @@ async function handler(
     .maybeSingle();
 
   if (error) {
-    return addSecurityHeaders(
+    return (
       NextResponse.json({ success: false, error: 'Database error' }, { status: 500 })
     );
   }
 
-  return addSecurityHeaders(
+  return (
     NextResponse.json(
       {
         success: true,

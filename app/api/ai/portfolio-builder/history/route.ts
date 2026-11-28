@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createServerClient } from '@/lib/supabase/client';
-import { withAuth, addSecurityHeaders } from '@/lib/security/api-security';
+import { withAuth } from '@/lib/security/api-security';
 import type { Portfolio } from '@/lib/ai/portfolio-builder/schema';
 
 const MAX_SAVED = 50;
@@ -40,7 +40,7 @@ async function getHandler(
   }
 
   const { data, error } = await query;
-  if (error) return addSecurityHeaders(NextResponse.json({ error: error.message }, { status: 500 }));
+  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
 
   const generations: SavedGeneration[] = (data ?? []).map((row) => ({
     id: row.id,
@@ -62,7 +62,7 @@ async function getHandler(
     total = count ?? generations.length;
   }
 
-  return addSecurityHeaders(NextResponse.json({ generations, total }));
+  return NextResponse.json({ generations, total });
 }
 
 async function deleteHandler(
@@ -71,7 +71,7 @@ async function deleteHandler(
   session: { userId: string }
 ): Promise<NextResponse> {
   const { id } = await req.json();
-  if (!id) return addSecurityHeaders(NextResponse.json({ error: 'Missing id' }, { status: 400 }));
+  if (!id) return NextResponse.json({ error: 'Missing id' }, { status: 400 });
 
   const supabase = createServerClient();
   await supabase
@@ -80,7 +80,7 @@ async function deleteHandler(
     .eq('id', id)
     .eq('user_id', session.userId);
 
-  return addSecurityHeaders(NextResponse.json({ ok: true }));
+  return NextResponse.json({ ok: true });
 }
 
 export const GET    = withAuth(getHandler);
