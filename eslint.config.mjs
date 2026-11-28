@@ -69,9 +69,6 @@ const eslintConfig = defineConfig([
     // not application source. Same rationale as components/charts/** above.
     ".agents/**",
     ".cursor/**",
-    ".github/skills/**",
-    ".github/agents/**",
-    ".github/hooks/**",
   ]),
 ]);
 
