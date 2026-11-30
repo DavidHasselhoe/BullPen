@@ -135,8 +135,9 @@ async function quoteUniverse(prepost = false): Promise<Map<string, { c: number; 
       if (!(await tryReserveCredits(chunk.length, 70_000))) continue;
       // The session list never uses extended hours (see the definition above);
       // only the separate pre-market list asks for them.
-      const got = await getStockQuotes(chunk, { prepost });
-      for (const [sym, q] of got) quotes.set(sym.toUpperCase(), q);
+      // A chunk capped by TwelveData throws; leave it to the next retry pass.
+      const got = await getStockQuotes(chunk, { prepost }).catch(() => null);
+      for (const [sym, q] of got ?? []) quotes.set(sym.toUpperCase(), q);
     }
   }
   return quotes;
