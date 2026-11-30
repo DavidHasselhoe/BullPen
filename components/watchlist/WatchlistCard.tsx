@@ -124,7 +124,6 @@ export function WatchlistCard({
           trigger={
             <button
               type="button"
-              onClick={(e) => e.preventDefault()}
               className="flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground hover:bg-accent hover:text-foreground transition-colors"
               title={t('watchlistAlertsTitle', { symbol })}
               aria-label={t('watchlistAlertsAriaLabel', { symbol })}
