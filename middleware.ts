@@ -82,6 +82,10 @@ export async function middleware(request: NextRequest, event: NextFetchEvent) {
   if (cachedStock) {
     return NextResponse.redirect(new URL(`/stock/${cachedStock[1]}`, request.url), 308);
   }
+  // Same for the CDN-cached content pages (app/cached-page).
+  if (request.nextUrl.pathname.startsWith('/cached-page/')) {
+    return NextResponse.redirect(new URL(request.nextUrl.pathname.slice('/cached-page'.length), request.url), 308);
+  }
 
   // Signed-out English visitors (crawlers, first visits) get the stock page and
   // its subpages from the CDN instead of a fresh render: see app/cached-stock.
@@ -89,9 +93,17 @@ export async function middleware(request: NextRequest, event: NextFetchEvent) {
   const stockPage = request.nextUrl.pathname.match(/^\/stock\/([A-Za-z0-9.\-]{1,15})(\/(?:dividends|congress-trades|fund-holders))?$/);
   const serveCached = request.method === 'GET' && !hasSession && locale === 'en';
 
+  // The public content pages, the same way: see app/cached-page, whose ROUTES
+  // list these paths. Only without a query string: the cached copy cannot read one.
+  const contentPage = !request.nextUrl.search && /^\/(?:stocks(?:\/[^/]+)?|glossary(?:\/[^/]+)?|tools\/compare\/[^/]+|discover\/(?:politicians|institutions)(?:\/[^/]+)?|discover\/indexes\/[^/]+)$/.test(request.nextUrl.pathname);
+
   const response = stockPage && serveCached
     ? // Upper-cased so /stock/aapl and /stock/AAPL share one cache entry.
       NextResponse.rewrite(new URL(`/cached-stock/${stockPage[1].toUpperCase()}${stockPage[2] ?? ''}${request.nextUrl.search}`, request.url), {
+        request: { headers: requestHeaders },
+      })
+    : contentPage && serveCached
+    ? NextResponse.rewrite(new URL(`/cached-page${request.nextUrl.pathname}`, request.url), {
         request: { headers: requestHeaders },
       })
     : NextResponse.next({
