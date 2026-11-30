@@ -30,7 +30,7 @@ export function SectorPeers({ sector, peers }: Props) {
           <p className="mt-1 text-xs text-muted-foreground">{t('sectorPeersSubtitle')}</p>
         </div>
         <Link
-          href={`/stocks#${sector.key}`}
+          href={sector.key === 'other' ? '/stocks' : `/stocks/${sector.key}`}
           className="inline-flex min-h-10 items-center gap-1 text-sm text-muted-foreground transition-colors duration-150 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded"
         >
           {t('sectorPeersSeeAll')}

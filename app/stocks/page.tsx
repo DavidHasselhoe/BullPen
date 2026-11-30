@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Logo } from '@/components/landing/Atoms';
 import { Footer } from '@/components/landing/Footer';
-import { getStockDirectory } from '@/lib/market-data/stock-directory';
+import { getStockDirectory, SECTOR_PAGE_KEYS } from '@/lib/market-data/stock-directory';
 import '@/components/landing/landing-styles.css';
 
 export const metadata: Metadata = {
@@ -69,7 +69,10 @@ export default async function StocksPage() {
           {sectors.map((s) => (
             <section key={s.key} id={s.key} aria-labelledby={`${s.key}-heading`} style={{ marginTop: 48, scrollMarginTop: 24 }}>
               <h2 id={`${s.key}-heading`} style={{ margin: 0, fontSize: 22, fontWeight: 650, color: 'var(--fg)' }}>
-                {s.label}
+                {/* Each sector's own page: its companies with their numbers (app/stocks/[sector]). */}
+                {SECTOR_PAGE_KEYS.includes(s.key) ? (
+                  <Link href={`/stocks/${s.key}`} style={{ textDecoration: 'underline', textUnderlineOffset: 4, textDecorationColor: 'var(--border)' }}>{s.label}</Link>
+                ) : s.label}
               </h2>
               <p style={{ margin: '4px 0 16px', fontSize: 14, color: 'var(--fg-muted)' }}>{s.tagline}</p>
               <ul

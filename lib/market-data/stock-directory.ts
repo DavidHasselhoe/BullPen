@@ -113,3 +113,54 @@ export async function getSectorPeers(
     peers: others.slice(start, start + limit),
   };
 }
+
+export interface SectorStockRow extends DirectoryStock {
+  industry: string | null;
+  marketCap: number | null;
+  pe: number | null;
+  /** Fraction: 0.021 = 2.1%. */
+  dividendYield: number | null;
+  healthScore: number | null;
+  healthGrade: string | null;
+}
+
+/**
+ * One sector's companies with the numbers its /stocks/<sector> page shows,
+ * largest first. screener_stats only (refreshed nightly), never TwelveData,
+ * so a crawl costs nothing. Null for an unknown key or the unclassified
+ * "Other" bucket, which is a leftover, not a sector worth a page.
+ */
+export async function getSectorDetail(key: string): Promise<{ sector: Omit<DirectorySector, 'stocks'>; rows: SectorStockRow[] } | null> {
+  if (key === OTHER.key) return null;
+  const directory = await getStockDirectory();
+  const sector = directory.find((s) => s.key === key);
+  if (!sector) return null;
+
+  const { data, error } = await createServerClient()
+    .from('screener_stats')
+    .select('ticker, industry, market_cap, pe_ratio, dividend_yield, health_score, health_score_grade')
+    .in('ticker', sector.stocks.map((s) => s.ticker))
+    .returns<Array<{ ticker: string; industry: string | null; market_cap: number | null; pe_ratio: number | null; dividend_yield: number | null; health_score: number | null; health_score_grade: string | null }>>();
+  if (error) throw error;
+  const stats = new Map((data ?? []).map((r) => [r.ticker, r]));
+
+  return {
+    sector: { key: sector.key, label: sector.label, tagline: sector.tagline },
+    rows: sector.stocks.map((s) => {
+      const r = stats.get(s.ticker);
+      return {
+        ...s,
+        industry: r?.industry ?? null,
+        marketCap: r?.market_cap ?? null,
+        // A loss-maker's P/E is not a number a beginner can compare; shown as a dash.
+        pe: r?.pe_ratio != null && r.pe_ratio > 0 ? r.pe_ratio : null,
+        dividendYield: r?.dividend_yield ?? null,
+        healthScore: r?.health_score ?? null,
+        healthGrade: r?.health_score_grade ?? null,
+      };
+    }),
+  };
+}
+
+/** The sector pages that exist: every Discover sector except the unclassified bucket. */
+export const SECTOR_PAGE_KEYS: readonly string[] = Object.values(KEY_BY_SECTOR);
