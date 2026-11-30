@@ -117,7 +117,7 @@ async function handleGET(request: NextRequest): Promise<NextResponse> {
       userId: null, feature: 'weekly_pick_failed', model: PICK_MODEL, status: 'error',
       metadata: {
         date: todayET, stage: result.stage, error: result.error,
-        screen: trace.screen?.shortlist.map((s) => s.ticker), diligence: trace.diligence,
+        screen: trace.screen?.shortlist.map((s) => s.ticker), groundingRejected: trace.groundingRejected, diligence: trace.diligence,
         finalists: trace.finalists, votes: trace.votes, timingsMs: trace.timingsMs, tokens: trace.costTokens,
       },
     });

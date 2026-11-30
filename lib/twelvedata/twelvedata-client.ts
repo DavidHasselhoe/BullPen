@@ -460,15 +460,23 @@ export async function getStockQuotes(
     requests[sym] = prepost ? `${base}&prepost=true` : base;
   }
 
-  const raw = await batchFetch<TwelveDataQuoteResponse>(requests);
+  const errors: Record<string, string> = {};
+  const raw = await batchFetch<TwelveDataQuoteResponse>(requests, errors);
+  let rateLimited = Object.values(errors).some((e) => /^(429|402) |rate.?limit|too many|run out of api credits/i.test(e));
   const quotes = new Map<string, StockQuote>();
   for (const [sym, data] of Object.entries(raw)) {
     try {
       quotes.set(sym, parseQuoteResponse(data, sym, prepost));
-    } catch {
+    } catch (err) {
       // Individual symbol errors don't abort the whole batch
+      if (err instanceof TwelveDataRateLimitError) rateLimited = true;
     }
   }
+  // TwelveData answers a batch over the per-minute cap with a 200 and a 429
+  // inside every sub-request. Returned as an empty map, that read as "none of
+  // these have a quote" (the 2026-11-30 Weekly Pick dropped all 25 names).
+  // Throw instead, so withRateLimitRetry can wait it out.
+  if (quotes.size === 0 && rateLimited) throw new TwelveDataRateLimitError();
   return quotes;
 }
 

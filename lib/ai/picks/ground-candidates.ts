@@ -191,7 +191,10 @@ export async function groundCandidates(
     // TwelveData directly rather than the lib/market-data facade: that facade can
     // fall back to Finnhub, and we hold no commercial licence to display Finnhub
     // data — a pick's price is very much display data.
-    withRateLimitRetry(() => getStockQuotes(symbols)).catch(() => new Map()),
+    // The pick runs at 06:30 UTC Monday, inside the screener + market-data
+    // cron overlap that keeps the minute at its cap. Retry right after the
+    // minute rolls over, when the account's credits reset, not 9s later.
+    withRateLimitRetry(() => getStockQuotes(symbols), 61_000 - (Date.now() % 60_000)).catch(() => new Map()),
   ]);
 
   const statsByTicker = new Map<string, ScreenerRow>();
