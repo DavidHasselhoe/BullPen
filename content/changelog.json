@@ -1,5 +1,45 @@
 [
   {
+    "date": "2026-11-30",
+    "entries": [
+      {
+        "type": "new",
+        "text": "Sign up on a stock page and that stock is waiting on your watchlist, so Home has something to show you from the first minute",
+        "highlight": true
+      },
+      {
+        "type": "new",
+        "text": "Every sector now has its own page under Stocks, with its biggest companies, their Health Scores, P/E and dividend yields, and a short summary of the sector",
+        "highlight": true
+      },
+      {
+        "type": "fixed",
+        "text": "The bell on a watchlist card opens your price alerts again. Before, tapping it did nothing",
+        "highlight": true
+      },
+      {
+        "type": "improved",
+        "text": "Why a stock moved now shows the whole explanation without a Show more tap, and no longer opens with \"No company news today\" when the reason follows anyway"
+      },
+      {
+        "type": "improved",
+        "text": "Free Academy courses can be read before you create an account. Sign up to answer the practice questions and earn XP"
+      },
+      {
+        "type": "improved",
+        "text": "A shared stock page link now shows a preview card with the price, the day's move and the Health Score"
+      },
+      {
+        "type": "fixed",
+        "text": "In setup, the preview prices stocks the same way Home does, so a stock no longer shows one move there and another a minute later on Home"
+      },
+      {
+        "type": "fixed",
+        "text": "On phones, the Watch buttons next to similar companies on Home stay inside the card"
+      }
+    ]
+  },
+  {
     "date": "2026-11-27",
     "entries": [
       {
