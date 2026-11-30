@@ -162,7 +162,7 @@ export function altTextForSlide(
     const kind = slideKindAt(slideIndex, content);
     const c = content;
     if (kind === 'scoreboard_cover') return `BullPen Weekly Pick track record since ${c.sinceLabel}: all ${c.pickCount} picks ${c.totalReturnPct.toFixed(1)}%, S&P 500 on the same days ${c.benchmarkReturnPct.toFixed(1)}%. ${c.beatCount} of ${c.pickCount} picks ahead of the S&P 500.`;
-    if (kind === 'scoreboard_list') return `Every BullPen Weekly Pick with its return and the S&P 500 over the same days: ${c.picks.map((p) => `${p.symbol} ${p.returnPct.toFixed(1)}%`).join(', ')}.`;
+    if (kind === 'scoreboard_list') return `${c.quarterLabel ? `BullPen's ${c.quarterLabel} Weekly Picks` : 'Every BullPen Weekly Pick'}, with each pick's return and the S&P 500 over the same days: ${c.picks.map((p) => `${p.symbol} ${p.returnPct.toFixed(1)}%`).join(', ')}.`;
     if (kind === 'scoreboard_callouts') return `Biggest winner ${c.best.symbol} ${c.best.returnPct.toFixed(1)}% and biggest loser ${c.worst.symbol} ${c.worst.returnPct.toFixed(1)}% among BullPen's Weekly Picks, and what moved them.`;
     return 'Open the BullPen app to see every Weekly Pick, the thesis behind it, and the full track record.';
   }
@@ -1223,6 +1223,11 @@ export function ScoreboardCoverSlide({ data, slideIndex, totalSlides, disclaimer
               `${data.beatCount} of ${data.pickCount} picks beat the S&P 500`,
             ].filter(Boolean).join(' · ')}
           </span>
+          {data.quarterReturnPct != null && data.quarterBenchmarkPct != null && (
+            <span style={{ display: 'flex', fontFamily: 'Geist', fontSize: 26, color: ON_INK_MUTED }}>
+              {`${data.quarterLabel} picks ${formatPercentSigned(data.quarterReturnPct)} · S&P 500 ${formatPercentSigned(data.quarterBenchmarkPct)}`}
+            </span>
+          )}
         </div>
       </div>
 
@@ -1246,11 +1251,11 @@ export function ScoreboardListSlide({ data, page, slideIndex, totalSlides }: { d
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', marginBottom: 32 }}>
         <div style={{ display: 'flex', alignItems: 'baseline', gap: 14, marginBottom: 10 }}>
-          <span style={{ display: 'flex', fontFamily: 'Geist', fontWeight: 700, fontSize: 68, lineHeight: 1, letterSpacing: '-0.035em', color: FG }}>Every</span>
-          <span style={{ display: 'flex', fontFamily: 'Instrument Serif', fontStyle: 'italic', fontSize: 72, lineHeight: 1, color: FG }}>pick</span>
+          <span style={{ display: 'flex', fontFamily: 'Geist', fontWeight: 700, fontSize: 68, lineHeight: 1, letterSpacing: '-0.035em', color: FG }}>{data.quarterLabel ?? 'Every'}</span>
+          <span style={{ display: 'flex', fontFamily: 'Instrument Serif', fontStyle: 'italic', fontSize: 72, lineHeight: 1, color: FG }}>{data.quarterLabel ? 'picks' : 'pick'}</span>
         </div>
         <span style={{ display: 'flex', fontFamily: 'Geist', fontSize: 24, lineHeight: 1.4, color: MUTED }}>
-          {`Return since each pick's first open, next to the S&P 500 over the same days. As of ${data.asOfLabel}.`}
+          {`Return since each pick's first open, next to the S&P 500 over the same days. As of ${data.asOfLabel}.${data.quarterLabel ? ' Every pick is on bullpeninvest.com/picks.' : ''}`}
         </span>
       </div>
 

@@ -16,6 +16,7 @@
 
 import Anthropic from '@anthropic-ai/sdk';
 import { computePerformance } from '@/lib/picks/performance';
+import { quarterOf, quarterLabel } from '@/lib/picks/quarters';
 import { createServerClient } from '@/lib/supabase/client';
 import { logAiCall } from '@/lib/billing/log-ai-call';
 import { checkAnthropicDailySpend } from '@/lib/billing/anthropic-spend-guard';
@@ -88,6 +89,9 @@ async function writeCopy(c: Omit<PicksScoreboardSlides, 'caption'>, why: { best:
       `$100 into SPY (the S&P 500) on the same days: ${pct(c.benchmarkReturnPct)}. That is ${Math.abs(lead).toFixed(1)} points ${lead >= 0 ? 'ahead' : 'behind'}.`,
     c.weekChangePts != null ? `Change in the lead since last week's post: ${c.weekChangePts >= 0 ? '+' : ''}${c.weekChangePts.toFixed(1)} points.` : 'This is the first scoreboard post.',
     `${c.beatCount} of ${c.pickCount} picks are ahead of the S&P 500 over their own holding period.`,
+    c.quarterReturnPct != null && c.quarterBenchmarkPct != null
+      ? `The ${c.picks.length} picks made in ${c.quarterLabel}, combined: ${pct(c.quarterReturnPct)} vs S&P ${pct(c.quarterBenchmarkPct)}. The list slide shows only these; every pick is on the BullPen picks page.`
+      : `The list slide shows only the ${c.picks.length} picks made in ${c.quarterLabel}; every pick is on the BullPen picks page.`,
     `Biggest winner: ${c.best.name} ($${c.best.symbol}), picked ${c.best.pickDate}, ${pct(c.best.returnPct)} vs S&P ${pct(c.best.benchmarkReturnPct)}. Picked for: ${why.best}`,
     `Biggest loser: ${c.worst.name} ($${c.worst.symbol}), picked ${c.worst.pickDate}, ${pct(c.worst.returnPct)} vs S&P ${pct(c.worst.benchmarkReturnPct)}. Picked for: ${why.worst}`,
   ].join('\n');
@@ -176,6 +180,14 @@ export async function generatePicksScoreboardContent(): Promise<PicksScoreboardS
   const best = callout(byReturn[0]);
   const worst = callout(byReturn[byReturn.length - 1]);
 
+  // The list shows one quarter: the newest pick's, so a post in a quarter's
+  // first days (no pick tracked yet) shows the quarter that just ended. The
+  // headline above stays all-time, so the window can't be chosen by result.
+  const quarter = quarterOf(tracked[0].pickDate);
+  const quarterPicks = tracked.filter((p) => quarterOf(p.pickDate) === quarter);
+  const q = (await computePerformance(quarter)).summary;
+  const quarterShown = !q.insufficientSample && q.totalReturnPct != null && q.benchmarkReturnPct != null;
+
   const prev = await previousLead();
   const lead = summary.totalReturnPct - summary.benchmarkReturnPct;
   const base: Omit<PicksScoreboardSlides, 'caption'> = {
@@ -187,7 +199,10 @@ export async function generatePicksScoreboardContent(): Promise<PicksScoreboardS
     benchmarkReturnPct: summary.benchmarkReturnPct,
     weekChangePts: prev == null ? null : lead - prev,
     beatCount: tracked.filter((p) => (p.returnPct as number) > (p.benchmarkReturnPct as number)).length,
-    picks: tracked.map((p) => toPick(p, names)),
+    picks: quarterPicks.map((p) => toPick(p, names)),
+    quarterLabel: quarterLabel(quarter),
+    quarterReturnPct: quarterShown ? q.totalReturnPct : null,
+    quarterBenchmarkPct: quarterShown ? q.benchmarkReturnPct : null,
     best: (({ oneLiner: _o, ...c }) => c)(best),
     worst: (({ oneLiner: _o, ...c }) => c)(worst),
   };

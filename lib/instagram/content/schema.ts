@@ -305,8 +305,16 @@ export interface PicksScoreboardSlides {
   weekChangePts: number | null;
   /** Picks ahead of SPY over their own window. */
   beatCount: number;
-  /** Every tracked pick, newest first. */
+  /** The list slide's picks, newest first: the latest quarter's (it fits one
+   *  slide, the whole record ran onto a second). Posts before 2026-11-30 list
+   *  every pick and have no quarterLabel. */
   picks: ScoreboardPick[];
+  /** "Q4 2026": the quarter `picks` covers. */
+  quarterLabel?: string;
+  /** That quarter's combined return and SPY's. Null below MIN_PICKS_FOR_HEADLINE
+   *  tracked picks, the same rule the /picks page uses for its headline. */
+  quarterReturnPct?: number | null;
+  quarterBenchmarkPct?: number | null;
   best: ScoreboardCallout;
   worst: ScoreboardCallout;
   caption: string;
