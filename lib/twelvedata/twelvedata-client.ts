@@ -13,6 +13,7 @@ import { fixForeignValuation } from '@/lib/currency/latest-rates';
 import { trailingYearSpecials, type DividendEvent } from '@/lib/dividends/dividend-income';
 import { withSecQuarters } from '@/lib/edgar/sec-statements';
 import { captureServerEvent } from '@/lib/analytics/server-capture';
+import { AsyncLocalStorage } from 'node:async_hooks';
 
 const TWELVE_DATA_BASE_URL = 'https://api.twelvedata.com';
 
@@ -29,7 +30,24 @@ const TWELVE_DATA_BASE_URL = 'https://api.twelvedata.com';
  */
 const TD_FETCH_TIMEOUT_MS = 15_000;
 
+/**
+ * Set for the length of one request that may read cache but must not spend
+ * credits (lib/security/api-security.ts: signed-out /api/stock/* calls).
+ * 2026-11-28 to 11-30 PostHog `twelvedata_hot_call`: bursts of 20-30 stock
+ * pages loaded by a crawler that runs JavaScript and ignores robots.txt, each
+ * firing the page's quote, candles, five /last_change checks and dividends,
+ * ran minutes to 700-890 of 610 credits. Enforced here, the one door every
+ * call goes through, so no route can forget it.
+ */
+const cacheOnlyScope = new AsyncLocalStorage<true>();
+
+/** Runs fn with TwelveData closed: any call throws TwelveDataCacheOnlyError, so callers fall back to cache. */
+export function runCacheOnly<T>(fn: () => Promise<T>): Promise<T> {
+  return cacheOnlyScope.run(true, fn);
+}
+
 async function tdFetch(url: string, init: RequestInit = {}): Promise<Response> {
+  if (cacheOnlyScope.getStore()) throw new TwelveDataCacheOnlyError();
   const res = await fetch(url, { ...init, signal: init.signal ?? AbortSignal.timeout(TD_FETCH_TIMEOUT_MS) });
   reportHotMinute(url, res);
   return res;
@@ -69,6 +87,19 @@ export class TwelveDataRateLimitError extends Error {
   constructor(message: string = 'Market data rate limit exceeded. Please try again in a minute.') {
     super(message);
     this.name = 'TwelveDataRateLimitError';
+  }
+}
+
+/**
+ * A call refused inside runCacheOnly. A rate-limit error on purpose: every
+ * caller already answers that with its expired cache copy or
+ * `plan_restricted`, which is exactly the cache-only behaviour wanted.
+ * withRateLimitRetry does not wait and retry it.
+ */
+export class TwelveDataCacheOnlyError extends TwelveDataRateLimitError {
+  constructor() {
+    super('Market data is read from cache only for this request.');
+    this.name = 'TwelveDataCacheOnlyError';
   }
 }
 
@@ -126,6 +157,7 @@ export async function withRateLimitRetry<T>(fn: () => Promise<T>, delayMs = 9000
   try {
     return await fn();
   } catch (err) {
+    if (err instanceof TwelveDataCacheOnlyError) throw err;
     if (err instanceof TwelveDataRateLimitError) {
       await new Promise((resolve) => setTimeout(resolve, delayMs));
       return fn();

@@ -3,6 +3,19 @@
 
 import { NextRequest, NextResponse } from 'next/server';
 import { checkRateLimit, getClientIdentifier } from './rate-limiter';
+import { runCacheOnly } from '@/lib/twelvedata/twelvedata-client';
+
+/**
+ * Signed-out calls to the stock data routes read cache only: no TwelveData
+ * credits. Crawlers that run JavaScript and ignore robots.txt walk stock pages
+ * in bursts and fired every card's call (PostHog twelvedata_hot_call, 11-28 to
+ * 11-30). Same no-session test as middleware.ts (any sb- cookie). A signed-out
+ * reader of a ticker nobody has opened yet can see empty cards until they sign in.
+ */
+export function guestCacheOnly<T>(request: NextRequest, fn: () => Promise<T>): Promise<T> {
+  const guest = request.nextUrl?.pathname?.startsWith('/api/stock/') && !request.cookies.getAll().some((c) => c.name.startsWith('sb-'));
+  return guest ? runCacheOnly(fn) : fn();
+}
 
 /**
  * Rate limiting middleware for API routes.
@@ -45,7 +58,7 @@ export function withRateLimit(
     }
 
     // Add rate limit headers to response
-    const response = await handler(request, context);
+    const response = await guestCacheOnly(request, () => handler(request, context));
     response.headers.set('X-RateLimit-Limit', (options.maxRequests || 60).toString());
     response.headers.set('X-RateLimit-Remaining', limit.remaining.toString());
     response.headers.set('X-RateLimit-Reset', new Date(limit.resetTime).toISOString());

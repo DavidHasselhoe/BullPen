@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { guestCacheOnly } from '@/lib/security/api-security';
 import { getCompanyEarnings, TwelveDataRateLimitError } from '@/lib/market-data';
 import { getCached, getCachedStale, setCached } from '@/lib/cache/market-data-cache';
 import { tryReserveOrganicCredits } from '@/lib/twelvedata/credit-budget';
@@ -11,7 +12,7 @@ import { getTickerOverride } from '@/lib/market-data/ticker-overrides';
 // their earnings-markers overlay is on.
 const EARNINGS_TTL_SECONDS = 24 * 60 * 60;
 
-export async function GET(
+async function get(
   request: NextRequest,
   context: { params: Promise<{ ticker: string }> }
 ) {
@@ -77,3 +78,6 @@ export async function GET(
     );
   }
 }
+
+// Signed out: cache only, no TwelveData credits (see guestCacheOnly).
+export const GET = (request: NextRequest, context: { params: Promise<{ ticker: string }> }) => guestCacheOnly(request, () => get(request, context));

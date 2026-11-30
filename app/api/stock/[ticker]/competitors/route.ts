@@ -73,6 +73,12 @@ async function handler(
         }));
     }
 
+    // Signed out: cache only, like the market data (guestCacheOnly). The crawler
+    // bursts that walk long-tail stock pages would otherwise buy a model call
+    // per uncached ticker; a signed-in reader generates the list for everyone.
+    const session = await getSessionForApiRoute();
+    if (!session) return NextResponse.json({ competitors: [] });
+
     const context = await getCompanyContext(sym);
     const prompt = context
       ? `${context}\nTicker: ${sym}\n\nList this company's competitors.`
@@ -88,9 +94,8 @@ async function handler(
     });
 
     // Log usage (no quota — this route is cached 30 days; cost is minimal)
-    const session = await getSessionForApiRoute();
     void logAiCall({
-      userId: session?.userId ?? null,
+      userId: session.userId,
       feature: 'competitors',
       model: MODEL,
       inputTokens: result.usage.inputTokens,

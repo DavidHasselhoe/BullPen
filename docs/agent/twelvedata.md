@@ -122,3 +122,9 @@ Client-side cache settings to enforce for TwelveData-backed hooks:
 
 Omitting `staleTime` defaults to 0 — the query refetches on every component mount. This is the single most common source of unnecessary TwelveData calls in the codebase.
 
+
+## Signed-out requests read cache only
+
+Signed-out calls to `/api/stock/*` never reach TwelveData (since 2026-11-30). `withRateLimit` runs them inside `runCacheOnly` (`guestCacheOnly` in `lib/security/api-security.ts`), and `tdFetch` throws `TwelveDataCacheOnlyError`, a `TwelveDataRateLimitError`, so every caller falls back to its expired cache copy or `plan_restricted`, as it already does on a rate limit. `withRateLimitRetry` does not wait and retry it. The competitors route likewise generates its AI list only for signed-in readers.
+
+Why: PostHog `twelvedata_hot_call` (11-28 to 11-30) showed bursts of 20-30 stock pages loaded by a crawler that runs JavaScript and ignores robots.txt. Each page fired its quote, candles, five `/last_change` checks and dividends, taking minutes to 700-890 of 610 credits. A new stock route that does not use `withRateLimit` must wrap its handler in `guestCacheOnly` itself (as the earnings routes do). Check: `npm run test-guest-cache-only`.

@@ -40,6 +40,7 @@
     "test-portfolio-series": "tsx scripts/test-portfolio-series.ts",
     "test-no-truncated-text": "tsx scripts/test-no-truncated-generated-text.ts",
     "test-no-sold-as-owned": "tsx scripts/test-no-sold-as-owned.ts",
+    "test-guest-cache-only": "tsx scripts/test-guest-cache-only.ts",
     "test-release-notes": "tsx scripts/test-release-notes.ts",
     "smoke-writes": "tsx scripts/smoke-writes.ts",
     "test-quota-race": "tsx scripts/test-quota-race.ts",

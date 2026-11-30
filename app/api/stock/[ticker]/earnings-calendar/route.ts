@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { guestCacheOnly } from '@/lib/security/api-security';
 import { getSymbolEarnings } from '@/lib/market-data/symbol-earnings';
 
-export async function GET(
+async function get(
   _request: NextRequest,
   context: { params: Promise<{ ticker: string }> }
 ) {
@@ -17,3 +18,6 @@ export async function GET(
 
   return NextResponse.json({ success: true, earnings: await getSymbolEarnings(ticker) });
 }
+
+// Signed out: cache only, no TwelveData credits (see guestCacheOnly).
+export const GET = (request: NextRequest, context: { params: Promise<{ ticker: string }> }) => guestCacheOnly(request, () => get(request, context));
