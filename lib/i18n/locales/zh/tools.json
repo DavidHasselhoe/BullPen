@@ -854,6 +854,7 @@
   "compareBasisTtm": "截至 {{date}} 的过去 12 个月",
   "compareGroupScale": "规模",
   "compareKeyMetricsPeriodNote": "每个股票代码下方标注的是其数据所覆盖的时期。资产和权益来自最新的资产负债表。",
+  "compareGlossaryLabel": "这些数字的含义：",
   "compareMetricEpsDilutedDefinition": "利润除以股份数量。",
   "compareMetricEpsDilutedLabel": "每股收益",
   "compareMetricEpsDilutedWhyMatters": "显示每股收益随时间的变化，也是计算市盈率的依据。由于每家公司的股数不同，它不能在两家公司之间比较。",

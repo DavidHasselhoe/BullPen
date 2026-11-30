@@ -123,6 +123,7 @@
   "compareItemNounPlural": "companies",
   "compareItemNounSingular": "company",
   "compareKeyMetricsPeriodNote": "Under each ticker is the period its numbers cover. Assets and equity are from the latest balance sheet.",
+  "compareGlossaryLabel": "What these numbers mean:",
   "compareLoadError": "Could not load comparison. Check that tickers exist in BullPen.",
   "compareMetricColumnHeader": "Metric",
   "compareMetricEpsDilutedDefinition": "Profit divided by the number of shares.",

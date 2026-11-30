@@ -123,6 +123,7 @@
   "compareItemNounPlural": "selskaper",
   "compareItemNounSingular": "selskap",
   "compareKeyMetricsPeriodNote": "Under hvert ticker-symbol vises perioden tallene dekker. Eiendeler og egenkapital er hentet fra siste balanse.",
+  "compareGlossaryLabel": "Hva tallene betyr:",
   "compareLoadError": "Klarte ikke å laste sammenligningen. Sjekk at tickere finnes i BullPen.",
   "compareMetricColumnHeader": "Måling",
   "compareMetricEpsDilutedDefinition": "Overskudd delt på antall aksjer.",

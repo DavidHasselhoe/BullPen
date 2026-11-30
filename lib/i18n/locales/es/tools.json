@@ -123,6 +123,7 @@
   "compareItemNounPlural": "empresas",
   "compareItemNounSingular": "empresa",
   "compareKeyMetricsPeriodNote": "Debajo de cada ticker aparece el periodo que cubren sus cifras. Los activos y el patrimonio provienen del balance más reciente.",
+  "compareGlossaryLabel": "Qué significan estas cifras:",
   "compareLoadError": "No se pudo cargar la comparación. Verifica que los símbolos de cotización existan en BullPen.",
   "compareMetricColumnHeader": "Métrica",
   "compareMetricEpsDilutedDefinition": "Beneficio dividido entre el número de acciones.",

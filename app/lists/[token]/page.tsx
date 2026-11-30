@@ -40,7 +40,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: `${list.name}, a shared watchlist`,
     description,
     robots: { index: false, follow: false },
-    openGraph: { title: `${list.name}, a watchlist on BullPen`, description },
+    // A segment's openGraph replaces the root's whole object, image included,
+    // so the site card (app/opengraph-image.tsx) is named again here.
+    openGraph: { title: `${list.name}, a watchlist on BullPen`, description, siteName: 'BullPen', images: '/opengraph-image' },
   };
 }
 

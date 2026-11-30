@@ -5,14 +5,13 @@ import { InstitutionalHoldingsSection } from '@/components/institutions/Institut
 import { SITE_URL } from '@/lib/site';
 import { loadFundSummaries } from '@/lib/institutions/fund-summaries';
 
-const title = 'Institutional 13F holdings | BullPen';
+const title = 'Institutional 13F holdings';
 const description = 'What Berkshire, Bridgewater, Pershing Square and other large funds hold, from their quarterly SEC 13F filings.';
 
 export const metadata: Metadata = {
   title,
   description,
   alternates: { canonical: `${SITE_URL}/discover/institutions` },
-  openGraph: { title, description, url: `${SITE_URL}/discover/institutions` },
 };
 
 /**

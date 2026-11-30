@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { BreadcrumbJsonLd } from '@/components/seo/JsonLd';
 import { positionLine } from '@/lib/congress/member-list';
 import { loadCongressMember, loadCongressMembers, MIN_MEMBER_TRADES } from '@/lib/congress/member-data';
 import { CongressMemberDetailClient } from '@/components/congress/CongressMemberDetailClient';
@@ -21,7 +22,7 @@ export async function generateMetadata({
   if (!member) return {};
 
   const displayName = member.displayName;
-  const title = `${displayName} stock trades | BullPen`;
+  const title = `${displayName} stock trades`;
   const position = positionLine(member);
   // Not "under the STOCK Act": that statute covers Congress, and this route
   // also serves executive-branch officials, who file under the Ethics in
@@ -38,7 +39,6 @@ export async function generateMetadata({
     title,
     description,
     alternates: { canonical: `${BASE_URL}/discover/politicians/${slug}` },
-    openGraph: { title, description, url: `${BASE_URL}/discover/politicians/${slug}` },
     ...(tradeCount < MIN_MEMBER_TRADES ? { robots: { index: false, follow: true } } : {}),
   };
 }
@@ -57,6 +57,7 @@ export default async function CongressMemberPage({
   // allocation rows stretch across the full viewport on a wide screen.
   return (
     <main className="container mx-auto max-w-6xl py-8 px-4 sm:px-6 lg:px-8 min-w-0">
+      {member && <BreadcrumbJsonLd items={[{ name: 'Washington Trading', path: '/discover/politicians' }, { name: member.displayName, path: `/discover/politicians/${slug}` }]} />}
       <CongressMemberDetailClient slug={slug} initialMember={member} />
     </main>
   );

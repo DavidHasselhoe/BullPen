@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { BreadcrumbJsonLd } from '@/components/seo/JsonLd';
 import { cookies } from 'next/headers';
 import { INSTITUTIONAL_FUND_SLUGS, isInstitutionalFundSlug } from '@/lib/institutions/fund-list';
 import { InstitutionalFundDetailClient } from '@/components/institutions/InstitutionalFundDetailClient';
@@ -32,9 +33,14 @@ export async function generateMetadata({
   const canonical = `${BASE_URL}/discover/institutions/${slug}`;
 
   if (!data) {
-    const title = `${displayName} 13F holdings | BullPen`;
+    const title = `${displayName} 13F holdings`;
     const description = `${displayName}'s quarterly SEC 13F holdings, tracked and updated every quarter.`;
-    return { title, description, alternates: { canonical }, openGraph: { title, description, url: canonical } };
+    // No filing parsed yet: a name and nothing else, so out of the index on the
+    // sitemap's own test (lastFiledDate). A failed read stays indexable: an
+    // outage must not noindex a real page.
+    const summary = (await loadFundSummaries().catch(() => null))?.find((f) => f.slug === slug);
+    const empty = summary !== undefined && !summary.lastFiledDate;
+    return { title, description, alternates: { canonical }, ...(empty ? { robots: { index: false, follow: true } } : {}) };
   }
 
   // The search is "<fund> 13f": name the quarter and what the filing holds,
@@ -43,12 +49,12 @@ export async function generateMetadata({
   const top = buildAllocation(data.holdings).top.slice(0, 3)
     .map((h) => h.symbol ?? friendlyIssuerName(h.name));
   const size = data.filing.totalValueUsd ? `${fmtUsd(data.filing.totalValueUsd)} across ` : '';
-  const title = `${displayName} 13F holdings (${quarter}) | BullPen`;
+  const title = `${displayName} 13F holdings (${quarter})`;
   const description =
     `${displayName}'s latest 13F for ${quarter}: ${size}${data.filing.totalPositions ?? data.holdings.length} positions` +
     `${top.length ? `, led by ${top.join(', ')}` : ''}.` +
     `${data.fund.managerName ? ` Run by ${data.fund.managerName}.` : ''} Every holding, sized by weight.`;
-  return { title, description, alternates: { canonical }, openGraph: { title, description, url: canonical } };
+  return { title, description, alternates: { canonical } };
 }
 
 export default async function InstitutionalFundPage({
@@ -70,6 +76,7 @@ export default async function InstitutionalFundPage({
     signedIn ? null : buildFundTeaser(slug, lang).catch(() => null),
     signedIn ? null : loadFundHoldings(slug, null).catch(() => null),
   ]);
+  const fundName = funds?.find((f) => f.slug === slug)?.displayName;
   const initialHoldings =
     holdings?.ok && (holdings.data.filing.totalPositions ?? holdings.data.holdings.length) <= SSR_MAX_POSITIONS
       ? freeLatestView(holdings.data)
@@ -81,6 +88,7 @@ export default async function InstitutionalFundPage({
   // be compared without crossing the whole viewport.
   return (
     <main className="container mx-auto max-w-6xl py-8 px-4 sm:px-6 lg:px-8 min-w-0">
+      {fundName && <BreadcrumbJsonLd items={[{ name: 'Institutional 13F holdings', path: '/discover/institutions' }, { name: fundName, path: `/discover/institutions/${slug}` }]} />}
       <InstitutionalFundDetailClient
         slug={slug}
         initialFunds={funds}

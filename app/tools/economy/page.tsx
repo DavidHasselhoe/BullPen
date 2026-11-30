@@ -19,7 +19,6 @@ export const metadata: Metadata = {
   title,
   description,
   alternates: { canonical: `${SITE_URL}/tools/economy` },
-  openGraph: { title, description, url: `${SITE_URL}/tools/economy` },
 };
 
 /** Points in each sparkline: two years of months, three of quarters, half a year of weeks. */

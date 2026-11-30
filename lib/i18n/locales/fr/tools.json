@@ -121,6 +121,7 @@
   "compareItemNounPlural": "entreprises",
   "compareItemNounSingular": "entreprise",
   "compareKeyMetricsPeriodNote": "Sous chaque ticker figure la période couverte par ses chiffres. Les actifs et les capitaux propres proviennent du dernier bilan.",
+  "compareGlossaryLabel": "Ce que signifient ces chiffres :",
   "compareLoadError": "Impossible de charger la comparaison. Vérifiez que les symboles boursiers existent dans BullPen.",
   "compareMetricColumnHeader": "Indicateur",
   "compareMetricEpsDilutedDefinition": "Bénéfice divisé par le nombre d'actions.",

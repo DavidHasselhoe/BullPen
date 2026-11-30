@@ -8,6 +8,8 @@ import { getPickRowByDate, toDetail } from '@/lib/picks/picks-db';
 import { resolveThesisAccess } from '@/lib/picks/thesis-access';
 import { livePerformanceFor } from '@/lib/picks/performance';
 import { getCurrentUserId } from '@/lib/auth/server-session';
+import { JsonLd } from '@/components/seo/JsonLd';
+import { SITE_URL } from '@/lib/site';
 import PickDetailClient from './PickDetailClient';
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -65,6 +67,21 @@ export default async function PickDetailPage({
   }
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
+      {/* A dated, authored piece (the thesis), the kind of page Article markup is for. */}
+      {row && (
+        <JsonLd
+          data={{
+            '@type': 'Article',
+            headline: row.headline,
+            description: row.one_liner,
+            datePublished: row.pick_date,
+            author: { '@type': 'Organization', name: 'BullPen', url: SITE_URL },
+            publisher: { '@type': 'Organization', name: 'BullPen', logo: { '@type': 'ImageObject', url: `${SITE_URL}/icon-light.png` } },
+            mainEntityOfPage: `${SITE_URL}/picks/${date}`,
+            about: { '@type': 'Corporation', name: row.company_name ?? row.symbol, tickerSymbol: row.symbol },
+          }}
+        />
+      )}
       <PickDetailClient date={date} />
     </HydrationBoundary>
   );

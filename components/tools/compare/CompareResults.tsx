@@ -68,6 +68,15 @@ type Row = {
   isPct?: boolean;
 };
 
+/** Each row's glossary page, linked under the table: the pair pages are the
+ *  only crawlable route from a comparison to what its numbers mean. */
+const GLOSSARY_SLUG: Record<string, string> = {
+  healthScore: 'health', marketCap: 'market-cap', peRatio: 'p-e', dividendYield: 'dividend-yield',
+  grossMargin: 'gross-margin', operatingMargin: 'operating-margin', netMargin: 'profit-margin', epsDiluted: 'eps-diluted',
+  revenueGrowth: 'rev-growth', revenue: 'revenue', netIncome: 'net-income', freeCashFlow: 'free-cash-flow',
+  totalAssets: 'total-assets', shareholdersEquity: 'stockholders-equity',
+};
+
 function getGroups(t: TFunction, na: string): Array<{ name: string; rows: Row[] }> {
   const m = (k: keyof CompareCompany['metrics']) => (c: CompareCompany) => c.metrics[k];
   return [
@@ -493,6 +502,17 @@ export function CompareResults({
             </tbody>
           </table>
         </div>
+        <p className="mt-3 text-sm text-muted-foreground">
+          {t('compareGlossaryLabel')}{' '}
+          {groups.flatMap((g) => g.rows).filter((row) => GLOSSARY_SLUG[row.key]).map((row, i) => (
+            <Fragment key={row.key}>
+              {i > 0 && ', '}
+              <Link href={`/glossary/${GLOSSARY_SLUG[row.key]}`} className="underline-offset-2 transition-colors hover:text-foreground hover:underline">
+                {row.label}
+              </Link>
+            </Fragment>
+          ))}
+        </p>
       </section>
 
       {/* Year by year, straight from the annual reports. */}

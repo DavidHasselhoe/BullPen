@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import type { TFunction } from 'i18next';
 import { cache } from 'react';
 import { notFound, permanentRedirect, redirect } from 'next/navigation';
+import { BreadcrumbJsonLd } from '@/components/seo/JsonLd';
 import { fetchCompareCompany } from '@/lib/compare/fetch-compare-company';
 import { buildVerdict } from '@/lib/compare/verdict';
 import { curatedOrder, pairSlug, parsePairSlug, relatedPairs } from '@/lib/compare/popular-pairs';
@@ -77,6 +78,7 @@ export default async function ComparePairPage({ params }: Props) {
 
   return (
     <ToolPage width="wide">
+      <BreadcrumbJsonLd items={[{ name: 'Compare stocks', path: '/tools/compare' }, { name: `${companies[0].name} vs ${companies[1].name}`, path: `/tools/compare/${r.canonical}` }]} />
       <ToolBackLink />
       <CompareResults companies={companies} related={relatedPairs(r.a, r.b)} />
     </ToolPage>

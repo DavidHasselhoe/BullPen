@@ -34,7 +34,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   if (!isIndexScope(id)) return {};
   const { title, description } = META[id];
   const url = `${SITE_URL}/discover/indexes/${id}`;
-  return { title, description, alternates: { canonical: url }, openGraph: { title, description, url } };
+  return { title, description, alternates: { canonical: url } };
 }
 
 /**

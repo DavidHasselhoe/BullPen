@@ -122,6 +122,7 @@
   "compareItemNounPlural": "Unternehmen",
   "compareItemNounSingular": "Unternehmen",
   "compareKeyMetricsPeriodNote": "Unter jedem Ticker steht der Zeitraum, den die Zahlen abdecken. Vermögen und Eigenkapital stammen aus der neuesten Bilanz.",
+  "compareGlossaryLabel": "Was diese Zahlen bedeuten:",
   "compareLoadError": "Vergleich konnte nicht geladen werden. Überprüfe, ob die Ticker in BullPen existieren.",
   "compareMetricColumnHeader": "Kennzahl",
   "compareMetricEpsDilutedDefinition": "Gewinn geteilt durch die Anzahl der Aktien.",

@@ -123,6 +123,7 @@
   "compareItemNounPlural": "社",
   "compareItemNounSingular": "社",
   "compareKeyMetricsPeriodNote": "各銘柄の下に、その数字が対象とする期間を表示しています。資産と純資産は直近の貸借対照表に基づいています。",
+  "compareGlossaryLabel": "各指標の意味：",
   "compareLoadError": "比較を読み込めませんでした。ティッカーがBullPenに存在することを確認してください。",
   "compareMetricColumnHeader": "指標",
   "compareMetricEpsDilutedDefinition": "利益を発行済み株式数で割った金額です。",

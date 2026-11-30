@@ -5,14 +5,13 @@ import { CongressSection } from '@/components/congress/CongressSection';
 import { SITE_URL } from '@/lib/site';
 import { loadCongressMembers } from '@/lib/congress/member-data';
 
-const title = 'Washington Trading: stock trades by members of Congress | BullPen';
+const title = 'Washington Trading: stock trades by members of Congress';
 const description = 'Stock trades disclosed by members of Congress and senior executive-branch officials, with positions and filing dates.';
 
 export const metadata: Metadata = {
   title,
   description,
   alternates: { canonical: `${SITE_URL}/discover/politicians` },
-  openGraph: { title, description, url: `${SITE_URL}/discover/politicians` },
 };
 
 /**

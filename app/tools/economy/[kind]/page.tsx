@@ -46,7 +46,7 @@ export async function generateMetadata({ params }: { params: Promise<{ kind: str
   if (!kind) return {};
   const { title, description } = META[kind];
   const url = `${SITE_URL}/tools/economy/${slug}`;
-  return { title, description, alternates: { canonical: url }, openGraph: { title, description, url } };
+  return { title, description, alternates: { canonical: url } };
 }
 
 /** One release's latest result, history chart and table. Server-rendered so the numbers are in the first HTML. */
