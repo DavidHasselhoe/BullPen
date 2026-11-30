@@ -9,3 +9,14 @@
 export function isAcademyLessonRoute(pathname: string | null): boolean {
   return !!pathname && /^\/academy\/[^/]+\/[^/]+\/?$/.test(pathname) && !pathname.startsWith('/academy/leaderboard/');
 }
+
+/**
+ * A course page (/academy/<course>) or lesson (/academy/<course>/<lesson>)
+ * that signed-out visitors may open: free courses render a readable copy on the
+ * server (app/academy/[courseSlug]). Not the leaderboard or a final quiz, which
+ * need an account.
+ */
+export function isPublicAcademyRoute(pathname: string | null): boolean {
+  if (!pathname || pathname.startsWith('/academy/leaderboard')) return false;
+  return /^\/academy\/[^/]+(\/[^/]+)?\/?$/.test(pathname) && !/\/quiz\/?$/.test(pathname);
+}

@@ -1,27 +1,18 @@
 import type { Metadata } from 'next';
 import { createServerClient } from '@/lib/supabase/client';
 
-// Signed out, every course, lesson and quiz page is an empty body (the
-// sign-in gate renders in the browser), and /academy now links to them from
-// server HTML. noindex keeps Google from filing them as empty duplicates;
-// follow lets it keep walking the links. Lesson layouts inherit it.
+// Pro courses: signed out, the page is the sign-in wall, so noindex keeps
+// Google from filing it as an empty duplicate; follow lets it keep walking
+// links. Free courses render for signed-out visitors (page.tsx) and are indexed
+// (2026-11-30). Lesson layouts restate robots for their own lesson.
 const NOINDEX: Metadata['robots'] = { index: false, follow: true };
 
 /**
- * page.tsx is a client component (progress tracking, interactive lesson
- * state), so this sibling server layout carries the metadata.
- *
- * Not excluded in robots.ts like /stock and /asset, but don't assume that
- * makes this a real SEO surface: app/academy/layout.tsx (one level up) is
- * itself a client component gated on useAuth(), and during SSR isLoading
- * is true before that resolves — confirmed live, an anonymous request to
- * an academy page returns a perfect <title> and an empty body, no lesson
- * content, no auth-gate copy either. A crawler sees nothing to index
- * regardless of robots.txt. This metadata is real for the same reason
- * stock/asset pages' is: tab titles and share-link previews for signed-in
- * users, not organic search — see the capacity report and CLAUDE.md
- * discussion around this for the bigger question of whether Academy should
- * ever have a publicly-viewable preview tier.
+ * The course's metadata. Until 2026-11-30 every course page was an empty
+ * shell to a signed-out visitor (the gate rendered in the browser). Free
+ * courses now render on the server for them (page.tsx, PublicCourseView),
+ * the public preview tier that was the open question here; Pro courses stay
+ * behind the sign-in wall.
  */
 export async function generateMetadata({
   params,
@@ -33,15 +24,16 @@ export async function generateMetadata({
 
   const { data } = await supabase
     .from('academy_courses')
-    .select('title, description')
+    .select('title, description, requires_pro')
     .eq('slug', courseSlug)
     .eq('is_published', true)
-    .maybeSingle<{ title: string; description: string | null }>();
+    .maybeSingle<{ title: string; description: string | null; requires_pro: boolean }>();
 
   if (!data) return { robots: NOINDEX };
 
   return {
-    robots: NOINDEX,
+    ...(data.requires_pro ? { robots: NOINDEX } : {}),
+    alternates: { canonical: `/academy/${courseSlug}` },
     title: data.title,
     description:
       data.description ||

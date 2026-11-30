@@ -1,23 +1,21 @@
 'use client';
 
-import { GraduationCap } from 'lucide-react';
-import { useTranslation } from 'react-i18next';
 import { usePathname } from 'next/navigation';
 import { useAuth } from '@/hooks/use-auth';
 import { useBackground } from '@/hooks/use-background';
-import { AuthGate } from '@/components/ui/AuthGate';
+import { AcademySignInGate } from '@/components/academy/AcademySignInGate';
 import { XPBar } from '@/components/academy/XPBar';
-import { isAcademyLessonRoute } from '@/lib/academy/routes';
+import { isAcademyLessonRoute, isPublicAcademyRoute } from '@/lib/academy/routes';
 
 export default function AcademyLayout({ children }: { children: React.ReactNode }) {
-  const { t } = useTranslation('academy');
   const { isAuthenticated, isLoading } = useAuth();
   const { hasAnimatedBackground } = useBackground();
   const pathname = usePathname();
-  // Only the course catalog itself (/academy exactly) is a public preview for
-  // SEO/conversion — see app/api/academy/courses/route.ts. Every sub-route
-  // (a lesson, quiz, leaderboard, completion screen) stays fully gated.
-  const isPublicCatalog = pathname === '/academy';
+  // Public to signed-out visitors: the catalog, and a course or lesson page,
+  // whose server page decides (free course: a readable copy for visitors and
+  // search engines; Pro course: AcademySignInGate). Final quizzes and the
+  // leaderboard stay gated here.
+  const isPublicCatalog = pathname === '/academy' || isPublicAcademyRoute(pathname);
 
   // The catalog renders its signed-out shape while auth resolves. On the server
   // a signed-out visitor is always "loading", and this blank div was the whole
@@ -27,14 +25,7 @@ export default function AcademyLayout({ children }: { children: React.ReactNode 
   }
 
   if (!isAuthenticated && !isPublicCatalog) {
-    return (
-      <AuthGate
-        source="academy"
-        icon={<GraduationCap className="h-7 w-7" />}
-        title={t('academyLayoutSignInTitle')}
-        description={t('academyLayoutSignInDescription')}
-      />
-    );
+    return <AcademySignInGate />;
   }
 
   if (!isAuthenticated) {
