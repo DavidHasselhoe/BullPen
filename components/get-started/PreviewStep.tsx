@@ -5,6 +5,8 @@ import { useRouter } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '@/hooks/use-auth';
 import { flushPendingOnboardingData } from '@/lib/onboarding/flush';
+import { fetchHoldingQuotes } from '@/lib/holdings/holding-quotes';
+import { useTradingSession } from '@/hooks/use-trading-session';
 import { trackEvent } from '@/lib/analytics/track';
 import { motion, useReducedMotion } from 'framer-motion';
 import { Bell, BellOff } from 'lucide-react';
@@ -55,17 +57,13 @@ export function PreviewStep({
   const tickers = shown.map((s) => s.ticker);
   const AlertIcon = Object.values(alerts).some(Boolean) ? Bell : BellOff;
 
+  // Home's pricing rule (pre- and after-hours moves outside the session), so
+  // the number here is the one Home shows a minute later: without it NVIDIA
+  // read +0.80% here and -2.31% on Home on 2026-11-30.
+  const prepost = useTradingSession() !== 'regular';
   const { data: quotes } = useQuery({
-    queryKey: ['onboarding-preview-quotes', tickers],
-    queryFn: async (): Promise<Record<string, Quote>> => {
-      const res = await fetch('/api/quotes/batch', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ symbols: tickers }),
-      });
-      if (!res.ok) return {};
-      return (await res.json()).quotes ?? {};
-    },
+    queryKey: ['onboarding-preview-quotes', tickers, prepost],
+    queryFn: (): Promise<Record<string, Quote>> => fetchHoldingQuotes(tickers, [], prepost),
     staleTime: 60 * 1000,
     refetchOnWindowFocus: false,
   });
