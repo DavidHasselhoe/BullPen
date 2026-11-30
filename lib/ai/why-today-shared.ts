@@ -10,8 +10,15 @@ export type InlineWhy =
   | { status: 'pending' }
   | { status: 'skipped' };
 
-/** "• one\n• two" → ["one", "two"]; text without bullets stays one item. */
+/**
+ * "• one\n• two" → ["one", "two"]; text without bullets stays one item.
+ * Drops the prompt's "No company news today." lead-in: the reason that follows
+ * says it already. The stored answer keeps it, since the landing card and the
+ * free teaser read it as "no catalyst".
+ * ponytail: English only; other languages write it in their own words.
+ */
 export function whyBullets(text: string): string[] {
+  text = text.replace(/^\s*no company news today\.\s+(?=\S)/i, '');
   const items = text.split(/\n+/).map((l) => l.replace(/^\s*[•\-*]\s*/, '').trim()).filter(Boolean);
   return items.length > 0 ? items : [text.trim()];
 }

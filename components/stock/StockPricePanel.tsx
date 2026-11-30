@@ -811,7 +811,7 @@ export function StockPricePanel({ ticker, minimal = false }: { ticker: string; m
             <div className="flex max-w-3xl gap-2 pt-4 text-sm leading-relaxed text-muted-foreground">
               <Sparkles className="ink-glint mt-1 h-3.5 w-3.5 shrink-0" aria-hidden />
               <ClampedText
-                lines={2}
+                lines={4}
                 className="min-w-0 flex-1"
                 textClassName="ink-ellipsis"
                 onToggle={(open) => open && trackEvent('stock_why_inline_expanded', { ticker })}

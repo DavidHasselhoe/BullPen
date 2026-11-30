@@ -142,7 +142,7 @@ export function MoverRow({ mover, why, onWhy, source = 'home' }: { mover: HomeMo
           <div className="flex gap-2 pl-10 pt-2 text-xs leading-relaxed text-muted-foreground">
             <Sparkles className="ink-glint mt-0.5 h-3 w-3 shrink-0" aria-hidden />
             <ClampedText
-              lines={2}
+              lines={4}
               className="min-w-0 flex-1"
               textClassName="ink-ellipsis"
               onToggle={(open) => open && trackEvent(`${source}_why_inline_expanded`, { ticker: mover.symbol })}
