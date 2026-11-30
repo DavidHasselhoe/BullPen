@@ -1,6 +1,6 @@
 name: Cron — Prefetch Financials
 
-# Daily at 07:30 UTC. Warms income statement / balance sheet / cash flow into
+# Daily at 09:30 UTC. Warms income statement / balance sheet / cash flow into
 # market_data_cache for every ticker the app computes a health score for.
 #
 # This workflow is the ONLY thing in the app that fetches those three
@@ -28,9 +28,10 @@ name: Cron — Prefetch Financials
 # will not clear the whole backlog in one pass — it rolls forward over a few
 # days, oldest-missing first, which is the intended behaviour.
 #
-# Scheduled at 07:30 UTC, right after the stats prefetch (05:00-07:30) hands
-# off — clears (steady-state ~3h37m, worst case ~5h25m) well before the US
-# market opens at 13:30 UTC (9:30am ET, EDT). The previous 12:00 UTC start
+# Scheduled at 09:30 UTC, after the stats prefetch (07:00-~09:20) ends. The
+# two overlapped from 07:30 until 2026-11-30 and pushed the minute past 610.
+# Runs took 74-155 min in late November (310 while clearing a backlog), so a
+# normal day ends by ~12:00 UTC, before the US open (13:30 EDT, 14:30 EST). The previous 12:00 UTC start
 # meant this job was often still running past market open, competing with
 # real user traffic for the same 400-credit shared budget during the day's
 # highest-traffic hour. GitHub's scheduling queue routinely delays these by
@@ -39,7 +40,7 @@ name: Cron — Prefetch Financials
 # runs safe.
 on:
   schedule:
-    - cron: '30 7 * * *'
+    - cron: '30 9 * * *'
   workflow_dispatch:
 
 jobs:

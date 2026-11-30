@@ -100,11 +100,11 @@
     },
     {
       "path": "/api/cron/dispatch-workflow?workflow=cron-refresh-screener-discovery.yml",
-      "schedule": "0 1 * * *"
+      "schedule": "20 1 * * *"
     },
     {
       "path": "/api/cron/dispatch-workflow?workflow=cron-refresh-screener-extended.yml",
-      "schedule": "0 3 * * *"
+      "schedule": "40 2 * * *"
     },
     {
       "path": "/api/cron/dispatch-workflow?workflow=cron-prefetch-calendar.yml",
@@ -112,11 +112,11 @@
     },
     {
       "path": "/api/cron/dispatch-workflow?workflow=cron-prefetch-market-data.yml",
-      "schedule": "0 5 * * *"
+      "schedule": "0 7 * * *"
     },
     {
       "path": "/api/cron/dispatch-workflow?workflow=cron-prefetch-financials.yml",
-      "schedule": "30 7 * * *"
+      "schedule": "30 9 * * *"
     }
   ]
 }

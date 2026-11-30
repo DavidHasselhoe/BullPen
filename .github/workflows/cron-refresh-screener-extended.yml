@@ -1,6 +1,8 @@
 name: Cron — Refresh Screener (Extended)
 
-# Daily at 03:00 UTC. Complements the 22:00 "Refresh Screener Financial Data"
+# Daily at 02:40 UTC (~249 min, ends ~06:50), after Discovery and before
+# Market Data at 07:00: one heavy cron at a time (docs/agent/scheduled-work.md).
+# Complements the 22:00 "Refresh Screener Financial Data"
 # job, which covers roughly the first half (A-Z) of the active universe (batches
 # 0–179, ~900 names at the current 5-symbol batch size). This job:
 #   1. Refreshes the rest of the active universe, starting at batch 180.
@@ -15,14 +17,14 @@ name: Cron — Refresh Screener (Extended)
 #      — the ceiling must stay ahead of growth: 400 fell behind on 2026-11-17
 #      (2,011 tickers = 403 batches), so the last ~10 names were never fetched.
 # The tier-0 discovery sweep used to be a second step here. It has its own
-# workflow now (cron-refresh-screener-discovery.yml) at 01:00 UTC,
+# workflow now (cron-refresh-screener-discovery.yml) at 01:20 UTC,
 # so its longer run can't push this job past its timeout.
 # Each batch = 5 stocks × up to 53 credits, paced 65s apart to stay under the
 # TwelveData 610 credits/min limit (halved from the original 10-stock batch —
 # see lib/twelvedata/credit-budget.ts for why).
 on:
   schedule:
-    - cron: '0 3 * * *'
+    - cron: '40 2 * * *'
   workflow_dispatch:
 
 jobs:

@@ -1,7 +1,7 @@
 name: Cron — Refresh Screener Financial Data
 
 # Daily at 22:00 UTC (after US market close + price-moves cron). Covers
-# roughly the first half of the active universe (paged A-Z by ticker); the 03:00 UTC
+# roughly the first half of the active universe (paged A-Z by ticker); the 02:40 UTC
 # "Refresh Screener (Extended)" job picks up from where this one
 # leaves off. Chains through batches started 65s apart to stay within
 # TwelveData's 610 credits/min rate limit (each batch = 5 stocks × up to 53

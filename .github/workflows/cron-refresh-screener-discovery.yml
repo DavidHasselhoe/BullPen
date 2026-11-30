@@ -1,10 +1,11 @@
 name: Cron — Refresh Screener (Discovery)
 
-# Daily at 01:00 UTC, scheduled between the 22:00 and 03:00 screener jobs.
-# GitHub often starts scheduled runs hours late (on 2026-11-05 the 03:00 job
-# was still running at 12:30), so overlap happens anyway; every call reserves
-# against the shared credit budget (lib/twelvedata/credit-budget.ts), which is
-# what actually keeps them under the per-minute limit.
+# Daily at 01:20 UTC, after the 22:00 screener job ends (~01:15) and before
+# the 02:40 Extended job. The heavy crons run one at a time since 2026-11-30:
+# two at once need more than the 400-credit cron share in
+# lib/twelvedata/credit-budget.ts, the waiting one fires unreserved after 65s,
+# and the minute sat at 720-760/610 for two hours. The full order is in
+# docs/agent/scheduled-work.md.
 # Sweeps the on-demand (tier-0) long tail, least recently refreshed
 # first, so newly significant names get stats and are promoted to the active
 # set when they clear the market-cap floor.
@@ -18,7 +19,7 @@ name: Cron — Refresh Screener (Discovery)
 # TwelveData 610 credits/min limit.
 on:
   schedule:
-    - cron: '0 1 * * *'
+    - cron: '20 1 * * *'
   workflow_dispatch:
 
 jobs:
