@@ -13,9 +13,7 @@
  */
 import { NextRequest, NextResponse } from 'next/server';
 import { withAuth } from '@/lib/security/api-security';
-import { rget } from '@/lib/cache/redis-cache';
-import { WHY_TODAY_MIN_MOVE } from '@/lib/ai/why-today-shared';
-import { needsRewrite, whyTodayKey, whyTodayLanguage, type CachedWhyToday } from '@/lib/ai/why-today';
+import { peekWhyToday } from '@/lib/ai/why-today';
 
 const TICKER_RE = /^[A-Z0-9.\-/]{1,12}$/;
 
@@ -23,13 +21,10 @@ async function handler(request: NextRequest, context: unknown): Promise<NextResp
   const { ticker: raw } = await (context as { params: Promise<{ ticker: string }> }).params;
   const ticker = raw.toUpperCase();
   const pct = Number(request.nextUrl.searchParams.get('pct'));
-  if (!TICKER_RE.test(ticker) || !Number.isFinite(pct) || Math.abs(pct) < WHY_TODAY_MIN_MOVE) {
-    return NextResponse.json({ why: null });
-  }
+  if (!TICKER_RE.test(ticker)) return NextResponse.json({ why: null });
 
-  const language = whyTodayLanguage(request.nextUrl.searchParams.get('lang'));
-  const cached = await rget<CachedWhyToday>(whyTodayKey(ticker, language));
-  const why = cached && !(await needsRewrite(ticker, cached, pct)) ? { text: cached.text, changePct: cached.changePct } : null;
+  const cached = await peekWhyToday(ticker, pct, request.nextUrl.searchParams.get('lang'));
+  const why = cached ? { text: cached.text, changePct: cached.changePct } : null;
   return NextResponse.json({ why });
 }
 

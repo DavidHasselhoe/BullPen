@@ -64,6 +64,7 @@ export function StockGlance({ ticker, name, snapshot, locale, t, extras }: Props
   const sentences: string[] = [];
   if (marketCap != null && price != null) sentences.push(t('stock:glanceWorthAndPrice', { name, ticker, marketCap: bigUsdWords(marketCap), price: usd(price) }));
   else if (price != null) sentences.push(t('stock:glancePrice', { name, ticker, price: usd(price) }));
+  if (extras?.revenueTtm) sentences.push(t('stock:glanceRevenue', { name, revenue: bigUsdWords(extras.revenueTtm) }));
   if (pe != null && pe > 0) sentences.push(t('stock:glancePe', { pe: plain(pe) }));
   if (low != null && high != null) sentences.push(t('stock:glanceRange', { low: usd(low), high: usd(high) }));
   // "It keeps -12% of its revenue as profit" says nothing a beginner can use; a loss shows in the facts.
@@ -153,6 +154,21 @@ export function StockGlance({ ticker, name, snapshot, locale, t, extras }: Props
         <>
           <h3 className="mt-8 text-sm font-semibold text-foreground">{t('stock:glanceAboutHeading', { name })}</h3>
           <p className="mt-2 max-w-3xl text-pretty text-sm leading-relaxed text-muted-foreground">{extras.description}</p>
+        </>
+      )}
+      {extras && extras.competitors.length > 0 && (
+        <>
+          <h3 className="mt-8 text-sm font-semibold text-foreground">{t('stock:glanceCompetitorsHeading', { name })}</h3>
+          <ul className="mt-2 flex max-w-3xl flex-wrap gap-x-4 gap-y-1 text-sm">
+            {extras.competitors.map((c) => (
+              <li key={c.ticker}>
+                <Link href={`/stock/${c.ticker}`} className="inline-flex min-h-8 items-center gap-1.5 text-foreground underline decoration-muted-foreground/40 underline-offset-4 hover:decoration-foreground">
+                  {c.name}
+                  {c.name !== c.ticker && <span className="font-mono text-xs text-muted-foreground">{c.ticker}</span>}
+                </Link>
+              </li>
+            ))}
+          </ul>
         </>
       )}
       <p className="mt-4 text-xs text-muted-foreground">

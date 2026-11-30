@@ -30,6 +30,11 @@ import { indexMemberships } from '@/lib/market-data/index-membership';
 import { getIndexBadgeFacts } from '@/lib/market-data/index-events';
 import { pairsFor, pairSlug } from '@/lib/compare/popular-pairs';
 import Link from 'next/link';
+import { cookies } from 'next/headers';
+import { peekWhyToday, whyTodaySessionDate } from '@/lib/ai/why-today';
+import { WhyMovedSummary } from '@/components/stock/WhyMovedSummary';
+import { getLastPrices } from '@/lib/market-data/last-price-cache';
+import { BreadcrumbJsonLd, JsonLd } from '@/components/seo/JsonLd';
 import StockPageClient from './StockPageClient';
 
 export default async function StockPage({
@@ -77,9 +82,23 @@ export default async function StockPage({
   const [peers, name, locale, coverage, indexFacts, pairNames, extras] = await Promise.all([peersPromise, namePromise, localePromise, coveragePromise, indexFactsPromise, pairNamesPromise, extrasPromise]);
   const snapshot = queryClient.getQueryData<StockSnapshot>(['stock-snapshot', ticker]);
   const t = snapshot || coverage || pairs.length > 0 ? await getServerT(locale, `/stock/${ticker}`) : null;
+  // Today's Why Today answer, if one is already cached (never generated here).
+  // Signed-in readers get it in the price panel; in the CDN copy (app/cached-stock)
+  // cookies() is empty, which is the signed-out case this is for.
+  const signedIn = (await cookies()).getAll().some((c) => c.name.startsWith('sb-'));
+  // The move a visitor sees: the live last price (pre- and after-hours included),
+  // which is what the answer explains. The snapshot's quote is the regular
+  // session, so before the open it still showed Friday's +0.8% while NVDA's
+  // cached answer explained Monday's -2.3% pre-market fall, and read as stale.
+  const movePct = signedIn ? undefined
+    : (await getLastPrices([ticker]).catch(() => null))?.get(ticker)?.changePercent ?? snapshot?.quote?.changePercent;
+  const why = !signedIn && t && movePct != null ? await peekWhyToday(ticker, movePct, locale).catch(() => null) : null;
 
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
+      <BreadcrumbJsonLd items={[{ name: 'Stocks', path: '/stocks' }, { name: name ? `${name} (${ticker})` : ticker, path: `/stock/${ticker}` }]} />
+      {/* Which company this page is about, by name and ticker, for search and AI answer engines. */}
+      {name && <JsonLd data={{ '@type': 'Corporation', name, tickerSymbol: ticker, ...(extras?.description ? { description: extras.description } : {}) }} />}
       {/* The name comes from the server so the heading is in the first HTML
           too: the header used to wait for a browser-side company fetch. */}
       <StockPageClient
@@ -91,6 +110,9 @@ export default async function StockPage({
       {(peers || t) && (
         // Lines up with the main column: lg:px-8 plus the 160px nav and 32px gap at xl.
         <div className="mx-auto max-w-[1520px] px-4 pb-12 sm:px-6 lg:px-8 xl:pl-[224px]">
+          {why && t && movePct != null && (
+            <WhyMovedSummary name={name ?? ticker} text={why.text} changePct={movePct} sessionDate={whyTodaySessionDate(ticker)} locale={locale} t={t} />
+          )}
           {snapshot && t && <StockGlance ticker={ticker} name={name ?? ticker} snapshot={snapshot} locale={locale} t={t} extras={extras} />}
           {t && coverage && (coverage.dividends.has(ticker) || coverage.congress.has(ticker) || coverage.funds.has(ticker)) && (
             <section aria-labelledby="stock-more-heading" className="mt-12 border-t border-border/50 pt-8">

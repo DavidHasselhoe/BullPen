@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { buttonVariants } from '@/components/ui/button';
 import { getLastPrices } from '@/lib/market-data/last-price-cache';
 import { cn } from '@/lib/utils';
+import { BreadcrumbJsonLd } from '@/components/seo/JsonLd';
 import { SubpagePriceStrip, SubpageTabs } from './SubpageIslands';
 
 export type StockSubpage = 'dividends' | 'congress' | 'funds';
@@ -46,10 +47,17 @@ export async function StockSubpageShell({
     { key: 'funds', href: `/stock/${ticker}/fund-holders`, label: t('stock:subnavFunds') },
   ];
   const shown = tabs.filter((tab) => tab.key === 'overview' || tab.key === active || !available || available.includes(tab.key));
-  const here = tabs.find((tab) => tab.key === active)!.href;
+  const here = tabs.find((tab) => tab.key === active)!;
 
   return (
     <div className="min-h-screen bg-background">
+      <BreadcrumbJsonLd
+        items={[
+          { name: 'Stocks', path: '/stocks' },
+          { name: `${name} (${ticker})`, path: `/stock/${ticker}` },
+          { name: here.label, path: here.href },
+        ]}
+      />
       {/* pb-32: room for the cookie banner, which sat over the closing card. */}
       <main className="mx-auto max-w-3xl px-4 pb-32 pt-8 sm:px-6 lg:px-8">
         <Link
@@ -85,7 +93,7 @@ export async function StockSubpageShell({
               )}
               {!signedIn && (
                 <Link
-                  href={`/register?redirect=${encodeURIComponent(here)}`}
+                  href={`/register?redirect=${encodeURIComponent(here.href)}`}
                   // The secondary action beside a next step; the only one otherwise.
                   className={next
                     ? 'inline-flex min-h-11 items-center text-sm font-medium text-foreground underline underline-offset-4 hover:text-foreground/80'

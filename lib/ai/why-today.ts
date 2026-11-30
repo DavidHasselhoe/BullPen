@@ -143,6 +143,19 @@ export async function needsRewrite(
   return Number.isFinite(filed) && filed > writtenAt;
 }
 
+/**
+ * Today's explanation for a move, only if someone already paid for it. Never
+ * generates: no AI call and no quota, so a crawler can trigger it freely. Null
+ * for a small move, a miss, or an answer that no longer fits the move.
+ * Shared by /api/stock/[ticker]/why-today-cached and the stock page's server
+ * render, so both hide a stale answer the same way.
+ */
+export async function peekWhyToday(ticker: string, changePct: number, language: unknown): Promise<CachedWhyToday | null> {
+  if (!Number.isFinite(changePct) || Math.abs(changePct) < WHY_TODAY_MIN_MOVE) return null;
+  const cached = await rget<CachedWhyToday>(whyTodayKey(ticker, whyTodayLanguage(language)));
+  return cached && !(await needsRewrite(ticker, cached, changePct)) ? cached : null;
+}
+
 /** Request body shared by the streamed and the one-shot call, so both say the same thing. */
 export function whyTodayRequest(move: WhyTodayMove, language: string) {
   const languagePrefix = language !== 'en'

@@ -18,6 +18,7 @@ import Dividends, { generateMetadata as dividendsMeta } from '@/app/stock/[ticke
 import CongressTrades, { generateMetadata as congressMeta } from '@/app/stock/[ticker]/congress-trades/page';
 import FundHolders, { generateMetadata as fundsMeta } from '@/app/stock/[ticker]/fund-holders/page';
 import { NamespaceBundle } from '@/components/i18n/NamespaceBundle';
+import { stockShareMetadata } from '@/lib/stock/share-image';
 import watchlistEn from '@/lib/i18n/locales/en/watchlist.json';
 
 export const dynamic = 'force-static';
@@ -40,7 +41,8 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const p = await params;
-  return pick(p.subpage)[1]({ params: Promise.resolve(p) });
+  // The stock's share card, which the per-request subpages inherit from app/stock/[ticker]/layout.tsx.
+  return { ...(await pick(p.subpage)[1]({ params: Promise.resolve(p) })), ...stockShareMetadata(p.ticker) };
 }
 
 export default async function CachedStockSubpage({ params }: { params: Params }) {
