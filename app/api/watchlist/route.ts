@@ -4,6 +4,7 @@ import { createServerClient } from '@/lib/supabase/client';
 import { addWatchlistItem, isValidWatchSymbol } from '@/lib/watchlist/add-item';
 import { removeWatchlistItems } from '@/lib/watchlist/remove-item';
 import { listWatchlistItems } from '@/lib/watchlist/list-items';
+import { getDisplayNames } from '@/lib/market-data/display-names';
 
 /** GET /api/watchlist — list current user's watchlist */
 async function getHandler(
@@ -29,7 +30,6 @@ async function postHandler(
 ): Promise<NextResponse> {
   const body = await req.json().catch(() => null);
   const symbol = (body?.symbol as string | undefined)?.toUpperCase().trim();
-  const company_name = (body?.company_name as string | undefined)?.trim() || symbol;
   let list_id = (body?.list_id as string | undefined) ?? null;
 
   if (!isValidWatchSymbol(symbol)) {
@@ -37,6 +37,11 @@ async function postHandler(
       NextResponse.json({ success: false, error: 'Invalid symbol' }, { status: 400 })
     );
   }
+  // A caller with no name to hand (keepPageStock at signup) gets the stock's
+  // real name, not its ticker, on the watchlist.
+  const company_name = (body?.company_name as string | undefined)?.trim()
+    || (await getDisplayNames([symbol]).catch(() => null))?.get(symbol)
+    || symbol;
 
   const supabase = createServerClient();
 

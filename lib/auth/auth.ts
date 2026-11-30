@@ -6,6 +6,8 @@ import { maybeClaimShareAttribution } from './share-attribution';
 import { setLastUsedAuthMethod } from './last-used-method';
 import { unsubscribeThisDevice } from '../push/client';
 import { deletePushSubscription } from '@/app/actions/push';
+import { slugToSymbol } from '@/lib/assets/asset-type';
+import { trackEvent } from '@/lib/analytics/track';
 
 export interface AuthUser {
   id: string;
@@ -649,8 +651,40 @@ export const SETUP_PATH = '/get-started?setup=1';
  * straight to Home past setup and the trial offer.
  */
 export async function setupOr(dest: string): Promise<string> {
-  if (dest !== '/dashboard' && dest !== '/') return dest;
+  if (dest !== '/dashboard' && dest !== '/') {
+    await keepPageStock(dest);
+    return dest;
+  }
   const { data } = await createBrowserClient().auth.getUser();
   const setup = data.user ? await needsSetup(data.user.id).catch(() => false) : false;
   return setup ? SETUP_PATH : dest;
+}
+
+const PAGE_STOCK = /^\/(?:stock|etf|asset)\/([^/?#]+)/;
+
+/**
+ * An account made on a stock, fund or asset page keeps that one on its
+ * watchlist. Signing up anywhere but the landing page skips setup and its
+ * stock picks, and an account with nothing tracked gets an empty Home, no
+ * first-week checklist and no morning email: 7 of the 18 real signups from
+ * 09-15 to 11-30 came in that way and none came back. Only a just-made
+ * account (10 min), so signing in to an old one never adds anything. Adding
+ * twice is a no-op (addWatchlistItem), so a resumed Watch click is fine.
+ * Returns whether a stock was added, so callers can refresh the watchlist.
+ */
+export async function keepPageStock(path: string, user?: { created_at: string }): Promise<boolean> {
+  const m = path.match(PAGE_STOCK);
+  if (!m) return false;
+  const createdAt = user?.created_at ?? (await createBrowserClient().auth.getUser()).data.user?.created_at;
+  if (!createdAt || Date.now() - Date.parse(createdAt) > 10 * 60_000) return false;
+  const symbol = slugToSymbol(decodeURIComponent(m[1]));
+  const res = await fetch('/api/watchlist', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ symbol }),
+  }).catch(() => null);
+  // Nobody asked for this add, so there is nothing to show them when it
+  // fails; record it so a broken seed can't go unnoticed.
+  if (!res?.ok) trackEvent('signup_page_stock_failed', { symbol, status: res?.status ?? 0 });
+  return !!res?.ok;
 }

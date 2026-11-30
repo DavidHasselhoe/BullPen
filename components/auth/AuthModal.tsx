@@ -7,7 +7,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { Separator } from '@/components/ui/separator';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { motion, AnimatePresence } from 'framer-motion';
-import { setupOr, signInWithGoogle } from '@/lib/auth/auth';
+import { useQueryClient } from '@tanstack/react-query';
+import { keepPageStock, setupOr, signInWithGoogle } from '@/lib/auth/auth';
 import { getLastUsedAuthMethod } from '@/lib/auth/last-used-method';
 import { AuthOAuthButtons } from './AuthOAuthButtons';
 import { AuthFormLogin } from './AuthFormLogin';
@@ -40,6 +41,7 @@ interface AuthModalProps {
 export function AuthModal({ open, onOpenChange, initialMode = 'login', redirectTo, forceLight = false, context, source = 'modal', onSuccess }: AuthModalProps) {
   const { t } = useTranslation('auth');
   const router = useRouter();
+  const queryClient = useQueryClient();
   const [mode, setMode] = useState<AuthMode>(initialMode);
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
   const [error, setError] = useState('');
@@ -77,9 +79,18 @@ export function AuthModal({ open, onOpenChange, initialMode = 'login', redirectT
   };
 
   const handleSuccess = async () => {
-    if (onSuccess) return onSuccess();
+    if (onSuccess) {
+      // A gate on a stock page (Watch, Why?): the new account keeps that stock.
+      if (await keepPageStock(redirectTo || window.location.pathname)) {
+        void queryClient.invalidateQueries({ queryKey: ['watchlist'] });
+      }
+      return onSuccess();
+    }
     onOpenChange(false);
-    router.replace(await setupOr(redirectTo || '/'));
+    const dest = await setupOr(redirectTo || '/');
+    // Same page again when they signed up on a stock: its watchlist may predate the add.
+    void queryClient.invalidateQueries({ queryKey: ['watchlist'] });
+    router.replace(dest);
   };
 
   const handleModeChange = (newMode: AuthMode) => {

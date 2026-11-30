@@ -4,7 +4,7 @@ import { Suspense, useEffect, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
-import { signInWithGoogle } from '@/lib/auth/auth';
+import { setupOr, signInWithGoogle } from '@/lib/auth/auth';
 import { getLastUsedAuthMethod } from '@/lib/auth/last-used-method';
 import { AuthOAuthButtons } from '@/components/auth/AuthOAuthButtons';
 import { AuthFormLogin } from '@/components/auth/AuthFormLogin';
@@ -64,8 +64,9 @@ function LoginContent() {
     }
   };
 
-  const handleSuccess = () => {
-    router.replace(redirectTo);
+  // Same rule as /register: a brand-new account that never set up goes to setup, not an empty Home.
+  const handleSuccess = async () => {
+    router.replace(await setupOr(redirectTo));
   };
 
   const forgot = mode === 'forgot';

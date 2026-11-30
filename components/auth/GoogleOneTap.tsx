@@ -5,7 +5,8 @@ import Script from 'next/script';
 import { usePathname, useRouter } from 'next/navigation';
 import { useAuth } from '@/hooks/use-auth';
 import { createBrowserClient } from '@/lib/supabase/client';
-import { needsSetup } from '@/lib/auth/auth';
+import { useQueryClient } from '@tanstack/react-query';
+import { keepPageStock, needsSetup } from '@/lib/auth/auth';
 import { maybeClaimShareAttribution } from '@/lib/auth/share-attribution';
 import { setLastUsedAuthMethod } from '@/lib/auth/last-used-method';
 import { COOKIE_CONSENT_CHANGE_EVENT, getStoredConsent } from '@/lib/cookie-consent/storage';
@@ -53,6 +54,7 @@ export function GoogleOneTap() {
   const { isAuthenticated, isLoading } = useAuth();
   const pathname = usePathname();
   const router = useRouter();
+  const queryClient = useQueryClient();
   const consented = useSyncExternalStore(subscribeConsent, () => getStoredConsent() === 'accepted', () => false);
   const [loaded, setLoaded] = useState(false);
 
@@ -92,6 +94,9 @@ export function GoogleOneTap() {
           if (path === '/') {
             const setup = await needsSetup(data.user.id).catch(() => false);
             router.replace(setup ? '/get-started?setup=1' : '/dashboard');
+          } else if (await keepPageStock(path, data.user)) {
+            // The page they're on may already have loaded the empty watchlist.
+            void queryClient.invalidateQueries({ queryKey: ['watchlist'] });
           }
         },
       });
@@ -102,7 +107,7 @@ export function GoogleOneTap() {
       cancelled = true;
       id.cancel();
     };
-  }, [eligible, loaded, router]);
+  }, [eligible, loaded, router, queryClient]);
 
   if (!CLIENT_ID || !consented || isAuthenticated) return null;
   return <Script src="https://accounts.google.com/gsi/client" strategy="lazyOnload" onReady={() => setLoaded(true)} />;

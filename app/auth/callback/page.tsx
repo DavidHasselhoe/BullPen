@@ -14,7 +14,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { createBrowserClient } from '@/lib/supabase/client';
 import { maybeClaimShareAttribution } from '@/lib/auth/share-attribution';
 import { setLastUsedAuthMethod } from '@/lib/auth/last-used-method';
-import { needsSetup, SETUP_PATH } from '@/lib/auth/auth';
+import { keepPageStock, needsSetup, SETUP_PATH } from '@/lib/auth/auth';
 import { trackEvent } from '@/lib/analytics/track';
 import { Loader2 } from 'lucide-react';
 
@@ -49,10 +49,12 @@ function AuthCallbackContent() {
     // (checkout, the trial offer, the stock they were watching) still wins.
     const isDefault = dest === '/dashboard' || dest === '/';
 
-    const redirectHome = async (userId: string) => {
+    const redirectHome = async (user: { id: string; created_at: string }) => {
       if (redirected) return;
       redirected = true;
-      const setup = isDefault && (await needsSetup(userId).catch(() => false));
+      const setup = isDefault && (await needsSetup(user.id).catch(() => false));
+      // Back to the stock they signed up on: a new account keeps it on its watchlist.
+      if (!isDefault) await keepPageStock(dest, user);
       router.replace(setup ? SETUP_PATH : dest);
     };
 
@@ -65,18 +67,18 @@ function AuthCallbackContent() {
       if (DEBUG) console.log('[Auth Callback] exchange result', exErr ? exErr.message : 'ok');
       if (exErr) {
         const { data: { session } } = await supabase.auth.getSession();
-        if (session) void redirectHome(session.user.id);
+        if (session) void redirectHome(session.user);
         return;
       }
 
       // One-time sign-in side effects live in the SIGNED_IN listener below,
       // not here: this success branch is usually never reached (see there).
-      if (data.session) void redirectHome(data.session.user.id);
+      if (data.session) void redirectHome(data.session.user);
     };
 
     const checkSession = () =>
       supabase.auth.getSession().then(({ data: { session } }) => {
-        if (session) void redirectHome(session.user.id);
+        if (session) void redirectHome(session.user);
         return !!session;
       });
 
@@ -106,7 +108,7 @@ function AuthCallbackContent() {
           trackEvent('signup_form_succeeded', { source: 'google_redirect', method: 'google' });
         }
       }
-      if ((event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') && session) void redirectHome(session.user.id);
+      if ((event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') && session) void redirectHome(session.user);
     });
 
     if (code) {
