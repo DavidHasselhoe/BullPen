@@ -8,6 +8,10 @@ import { POPULAR_PAIRS, pairSlug } from '@/lib/compare/popular-pairs';
 import { getSignificantSubpageCoverage, MIN_CONGRESS_TRADES, MIN_FUND_HOLDERS } from '@/lib/stock/subpage-data';
 import { loadCongressMembers, MIN_MEMBER_TRADES } from '@/lib/congress/member-data';
 import { loadFundSummaries } from '@/lib/institutions/fund-summaries';
+import { THEME_DISPLAY_ORDER } from '@/lib/discover/theme-config';
+import { SECTOR_PAGE_KEYS } from '@/lib/market-data/stock-directory';
+import { listPublicLessonPaths } from '@/lib/academy/public-course';
+import changelog from '@/content/changelog.json';
 
 /**
  * Served at /sitemap.xml.
@@ -26,28 +30,46 @@ export const revalidate = 86400;
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const BASE_URL = SITE_URL;
 
-  const routes: { path: string; priority: number; changeFrequency: MetadataRoute.Sitemap[number]['changeFrequency'] }[] = [
+  // One entry per published pick: real, permanent content (the thesis and its
+  // result never change after publication). Read first: the newest date is
+  // also /picks' lastModified.
+  const supabase = createServerClient();
+  const { data: pickRows } = await supabase
+    .from('ai_stock_picks')
+    .select('pick_date')
+    .order('pick_date', { ascending: false });
+  const pickDates = (pickRows ?? []).map((row) => (row as { pick_date: string }).pick_date);
+
+  const routes: { path: string; priority: number; changeFrequency: MetadataRoute.Sitemap[number]['changeFrequency']; lastModified?: string }[] = [
     { path: '/', priority: 1.0, changeFrequency: 'daily' },
     { path: '/upgrade', priority: 0.9, changeFrequency: 'monthly' },
     { path: '/academy', priority: 0.8, changeFrequency: 'weekly' },
     { path: '/discover', priority: 0.8, changeFrequency: 'daily' },
     // Bull's Weekly Pick track record — public (see app/api/picks/*), and the
     // whole point of a track record is that it's checkable without signing up.
-    { path: '/picks', priority: 0.7, changeFrequency: 'weekly' },
+    { path: '/picks', priority: 0.7, changeFrequency: 'weekly', lastModified: pickDates[0] },
     { path: '/about', priority: 0.6, changeFrequency: 'monthly' },
     { path: '/help', priority: 0.6, changeFrequency: 'monthly' },
     { path: '/glossary', priority: 0.6, changeFrequency: 'monthly' },
     { path: '/stocks', priority: 0.7, changeFrequency: 'weekly' },
+    ...SECTOR_PAGE_KEYS.map((key) => ({ path: `/stocks/${key}`, priority: 0.6, changeFrequency: 'daily' as const })),
     // Spot commodities, the only /asset pages robots.ts lets crawlers in.
     ...COMMODITIES.map((c) => ({ path: `/asset/${symbolToSlug(c.ticker)}`, priority: 0.6, changeFrequency: 'daily' as const })),
     { path: '/discover/indexes/sp500', priority: 0.7, changeFrequency: 'weekly' },
     { path: '/discover/indexes/nasdaq100', priority: 0.7, changeFrequency: 'weekly' },
     { path: '/discover/indexes/dow30', priority: 0.6, changeFrequency: 'weekly' },
     { path: '/tools/economy', priority: 0.6, changeFrequency: 'weekly' },
+    // The tools people search for by name ("dividend calculator", "S&P 500 heatmap").
+    // Ask Bull, alerts, If You Bought Here and the portfolio builder are app
+    // screens for signed-in use, and Market Mood is a single gauge: left out.
+    { path: '/tools', priority: 0.6, changeFrequency: 'monthly' },
+    ...['screener', 'dividend', 'heatmap', 'calendar'].map((slug) => ({ path: `/tools/${slug}`, priority: 0.5, changeFrequency: 'weekly' as const })),
+    // Investing Ideas baskets: a curated company list each, linked on the server.
+    ...THEME_DISPLAY_ORDER.map((theme) => ({ path: `/discover/ideas/${theme.slug}`, priority: 0.5, changeFrequency: 'monthly' as const })),
     ...['fed-rate', 'cpi', 'jobs', 'pce', 'gdp', 'jobless-claims'].map((slug) => ({ path: `/tools/economy/${slug}`, priority: 0.6, changeFrequency: 'weekly' as const })),
     // Curated head-to-heads, server-rendered from cache only (app/tools/compare/[pair]).
     ...POPULAR_PAIRS.map(([a, b]) => ({ path: `/tools/compare/${pairSlug(a, b)}`, priority: 0.5, changeFrequency: 'weekly' as const })),
-    { path: '/changelog', priority: 0.5, changeFrequency: 'weekly' },
+    { path: '/changelog', priority: 0.5, changeFrequency: 'weekly', lastModified: changelog[0]?.date },
     { path: '/roadmap', priority: 0.5, changeFrequency: 'weekly' },
     { path: '/contact', priority: 0.5, changeFrequency: 'yearly' },
     { path: '/privacy', priority: 0.3, changeFrequency: 'yearly' },
@@ -56,12 +78,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: '/dmca', priority: 0.3, changeFrequency: 'yearly' },
   ];
 
-  // No lastModified: it was new Date() on every URL, and Google ignores a lastmod that is always today.
-
+  // lastModified only where a real date is known (newest pick, changelog
+  // entry, 13F filing). It was once new Date() on every URL, and Google
+  // ignores a lastmod that is always today; pages whose numbers move daily
+  // (stocks, compare) carry none rather than a made-up one.
   const staticEntries = routes.map((route) => ({
     url: `${BASE_URL}${route.path}`,
     changeFrequency: route.changeFrequency,
     priority: route.priority,
+    ...(route.lastModified ? { lastModified: route.lastModified } : {}),
   }));
 
   // One entry per canonical glossary term (definition aliases are excluded —
@@ -73,15 +98,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.4,
   }));
 
-  // One entry per published pick — real, permanent content (the whole point
-  // is the thesis and its result never change after publication).
-  const supabase = createServerClient();
-  const { data: pickRows } = await supabase
-    .from('ai_stock_picks')
-    .select('pick_date')
-    .order('pick_date', { ascending: false });
-  const pickEntries = (pickRows ?? []).map((row) => ({
-    url: `${BASE_URL}/picks/${(row as { pick_date: string }).pick_date}`,
+  const pickEntries = pickDates.map((date) => ({
+    url: `${BASE_URL}/picks/${date}`,
     changeFrequency: 'weekly' as const,
     priority: 0.5,
   }));
@@ -116,20 +134,29 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Washington Trading and 13F pages: searched by name ("Pelosi stock trades",
   // "Berkshire 13F"). Members below MIN_MEMBER_TRADES render noindex, so they
   // are left out here on the same count; funds only once a filing is parsed.
-  const [members, funds] = await Promise.all([
+  const [members, funds, academyPaths] = await Promise.all([
     loadCongressMembers().catch(() => []),
     loadFundSummaries().catch(() => []),
+    // Free courses and their text lessons, readable signed out since 2026-11-30.
+    listPublicLessonPaths().catch(() => []),
   ]);
-  const discoverEntries = [
-    '/discover/politicians',
-    '/discover/institutions',
-    ...members.filter((m) => m.tradeCount >= MIN_MEMBER_TRADES).map((m) => `/discover/politicians/${m.slug}`),
-    ...funds.filter((f) => f.lastFiledDate).map((f) => `/discover/institutions/${f.slug}`),
-  ].map((path) => ({
+  const academyEntries = academyPaths.map((path) => ({ url: `${BASE_URL}${path}`, changeFrequency: 'monthly' as const, priority: 0.5 }));
+  // A fund page changes when a new 13F is parsed, so its filing date is a real
+  // lastmod. A member's newest trade date is not (trades are disclosed weeks
+  // later), so politician pages carry none.
+  const filedDates = funds.map((f) => f.lastFiledDate).filter((d): d is string => !!d).sort();
+  const discoverEntries: Array<{ path: string; lastModified?: string }> = [
+    { path: '/discover/politicians' },
+    { path: '/discover/institutions', lastModified: filedDates.at(-1) },
+    ...members.filter((m) => m.tradeCount >= MIN_MEMBER_TRADES).map((m) => ({ path: `/discover/politicians/${m.slug}` })),
+    ...funds.filter((f) => f.lastFiledDate).map((f) => ({ path: `/discover/institutions/${f.slug}`, lastModified: f.lastFiledDate! })),
+  ];
+  const discoverSitemap = discoverEntries.map(({ path, lastModified }) => ({
     url: `${BASE_URL}${path}`,
     changeFrequency: 'weekly' as const,
     priority: 0.6,
+    ...(lastModified ? { lastModified } : {}),
   }));
 
-  return [...staticEntries, ...glossaryEntries, ...pickEntries, ...stockEntries, ...subpageEntries, ...discoverEntries];
+  return [...staticEntries, ...glossaryEntries, ...pickEntries, ...stockEntries, ...subpageEntries, ...discoverSitemap, ...academyEntries];
 }
