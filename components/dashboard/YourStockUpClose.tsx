@@ -229,7 +229,8 @@ export function YourStockUpClose() {
         {peers.length > 0 && (
           <div className="p-5">
             <h3 className="text-sm font-semibold text-foreground">{t('spotlightPeersTitle')}</h3>
-            <ul className="mt-3 grid gap-x-8 gap-y-1 sm:grid-cols-2">
+            {/* grid-cols-1, not an implicit column: that one grew to the longest name and pushed Watch off a phone screen. */}
+            <ul className="mt-3 grid grid-cols-1 gap-x-8 gap-y-1 sm:grid-cols-2">
               {peers.map((p) => {
                 const q = peerQuotes[p.symbol];
                 const pct = q && Number.isFinite(q.changePercent) ? q.changePercent : null;
