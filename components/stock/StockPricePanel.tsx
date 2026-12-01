@@ -869,7 +869,7 @@ export function StockPricePanel({ ticker, minimal = false }: { ticker: string; m
         {isLoadingChart && <Skeleton className="h-[300px] w-full" />}
 
         {staleSession && hasChart && (
-          <p className="absolute left-7 top-1 z-10 text-[11px] font-medium text-muted-foreground">
+          <p className="absolute left-6 top-1 z-10 rounded bg-card/85 px-1 text-[11px] font-medium text-muted-foreground">
             {t('stockPricePanelLastSession', { date: staleSession })}
           </p>
         )}
