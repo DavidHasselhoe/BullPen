@@ -35,18 +35,24 @@ export async function GET(_request: NextRequest, context: { params: Promise<{ sl
   const supabase = createServerClient();
   const { data: member } = await supabase
     .from('congress_politicians')
-    .select('dc_politician_id')
+    .select('dc_politician_id, bioguide_id')
     .eq('slug', slug)
     .eq('is_active', true)
-    .maybeSingle<{ dc_politician_id: number }>();
+    .maybeSingle<{ dc_politician_id: number; bioguide_id: string | null }>();
 
   if (!member) return new NextResponse(null, { status: 404 });
 
   try {
-    const res = await fetch(
+    let res = await fetch(
       `https://api.disclosedcapitol.com/politicians/${member.dc_politician_id}/photo`,
       { headers: { 'DC-API-Key': key } },
     );
+    // The vendor has no photo for some members (Kevin Hern, checked
+    // 2026-12-01). The official congressional portrait is public domain,
+    // mirrored by the unitedstates project under the member's bioguide id.
+    if (!res.ok && member.bioguide_id) {
+      res = await fetch(`https://unitedstates.github.io/images/congress/225x275/${member.bioguide_id}.jpg`);
+    }
     if (!res.ok) return new NextResponse(null, { status: 404 });
 
     const body = await res.arrayBuffer();
