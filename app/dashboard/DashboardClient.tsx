@@ -22,6 +22,7 @@ import { YourStockUpClose } from '@/components/dashboard/YourStockUpClose';
 import { DailyBriefWidget } from '@/components/discover/DailyBriefWidget';
 import { StarterPicker } from '@/components/dashboard/StarterPicker';
 import { FirstWeekChecklist } from '@/components/dashboard/FirstWeekChecklist';
+import { SinceLastVisit } from '@/components/dashboard/SinceLastVisit';
 import { TrialStartedModal } from '@/components/billing/TrialStartedModal';
 import { CancelledModal } from '@/components/billing/CancelledModal';
 import { resolveWidgetOrder } from '@/lib/dashboard/widgets';
@@ -88,6 +89,7 @@ export default function DashboardClient({
               <PortfolioHero />
             )}
             {isAuthenticated && !isNew && !picking && <FirstWeekChecklist />}
+            {isAuthenticated && !isNew && !picking && <SinceLastVisit />}
             {isAuthenticated && !isNew && !picking && <PushPrompt context="home" />}
             {order.map((id) => (
               <WidgetSlot key={id} id={id} />
