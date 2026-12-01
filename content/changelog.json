@@ -1,5 +1,53 @@
 [
   {
+    "date": "2026-12-01",
+    "entries": [
+      {
+        "type": "new",
+        "text": "Home now opens with how your stocks did while you were away: which one led, which came last, and what it meant for the stocks you own",
+        "highlight": true
+      },
+      {
+        "type": "improved",
+        "text": "Stock pages show the current price and today’s chart without an account, with a clear label for how fresh the price is",
+        "highlight": true
+      },
+      {
+        "type": "improved",
+        "text": "Pausing, resuming or deleting a price alert, and following a member, now happen the moment you tap. If one doesn’t go through, you see a message instead of a silent failure",
+        "highlight": true
+      },
+      {
+        "type": "improved",
+        "text": "The All range on stock charts now shows a stock’s full history, not just the last 20 years"
+      },
+      {
+        "type": "improved",
+        "text": "Every part of a stock page now shows the same current price"
+      },
+      {
+        "type": "improved",
+        "text": "Live prices flash green or red for a moment when they tick up or down"
+      },
+      {
+        "type": "improved",
+        "text": "Tooltips wait a moment before opening, so moving across a table no longer pops one up under every cell. Loading placeholders only appear when a wait is long enough to notice"
+      },
+      {
+        "type": "improved",
+        "text": "On phones, menus open from the bottom of the screen, company logos show a letter while they load, and the installed iPhone app no longer leaves an empty band under the tab bar"
+      },
+      {
+        "type": "fixed",
+        "text": "The Ask Bull button no longer covers the cookie banner on phones"
+      },
+      {
+        "type": "fixed",
+        "text": "The heatmap’s loading placeholder stays inside its card"
+      }
+    ]
+  },
+  {
     "date": "2026-11-30",
     "entries": [
       {
