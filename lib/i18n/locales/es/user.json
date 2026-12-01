@@ -9,6 +9,7 @@
   "activityMinsAgo": "hace {{m}}m",
   "activityOpened": "Abrió una nueva posición en <symbolLink></symbolLink>",
   "activityReplied": "Respondió a la perspectiva de {{target}} sobre <symbolLink></symbolLink>: \"{{content}}\"",
+  "activityReplyFallbackTarget": "alguien",
   "activityThesisTake": "Publicó una perspectiva <badge></badge> sobre <symbolLink></symbolLink>: \"{{content}}\"",
   "activityTrimmed": "Redujo posición en <symbolLink></symbolLink> en {{pct}}%",
   "followButtonFollowState": "Seguir",
@@ -120,7 +121,7 @@
   "feedEmptyBody": "Sigue un fondo o un miembro del Congreso y sus nuevas presentaciones y operaciones aparecerán aquí.",
   "feedBrowseFunds": "Explorar fondos",
   "feedBrowseCongress": "Explorar Congreso",
-  "activityReplyFallbackTarget": "alguien",
+  "followButtonFailed": "No pudimos actualizar tu seguimiento. Inténtalo de nuevo.",
   "profileAvatarTierNormal": "Normal",
   "profileModalPlanLabel": "Plan"
 }

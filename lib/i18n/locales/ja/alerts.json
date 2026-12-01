@@ -63,5 +63,7 @@
   "submitCreateButton": "アラートを作成",
   "limitReachedNote": "または、1銘柄のすべてのアラートを一時停止してスロットを解放できます。",
   "signUpPrompt": "{{ticker}}があなたの目標価格に達したときにアラートを受け取るために、無料アカウントを作成してください。",
-  "signUpButton": "無料アカウントを作成"
+  "signUpButton": "無料アカウントを作成",
+  "alertUpdateFailed": "このアラートを更新できませんでした。もう一度お試しください。",
+  "alertDeleteFailed": "このアラートを削除できませんでした。もう一度お試しください。"
 }

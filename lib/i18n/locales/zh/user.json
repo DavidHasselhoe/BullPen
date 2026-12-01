@@ -122,5 +122,6 @@
   "feedEmptyBody": "关注一个基金或国会议员，他们的新申报和交易就会出现在这里。",
   "feedBrowseFunds": "浏览基金",
   "feedBrowseCongress": "浏览国会",
+  "followButtonFailed": "无法更新你的关注状态，请重试。",
   "profileModalUsernamePlaceholder": "johndoe"
 }

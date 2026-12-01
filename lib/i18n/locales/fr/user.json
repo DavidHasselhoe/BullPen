@@ -122,5 +122,6 @@
   "feedEmptyBody": "Suivez un fonds ou un membre du Congrès et ses nouveaux dépôts et transactions apparaîtront ici.",
   "feedBrowseFunds": "Parcourir les fonds",
   "feedBrowseCongress": "Parcourir le Congrès",
+  "followButtonFailed": "Impossible de mettre à jour votre abonnement. Veuillez réessayer.",
   "profileAvatarTierNormal": "Normal"
 }

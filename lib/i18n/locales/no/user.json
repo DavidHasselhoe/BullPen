@@ -63,6 +63,7 @@
   "profileModalUploadHint": "JPEG, PNG eller WebP, opptil 5 MB",
   "profileModalUploadPicture": "Last opp foto",
   "profileModalUsernameLabel": "Brukernavn",
+  "profileModalUsernamePlaceholder": "olanordmann",
   "publicHoldingsEmpty": "Ingen offentlige beholdninger.",
   "publicProfileAnonymous": "Anonym",
   "publicProfileExperienceAdvanced": "Avansert",
@@ -122,5 +123,5 @@
   "feedEmptyBody": "Følg et fond eller et medlem av Kongressen og deres nye registreringer og handler vil vises her.",
   "feedBrowseFunds": "Bla gjennom fond",
   "feedBrowseCongress": "Bla gjennom Kongressen",
-  "profileModalUsernamePlaceholder": "olanordmann"
+  "followButtonFailed": "Kunne ikke oppdatere følgingen din. Prøv igjen."
 }

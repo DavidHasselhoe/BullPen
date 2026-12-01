@@ -63,5 +63,7 @@
   "submitCreateButton": "创建提醒",
   "limitReachedNote": "或者暂停某只股票上的所有提醒，释放一个名额。",
   "signUpPrompt": "创建免费账户，在 {{ticker}} 达到您的目标价格时获取提醒。",
-  "signUpButton": "创建免费账户"
+  "signUpButton": "创建免费账户",
+  "alertUpdateFailed": "无法更新此提醒，请重试。",
+  "alertDeleteFailed": "无法删除此提醒，请重试。"
 }

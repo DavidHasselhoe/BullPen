@@ -780,6 +780,12 @@
   "dividendsAnswerNo": "いいえ。",
   "dividendsAnswerNotYet": "まだです。",
   "compareWithHeading": "{{name}}を比較",
+  "stockPricePanelAsOf": "{{time}} 時点",
+  "stockPricePanelDelayed": "{{minutes}}分遅延",
+  "stockPricePanelLastSession": "前回の取引日：{{date}}",
+  "stockPricePanelGuestPitch": "{{ticker}}のリアルタイム更新や価格アラートが必要ですか？",
+  "stockPricePanelGuestCta": "無料アカウントを作成",
+  "stockPricePanelGuestContext": "無料アカウントを作成すると、{{ticker}}のリアルタイム株価、アラート、「今日の注目理由」をご覧いただけます。",
   "earningsEmailPlaceholder": "you@email.com",
   "compareWithPair": "{{a}} vs {{b}}",
   "compareWithTickers": "{{a}} vs {{b}}"

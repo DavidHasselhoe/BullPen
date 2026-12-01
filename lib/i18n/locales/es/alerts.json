@@ -63,5 +63,7 @@
   "submitCreateButton": "Crear alerta",
   "limitReachedNote": "O pausa todas las alertas en una acción para liberar un espacio.",
   "signUpPrompt": "Crea una cuenta gratuita para recibir una alerta cuando {{ticker}} alcance tu precio.",
-  "signUpButton": "Crear cuenta gratuita"
+  "signUpButton": "Crear cuenta gratuita",
+  "alertUpdateFailed": "No se pudo actualizar esta alerta. Por favor, inténtalo de nuevo.",
+  "alertDeleteFailed": "No se pudo eliminar esta alerta. Por favor, inténtalo de nuevo."
 }

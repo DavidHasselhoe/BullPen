@@ -63,5 +63,7 @@
   "actionPause": "Pause",
   "conditionCount_one": "{{count}} condition",
   "conditionCount_other": "{{count}} conditions",
-  "stepCondition": "Condition"
+  "stepCondition": "Condition",
+  "alertUpdateFailed": "Impossible de modifier cette alerte. Veuillez réessayer.",
+  "alertDeleteFailed": "Impossible de supprimer cette alerte. Veuillez réessayer."
 }

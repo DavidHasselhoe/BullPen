@@ -122,5 +122,6 @@
   "feedEmptyBody": "ファンドまたは議会議員をフォローすると、その新しい届出と取引がここに表示されます。",
   "feedBrowseFunds": "ファンドを閲覧",
   "feedBrowseCongress": "議会を閲覧",
+  "followButtonFailed": "フォローの更新に失敗しました。もう一度お試しください。",
   "profileModalUsernamePlaceholder": "johndoe"
 }

@@ -63,5 +63,7 @@
   "submitCreateButton": "Benachrichtigung erstellen",
   "limitReachedNote": "Oder pausiere alle Benachrichtigungen für eine Aktie, um einen Platz freizugeben.",
   "signUpPrompt": "Erstelle ein kostenloses Konto, um eine Benachrichtigung zu erhalten, wenn {{ticker}} deinen Zielpreis erreicht.",
-  "signUpButton": "Kostenloses Konto erstellen"
+  "signUpButton": "Kostenloses Konto erstellen",
+  "alertUpdateFailed": "Dieser Alarm konnte nicht aktualisiert werden. Bitte versuch es noch einmal.",
+  "alertDeleteFailed": "Dieser Alarm konnte nicht gelöscht werden. Bitte versuch es noch einmal."
 }

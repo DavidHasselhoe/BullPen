@@ -121,6 +121,7 @@
   "feedEmptyBody": "Folge einem Fonds oder einem Kongressmitglied und ihre neuen Meldungen und Trades werden hier angezeigt.",
   "feedBrowseFunds": "Fonds durchsuchen",
   "feedBrowseCongress": "Kongress durchsuchen",
+  "followButtonFailed": "Dein Follow konnte nicht aktualisiert werden. Bitte versuch es noch einmal.",
   "profileAvatarTierGold": "Gold",
   "profileAvatarTierNormal": "Normal"
 }

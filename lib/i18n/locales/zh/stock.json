@@ -782,5 +782,11 @@
   "compareWithHeading": "对比 {{name}}",
   "compareWithPair": "{{a}} 对比 {{b}}",
   "compareWithTickers": "{{a}} 对比 {{b}}",
+  "stockPricePanelAsOf": "截至 {{time}}",
+  "stockPricePanelDelayed": "延迟 {{minutes}} 分钟",
+  "stockPricePanelLastSession": "上一交易时段，{{date}}",
+  "stockPricePanelGuestPitch": "想获取 {{ticker}} 的实时行情和价格提醒吗？",
+  "stockPricePanelGuestCta": "免费创建账户",
+  "stockPricePanelGuestContext": "免费创建账户，即可查看 {{ticker}} 实时价格、提醒以及 Why Today。",
   "earningsEmailPlaceholder": "you@email.com"
 }

@@ -63,5 +63,7 @@
   "signUpPrompt": "Opprett en gratis konto for å få en varsling når {{ticker}} når prisen din.",
   "signUpButton": "Opprett gratis konto",
   "groupMomentum": "Momentum",
-  "actionPause": "Pause"
+  "actionPause": "Pause",
+  "alertUpdateFailed": "Kunne ikke oppdatere dette varselet. Prøv igjen.",
+  "alertDeleteFailed": "Kunne ikke slette dette varselet. Prøv igjen."
 }
