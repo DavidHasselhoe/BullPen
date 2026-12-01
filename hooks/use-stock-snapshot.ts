@@ -21,6 +21,8 @@ interface SnapshotResponse {
   } | null;
   /** True only when Twelve Data positively confirmed this symbol doesn't exist. */
   quoteConfirmedInvalid?: boolean;
+  /** When the quote was fetched (ms), for the price panel's "as of". */
+  quoteAt?: number | null;
   statistics: CompanyStatistics | null;
   statsFetchedAt: string | null;
   instrumentType: string | null;
@@ -33,6 +35,9 @@ export function useStockSnapshot(ticker: string | null) {
     queryKey: ['stock-snapshot', ticker],
     queryFn: async () => {
       const res = await fetch(`/api/stock/${ticker}/snapshot`);
+      // Thrown, not returned: a failed refetch keeps the snapshot already shown
+      // (the server-rendered one) instead of replacing it with an error body.
+      if (!res.ok) throw Object.assign(new Error(`snapshot ${res.status}`), { status: res.status });
       return res.json();
     },
     enabled: !!ticker,
@@ -43,7 +48,7 @@ export function useStockSnapshot(ticker: string | null) {
   // Seed individual component caches so they skip their own requests
   useEffect(() => {
     if (!query.data?.success || !ticker) return;
-    const { quote, statistics, statsFetchedAt } = query.data;
+    const { quote, quoteAt, statistics, statsFetchedAt } = query.data;
 
     // StockQuoteCard — useStockQuote uses ['stock-quote', ticker]
     if (quote) {
@@ -55,9 +60,10 @@ export function useStockSnapshot(ticker: string | null) {
         l: quote.low,
         o: quote.open,
         pc: quote.previousClose,
-        t: Math.floor(Date.now() / 1000),
+        t: Math.floor((quoteAt ?? Date.now()) / 1000),
       };
-      queryClient.setQueryData<StockQuote>(['stock-quote', ticker], (old) => old ?? mapped);
+      // A newer snapshot (the client's refetch of a server-rendered one) replaces an older quote.
+      queryClient.setQueryData<StockQuote>(['stock-quote', ticker], (old) => (old && old.t >= mapped.t ? old : mapped));
     }
 
     // StatisticsGrid — uses ['stock-statistics', ticker]

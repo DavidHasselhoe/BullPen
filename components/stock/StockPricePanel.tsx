@@ -38,7 +38,11 @@ import { ClampedText } from '@/components/ui/ClampedText';
 import { WHY_TODAY_MIN_MOVE, whyBullets } from '@/lib/ai/why-today-shared';
 import { InkReveal, InkBullets } from '@/components/ai/InkText';
 import { trackEvent } from '@/lib/analytics/track';
-import { useResumeAction } from '@/components/auth/SignupGate';
+import { useResumeAction, useSignupGate } from '@/components/auth/SignupGate';
+import { fmtClockTime, fmtTradingDate } from '@/lib/dates/clock';
+import { sessionDateET, tradingMinutesET } from '@/lib/market-data/trading-day';
+import { isLivePriceCovered, DELAYED_QUOTE_MINUTES } from '@/lib/market-data/ws-coverage';
+import { has24hTrading, inferAssetType } from '@/lib/assets/asset-type';
 import type { ExtendedHoursQuote, IndicatorValue, CompanyEarnings } from '@/lib/twelvedata/twelvedata-client';
 import { decodeLevels, type ChartLevel } from './advanced-chart/chart-context';
 
@@ -309,7 +313,7 @@ export function StockPricePanel({ ticker, minimal = false }: { ticker: string; m
       // Query functions must throw on failure — otherwise react-query treats a
       // 500's error body (which has no `candles` key) as a successful, empty
       // result and the chart silently renders nothing instead of an error state.
-      if (!res.ok) throw new Error(`Failed to fetch candles (${res.status})`);
+      if (!res.ok) throw Object.assign(new Error(`Failed to fetch candles (${res.status})`), { status: res.status });
       return res.json();
     },
     enabled: !!ticker,
@@ -553,6 +557,20 @@ export function StockPricePanel({ ticker, minimal = false }: { ticker: string; m
   const lineColor  = chartIsPos ? '#22c55e' : '#ef4444';
   const showArea   = prefs.chartStyle === 'area';
 
+  // A 1D chart behind the current session (a signed-out visitor's refused call,
+  // or a rate-limited minute serves the last copy kept): say which day it is.
+  const lastCandleT = range === '1D' ? candleData?.candles?.t.at(-1) : undefined;
+  const allDay = has24hTrading(inferAssetType(ticker));
+  const staleSession = lastCandleT != null
+    && new Date(lastCandleT * 1000).toLocaleDateString('en-CA', { timeZone: 'America/New_York' }) !== sessionDateET(new Date(), allDay)
+    ? fmtTradingDate(new Date(lastCandleT * 1000), { month: 'short', day: 'numeric' }, clock)
+    : null;
+  // When the price was fetched, shown while no live tick is: honest about how old it is.
+  const quoteAsOf = !isLive && restQuote?.t ? fmtClockTime(new Date(restQuote.t * 1000), clock) : null;
+  const etMinutes = tradingMinutesET();
+  const delayed = !isLive && !isLivePriceCovered(ticker) && !allDay && etMinutes != null && etMinutes >= 570 && etMinutes < 960;
+  const openSignupGate = useSignupGate();
+
   const isLoadingChart  = (candleLoading || isFetching) && !candleData?.candles;
   const hasChart        = chartDisplayData.length > 0;
   const activeOscillators = [...activeIndicators].filter((i) => OSCILLATOR_INDICATORS.has(i));
@@ -702,8 +720,27 @@ export function StockPricePanel({ ticker, minimal = false }: { ticker: string; m
                       {t('stockPricePanelLive')}
                     </span>
                   )}
+                  {quoteAsOf && (
+                    <span className="text-xs tabular-nums text-muted-foreground">
+                      {t('stockPricePanelAsOf', { time: quoteAsOf })}
+                      {delayed && ` · ${t('stockPricePanelDelayed', { minutes: DELAYED_QUOTE_MINUTES })}`}
+                    </span>
+                  )}
                 </div>
               </>
+            )}
+            {/* The signup hook is what a guest can't get, never the price itself. */}
+            {!isAuthenticated && !minimal && (
+              <p className="mt-2 text-xs text-muted-foreground">
+                {t('stockPricePanelGuestPitch', { ticker })}{' '}
+                <button
+                  type="button"
+                  onClick={() => openSignupGate({ source: 'stock_price', context: t('stockPricePanelGuestContext', { ticker }) })}
+                  className="font-medium text-foreground underline-offset-4 hover:underline"
+                >
+                  {t('stockPricePanelGuestCta')}
+                </button>
+              </p>
             )}
           </div>
 
@@ -827,7 +864,14 @@ export function StockPricePanel({ ticker, minimal = false }: { ticker: string; m
       <div className="relative">
         {isLoadingChart && <Skeleton className="h-[300px] w-full" />}
 
-        {!isLoadingChart && candleError && (
+        {staleSession && hasChart && (
+          <p className="absolute left-7 top-1 z-10 text-[11px] font-medium text-muted-foreground">
+            {t('stockPricePanelLastSession', { date: staleSession })}
+          </p>
+        )}
+
+        {/* Only with nothing to draw: a failed refetch keeps the chart it had. */}
+        {!isLoadingChart && candleError && !hasChart && (
           <div className="flex h-[300px] items-center justify-center text-sm text-muted-foreground">
             {t('stockPricePanelLoadError')}
           </div>

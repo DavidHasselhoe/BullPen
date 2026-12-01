@@ -68,11 +68,15 @@ export default async function StockPage({
   const pairNamesPromise = pairs.length > 0 ? getDisplayNames(pairs.flat()).catch(() => new Map<string, string>()) : Promise.resolve(new Map<string, string>());
   // Health Score and company description for the glance: cache reads only.
   const extrasPromise = localePromise.then((l) => getGlanceExtras(ticker, l)).catch(() => null);
+  // fetchQuery, not prefetchQuery: prefetchQuery swallows errors, so the
+  // requireSnapshot rethrow below never fired and the CDN cached a copy with no
+  // price for 30 minutes. No quote at all (not even the last one kept) counts as failed.
   try {
-    await queryClient.prefetchQuery({
+    const snap = await queryClient.fetchQuery({
       queryKey: ['stock-snapshot', ticker],
       queryFn: () => buildSnapshot(slugToSymbol(ticker)),
     });
+    if (requireSnapshot && !snap.quote && !snap.quoteConfirmedInvalid) throw new Error(`no quote for ${ticker}`);
   } catch (err) {
     if (requireSnapshot) throw err;
     // A failed prefetch is not a failed page: the client hook will ask for it

@@ -8,7 +8,7 @@
  * hydration and then asking for it over HTTP. The route is now a thin wrapper.
  */
 
-import { batchFetch, getStockQuote, withRateLimitRetry, TwelveDataInvalidSymbolError, reportDateToFiscalQuarter, dividendFields, plausibleProfitMargin, plausibleForwardPe } from '@/lib/twelvedata/twelvedata-client';
+import { batchFetch, getStockQuote, withRateLimitRetry, isCacheOnly, spendAsGuest, TwelveDataRateLimitError, TwelveDataInvalidSymbolError, reportDateToFiscalQuarter, dividendFields, plausibleProfitMargin, plausibleForwardPe } from '@/lib/twelvedata/twelvedata-client';
 import { payerSchedules } from '@/lib/dividends/dividend-schedule';
 import { getIndexedKind, instrumentTypeForKind } from '@/lib/search/refresh-index';
 import { getCached, getCachedWithMeta, getCachedStale, getCachedStaleWithMeta, setCached } from '@/lib/cache/market-data-cache';
@@ -63,6 +63,8 @@ interface SnapshotQuote {
 interface CachedQuote {
   quote: SnapshotQuote;
   type: string | null;
+  /** When it was fetched from TwelveData (ms). Missing on copies written before 2026-12-01. */
+  at?: number;
 }
 
 /** Shared with nothing else on purpose: the SSE seed cache (`seed:`) holds only
@@ -72,11 +74,18 @@ function quoteCacheKey(sym: string): string {
   return `snapq2:${sym}`;
 }
 
+/** The last quote fetched for a symbol, kept a week: what a page shows when a fresh one can't be bought. */
+function lastQuoteKey(sym: string): string {
+  return `snapq2:last:${sym}`;
+}
+
 export interface StockSnapshot {
   success: true;
   symbol: string;
   quote: SnapshotQuote | null;
   quoteConfirmedInvalid: boolean;
+  /** When the quote was fetched (ms), for an "as of" label. Null when unknown. */
+  quoteAt: number | null;
   statistics: Statistics | null;
   statsFetchedAt: string | null;
   earnings: EarningsItem[];
@@ -92,9 +101,12 @@ export async function buildSnapshot(tickerParam: string): Promise<StockSnapshot>
   const sym = slugToSymbol(tickerParam).toUpperCase();
   const assetType = inferAssetType(sym);
   const key = APIKEY();
+  // Signed out (an /api/stock call inside runCacheOnly): statistics and earnings
+  // are cache-only, the quote is bought at most once a minute per ticker.
+  const guest = isCacheOnly();
 
     // Check cache for the expensive endpoints (50 + 20 credits)
-    const [cachedStatsMeta, cachedEarnings, cachedQuote] = await Promise.all([
+    const [cachedStatsMeta, cachedEarnings, freshQuote, lastQuote] = await Promise.all([
       getCachedWithMeta<Statistics>(`snap-stats:${sym}`),
       getCached<EarningsItem[]>(`snap-earnings:${sym}`),
       // The quote is the one part of this response that was always fetched
@@ -104,7 +116,10 @@ export async function buildSnapshot(tickerParam: string): Promise<StockSnapshot>
       // ticker in that window. TTL follows the market session: 10s while the
       // market is open, 300s when it is closed and the number cannot change.
       rget<CachedQuote>(quoteCacheKey(sym)),
+      rget<CachedQuote>(lastQuoteKey(sym)),
     ]);
+    // A guest shares whatever anyone fetched in the last minute.
+    const cachedQuote = freshQuote ?? (guest && lastQuote?.at && Date.now() - lastQuote.at < 60_000 ? lastQuote : null);
     const cachedStats = cachedStatsMeta?.payload ?? null;
     let statsFetchedAt: string | null = cachedStatsMeta?.fetchedAt ?? null;
 
@@ -119,12 +134,13 @@ export async function buildSnapshot(tickerParam: string): Promise<StockSnapshot>
     const wantsStats = reliable && !cachedStats;
     const wantsEarnings = reliable && !cachedEarnings && hasEarnings(assetType);
     const expensiveCost = (wantsStats ? 50 : 0) + (wantsEarnings ? 20 : 0);
-    const budgetOk = expensiveCost === 0 || (await tryReserveOrganicCredits(expensiveCost));
+    const budgetOk = expensiveCost === 0 || (!guest && (await tryReserveOrganicCredits(expensiveCost)));
     // The quote is reserved too. One credit, but a crawler walking 30 stock pages
     // buys 30 in seconds, and each one that 429s used to buy a fallback quote as
     // well: at 07:36 UTC on 2026-12-01 that took the minute to 670/610 on top of
     // the Market Data prefetch. Denied means no live price this render.
-    const quoteOk = !!cachedQuote || (await tryReserveOrganicCredits(1));
+    // A guest's credit is reserved by spendAsGuest below instead.
+    const quoteOk = !!cachedQuote || guest || (await tryReserveOrganicCredits(1));
 
     // Build batch: the quote unless cached or denied; skip cached or budget-denied endpoints
     const requests: Record<string, string> = {};
@@ -138,14 +154,20 @@ export async function buildSnapshot(tickerParam: string): Promise<StockSnapshot>
     // A fully warm snapshot — quote in Redis, stats and earnings in Supabase —
     // now costs zero TwelveData calls and zero credits.
     const batchErrors: Record<string, string> = {};
-    const raw =
-      Object.keys(requests).length === 0
-        ? ({} as Record<string, unknown>)
-        : await withRateLimitRetry(() => batchFetch<Record<string, unknown>>(requests, batchErrors));
+    let raw = {} as Record<string, unknown>;
+    if (Object.keys(requests).length > 0) {
+      try {
+        raw = await spendAsGuest(`quote:${sym}`, () => withRateLimitRetry(() => batchFetch<Record<string, unknown>>(requests, batchErrors)));
+      } catch (err) {
+        // A guest whose call was refused gets the last quote below, not an error.
+        if (!(guest && err instanceof TwelveDataRateLimitError)) throw err;
+      }
+    }
 
     // ---- Quote (from Redis when warm, otherwise fresh from the batch) ----
     let quote: SnapshotQuote | null = null;
     let instrumentType: string | null = null;
+    let quoteAt: number | null = null;
 
     // True only when Twelve Data has positively confirmed this symbol doesn't
     // exist (not merely "we have no quote right now") — the one signal the
@@ -159,6 +181,7 @@ export async function buildSnapshot(tickerParam: string): Promise<StockSnapshot>
       // fire the 1-credit single-symbol fallback on every warm load.
       quote = cachedQuote.quote;
       instrumentType = cachedQuote.type;
+      quoteAt = cachedQuote.at ?? null;
     } else if (q && !q.code && q.status !== 'error') {
       const close = parseFloat(String(q.close ?? 0));
       const change = parseFloat(String(q.change ?? 0));
@@ -173,8 +196,10 @@ export async function buildSnapshot(tickerParam: string): Promise<StockSnapshot>
         previousClose: pc,
       };
       instrumentType = q.type != null ? String(q.type) : null;
-      void rset<CachedQuote>(quoteCacheKey(sym), { quote, type: instrumentType }, candleTtlSeconds());
-    } else if (quoteOk && !/^(429|402) |rate.?limit|run out of api credits/i.test(batchErrors.quote ?? '')) {
+      quoteAt = Date.now();
+      void rset<CachedQuote>(quoteCacheKey(sym), { quote, type: instrumentType, at: quoteAt }, candleTtlSeconds());
+      void rset<CachedQuote>(lastQuoteKey(sym), { quote, type: instrumentType, at: quoteAt }, 7 * 24 * 60 * 60);
+    } else if (!guest && quoteOk && !/^(429|402) |rate.?limit|run out of api credits/i.test(batchErrors.quote ?? '')) {
       // A rate-limited sub-request is skipped: the fallback would 429 too and
       // only add another rejected call to a minute that is already over.
       // The batched /quote sub-request came back missing or errored even
@@ -195,6 +220,7 @@ export async function buildSnapshot(tickerParam: string): Promise<StockSnapshot>
           open: direct.o,
           previousClose: direct.pc,
         };
+        quoteAt = Date.now();
       } catch (fallbackErr) {
         if (fallbackErr instanceof TwelveDataInvalidSymbolError) {
           quoteConfirmedInvalid = true;
@@ -203,6 +229,14 @@ export async function buildSnapshot(tickerParam: string): Promise<StockSnapshot>
           console.error(`[snapshot] ${sym} quote fallback failed:`, msg);
         }
       }
+    }
+
+    // No fresh quote (refused, rate-limited or a hiccup): the last one anyone fetched,
+    // labelled with its time on the page, rather than no price at all.
+    if (!quote && !quoteConfirmedInvalid && lastQuote) {
+      quote = lastQuote.quote;
+      instrumentType = lastQuote.type;
+      quoteAt = lastQuote.at ?? null;
     }
 
     // ---- Statistics (cached, freshly fetched, or stale fallback under budget pressure) ----
@@ -298,6 +332,7 @@ export async function buildSnapshot(tickerParam: string): Promise<StockSnapshot>
       symbol: sym,
       quote,
       quoteConfirmedInvalid,
+      quoteAt,
       statistics,
       statsFetchedAt,
       earnings,

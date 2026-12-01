@@ -201,9 +201,23 @@ check(
 const snapshotSrc = read('lib/stock/snapshot.ts');
 check(
   'stock snapshot reserves its live quote and skips the fallback on a rate-limited one',
-  /tryReserveOrganicCredits\(1\)/.test(snapshotSrc) && /else if \(quoteOk && !\/\^\(429\|402\)/.test(snapshotSrc),
+  /tryReserveOrganicCredits\(1\)/.test(snapshotSrc) && /else if \(!guest && quoteOk && !\/\^\(429\|402\)/.test(snapshotSrc),
   'a crawler burst of ~30 cold stock pages bought a quote each plus a fallback quote on every 429 ' +
     '(2026-12-01 07:36 UTC, 670/610 on top of the Market Data prefetch). Keep both guards in buildSnapshot.'
+);
+
+// Signed-out stock pages buy through one door: a 60s lock per ticker and
+// endpoint plus a 1-credit organic reservation (spendAsGuest). Every guest
+// route that can reach TwelveData must go through it, or a crawler walking
+// 30 pages a minute buys a call per page view again.
+const clientSrc = read('lib/twelvedata/twelvedata-client.ts');
+const guestRoutes = ['lib/stock/snapshot.ts', 'app/api/stock/[ticker]/candles/route.ts', 'app/api/stock/[ticker]/extended-hours/route.ts'];
+check(
+  'guest spending is one locked, reserved call per ticker per endpoint a minute',
+  /rsetnx\(`guest-pass:\$\{key\}`, 60\)/.test(clientSrc) && /tryReserveOrganicCredits\(1\)/.test(clientSrc) &&
+    guestRoutes.every((f) => /spendAsGuest\(/.test(read(f))),
+  'spendAsGuest must keep its 60s per-key lock and 1-credit reservation, and the snapshot, candles and ' +
+    'extended-hours routes must buy through it (2026-12-01 guest price policy).'
 );
 
 console.log('');
