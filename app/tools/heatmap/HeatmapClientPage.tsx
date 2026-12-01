@@ -636,7 +636,15 @@ export default function HeatmapClientPage() {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
-  const handleHover = useCallback((pos: TooltipPos | null) => setTooltipPos(pos), []);
+  // Cells navigate with router.push, so nothing prefetches them: one resting
+  // on a cell for 150ms (a tap fires mouseenter first too) warms its stock
+  // page. The wait keeps a sweep across 500 cells from prefetching them all.
+  const prefetchTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const handleHover = useCallback((pos: TooltipPos | null) => {
+    setTooltipPos(pos);
+    if (prefetchTimer.current) clearTimeout(prefetchTimer.current);
+    if (pos) prefetchTimer.current = setTimeout(() => router.prefetch(slugToAssetPath(pos.stock.ticker)), 150);
+  }, [router]);
 
   const handleNavigate = useCallback(
     (ticker: string) => {

@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
@@ -96,6 +96,12 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
   // keystroke itself; the server fills in crypto, foreign listings and anything
   // newer than the catalogue a moment later. See hooks/use-symbol-index.ts.
   const { results: searchResults, isLoading: isSearching } = useInstantSearch(searchQuery, 8);
+  // Results navigate with router.push, so nothing prefetches them the way a
+  // <Link> would: warm the top hit (what Enter opens) and any row the pointer
+  // rests on, so the stock page's shell is already there when it is picked.
+  const prefetchAsset = useCallback((ticker: string) => router.prefetch(slugToAssetPath(ticker)), [router]);
+  const topHit = searchResults?.[0]?.ticker;
+  useEffect(() => { if (topHit) prefetchAsset(topHit); }, [topHit, prefetchAsset]);
   // Already tracked by the stock and ETF pages and shown on Discover and the
   // dashboard, so this is the same store, not a second history of its own.
   const { items: recentlyViewed } = useRecentlyViewed();
@@ -256,6 +262,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
                         key={item.ticker}
                         value={`recent-${item.ticker}`}
                         onSelect={() => handleSelectRecent(item.ticker)}
+                        onPointerEnter={() => prefetchAsset(item.ticker)}
                         className={itemClass}
                       >
                         <span className="flex h-8 w-8 shrink-0 items-center justify-center">
@@ -309,6 +316,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
                           key={`${result.ticker}-${result.exchange ?? ''}`}
                           value={`${result.ticker} ${result.name}`}
                           onSelect={() => handleSelectCompany(result)}
+                          onPointerEnter={() => prefetchAsset(result.ticker)}
                           className={itemClass}
                         >
                           <CompanyLogo
