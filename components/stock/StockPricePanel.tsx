@@ -28,6 +28,7 @@ import { AiPaywallDialog } from '@/components/billing/AiPaywallDialog';
 import { useWhyTodayGate } from '@/hooks/use-why-today-gate';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useLivePrices } from '@/hooks/use-live-prices';
+import { useLoadingHold } from '@/hooks/use-loading-hold';
 import { useStockQuote } from '@/hooks/use-stock-price';
 import { useExperienceLevel } from '@/hooks/use-experience-level';
 import { useHoldings, useHoldingSales, useHoldingPurchases } from '@/hooks/use-holdings';
@@ -571,7 +572,8 @@ export function StockPricePanel({ ticker, minimal = false }: { ticker: string; m
   const delayed = !isLive && !isLivePriceCovered(ticker) && !allDay && etMinutes != null && etMinutes >= 570 && etMinutes < 960;
   const openSignupGate = useSignupGate();
 
-  const isLoadingChart  = (candleLoading || isFetching) && !candleData?.candles;
+  // Held at least 350ms once visible (useLoadingHold), so a fast range switch never blinks.
+  const isLoadingChart  = useLoadingHold((candleLoading || isFetching) && !candleData?.candles);
   const hasChart        = chartDisplayData.length > 0;
   const activeOscillators = [...activeIndicators].filter((i) => OSCILLATOR_INDICATORS.has(i));
   const showOscillator  = hasChart && !isSimplified && activeOscillators.length > 0;
@@ -883,7 +885,7 @@ export function StockPricePanel({ ticker, minimal = false }: { ticker: string; m
           </div>
         )}
 
-        {hasChart && (
+        {hasChart && !isLoadingChart && (
           <LineChart data={bklitData} margin={{ top: 16, right: 28, bottom: 32, left: 28 }} style={{ height: 300 }} zeroBaseline={false}>
             <Grid horizontal />
             {intraday && intraday.dividers.length > 0 && <SessionDividers dates={intraday.dividers} />}

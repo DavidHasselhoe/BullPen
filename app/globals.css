@@ -637,7 +637,8 @@ html.animated-background-active [data-slot="dialog-content"] {
       var(--shimmer-base) 100%
     );
     background-size: 200% 100%;
-    animation: shimmer 1.6s ease-in-out infinite;
+    /* loading-appear: see "Calm loading" below. */
+    animation: shimmer 1.6s ease-in-out infinite, loading-appear 150ms ease-out 300ms backwards;
   }
 
   /* ── AI action sweep ───────────────────────────────────────────────────────
@@ -917,6 +918,23 @@ html.animated-background-active [data-slot="dialog-content"] {
   }
   .animate-accordion-up {
     animation: accordion-up 0.2s ease-out;
+  }
+
+  /* ── Calm loading (2026-12-01) ─────────────────────────────────────────────
+     A spinner or skeleton appears only once a wait has lasted 300ms, fading
+     in over 150ms: an answer that comes back quickly never flashes one. The
+     element is still laid out while invisible, so nothing shifts when it
+     shows. This covers every Loader2 (`lucide-loader-circle`) spinning and
+     every <Skeleton> (`animate-shimmer`) without touching their call sites.
+     useLoadingHold (hooks/use-loading-hold.ts) adds the other half where a
+     loader is swapped for content: once visible it stays at least 350ms.
+     Delays survive the reduced-motion rule below; the fade does not. */
+  @keyframes loading-appear {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  .lucide-loader-circle.animate-spin {
+    animation: var(--animate-spin), loading-appear 150ms ease-out 300ms backwards;
   }
 
   /* ── Heatmap cell hover (S&P 500 Sector Heatmap) ──────────────────────────
