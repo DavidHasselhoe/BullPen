@@ -38,6 +38,8 @@ export function CookieConsentBanner() {
         <div
           role="region"
           aria-label={t('cookieBannerLabel')}
+          // AIPanelToggle steps out on phones while this is on the page.
+          data-cookie-banner=""
           // CSS entrance, not framer-motion: this banner was the only thing on
           // every page that pulled in framer (~44KB gzipped) for one slide-in.
           // It leaves without an exit animation.

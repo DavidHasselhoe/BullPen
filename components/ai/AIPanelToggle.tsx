@@ -143,6 +143,10 @@ export function AIPanelToggle() {
         // mover's "Why?", where nothing has scrolled yet to tuck it. Home has
         // its own Ask Bull prompts right under those movers, so it steps out.
         pathname === '/dashboard' && 'max-md:hidden',
+        // Phones: the cookie banner is full width and its "Accept all" sat
+        // exactly on this pill (and showed through it while fading in), so the
+        // pill steps out until a choice is made.
+        'max-md:[body:has([data-cookie-banner])_&]:pointer-events-none max-md:[body:has([data-cookie-banner])_&]:translate-y-[140%] max-md:[body:has([data-cookie-banner])_&]:opacity-0',
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background rounded-2xl'
       )}
     >
