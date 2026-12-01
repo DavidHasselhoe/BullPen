@@ -595,11 +595,14 @@ function SectorLeaderboard({
 
 // ─── Skeleton ─────────────────────────────────────────────────────────────────
 
+// Same box as the loaded treemap. Columns share the row by flex-grow, not
+// percent widths: percents summing to 100 plus the gaps wrapped the last
+// column onto a second 65vh line below the card.
 function HeatmapSkeleton() {
   return (
-    <div className="flex gap-2 flex-wrap" style={{ height: '65vh' }}>
-      {[35, 25, 15, 10, 8, 7].map((pct, i) => (
-        <Skeleton key={i} className="rounded-xl flex-shrink-0" style={{ width: `${pct}%`, height: '100%' }} />
+    <div className="flex h-[55vh] w-full gap-2 sm:h-[65vh]">
+      {[35, 25, 15, 10, 8, 7].map((grow, i) => (
+        <Skeleton key={i} className="h-full min-w-0 rounded-xl" style={{ flexGrow: grow, flexBasis: 0 }} />
       ))}
     </div>
   );
@@ -763,10 +766,11 @@ export default function HeatmapClientPage() {
             </div>
           </div>
 
-          {/* Sector filter pills */}
-          {allSectorNames.length > 0 && (
+          {/* Sector filter pills. The S&P list is always the 11 GICS sectors,
+              so it shows while loading too and the map below doesn't jump. */}
+          {(allSectorNames.length > 0 || (isLoading && mode === 'sp500')) && (
             <SectorFilter
-              sectors={allSectorNames}
+              sectors={allSectorNames.length > 0 ? allSectorNames : SECTOR_ORDER}
               active={sectorFilter}
               onChange={setSectorFilter}
             />
