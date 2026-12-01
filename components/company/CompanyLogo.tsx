@@ -39,6 +39,14 @@ export function CompanyLogo({ name, ticker, logoUrl, size = 40, className, loadi
   useEffect(() => { setImageError(false); }, [ticker]);
 
   const handleImageError = useCallback(() => setImageError(true), []);
+  // The src that has finished loading. Until the current one has, a neutral
+  // letter fills the box: a lazy logo left an empty gap in screener and
+  // Discover rows on phones. Keyed on src, so a new ticker starts unloaded.
+  const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
+  // An image already in the browser cache can finish before hydration attaches onLoad.
+  const imgRef = useCallback((img: HTMLImageElement | null) => {
+    if (img?.complete && img.naturalWidth > 0) setLoadedSrc(img.getAttribute('src'));
+  }, []);
 
   // Logo resolution cascade:
   //  1. Caller passed `logoUrl` explicitly → use it directly (instant).
@@ -56,6 +64,7 @@ export function CompanyLogo({ name, ticker, logoUrl, size = 40, className, loadi
     logoUrl ?? (ticker ? commodityIcon(ticker) ?? `/api/logo/${encodeURIComponent(ticker)}` : null);
   const effectiveUrl = resolvedUrl ? withLogoVersion(resolvedUrl) : null;
   const showFallback = !effectiveUrl || imageError;
+  const loaded = !!effectiveUrl && loadedSrc === effectiveUrl;
 
   const displayText = ticker.toUpperCase();
   const initialsColor = useMemo(() => getInitialsColor(ticker), [ticker]);
@@ -74,9 +83,16 @@ export function CompanyLogo({ name, ticker, logoUrl, size = 40, className, loadi
       )}
       style={{ width: size, height: size, minWidth: size, minHeight: size }}
     >
+      {!showFallback && !loaded && (
+        <div aria-hidden className="absolute inset-0 flex items-center justify-center bg-muted font-semibold text-muted-foreground" style={{ fontSize: size * 0.42 }}>
+          {(name || ticker).charAt(0).toUpperCase()}
+        </div>
+      )}
+
       {effectiveUrl && !imageError && (
         // eslint-disable-next-line @next/next/no-img-element
         <img
+          ref={imgRef}
           src={effectiveUrl}
           alt={decorative ? '' : `${name} logo`}
           width={size}
@@ -84,7 +100,8 @@ export function CompanyLogo({ name, ticker, logoUrl, size = 40, className, loadi
           loading={loading}
           decoding="async"
           fetchPriority={loading === 'eager' ? 'high' : undefined}
-          className="h-full w-full object-cover object-center"
+          className={cn('relative h-full w-full object-cover object-center transition-opacity duration-150', !loaded && 'opacity-0')}
+          onLoad={() => setLoadedSrc(effectiveUrl)}
           onError={handleImageError}
         />
       )}
