@@ -15,6 +15,7 @@ import {
   MatchContentSchema,
   ScenarioContentSchema,
   DemoContentSchema,
+  ChartTourContentSchema,
 } from '@/types/academy';
 import { GLOSSARY, getGlossaryEntry } from '@/lib/finance/glossary';
 import type { CourseOutline, GeneratedLessonSpec, GeneratableLessonType } from './course-outline-types';
@@ -159,7 +160,11 @@ export async function generateCourseLessons(
   for (const lesson of outline.lessons) {
     progress(`  • ${lesson.slug} (${lesson.type})…`);
     // Hand-written demos skip Claude; parse() still fails the run on a malformed one.
-    contents.push(lesson.type === 'demo' ? DemoContentSchema.parse(lesson.content) : await generateLessonContent(lesson));
+    contents.push(
+      lesson.type === 'demo' ? DemoContentSchema.parse(lesson.content)
+      : lesson.type === 'chart-tour' ? ChartTourContentSchema.parse(lesson.content)
+      : await generateLessonContent(lesson),
+    );
   }
   return contents;
 }

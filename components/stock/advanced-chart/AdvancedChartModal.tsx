@@ -56,7 +56,7 @@ const RANGE_META: Record<ChartRange, { daysBack: number; barsPerDay: number }> =
   '1Y':  { daysBack: 365,      barsPerDay: 1 },
   'YTD': { daysBack: 365,      barsPerDay: 1 },
   '5Y':  { daysBack: 365 * 5,  barsPerDay: 1 / 7 },
-  'MAX': { daysBack: 365 * 20, barsPerDay: 1 / 7 },
+  'MAX': { daysBack: 365 * 40, barsPerDay: 1 / 7 },
 };
 
 interface Props {

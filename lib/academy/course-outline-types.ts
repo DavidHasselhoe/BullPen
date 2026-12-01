@@ -3,7 +3,7 @@
 // app/api/cron/generate-academy-course/route.ts (automated weekly cron) —
 // moved out of the script so both callers use one definition.
 
-import type { DemoContent, LessonType } from '@/types/academy';
+import type { ChartTourContent, DemoContent, LessonType } from '@/types/academy';
 
 // Interactive lesson types (chart-tour, demo) are hand-authored, never
 // AI-drafted — see generate-course-content.ts. A demo can sit in an outline as
@@ -28,7 +28,16 @@ export interface DemoLessonSpec {
   xpReward: number;
 }
 
-export type LessonSpec = GeneratedLessonSpec | DemoLessonSpec;
+/** A hand-written chart tour on the live advanced chart: inserted as-is, like a demo. */
+export interface ChartTourLessonSpec {
+  slug: string;
+  title: string;
+  type: 'chart-tour';
+  content: ChartTourContent;
+  xpReward: number;
+}
+
+export type LessonSpec = GeneratedLessonSpec | DemoLessonSpec | ChartTourLessonSpec;
 
 export interface CourseOutline {
   slug: string;

@@ -32,7 +32,10 @@ const RANGE_CONFIG: Record<Exclude<Range, 'YTD'>, RangeConfig> = {
   '6M':  { interval: '1day',  daysBack: 183 },
   '1Y':  { interval: '1day',  daysBack: 365 },
   '5Y':  { interval: '1week', daysBack: 365 * 5 },
-  'MAX': { interval: '1week', daysBack: 365 * 20 },
+  // "ALL" means all: 40 years of weekly bars is ~2,090 points, under the
+  // 5,000 outputsize even with padDays, and still one credit. At 20 years SPY
+  // started in 2006, so the Academy crash tour lost the dot-com crash.
+  'MAX': { interval: '1week', daysBack: 365 * 40 },
 };
 
 // Map our interval strings to TwelveData resolution codes

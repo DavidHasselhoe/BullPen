@@ -242,8 +242,9 @@ export const ACADEMY_ROADMAP: CourseOutline[] = [
 //  - Demo / chart-tour lessons can't be AI-drafted (GeneratableLessonType), so
 //    each course names its hand-written demo candidate in a comment. Once
 //    written it sits in the outline as a DemoLessonSpec (type 'demo' with its
-//    own content), right before the closing scenario, and must target a
-//    surface DemoLesson supports. The generator inserts it as-is.
+//    own content, on a surface DemoLesson supports) or a ChartTourLessonSpec
+//    (type 'chart-tour'), right before the closing scenario. The generator
+//    inserts it as-is.
 //  - orderIndex is the live slot it takes once the v2 courses before it in
 //    this list are live (the catalog was renumbered 0-23 since v1, so v1's
 //    14-23 above are stale). Publishing shifts every live course at or after
@@ -330,10 +331,31 @@ export const ACADEMY_ROADMAP_V2: CourseOutline[] = [
       { slug: 'what-helped', title: 'What Actually Helped Investors Through', type: 'read', topic: 'Four habits that helped, each tied to the history: (1) Staying invested. J.P. Morgan Asset Management\'s Guide to Retirement shows that missing just the 10 best days over a 20-year period roughly halves an S&P 500 investor\'s ending value, and that most of the best days came within about two weeks of the worst days, i.e. in the middle of crashes when selling feels safest. Present this as the guide\'s finding without quoting one edition\'s exact dollar figures. (2) Having cash set aside so you are never forced to sell at the bottom. (3) Rebalancing, which means buying what fell. (4) Investing on a schedule (dollar-cost averaging) so a crash buys more shares at lower prices. Then 2022\'s lesson: the Bloomberg US Aggregate bond index lost about 13% that year, its worst calendar year since the index began in 1976, while the S&P 500 fell 19.4%, so stocks and bonds fell together (sources: Axios 2022-12-31 "Stocks\' terrible year", LPL Research via Yahoo Finance). A diversifier can fail exactly when you need it, which is why cash and time horizon matter.', xpReward: 10 },
       { slug: 'surviving-a-crash-quiz', title: 'Quick Check: Surviving a Crash', type: 'quiz', topic: 'Test the whole course using only its figures: the four crashes and their recovery times, what made recoveries differ, and which habits helped (staying invested, cash buffer, rebalancing, buying on a schedule). 3 questions.', xpReward: 20 },
       { slug: 'crash-terms-match', title: 'Match the Crash Terms', type: 'match', topic: 'Match vocabulary (Bear Market, Correction, Peak, Trough, Recovery, Rebalancing) to plain-English definitions. Bear market = a fall of 20% or more from a high; correction = 10% or more.', xpReward: 15 },
-      // DEMO CANDIDATE (hand-written): a chart-tour on a long-range S&P 500
-      // ETF chart (SPY, max range) stepping through the four drawdowns from
-      // the first lesson. Needs a check that the chart's max range reaches
-      // back to 2000 before it is written. Goes here, before the scenario.
+      // Hand-written chart tour on SPY's ALL range (weekly closes from 1993;
+      // ALL was 20 years until 2026-12-01, which cut off the dot-com crash).
+      // Percentages are the S&P 500 index figures from the first lesson, not
+      // SPY prices; the steps never quote a price.
+      {
+        slug: 'crash-chart-tour',
+        title: 'See It Live: Four Crashes on One Chart',
+        type: 'chart-tour',
+        xpReward: 25,
+        content: {
+          ticker: 'SPY',
+          initialRange: 'MAX',
+          initialChartType: 'line',
+          steps: [
+            { id: 'intro', target: 'none', title: 'Thirty years, four crashes', body: 'This is SPY, a fund that tracks the S&P 500, on its longest range: weekly closes back to 1993. All four crashes from the first lesson are on this line. Let\'s find them, left to right.', requiredAction: 'none' },
+            { id: 'dotcom', target: 'candle-area', title: '2000 to 2002: dot-com', body: 'The first big drop runs from early 2000 to late 2002. The S&P 500 fell about 49%. Follow the line to the right: it only got back to its 2000 level in 2007, about seven years later.', requiredAction: 'none' },
+            { id: 'gfc', target: 'candle-area', title: '2007 to 2009: the financial crisis', body: 'Right after that recovery comes the deepest hole on the chart. About 57% was gone by March 2009, and the next record close came in March 2013. On price alone, someone who bought at the 2000 peak was only about even 13 years later.', requiredAction: 'none' },
+            { id: 'covid', target: 'candle-area', title: '2020: the fastest one', body: 'Find early 2020. That sharp notch is COVID: down about 34% in five weeks, the fastest bear market on record, and back at a record six months later. On a chart this long it barely shows.', requiredAction: 'none' },
+            { id: 'rates', target: 'candle-area', title: '2022: the slow slide', body: 'Then 2022. No single shock, just a slide of about 25% over most of the year as interest rates rose. The next record came in January 2024, about two years after the peak.', requiredAction: 'none' },
+            { id: 'zoom', target: 'range-selector', title: 'Try it: zoom in', body: 'Click 1Y or 5Y in the toolbar. Same prices, shorter window.', requiredAction: 'change-range' },
+            { id: 'feeling', target: 'none', title: 'Why zooming changes the feeling', body: 'A short window stretches every dip to fill the screen. That is what a crash feels like from the inside: it looks like it will never stop. Zoomed all the way out, each one is a dip between two records. Neither view tells you how long the next one will take.', requiredAction: 'none' },
+            { id: 'wrap', target: 'none', title: 'What this line leaves out', body: 'The chart shows price only. Investors who reinvested their dividends got back to even a little sooner each time. And this is a whole index: a single stock that crashes can stay down for good. Next, the crash happens to you.', requiredAction: 'none' },
+          ],
+        },
+      },
       { slug: 'down-thirty-percent', title: 'Down 30% in Five Weeks', type: 'scenario', topic: 'The market has fallen 30% in five weeks, the investor\'s whole portfolio is red, and the news says it will get worse. They have a 15-year horizon, a job, and six months of expenses in cash. Reward holding to the plan and rebalancing, reasoning from the history in the course. The feedback must also say plainly that history does not promise how long a recovery takes (the Nikkei caveat), so the plan is what makes holding possible, not a guarantee of the outcome.', xpReward: 25 },
     ],
   },
