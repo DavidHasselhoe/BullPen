@@ -10,6 +10,7 @@ import { AlertCircle, Loader2, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { AdvancedChartType, ChartRange } from '@/hooks/use-chart-prefs';
 import { useStockQuote } from '@/hooks/use-stock-price';
+import { useCurrentPrice } from '@/hooks/use-current-price';
 import { useLivePrices } from '@/hooks/use-live-prices';
 import type { CompanyEarnings } from '@/lib/twelvedata/twelvedata-client';
 import {
@@ -135,13 +136,15 @@ export function AdvancedChartModal({
   };
 
   const { data: quote } = useStockQuote(ticker);
+  // The inline header's price, so opening fullscreen never shows a second one.
+  const currentPrice = useCurrentPrice(ticker);
 
   // Live ticks for the in-place last-bar update (1D only).
   const liveMap = useLivePrices([ticker]);
   const livePrice = range === '1D' ? liveMap.get(ticker)?.price : undefined;
 
   const handleCreateAlert = (price: number) => {
-    const current = quote?.c ?? price;
+    const current = currentPrice ?? price;
     const type = price >= current ? 'price_above' : 'price_below';
     const params = new URLSearchParams({ symbol: ticker.toUpperCase(), price: price.toFixed(2), type });
     onClose();
@@ -263,7 +266,9 @@ export function AdvancedChartModal({
   };
   // Header move: today's change on 1D, first → last visible bar otherwise
   // (same convention as the inline stock chart's period banner).
-  const headerPct = range === '1D' ? quote?.dp : snapshot.window?.changePct;
+  const headerPct = range === '1D'
+    ? (currentPrice != null && quote?.pc ? (currentPrice / quote.pc - 1) * 100 : quote?.dp)
+    : snapshot.window?.changePct;
 
   // Execute an AI-issued chart action against the real chart handlers.
   const dispatchChartAction = (action: ChartAction) => {
@@ -323,7 +328,7 @@ export function AdvancedChartModal({
     >
       <ChartToolbar
         symbol={ticker.toUpperCase()}
-        price={quote?.c}
+        price={currentPrice ?? quote?.c}
         changePct={headerPct}
         chartType={chartType}
         onChartType={onChartType}

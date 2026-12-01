@@ -32,6 +32,7 @@ import { PinToggleButton } from '@/components/navigation/PinToggleButton';
 import { ThesisSection, fetchTheses } from '@/components/social/ThesisSection';
 import { useAuth } from '@/hooks/use-auth';
 import { useStockSnapshot } from '@/hooks/use-stock-snapshot';
+import { useCurrentPrice } from '@/hooks/use-current-price';
 import { useHoldings } from '@/hooks/use-holdings';
 import { YourPositionCard } from '@/components/stock/YourPositionCard';
 import dynamic from 'next/dynamic';
@@ -134,6 +135,8 @@ export default function StockPageClient({ initialName, indices = [], indexFacts,
   // Batch-fetch quote + statistics + earnings in one TwelveData /batch call,
   // then seed each component's individual query cache so they skip extra requests.
   const snapshot = useStockSnapshot(ticker);
+  // The header's price, for every other card that marks "now" (Key Numbers' year range).
+  const currentPrice = useCurrentPrice(ticker);
 
   // Derive asset type once the snapshot resolves (quote response includes instrument_type).
   // While loading, treat type as 'unknown' so ETF-irrelevant sections stay unmounted.
@@ -496,7 +499,7 @@ export default function StockPageClient({ initialName, indices = [], indexFacts,
                 <StatisticsGrid
                   ticker={ticker}
                   signals={metricSignals}
-                  currentPrice={snapshot.data?.quote?.price ?? null}
+                  currentPrice={currentPrice}
                   sector={resolvedSector}
                   industry={resolvedIndustry}
                 />
