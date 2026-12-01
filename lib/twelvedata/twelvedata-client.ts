@@ -14,6 +14,8 @@ import { trailingYearSpecials, type DividendEvent } from '@/lib/dividends/divide
 import { withSecQuarters } from '@/lib/edgar/sec-statements';
 import { captureServerEvent } from '@/lib/analytics/server-capture';
 import { AsyncLocalStorage } from 'node:async_hooks';
+import { rsetnx } from '@/lib/cache/redis-cache';
+import { tryReserveOrganicCredits } from '@/lib/twelvedata/credit-budget';
 
 const TWELVE_DATA_BASE_URL = 'https://api.twelvedata.com';
 
@@ -39,15 +41,38 @@ const TD_FETCH_TIMEOUT_MS = 15_000;
  * ran minutes to 700-890 of 610 credits. Enforced here, the one door every
  * call goes through, so no route can forget it.
  */
-const cacheOnlyScope = new AsyncLocalStorage<true>();
+const cacheOnlyScope = new AsyncLocalStorage<boolean>();
 
 /** Runs fn with TwelveData closed: any call throws TwelveDataCacheOnlyError, so callers fall back to cache. */
 export function runCacheOnly<T>(fn: () => Promise<T>): Promise<T> {
   return cacheOnlyScope.run(true, fn);
 }
 
+/** True inside runCacheOnly: a signed-out /api/stock request. */
+export function isCacheOnly(): boolean {
+  return cacheOnlyScope.getStore() === true;
+}
+
+/**
+ * The one paid door out of runCacheOnly (2026-12-01). A signed-out stock page
+ * still shows a current price and today's chart, so a guest may buy the call
+ * for `key` (one endpoint for one ticker, e.g. `candles1D:NVDA`) once a minute
+ * site-wide: the first guest takes a 60s Redis lock and reserves 1 credit
+ * against the organic ceiling, and everyone else that minute reads what it
+ * cached. A crawler walking 30 pages a minute buys at most one reserved call
+ * per ticker per key. Refused throws TwelveDataCacheOnlyError, so callers
+ * fall back to their last copy. Outside runCacheOnly it just runs fn.
+ */
+export async function spendAsGuest<T>(key: string, fn: () => Promise<T>): Promise<T> {
+  if (!isCacheOnly()) return fn();
+  if (!(await rsetnx(`guest-pass:${key}`, 60)) || !(await tryReserveOrganicCredits(1))) {
+    throw new TwelveDataCacheOnlyError();
+  }
+  return cacheOnlyScope.run(false, fn);
+}
+
 async function tdFetch(url: string, init: RequestInit = {}): Promise<Response> {
-  if (cacheOnlyScope.getStore()) throw new TwelveDataCacheOnlyError();
+  if (isCacheOnly()) throw new TwelveDataCacheOnlyError();
   const res = await fetch(url, { ...init, signal: init.signal ?? AbortSignal.timeout(TD_FETCH_TIMEOUT_MS) });
   reportHotMinute(url, res);
   return res;

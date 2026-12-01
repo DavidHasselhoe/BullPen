@@ -27,6 +27,13 @@ export function Providers({ children, locale, resources, initialUser }: Provider
           queries: {
             staleTime: 60 * 1000, // 1 minute
             refetchOnWindowFocus: false,
+            // A 4xx (a 429 above all) answers the same way a second later: retrying
+            // it three times only quadrupled the load on a rate-limited route. A
+            // queryFn that wants this sets `status` on the error it throws.
+            retry: (failures, err) => {
+              const status = (err as { status?: number } | null)?.status;
+              return failures < 3 && !(status != null && status >= 400 && status < 500);
+            },
           },
         },
       })

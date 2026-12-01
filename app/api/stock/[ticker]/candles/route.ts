@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { withRateLimit } from '@/lib/security/api-security';
-import { getStockCandles, withRateLimitRetry, TwelveDataRateLimitError, type StockCandles } from '@/lib/twelvedata/twelvedata-client';
+import { getStockCandles, withRateLimitRetry, isCacheOnly, spendAsGuest, TwelveDataRateLimitError, type StockCandles } from '@/lib/twelvedata/twelvedata-client';
 import { slugToSymbol, inferAssetType, has24hTrading } from '@/lib/assets/asset-type';
-import { getCached, setCached } from '@/lib/cache/market-data-cache';
+import { getCached, getCachedStale, setCached } from '@/lib/cache/market-data-cache';
 import { rget, rset, candleTtlSeconds } from '@/lib/cache/redis-cache';
 
 // "Today" (ET) has no candles yet before pre-market opens at 4am, and TwelveData
@@ -109,6 +109,14 @@ async function handler(
     ? 'private, no-cache'
     : 'public, s-maxage=300, stale-while-revalidate=60';
 
+  // The last 1D body anyone fetched, kept a week. A signed-out visitor reads it
+  // while it is under a minute old, and falls back to it at any age when their
+  // one paid call a minute is taken (spendAsGuest): the chart then shows the
+  // last session it has, which the panel labels with its date, never an error.
+  const lastKey = `candles:1D:last:${symbol}`;
+  const guest = isCacheOnly();
+  const last1D = is1D ? await rget<{ body: Record<string, unknown>; at: number }>(lastKey) : null;
+
   if (is1D) {
     // Crypto has no ET date concept — use a plain '24h' suffix so keys don't
     // collide across the midnight boundary for stocks.
@@ -118,6 +126,9 @@ async function handler(
       return (
         NextResponse.json(cached, { headers: { 'Cache-Control': cacheHeader } })
       );
+    }
+    if (guest && last1D && Date.now() - last1D.at < 60_000) {
+      return NextResponse.json(last1D.body, { headers: { 'Cache-Control': cacheHeader } });
     }
   }
 
@@ -149,18 +160,17 @@ async function handler(
     // withRateLimitRetry also covers transient socket errors seen intermittently on
     // this route in production ("TypeError: terminated", "SocketError: other side
     // closed") — those aren't rate-limit hits, but retrying once clears them.
-    let candles: StockCandles | null = null;
-
-    if (is1D && todayDateET) {
+    // Signed out: one bought call per ticker and range a minute (spendAsGuest).
+    let candles = await spendAsGuest(`candles:${symbol}:${range}`, async (): Promise<StockCandles | null> => {
+      if (!(is1D && todayDateET)) {
+        return withRateLimitRetry(() => getStockCandles(symbol, from, now, resolution, candleOptions));
+      }
       for (let daysBack = 0; daysBack < 6; daysBack++) {
         const dateET = daysBack === 0 ? todayDateET : etDateDaysAgo(daysBack);
         const attemptOptions = { extendedHours: true, startDate: `${dateET} 04:00:00`, endDate: `${dateET} 23:59:00` };
         try {
           const attempt = await withRateLimitRetry(() => getStockCandles(symbol, from, now, resolution, attemptOptions));
-          if (attempt.s !== 'no_data' && attempt.t.length > 0) {
-            candles = attempt;
-            break;
-          }
+          if (attempt.s !== 'no_data' && attempt.t.length > 0) return attempt;
         } catch (attemptErr) {
           // TwelveData throws (rather than returning s:'no_data') for a date
           // range with nothing in it yet — e.g. "today" before pre-market
@@ -168,9 +178,8 @@ async function handler(
           if (attemptErr instanceof TwelveDataRateLimitError) throw attemptErr;
         }
       }
-    } else {
-      candles = await withRateLimitRetry(() => getStockCandles(symbol, from, now, resolution, candleOptions));
-    }
+      return null;
+    });
 
     if (weekendGap && candles && candles.t.length > 0) {
       const start = candles.t.findIndex((t) => t >= candles!.t[candles!.t.length - 1] - 24 * 60 * 60);
@@ -204,6 +213,7 @@ async function handler(
     if (is1D) {
       const rKey = `candles:1D:${symbol}:${todayDateET ?? '24h'}`;
       void rset(rKey, responseBody, candleTtlSeconds());
+      void rset(lastKey, { body: responseBody, at: Date.now() }, 7 * 24 * 60 * 60);
     } else if (cacheKey && cacheTtlSeconds != null) {
       void setCached(cacheKey, symbol, 'candles', responseBody, cacheTtlSeconds);
     }
@@ -213,6 +223,9 @@ async function handler(
     );
   } catch (err) {
     if (err instanceof TwelveDataRateLimitError) {
+      // Rate-limited or a guest's call refused: the last copy we have, at any age.
+      const stale = is1D ? last1D?.body : cacheKey ? await getCachedStale<Record<string, unknown>>(cacheKey) : null;
+      if (stale) return NextResponse.json(stale, { headers: { 'Cache-Control': 'private, no-cache' } });
       return (
         NextResponse.json({ success: false, error: 'Rate limit exceeded' }, { status: 429 })
       );
