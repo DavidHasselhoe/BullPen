@@ -5,14 +5,23 @@ import * as TooltipPrimitive from "@radix-ui/react-tooltip"
 
 import { cn } from "@/lib/utils"
 
+/**
+ * One provider at the app root (app/providers.tsx), so the skip delay carries
+ * from tooltip to tooltip: the first opens after 400ms of hover, and moving to
+ * the next within 300ms opens it at once. With a provider per Tooltip and
+ * delay 0, every TermTooltip in a dense table popped as the cursor crossed it.
+ * Touch is unaffected: Radix opens a tooltip on hover only for mouse and pen.
+ */
 function TooltipProvider({
-  delayDuration = 0,
+  delayDuration = 400,
+  skipDelayDuration = 300,
   ...props
 }: React.ComponentProps<typeof TooltipPrimitive.Provider>) {
   return (
     <TooltipPrimitive.Provider
       data-slot="tooltip-provider"
       delayDuration={delayDuration}
+      skipDelayDuration={skipDelayDuration}
       {...props}
     />
   )
@@ -21,11 +30,7 @@ function TooltipProvider({
 function Tooltip({
   ...props
 }: React.ComponentProps<typeof TooltipPrimitive.Root>) {
-  return (
-    <TooltipProvider>
-      <TooltipPrimitive.Root data-slot="tooltip" {...props} />
-    </TooltipProvider>
-  )
+  return <TooltipPrimitive.Root data-slot="tooltip" {...props} />
 }
 
 function TooltipTrigger({
