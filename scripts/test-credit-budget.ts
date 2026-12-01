@@ -198,6 +198,14 @@ check(
     'routes import it by this exact name to gate their expensive TwelveData calls.'
 );
 
+const snapshotSrc = read('lib/stock/snapshot.ts');
+check(
+  'stock snapshot reserves its live quote and skips the fallback on a rate-limited one',
+  /tryReserveOrganicCredits\(1\)/.test(snapshotSrc) && /else if \(quoteOk && !\/\^\(429\|402\)/.test(snapshotSrc),
+  'a crawler burst of ~30 cold stock pages bought a quote each plus a fallback quote on every 429 ' +
+    '(2026-12-01 07:36 UTC, 670/610 on top of the Market Data prefetch). Keep both guards in buildSnapshot.'
+);
+
 console.log('');
 if (failures > 0) {
   console.error(`${failures} check(s) failed.\n`);

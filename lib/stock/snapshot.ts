@@ -120,10 +120,15 @@ export async function buildSnapshot(tickerParam: string): Promise<StockSnapshot>
     const wantsEarnings = reliable && !cachedEarnings && hasEarnings(assetType);
     const expensiveCost = (wantsStats ? 50 : 0) + (wantsEarnings ? 20 : 0);
     const budgetOk = expensiveCost === 0 || (await tryReserveOrganicCredits(expensiveCost));
+    // The quote is reserved too. One credit, but a crawler walking 30 stock pages
+    // buys 30 in seconds, and each one that 429s used to buy a fallback quote as
+    // well: at 07:36 UTC on 2026-12-01 that took the minute to 670/610 on top of
+    // the Market Data prefetch. Denied means no live price this render.
+    const quoteOk = !!cachedQuote || (await tryReserveOrganicCredits(1));
 
-    // Build batch — always include quote (real-time); skip cached or budget-denied endpoints
+    // Build batch: the quote unless cached or denied; skip cached or budget-denied endpoints
     const requests: Record<string, string> = {};
-    if (!cachedQuote) requests.quote = `/quote?symbol=${sym}&apikey=${key}`;
+    if (!cachedQuote && quoteOk) requests.quote = `/quote?symbol=${sym}&apikey=${key}`;
     if (wantsStats && budgetOk) requests.statistics = `/statistics?symbol=${sym}&apikey=${key}`;
     if (wantsEarnings && budgetOk) requests.earnings = `/earnings?symbol=${sym}&outputsize=8&apikey=${key}`;
 
@@ -132,10 +137,11 @@ export async function buildSnapshot(tickerParam: string): Promise<StockSnapshot>
     // treats as a signal the ticker doesn't exist for symbols with no Supabase companies row.
     // A fully warm snapshot — quote in Redis, stats and earnings in Supabase —
     // now costs zero TwelveData calls and zero credits.
+    const batchErrors: Record<string, string> = {};
     const raw =
       Object.keys(requests).length === 0
         ? ({} as Record<string, unknown>)
-        : await withRateLimitRetry(() => batchFetch<Record<string, unknown>>(requests));
+        : await withRateLimitRetry(() => batchFetch<Record<string, unknown>>(requests, batchErrors));
 
     // ---- Quote (from Redis when warm, otherwise fresh from the batch) ----
     let quote: SnapshotQuote | null = null;
@@ -168,7 +174,9 @@ export async function buildSnapshot(tickerParam: string): Promise<StockSnapshot>
       };
       instrumentType = q.type != null ? String(q.type) : null;
       void rset<CachedQuote>(quoteCacheKey(sym), { quote, type: instrumentType }, candleTtlSeconds());
-    } else {
+    } else if (quoteOk && !/^(429|402) |rate.?limit|run out of api credits/i.test(batchErrors.quote ?? '')) {
+      // A rate-limited sub-request is skipped: the fallback would 429 too and
+      // only add another rejected call to a minute that is already over.
       // The batched /quote sub-request came back missing or errored even
       // though the overall /batch call succeeded — a per-symbol hiccup within
       // an otherwise-fine response, not something withRateLimitRetry's whole-

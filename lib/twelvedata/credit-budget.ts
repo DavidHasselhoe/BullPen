@@ -155,7 +155,8 @@ export async function tryReserveCredits(cost: number, maxWaitMs = 8_000): Promis
  * share, while organic traffic can use the rest of the headroom up to this
  * ceiling. The ~30-credit gap under the true 610 plan cap is deliberate
  * slack for the cheap (1-credit) calls that are never reserved at all —
- * quote, candles, company profile.
+ * candles, company profile. The stock snapshot's quote is reserved (1 credit)
+ * since 2026-12-01: a crawler burst of ~30 cold stock pages alone filled the slack.
  */
 export const ORGANIC_CREDIT_CEILING = 580;
 
