@@ -4734,5 +4734,10 @@
   "stock.whyServerNote": "9aa331d6721a97fe6f262d8ed308c16ec3076ccba4501cafff6ed6e50b0ce7cd",
   "alerts.alertUpdateFailed": "58f1fa7e1bccb2318d7779ce93d53dbeb6308db21afffb37c3a4ecb376b3854f",
   "alerts.alertDeleteFailed": "cdab2ad116ea26877be17266a2478ef401439a6d947d26f26ab4593d98448213",
-  "user.followButtonFailed": "dba9203a5e013f07f9b3bb86152fd0302d26f89c873587c466fc1baa0fc8881b"
+  "user.followButtonFailed": "dba9203a5e013f07f9b3bb86152fd0302d26f89c873587c466fc1baa0fc8881b",
+  "discover.homeSinceDismiss": "5f19a2ab475f926a0d9759101d1d9a3ed04943be50d9bfcd1258c2fe9b7a41b8",
+  "discover.homeSinceListLabel": "c059752703ed269bdc728d314e7b9897f0d429e15362ae276b265af22eb9b277",
+  "discover.homeSinceOwned": "a909db329feb4b96f8d292cbed0b41528afbf8f34d2abaf3dd7fe316d21fbe52",
+  "discover.homeSinceRace": "68450c4453c7d396d9538057361bd609fb370fc8150bfe281675c2e06cacf798",
+  "discover.homeSinceTitle": "12fecaee5fb56d147f2a4b7a0d6c95b01d9b43a4493b29fcd506a20d0f5f9569"
 }
