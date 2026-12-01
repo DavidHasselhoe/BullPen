@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
-import { UserPlus, UserCheck, Loader2 } from 'lucide-react';
+import { UserPlus, UserCheck } from 'lucide-react';
 import { useAuth } from '@/hooks/use-auth';
 import { cn } from '@/lib/utils';
 
@@ -28,6 +28,7 @@ export function FollowButton({ profileSlug, targetUserId, compact = false, class
   const [stats, setStats] = useState<FollowStats | null>(null);
   const [loading, setLoading] = useState(true);
   const [pending, setPending] = useState(false);
+  const [failed, setFailed] = useState(false);
 
   const isOwnProfile = user?.id === targetUserId;
 
@@ -44,16 +45,22 @@ export function FollowButton({ profileSlug, targetUserId, compact = false, class
       .finally(() => setLoading(false));
   }, [profileSlug, isAuthenticated, isOwnProfile]);
 
+  // Optimistic: the button shows the new state at once, and goes back with a
+  // message if the server refuses. fetch() doesn't throw on a 4xx or 5xx, so
+  // before this a refused follow looked like it had worked.
   const handleToggle = async () => {
     if (!stats || pending) return;
     setPending(true);
+    setFailed(false);
     const optimistic = { ...stats, isFollowing: !stats.isFollowing, followers: stats.isFollowing ? stats.followers - 1 : stats.followers + 1 };
     setStats(optimistic);
     try {
       const method = stats.isFollowing ? 'DELETE' : 'POST';
-      await fetch(`/api/social/follow/${encodeURIComponent(profileSlug)}`, { method });
+      const res = await fetch(`/api/social/follow/${encodeURIComponent(profileSlug)}`, { method });
+      if (!res.ok) throw new Error(String(res.status));
     } catch {
-      setStats(stats); // revert on error
+      setStats(stats);
+      setFailed(true);
     } finally {
       setPending(false);
     }
@@ -79,17 +86,16 @@ export function FollowButton({ profileSlug, targetUserId, compact = false, class
         size="sm"
         variant={stats?.isFollowing ? 'outline' : 'default'}
         onClick={handleToggle}
-        disabled={pending}
+        aria-busy={pending}
         className={cn('gap-1.5', compact ? 'h-8 px-2.5' : 'min-w-[100px]')}
       >
-        {pending ? (
-          <Loader2 className="h-3.5 w-3.5 animate-spin" />
-        ) : stats?.isFollowing ? (
+        {stats?.isFollowing ? (
           <><UserCheck className="h-3.5 w-3.5" />{t('followButtonFollowingState')}</>
         ) : (
           <><UserPlus className="h-3.5 w-3.5" />{t('followButtonFollowState')}</>
         )}
       </Button>
+      {failed && <p role="alert" className="text-xs text-red-500 dark:text-red-400">{t('followButtonFailed')}</p>}
     </div>
   );
 }

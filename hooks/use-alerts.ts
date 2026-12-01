@@ -28,6 +28,19 @@ export function useAlerts() {
     staleTime: 30_000,
   });
 
+  // Pause/resume and delete apply at once and roll back if the server says no,
+  // the hooks/use-watchlist.ts pattern: the icon or row is the only feedback.
+  // toggle() and remove() still reject on failure, so callers show the error.
+  const optimistic = async (patch: (alerts: UserAlert[]) => UserAlert[]) => {
+    await queryClient.cancelQueries({ queryKey: ALERTS_QUERY_KEY });
+    const previous = queryClient.getQueryData<AlertsResponse>(ALERTS_QUERY_KEY);
+    if (previous) queryClient.setQueryData<AlertsResponse>(ALERTS_QUERY_KEY, { ...previous, alerts: patch(previous.alerts) });
+    return { previous };
+  };
+  const rollback = (_err: unknown, _vars: unknown, ctx?: { previous?: AlertsResponse }) => {
+    if (ctx?.previous) queryClient.setQueryData(ALERTS_QUERY_KEY, ctx.previous);
+  };
+
   const toggleMutation = useMutation({
     mutationFn: async ({ id, isActive }: { id: string; isActive: boolean }) => {
       const res = await fetch(`/api/alerts/${id}`, {
@@ -38,7 +51,9 @@ export function useAlerts() {
       if (!res.ok) throw new Error('Failed to update alert');
       return res.json();
     },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ALERTS_QUERY_KEY }),
+    onMutate: ({ id, isActive }) => optimistic((alerts) => alerts.map((a) => (a.id === id ? { ...a, isActive } : a))),
+    onError: rollback,
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ALERTS_QUERY_KEY }),
   });
 
   const deleteMutation = useMutation({
@@ -47,7 +62,9 @@ export function useAlerts() {
       if (!res.ok) throw new Error('Failed to delete alert');
       return res.json();
     },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ALERTS_QUERY_KEY }),
+    onMutate: (id) => optimistic((alerts) => alerts.filter((a) => a.id !== id)),
+    onError: rollback,
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ALERTS_QUERY_KEY }),
   });
 
   const create = useCallback(

@@ -50,14 +50,18 @@ export function AlertDialog({ symbol, companyName, trigger }: Props) {
   );
   const activeCount = tickerAlerts.filter((a) => a.isActive).length;
 
+  // Optimistic (hooks/use-alerts.ts): pause/resume flips at once and a delete
+  // leaves at once; either comes back with a message if the server refuses.
+  const [failed, setFailed] = useState<string | null>(null);
   const handleToggle = async (id: string, isActive: boolean) => {
-    setBusy(id);
-    try { await toggle(id, isActive); } finally { setBusy(null); }
+    setFailed(null);
+    try { await toggle(id, isActive); } catch { setFailed(t('alertUpdateFailed')); }
   };
 
   const handleDelete = async (id: string) => {
+    setFailed(null);
     setBusy(`del-${id}`);
-    try { await remove(id); } finally { setBusy(null); }
+    try { await remove(id); } catch { setFailed(t('alertDeleteFailed')); } finally { setBusy(null); }
   };
 
   const triggerEl = trigger ?? (
@@ -99,11 +103,12 @@ export function AlertDialog({ symbol, companyName, trigger }: Props) {
         </DialogHeader>
 
           <div className="space-y-4">
+            {failed && <p role="alert" className="text-xs text-red-500 dark:text-red-400">{failed}</p>}
             {/* Existing alerts for this ticker */}
             {!isLoading && tickerAlerts.length > 0 && (
               <div className="space-y-2">
                 {tickerAlerts.map((alert) => {
-                  const isBusy = busy === alert.id || busy === `del-${alert.id}`;
+                  const isBusy = busy === `del-${alert.id}`;
                   const triggered =
                     alert.lastTriggeredAt !== null &&
                     Date.now() - new Date(alert.lastTriggeredAt).getTime() < 86_400_000;
@@ -136,9 +141,7 @@ export function AlertDialog({ symbol, companyName, trigger }: Props) {
                           className="h-6 w-6 rounded flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
                           title={alert.isActive ? t('actionPause') : t('actionResume')}
                         >
-                          {isBusy && busy === alert.id ? (
-                            <Loader2 className="h-3 w-3 animate-spin" />
-                          ) : alert.isActive ? (
+                          {alert.isActive ? (
                             <Pause className="h-3 w-3" />
                           ) : (
                             <Play className="h-3 w-3" />

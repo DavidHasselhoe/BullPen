@@ -13,6 +13,7 @@
   "activityThesisTake": "Posted a <badge></badge> take on <symbolLink></symbolLink>: \"{{content}}\"",
   "activityTrimmed": "Trimmed <symbolLink></symbolLink> position by {{pct}}%",
   "followButtonFollowState": "Follow",
+  "followButtonFailed": "Couldn't update your follow. Please try again.",
   "followButtonFollowersCount_one": "follower",
   "followButtonFollowersCount_other": "followers",
   "followButtonFollowingCount": "following",

@@ -32,24 +32,29 @@ function formatRelativeTime(iso: string | null, t: TFunction): string {
 /** Compact sub-row inside a grouped stock card. No logo/company — those live in the group header. */
 export function AlertCard({ alert, onToggle, onDelete }: Props) {
   const { t } = useTranslation('alerts');
-  const [busy, setBusy] = useState<'toggle' | 'delete' | null>(null);
+  const [busy, setBusy] = useState<'delete' | null>(null);
+  const [failed, setFailed] = useState<string | null>(null);
 
   const triggeredRecently =
     alert.lastTriggeredAt !== null &&
     Date.now() - new Date(alert.lastTriggeredAt).getTime() < 24 * 60 * 60 * 1000;
 
+  // Optimistic (hooks/use-alerts.ts): the icon flips at once and flips back
+  // with a message if the server refuses. Never a silent failure.
   const handleToggle = async () => {
-    setBusy('toggle');
-    try { await onToggle(alert.id, !alert.isActive); } finally { setBusy(null); }
+    setFailed(null);
+    try { await onToggle(alert.id, !alert.isActive); } catch { setFailed(t('alertUpdateFailed')); }
   };
   const handleDelete = async () => {
+    setFailed(null);
     setBusy('delete');
-    try { await onDelete(alert.id); } finally { setBusy(null); }
+    try { await onDelete(alert.id); } catch { setFailed(t('alertDeleteFailed')); } finally { setBusy(null); }
   };
 
   const TypeIcon = ALERT_TYPE_ICON[alert.alertType];
 
   return (
+    <div>
     <div className={cn('flex items-center gap-2.5 py-2 px-3', !alert.isActive && 'opacity-60')}>
       {/* Condition icon, doubling as a status indicator via color */}
       <span
@@ -94,9 +99,7 @@ export function AlertCard({ alert, onToggle, onDelete }: Props) {
           className="h-6 w-6 rounded flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
           title={alert.isActive ? t('actionPause') : t('actionResume')}
         >
-          {busy === 'toggle'
-            ? <Loader2 className="h-3 w-3 animate-spin" />
-            : alert.isActive ? <Pause className="h-3 w-3" /> : <Play className="h-3 w-3" />}
+          {alert.isActive ? <Pause className="h-3 w-3" /> : <Play className="h-3 w-3" />}
         </button>
         <button
           type="button"
@@ -110,6 +113,8 @@ export function AlertCard({ alert, onToggle, onDelete }: Props) {
             : <Trash2 className="h-3 w-3" />}
         </button>
       </div>
+    </div>
+    {failed && <p role="alert" className="px-3 pb-2 text-xs text-red-500 dark:text-red-400">{failed}</p>}
     </div>
   );
 }

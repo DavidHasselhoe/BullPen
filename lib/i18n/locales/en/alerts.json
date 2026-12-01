@@ -57,6 +57,8 @@
   "previewLabel": "Preview",
   "previewText": "Alert for {{ticker}}: {{description}}.",
   "genericCreateError": "Couldn't create the alert. Please try again.",
+  "alertUpdateFailed": "Couldn't update this alert. Please try again.",
+  "alertDeleteFailed": "Couldn't delete this alert. Please try again.",
   "limitReachedTitle": "You have alerts on {{limit}} stocks, the free plan limit",
   "cancelButton": "Cancel",
   "creatingButton": "Creating…",
