@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { VercelAnalytics } from "@/components/analytics/VercelAnalytics";
 import { SpeedInsights } from "@vercel/speed-insights/next";
@@ -64,6 +64,15 @@ export const metadata: Metadata = {
     apple: "/apple-touch-icon.png",
   },
   appleWebApp: { capable: true, title: "BullPen", statusBarStyle: "default" },
+};
+
+// viewport-fit=cover: the tab bar, chat input and page bottom already pad by
+// env(safe-area-inset-*), which is 0 until the page covers the whole screen.
+// The installed iPhone app had a dead band under the tab bar instead.
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
 };
 
 const ORGANIZATION_JSON_LD = {

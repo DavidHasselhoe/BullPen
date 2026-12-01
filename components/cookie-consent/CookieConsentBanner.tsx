@@ -55,11 +55,12 @@ export function CookieConsentBanner() {
           // on <body> then, so z-[51] left the banner painted over the dialog
           // but untappable, and on a phone it sat on the signup form's submit
           // (a tap on "Accept all" pressed "Create account"). It comes back
-          // when the dialog closes.
+          // when the dialog closes. Phones also hide it under a dropdown's bottom
+          // sheet (components/ui/dropdown-menu.tsx), modal or not.
           // The landing page (/) has no mobile tab bar, so there the banner sits
           // at the bottom edge: lifted for a tab bar that isn't there, it
           // covered the hero's stock chips (2026-11-24 critique).
-          className={`animate-in fade-in zoom-in-95 slide-in-from-bottom-5 duration-300 ease-out motion-reduce:zoom-in-100 motion-reduce:slide-in-from-bottom-0 fixed bottom-5 left-4 ${landing ? 'max-md:[bottom:calc(0.75rem+env(safe-area-inset-bottom))]' : 'max-md:[bottom:calc(3.5rem+0.5rem+env(safe-area-inset-bottom))]'} z-[51] w-[calc(100vw-2rem)] max-w-sm rounded-2xl border bg-background p-4 shadow-lg max-sm:p-3 [body[style*='pointer-events:_none']_&]:hidden ${landing === 'dark' ? 'dark text-foreground' : landing === 'light' ? 'landing-force-light text-foreground' : ''}`}
+          className={`animate-in fade-in zoom-in-95 slide-in-from-bottom-5 duration-300 ease-out motion-reduce:zoom-in-100 motion-reduce:slide-in-from-bottom-0 fixed bottom-5 left-4 ${landing ? 'max-md:[bottom:calc(0.75rem+env(safe-area-inset-bottom))]' : 'max-md:[bottom:calc(3.5rem+0.5rem+env(safe-area-inset-bottom))]'} z-[51] w-[calc(100vw-2rem)] max-w-sm rounded-2xl border bg-background p-4 shadow-lg max-sm:p-3 [body[style*='pointer-events:_none']_&]:hidden max-sm:[body:has([data-slot=dropdown-menu-content])_&]:hidden ${landing === 'dark' ? 'dark text-foreground' : landing === 'light' ? 'landing-force-light text-foreground' : ''}`}
         >
           <p className="text-sm text-foreground max-sm:text-xs">
             {t('cookieBannerText')}{' '}
