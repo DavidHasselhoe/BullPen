@@ -29,6 +29,7 @@ import { useWhyTodayGate } from '@/hooks/use-why-today-gate';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useLivePrices } from '@/hooks/use-live-prices';
 import { useLoadingHold } from '@/hooks/use-loading-hold';
+import { PriceFlash } from '@/components/ui/price-flash';
 import { useStockQuote } from '@/hooks/use-stock-price';
 import { useExperienceLevel } from '@/hooks/use-experience-level';
 import { useHoldings, useHoldingSales, useHoldingPurchases } from '@/hooks/use-holdings';
@@ -660,7 +661,8 @@ export function StockPricePanel({ ticker, minimal = false }: { ticker: string; m
               // it as context instead of competing at the same size.
               <>
                 <div className="text-[40px] sm:text-[52px] font-bold tracking-tight text-foreground tabular-nums leading-none">
-                  {fmtPrice(extActive ? extPriceVal : closePrice)}
+                  {/* Flashes on live ticks only (livePrice), never on the switch from the last close. */}
+                  <PriceFlash value={livePrice}>{fmtPrice(extActive ? extPriceVal : closePrice)}</PriceFlash>
                 </div>
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 mt-2.5">
                   <span className={cn('text-sm font-medium tabular-nums', moveTone(extActive ? extPct : closePct))}>
@@ -697,7 +699,7 @@ export function StockPricePanel({ ticker, minimal = false }: { ticker: string; m
             ) : (
               <>
                 <div className="text-[40px] sm:text-[52px] font-bold tracking-tight text-foreground tabular-nums leading-none">
-                  {fmtPrice(price)}
+                  <PriceFlash value={livePrice}>{fmtPrice(price)}</PriceFlash>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 mt-2.5">

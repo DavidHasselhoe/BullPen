@@ -11,6 +11,7 @@ import { cn } from '@/lib/utils';
 import { displayCompanyName } from '@/lib/market-data/company-name';
 import { useLivePrice, useLivePricesArrived } from './LivePriceContext';
 import type { TickerItem } from '@/lib/discover/discover-config';
+import { PriceFlash } from '@/components/ui/price-flash';
 
 interface Props {
   item: TickerItem;
@@ -134,7 +135,8 @@ export function TickerCard({ item, href, showReason = false }: Props) {
       <div className="flex items-baseline justify-between gap-1.5">
         {price != null ? (
           <span className="font-mono text-sm font-semibold tabular-nums text-foreground/90">
-            {formatPrice(price)}
+            {/* live?.price, not price: the switch from last close to the first tick doesn't flash. */}
+            <PriceFlash value={live?.price}>{formatPrice(price)}</PriceFlash>
           </span>
         ) : pricesArrived ? (
           <span className="font-mono text-sm text-muted-foreground">—</span>

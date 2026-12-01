@@ -80,6 +80,7 @@ import { formatCurrency as formatCurrencyValue, formatNumber as formatNumberUtil
 import { useExchangeRates } from '@/hooks/use-exchange-rates';
 import { useUserSettings } from '@/hooks/use-user-settings';
 import { displayCompanyName } from '@/lib/market-data/company-name';
+import { PriceFlash } from '@/components/ui/price-flash';
 
 /** A gain reads '+$1,406.40', not a green '$1,406.40': direction never rides on colour alone. */
 const formatSignedCurrency = (value: number, currency: CurrencyCode, opts?: { round: boolean }) =>
@@ -164,7 +165,7 @@ function PriceSkeleton({ wide }: { wide?: boolean }) {
 
 // ─── Mobile card field (label + value row) ───────────────────────────────────
 
-function HoldingField({ label, value, valueClass, title }: { label: string; value: string; valueClass?: string; title?: string }) {
+function HoldingField({ label, value, valueClass, title }: { label: string; value: React.ReactNode; valueClass?: string; title?: string }) {
   return (
     <div className="flex items-center justify-between gap-2">
       <span className="text-muted-foreground">{label}</span>
@@ -391,7 +392,7 @@ const HoldingRow = memo(function HoldingRow({
               className={cn('animate-in fade-in duration-300', holding.isPriceStale && 'text-muted-foreground')}
               title={holding.isPriceStale ? t('holdingsTableStaleLastClose') : undefined}
             >
-              {formatListingPrice(holding.currentPriceNative, holding.trading_currency, roundNumbers)}
+              <PriceFlash value={holding.currentPriceNative}>{formatListingPrice(holding.currentPriceNative, holding.trading_currency, roundNumbers)}</PriceFlash>
             </div>
             {holding.dayChangePercent !== undefined && (
               <DayChangeCell
@@ -882,7 +883,7 @@ export function HoldingsTable({ onAddClick, onImportClick, holdingsWithPrices, h
                     label={t('holdingsTableFieldPrice')}
                     valueClass={holding.isPriceStale ? 'text-muted-foreground' : undefined}
                     title={holding.isPriceStale ? t('holdingsTableStaleLastClose') : undefined}
-                    value={holding.currentPriceNative !== undefined ? formatListingPrice(holding.currentPriceNative, holding.trading_currency, roundNumbers) : '—'}
+                    value={holding.currentPriceNative !== undefined ? <PriceFlash value={holding.currentPriceNative}>{formatListingPrice(holding.currentPriceNative, holding.trading_currency, roundNumbers)}</PriceFlash> : '—'}
                   />
                   <HoldingField
                     label={t('holdingsTableFieldDay')}

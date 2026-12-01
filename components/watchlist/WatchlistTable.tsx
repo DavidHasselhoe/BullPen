@@ -18,6 +18,7 @@ import { useIntlLocale } from '@/hooks/use-intl-locale';
 import { displayCompanyName } from '@/lib/market-data/company-name';
 import { todayET } from '@/lib/dates/calendar-format';
 import { RangeBar, StockPlanDialog, formatQuotePrice } from './StockPlan';
+import { PriceFlash } from '@/components/ui/price-flash';
 
 const THESIS_KEY = { bull: 'watchlistThesisBull', bear: 'watchlistThesisBear', neutral: 'watchlistThesisNeutral' } as const;
 
@@ -180,7 +181,7 @@ export function WatchlistTable({ items, quotes, sinceAdded, enhancedData, onRemo
                   className={cn('font-mono tabular-nums font-medium', q?.stale && 'text-muted-foreground')}
                   title={q?.stale ? t('watchlistStaleTitle') : undefined}
                 >
-                  {q ? `${q.price.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : '—'}
+                  {q ? <PriceFlash value={q.price}>{q.price.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</PriceFlash> : '—'}
                 </TableCell>
 
                 <TableCell>
