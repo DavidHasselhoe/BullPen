@@ -4,6 +4,7 @@ import { getStockCandles, withRateLimitRetry, isCacheOnly, spendAsGuest, TwelveD
 import { slugToSymbol, inferAssetType, has24hTrading } from '@/lib/assets/asset-type';
 import { getCached, getCachedStale, setCached } from '@/lib/cache/market-data-cache';
 import { rget, rset, candleTtlSeconds } from '@/lib/cache/redis-cache';
+import { tryReserveOrganicCredits } from '@/lib/twelvedata/credit-budget';
 
 // "Today" (ET) has no candles yet before pre-market opens at 4am, and TwelveData
 // returns no_data for weekends/holidays too. Walk backward a few calendar days so
@@ -160,13 +161,19 @@ async function handler(
     // withRateLimitRetry also covers transient socket errors seen intermittently on
     // this route in production ("TypeError: terminated", "SocketError: other side
     // closed") — those aren't rate-limit hits, but retrying once clears them.
-    // Signed out: one bought call per ticker and range a minute (spendAsGuest).
-    let candles = await spendAsGuest(`candles:${symbol}:${range}`, async (): Promise<StockCandles | null> => {
+    // Signed out: one bought call a minute per ticker for today's chart, and one
+    // shared by every other range (spendAsGuest).
+    let candles = await spendAsGuest(`candles:${symbol}:${is1D ? '1D' : 'hist'}`, async (): Promise<StockCandles | null> => {
       if (!(is1D && todayDateET)) {
         return withRateLimitRetry(() => getStockCandles(symbol, from, now, resolution, candleOptions));
       }
       for (let daysBack = 0; daysBack < 6; daysBack++) {
         const dateET = daysBack === 0 ? todayDateET : etDateDaysAgo(daysBack);
+        // A weekend has no session to find: skip it without spending a call.
+        const dow = new Date(`${dateET}T12:00:00Z`).getUTCDay();
+        if (daysBack > 0 && (dow === 0 || dow === 6)) continue;
+        // spendAsGuest reserved the first call; a guest's walk back reserves each further one.
+        if (daysBack > 0 && guest && !(await tryReserveOrganicCredits(1))) break;
         const attemptOptions = { extendedHours: true, startDate: `${dateET} 04:00:00`, endDate: `${dateET} 23:59:00` };
         try {
           const attempt = await withRateLimitRetry(() => getStockCandles(symbol, from, now, resolution, attemptOptions));
