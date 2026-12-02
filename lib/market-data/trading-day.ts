@@ -132,3 +132,24 @@ export function secondsUntilNextOpenET(now = new Date(), hh = 9, mm = 30): numbe
   }
   return 30 * 60;
 }
+
+/** Whether NYSE/Nasdaq hold a session on this YYYY-MM-DD (weekday, not a full-day holiday). */
+export function isTradingDay(date: string): boolean {
+  const day = new Date(`${date}T12:00:00Z`).getUTCDay();
+  return day !== 0 && day !== 6 && !usMarketHolidays(Number(date.slice(0, 4))).has(date);
+}
+
+/** The last trading day strictly before `date`. */
+export function previousTradingDay(date: string): string {
+  const d = new Date(`${date}T12:00:00Z`);
+  do d.setUTCDate(d.getUTCDate() - 1);
+  while (!isTradingDay(d.toISOString().slice(0, 10)));
+  return d.toISOString().slice(0, 10);
+}
+
+/** The trading day `n` sessions before `date` (n = 0: `date` itself, or the last session before it if it does not trade). */
+export function tradingDaysBefore(date: string, n: number): string {
+  let d = isTradingDay(date) ? date : previousTradingDay(date);
+  for (let i = 0; i < n; i++) d = previousTradingDay(d);
+  return d;
+}

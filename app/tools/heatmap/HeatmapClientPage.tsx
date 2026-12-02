@@ -1,88 +1,160 @@
 'use client';
 
-import { useState, useCallback, useMemo, useRef, useEffect } from 'react';
+import { memo, useState, useCallback, useMemo, useRef, useEffect } from 'react';
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { useRouter } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
-import { motion, useReducedMotion } from 'framer-motion';
-import { Treemap, ResponsiveContainer } from 'recharts';
+import { useReducedMotion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { EmptyState } from '@/components/ui/EmptyState';
-import { Grid3X3, AlertCircle, Search, X, ListOrdered } from 'lucide-react';
+import { ControlSelect } from '@/components/ui/ControlSelect';
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import { CompanyLogo } from '@/components/company/CompanyLogo';
+import { Grid3X3, AlertCircle, Search, X, ListOrdered, CalendarClock, ArrowUp, ArrowDown } from 'lucide-react';
 import { ToolPage, ToolHeader } from '@/components/tools/ToolHeader';
 import { useHeatmapStream } from '@/hooks/use-heatmap-stream';
+import { useHoldings } from '@/hooks/use-holdings';
 import { useAuth } from '@/components/auth/AuthProvider';
 import { cn } from '@/lib/utils';
 import { slugToAssetPath } from '@/lib/assets/asset-type';
-import type { HeatmapResponse, HeatmapStock, HeatmapSector } from '@/app/api/tools/heatmap/route';
+import { todayET } from '@/lib/dates/calendar-format';
+import {
+  squarify,
+  heatFill,
+  colorScore,
+  pctFromHigh,
+  NOT_RATED_FILL,
+  MOVE_SCALE,
+  type ColorBy,
+  type Timeframe,
+  type Rect,
+} from '@/lib/heatmap/layout';
+import type { HeatmapResponse, HeatmapStock } from '@/app/api/tools/heatmap/route';
 import type { Session } from '@/app/api/market/heatmap/stream/route';
 
 import { fmtClockTime } from '@/lib/dates/clock';
 import { useClock } from '@/hooks/use-clock';
+
 type HeatmapMode = 'sp500' | 'my-stocks';
 
-// ─── Color ramp (Signal Emerald / Signal Red — see DESIGN.md) ─────────────────
-// Six steps pulled directly from Tailwind's emerald/red OKLCH scale (the same
-// tokens DESIGN.md names Signal Emerald/Signal Red), not an unrelated hardcoded
-// green/red hex ramp. Text pairing is computed per step for WCAG AA (4.5:1),
-// not a blanket "light change = dark text" heuristic — verified live:
-//   red-700   6.6:1 white   red-500  5.5:1 black   red-300  11.0:1 black
-//   emerald-300 13.8:1 black   emerald-500 8.4:1 black   emerald-700 5.5:1 white
-
-const INK_LIGHT = 'oklch(0.985 0 0)';
-const INK_DARK = 'oklch(0.145 0 0)';
-
-interface RampStep {
-  min: number;
-  fill: string;
-  text: string;
+/** A snapshot stock with the live stream's numbers merged over it. */
+interface LiveStock extends HeatmapStock {
+  volume?: number;
+  /** The move over the chosen timeframe (today's change for 1D); null when there is no base close. */
+  move: number | null;
 }
 
-const RAMP: RampStep[] = [
-  { min: -Infinity, fill: 'oklch(0.505 0.213 27.518)', text: INK_LIGHT }, // red-700
-  { min: -3, fill: 'oklch(0.637 0.237 25.331)', text: INK_DARK }, // red-500
-  { min: -1, fill: 'oklch(0.808 0.114 19.571)', text: INK_DARK }, // red-300
-  { min: 0, fill: 'oklch(0.845 0.143 164.978)', text: INK_DARK }, // emerald-300
-  { min: 1, fill: 'oklch(0.696 0.17 162.48)', text: INK_DARK }, // emerald-500
-  { min: 3, fill: 'oklch(0.508 0.118 165.612)', text: INK_LIGHT }, // emerald-700
-];
+const TIMEFRAMES: Timeframe[] = ['1D', '1W', '1M', 'YTD'];
 
-function rampStep(change: number): RampStep {
-  let step = RAMP[0];
-  for (const s of RAMP) if (change >= s.min) step = s;
-  return step;
+function moveOver(tf: Timeframe, s: HeatmapStock): number | null {
+  if (tf === '1D') return s.change;
+  const base = s.closes?.[tf];
+  return base && base > 0 && s.price > 0 ? (s.price / base - 1) * 100 : null;
 }
 
-function withAlpha(color: string, alpha: number): string {
-  return color.replace(/\)$/, ` / ${alpha})`);
+// ─── Formatting ─────────────────────────────────────────────────────────────
+
+const MINUS = '−';
+
+function fmtSignedPct(v: number, digits = 2): string {
+  const s = Math.abs(v).toFixed(digits);
+  if (Number(s) === 0) return `${(0).toFixed(digits)}%`;
+  return `${v > 0 ? '+' : MINUS}${s}%`;
 }
 
-function changeToFill(change: number, dimmed: boolean): string {
-  const { fill } = rampStep(change);
-  return dimmed ? withAlpha(fill, 0.35) : fill;
+function fmtUsd(v: number): string {
+  return `$${v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
-function changeToTextColor(change: number, dimmed: boolean): string {
-  const { text } = rampStep(change);
-  return dimmed ? withAlpha(text, 0.65) : text;
+function fmtSignedUsd(v: number): string {
+  return `${v >= 0 ? '+' : MINUS}${fmtUsd(Math.abs(v))}`;
 }
 
-const LEGEND_LABELS = ['< −3%', '−3%', '−1%', '0%', '+1%', '> +3%'];
-const LEGEND_STEPS = RAMP.map((step, i) => ({ fill: step.fill, label: LEGEND_LABELS[i] }));
+function fmtVolume(v: number): string {
+  if (v >= 1_000_000) return `${(v / 1_000_000).toFixed(1)}M`;
+  if (v >= 1_000) return `${(v / 1_000).toFixed(0)}K`;
+  return v.toString();
+}
 
-// ─── Session helpers ────────────────────────────────────────────────────────
+/** Date-only value: noon UTC so no time zone shifts the day. */
+function fmtDay(d: string, lang: string): string {
+  return new Date(`${d}T12:00:00Z`).toLocaleDateString(lang, {
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric',
+    timeZone: 'UTC',
+  });
+}
+
+/** The value a tile prints for the chosen Color by metric. '' when there is none. */
+function tileValue(mode: ColorBy, s: LiveStock, t: TFunction): string {
+  switch (mode) {
+    case 'today':
+      return s.move == null ? '' : fmtSignedPct(s.move);
+    case 'high': {
+      const d = pctFromHigh(s);
+      if (d == null) return '';
+      if (d > -0.5) return t('heatmapAtHigh', 'At high');
+      return `${MINUS}${Math.abs(d).toFixed(Math.abs(d) < 10 ? 1 : 0)}%`;
+    }
+    case 'health':
+      return s.healthScore == null ? '' : String(Math.round(s.healthScore));
+    case 'yield':
+      return `${((s.dividendYield ?? 0) * 100).toFixed(1)}%`;
+    case 'pe':
+      return s.pe == null || s.pe <= 0 ? '' : s.pe.toFixed(0);
+  }
+}
+
+/** One plain sentence about the chosen metric, for the tooltip and the phone card. */
+function metricSentence(mode: ColorBy, s: LiveStock, t: TFunction, tf: Timeframe): string | null {
+  switch (mode) {
+    case 'today': {
+      if (tf === '1D') return null;
+      if (s.move == null) return t('heatmapNoBaseClose', 'No closing price on file for the start of this period');
+      const pct = fmtSignedPct(s.move);
+      if (tf === '1W') return t('heatmapMove1W', 'Past week: {{pct}}', { pct });
+      if (tf === '1M') return t('heatmapMove1M', 'Past month: {{pct}}', { pct });
+      return t('heatmapMoveYTD', 'Year to date: {{pct}}', { pct });
+    }
+    case 'high': {
+      const d = pctFromHigh(s);
+      if (d == null) return t('heatmapNoHighData', 'No 52-week high on file');
+      if (d > -0.5) return t('heatmapNearHigh', 'At its 52-week high');
+      return t('heatmapBelowHigh', '{{pct}}% below its 52-week high', {
+        pct: Math.abs(d).toFixed(1),
+      });
+    }
+    case 'health':
+      return s.healthScore == null
+        ? t('heatmapHealthNotRated', 'Health Score: not rated')
+        : t('heatmapHealthValue', 'Health Score: {{score}} of 100', {
+            score: Math.round(s.healthScore),
+          });
+    case 'yield':
+      return (s.dividendYield ?? 0) > 0
+        ? t('heatmapYieldValue', 'Dividend yield: {{pct}}%', {
+            pct: ((s.dividendYield ?? 0) * 100).toFixed(2),
+          })
+        : t('heatmapNoDividend', 'Pays no dividend');
+    case 'pe':
+      return s.pe == null || s.pe <= 0
+        ? t('heatmapNoPe', 'No P/E: losing money, or no data')
+        : t('heatmapPeValue', 'P/E ratio: {{pe}}', { pe: s.pe.toFixed(1) });
+  }
+}
+
+// ─── Session badge ────────────────────────────────────────────────────────────
 
 function sessionLabel(session: Session, t: TFunction): string | null {
   if (session === 'pre') return t('heatmapPreMarket', 'Pre-Market');
   if (session === 'post') return t('heatmapPostMarket', 'After-Hours');
   return null;
 }
-
-// ─── Session badge ────────────────────────────────────────────────────────────
 
 function SessionBadge({ session, connected }: { session: Session; connected: boolean }) {
   const { t } = useTranslation('tools');
@@ -98,15 +170,15 @@ function SessionBadge({ session, connected }: { session: Session; connected: boo
 
   if (session === 'regular') {
     return (
-      <div className="flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-400/10 px-2.5 py-1 text-xs font-medium text-emerald-400">
-        <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
+      <div className="flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-xs font-medium text-emerald-700 dark:text-emerald-400">
+        <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
         {t('heatmapLive', 'Live')}
       </div>
     );
   }
   if (session === 'pre' || session === 'post') {
     return (
-      <div className="flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 text-xs font-medium text-amber-500">
+      <div className="flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 text-xs font-medium text-amber-700 dark:text-amber-500">
         <span className="h-2 w-2 rounded-full bg-amber-500" />
         {sessionLabel(session, t)}
       </div>
@@ -120,193 +192,469 @@ function SessionBadge({ session, connected }: { session: Session; connected: boo
   );
 }
 
-// ─── Tooltip ─────────────────────────────────────────────────────────────────
+// ─── Tile ─────────────────────────────────────────────────────────────────────
 
-interface TooltipPos {
-  x: number;
-  y: number;
-  stock: Pick<HeatmapStock, 'ticker' | 'name' | 'change' | 'price'> & {
-    previousClose?: number;
-    volume?: number;
-  };
+/** White ring with a dark hairline inside it, so it reads on every fill. */
+const OWNED_RING = 'inset 0 0 0 2.5px #fff, inset 0 0 0 4px rgb(0 0 0 / 0.45)';
+
+/** Largest font (px) at which `text` fits in `width`, or 0 below 10px: dropped beats clipped. */
+function fitFont(text: string, width: number, max: number, charEm: number): number {
+  const size = Math.min(max, Math.floor((width - 6) / (Math.max(1, text.length) * charEm)));
+  return size >= 10 ? size : 0;
 }
 
-// ─── Cell renderer ────────────────────────────────────────────────────────────
-
-function renderCell(
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  nodeProps: any,
-  onHover: (pos: TooltipPos | null) => void,
-  onNavigate: (ticker: string) => void,
-  searchQuery: string
-): React.ReactElement {
-  const { x, y, width, height, depth, name } = nodeProps;
-  const change = (nodeProps.change as number) ?? 0;
-  const price = (nodeProps.price as number) ?? 0;
-  const previousClose = (nodeProps.previousClose as number | undefined);
-  const volume = (nodeProps.volume as number | undefined);
-  const fullName = (nodeProps.fullName as string) ?? (name as string);
-  const isHighlighted = (nodeProps.isHighlighted as boolean) ?? false;
-  const isSearchActive = searchQuery.length > 0;
-  const dimmed = isSearchActive && !isHighlighted;
-
-  if (depth === 0) return <g key="root" />;
-
-  // Sector parent
-  if (depth === 1) {
-    if ((width as number) < 4 || (height as number) < 4) return <g key={name as string} />;
-    return (
-      <g key={name as string}>
-        <rect
-          x={x as number}
-          y={y as number}
-          width={width as number}
-          height={height as number}
-          fill="transparent"
-          stroke="hsl(var(--border) / 0.6)"
-          strokeWidth={2}
-          rx={6}
-        />
-        {(height as number) > 18 && (width as number) > 60 && (
-          <text
-            x={(x as number) + 8}
-            y={(y as number) + 14}
-            fill="hsl(var(--muted-foreground))"
-            fontSize={10}
-            fontWeight={600}
-            fontFamily="var(--font-geist-sans), sans-serif"
-            letterSpacing="0.02em"
-            style={{ userSelect: 'none', pointerEvents: 'none' }}
-          >
-            {name as string}
-          </text>
-        )}
-      </g>
-    );
-  }
-
-  // Stock leaf
-  const fill = changeToFill(change, dimmed);
-  const textColor = changeToTextColor(change, dimmed);
-  const pct = `${change >= 0 ? '+' : ''}${change.toFixed(2)}%`;
-  const w = width as number;
-  const h = height as number;
-  const showTicker = w >= 38 && h >= 28;
-  const showPct = w >= 38 && h >= 46;
-  const showAbsChange = h >= 60 && w >= 60 && previousClose != null && previousClose > 0;
-  const fontSize = Math.min(13, Math.max(8, Math.floor(w / 5)));
-  const pctSize = Math.min(11, Math.max(7, Math.floor(w / 6)));
-  const absChange = previousClose ? price - previousClose : null;
-  const numericFont = 'var(--font-geist-mono), ui-monospace, monospace';
-  const numericStyle: React.CSSProperties = {
-    userSelect: 'none',
-    pointerEvents: 'none',
-    fontFeatureSettings: '"tnum"',
-  };
-
-  // Vertical text centering — distribute lines
-  const lineCount = (showTicker ? 1 : 0) + (showPct ? 1 : 0) + (showAbsChange ? 1 : 0);
-  const lineH = 13;
-  const totalTextH = lineCount * lineH;
-  const textStartY = (y as number) + h / 2 - totalTextH / 2 + lineH / 2;
+// Every prop is a primitive so memo skips the ~500 tiles a price tick didn't touch.
+const Tile = memo(function Tile({
+  ticker,
+  name,
+  logoUrl,
+  x,
+  y,
+  w,
+  h,
+  fill,
+  value,
+  owned,
+  dimmed,
+  highlighted,
+  earnings,
+}: {
+  ticker: string;
+  name: string;
+  logoUrl: string | null;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  fill: string;
+  value: string;
+  owned: boolean;
+  dimmed: boolean;
+  highlighted: boolean;
+  earnings: boolean;
+}) {
+  // Big tile: logo, ticker and value. Medium: logo and value. Small: logo only.
+  const big = w >= 64 && h >= 60;
+  const medium = !big && w >= 36 && h >= 36;
+  const small = !big && !medium && w >= 14 && h >= 14;
+  const m = Math.min(w, h);
+  const logo = big
+    ? Math.round(Math.min(36, Math.max(18, m * 0.32)))
+    : medium
+      ? Math.round(Math.min(24, Math.max(12, Math.min(w, h - 15) * 0.6)))
+      : Math.round(Math.min(22, Math.max(10, m - 6)));
+  // Geist Sans bold caps run ~0.68em a character, Geist Mono 0.6em.
+  const tickerSize = big ? fitFont(ticker, w, 18, 0.68) : 0;
+  const valueSize = big || medium ? fitFont(value, w, 14, 0.6) : 0;
 
   return (
-    <g
-      key={`${name as string}-${x as number}-${y as number}`}
-      onMouseEnter={(e) =>
-        onHover({
-          x: e.clientX,
-          y: e.clientY,
-          stock: { ticker: name as string, name: fullName, change, price, previousClose, volume },
-        })
-      }
-      onMouseLeave={() => onHover(null)}
-      onClick={() => onNavigate(name as string)}
-      style={{ cursor: 'pointer' }}
+    <div
+      data-ticker={ticker}
+      className={cn(
+        'absolute flex cursor-pointer select-none flex-col items-center justify-center gap-0.5 overflow-hidden rounded-[3px] text-white',
+        'transition-opacity duration-150 hover:z-10 hover:outline hover:outline-2 hover:-outline-offset-2 hover:outline-white/80',
+        dimmed && 'opacity-30'
+      )}
+      style={{
+        left: x + 0.5,
+        top: y + 0.5,
+        width: Math.max(0, w - 1),
+        height: Math.max(0, h - 1),
+        background: fill,
+        boxShadow: highlighted ? 'inset 0 0 0 3px #fff' : owned ? OWNED_RING : undefined,
+        touchAction: 'manipulation',
+      }}
     >
-      <rect
-        className="heatmap-cell"
-        x={(x as number) + 1}
-        y={(y as number) + 1}
-        width={Math.max(0, w - 2)}
-        height={Math.max(0, h - 2)}
-        fill={fill}
-        stroke={isHighlighted ? '#ffffff' : 'hsl(var(--background))'}
-        strokeWidth={isHighlighted ? 2.5 : 1.5}
-        rx={4}
-      />
-      {showTicker && (
-        <text
-          x={(x as number) + w / 2}
-          y={textStartY}
-          textAnchor="middle"
-          dominantBaseline="middle"
-          fill={textColor}
-          fontSize={fontSize}
-          fontWeight={700}
-          fontFamily="var(--font-geist-sans), sans-serif"
-          style={{ userSelect: 'none', pointerEvents: 'none' }}
-        >
-          {name as string}
-        </text>
+      {(big || medium || small) && (
+        <CompanyLogo name={name} ticker={ticker} logoUrl={logoUrl} size={logo} loading="eager" decorative />
       )}
-      {showPct && (
-        <text
-          x={(x as number) + w / 2}
-          y={textStartY + (showTicker ? lineH : 0)}
-          textAnchor="middle"
-          dominantBaseline="middle"
-          fill={textColor}
-          fontSize={pctSize}
-          fontWeight={500}
-          fontFamily={numericFont}
-          style={numericStyle}
-        >
-          {pct}
-        </text>
+      {tickerSize > 0 && (
+        <span className="font-sans font-bold leading-tight" style={{ fontSize: tickerSize }}>
+          {ticker}
+        </span>
       )}
-      {showAbsChange && absChange != null && (
-        <text
-          x={(x as number) + w / 2}
-          y={textStartY + ((showTicker ? 1 : 0) + (showPct ? 1 : 0)) * lineH}
-          textAnchor="middle"
-          dominantBaseline="middle"
-          fill={textColor}
-          fontSize={pctSize}
-          fontWeight={400}
-          fontFamily={numericFont}
-          style={numericStyle}
-        >
-          {absChange >= 0 ? '+' : ''}${Math.abs(absChange).toFixed(2)}
-        </text>
+      {valueSize > 0 && value && (
+        <span className="font-mono font-medium leading-tight tabular-nums" style={{ fontSize: valueSize }}>
+          {value}
+        </span>
       )}
-    </g>
+      {earnings && w >= 22 && h >= 22 && (
+        <span aria-hidden className="absolute right-1 top-1 h-1.5 w-1.5 rounded-full bg-white ring-1 ring-black/50" />
+      )}
+    </div>
+  );
+});
+
+// ─── Map ─────────────────────────────────────────────────────────────────────
+
+const HEADER_H = 18;
+const SECTOR_GAP = 2;
+
+/** For a header too narrow for the full name: a phone squeezed "Consumer Staples" to "C.". */
+const SHORT_SECTOR: Record<string, string> = {
+  'Information Technology': 'Tech',
+  'Health Care': 'Health',
+  Financials: 'Finance',
+  'Consumer Discretionary': 'Cons. Disc.',
+  Industrials: 'Industry',
+  'Communication Services': 'Comms',
+  'Consumer Staples': 'Staples',
+  'Real Estate': 'Property',
+  Materials: 'Materials',
+  Utilities: 'Utilities',
+  Energy: 'Energy',
+};
+
+/** Full name, else the short one, else the short one without the %: whichever fits first.
+ *  11px semibold caps run ~7.4px a character; the % beside it needs ~52px. */
+function sectorLabel(name: string, width: number, withPct: boolean): { label: string; pct: boolean } {
+  const fits = (text: string, pct: boolean) => text.length * 7.4 <= width - 8 - (pct ? 52 : 0);
+  const short = SHORT_SECTOR[name] ?? name;
+  if (fits(name, withPct)) return { label: name, pct: withPct };
+  if (fits(short, withPct)) return { label: short, pct: withPct };
+  return { label: short, pct: false };
+}
+
+interface SectorView {
+  name: string;
+  change: number;
+  stocks: LiveStock[];
+}
+
+/** Market-cap weighted move, over the stocks that have one. */
+function capWeighted(stocks: LiveStock[]): number {
+  let cap = 0;
+  let sum = 0;
+  for (const s of stocks) {
+    if (s.move == null) continue;
+    cap += s.marketCap;
+    sum += s.marketCap * s.move;
+  }
+  return cap > 0 ? sum / cap : 0;
+}
+
+function useElementSize<T extends HTMLElement>() {
+  const ref = useRef<T>(null);
+  const [size, setSize] = useState({ w: 0, h: 0 });
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([entry]) => {
+      const { width, height } = entry.contentRect;
+      setSize((cur) => (cur.w === width && cur.h === height ? cur : { w: width, h: height }));
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  return [ref, size] as const;
+}
+
+function HeatmapMap({
+  sectors,
+  colorBy,
+  tf,
+  owned,
+  searchTicker,
+  onHover,
+  onPick,
+  onSectorClick,
+}: {
+  sectors: SectorView[];
+  colorBy: ColorBy;
+  tf: Timeframe;
+  owned: Set<string>;
+  searchTicker: string;
+  onHover: (ticker: string | null, x: number, y: number) => void;
+  onPick: (ticker: string, pointerType: string) => void;
+  onSectorClick: (name: string) => void;
+}) {
+  const { t } = useTranslation('tools');
+  const [ref, size] = useElementSize<HTMLDivElement>();
+  const lastPointer = useRef('mouse');
+
+  const layout = useMemo(() => {
+    if (size.w <= 0 || size.h <= 0) return [];
+    return squarify(sectors, (s) => s.stocks.reduce((sum, x) => sum + x.marketCap, 0), {
+      x: 0,
+      y: 0,
+      w: size.w,
+      h: size.h,
+    }).map((cell) => {
+      const outer: Rect = {
+        x: cell.x + SECTOR_GAP,
+        y: cell.y + SECTOR_GAP,
+        w: cell.w - SECTOR_GAP * 2,
+        h: cell.h - SECTOR_GAP * 2,
+      };
+      const header = outer.w >= 56 && outer.h >= 44 ? HEADER_H : 0;
+      const inner: Rect = {
+        x: outer.x,
+        y: outer.y + header,
+        w: outer.w,
+        h: outer.h - header,
+      };
+      return {
+        sector: cell.item,
+        outer,
+        header,
+        tiles: squarify(cell.item.stocks, (s) => s.marketCap, inner),
+      };
+    });
+  }, [sectors, size.w, size.h]);
+
+  const tickerAt = (target: EventTarget) =>
+    (target as Element).closest<HTMLElement>('[data-ticker]')?.dataset.ticker ?? null;
+
+  const today = todayET();
+
+  return (
+    <div
+      ref={ref}
+      role="group"
+      aria-label={t('heatmapMapLabel', 'Heatmap of {{count}} stocks. Use Find ticker to open one.', {
+        count: sectors.reduce((n, s) => n + s.stocks.length, 0),
+      })}
+      className="relative h-[62vh] min-h-[380px] w-full sm:h-[68vh]"
+      onPointerDown={(e) => {
+        lastPointer.current = e.pointerType;
+      }}
+      onPointerOver={(e) => {
+        if (e.pointerType !== 'mouse') return;
+        onHover(tickerAt(e.target), e.clientX, e.clientY);
+      }}
+      onPointerLeave={() => onHover(null, 0, 0)}
+      onClick={(e) => {
+        const ticker = tickerAt(e.target);
+        if (ticker) onPick(ticker, lastPointer.current);
+      }}
+    >
+      {layout.map(({ sector, outer, header, tiles }) => {
+        const head = sectorLabel(sector.name, outer.w, colorBy === 'today');
+        return (
+          <div key={sector.name}>
+            {header > 0 && (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onSectorClick(sector.name);
+                }}
+                aria-label={t('heatmapShowSector', 'Show only {{sector}}', {
+                  sector: sector.name,
+                })}
+                className="absolute flex items-center gap-1.5 overflow-hidden rounded-sm px-1 text-left text-[11px] font-semibold leading-none text-foreground/80 transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                style={{
+                  left: outer.x,
+                  top: outer.y,
+                  width: outer.w,
+                  height: header,
+                }}
+              >
+                {/* clamp-ok: sector name in a fixed strip, full name in the pills and leaderboard */}
+                <span className="truncate">{head.label.toUpperCase()}</span>
+                {head.pct && (
+                  <span className="shrink-0 font-mono font-medium tabular-nums text-muted-foreground">
+                    {fmtSignedPct(sector.change)}
+                  </span>
+                )}
+              </button>
+            )}
+            {tiles.map(({ item: s, x, y, w, h }) => {
+              const score = colorScore(colorBy, s, tf);
+              return (
+                <Tile
+                  key={s.ticker}
+                  ticker={s.ticker}
+                  name={s.name}
+                  logoUrl={s.logoUrl ?? null}
+                  x={x}
+                  y={y}
+                  w={w}
+                  h={h}
+                  fill={score == null ? NOT_RATED_FILL : heatFill(score)}
+                  value={tileValue(colorBy, s, t)}
+                  owned={owned.has(s.ticker)}
+                  dimmed={!!searchTicker && s.ticker !== searchTicker}
+                  highlighted={!!searchTicker && s.ticker === searchTicker}
+                  earnings={!!s.earningsDate && s.earningsDate >= today}
+                />
+              );
+            })}
+          </div>
+        );
+      })}
+    </div>
   );
 }
 
 // ─── Legend ───────────────────────────────────────────────────────────────────
 
-function HeatmapLegend() {
+function useColorByOptions(t: TFunction): { value: ColorBy; label: string }[] {
+  return [
+    { value: 'today', label: t('heatmapColorToday', 'Price move') },
+    {
+      value: 'high',
+      label: t('heatmapColorHigh', 'Distance from 52-week high'),
+    },
+    { value: 'health', label: t('heatmapColorHealth', 'Health Score') },
+    { value: 'yield', label: t('heatmapColorYield', 'Dividend yield') },
+    { value: 'pe', label: t('heatmapColorPe', 'P/E ratio') },
+  ];
+}
+
+function HeatmapLegend({ colorBy, tf, showOwned }: { colorBy: ColorBy; tf: Timeframe; showOwned: boolean }) {
   const { t } = useTranslation('tools');
+
+  const scale: Record<ColorBy, { labels: [string, string, string]; from: number; missing?: string }> = {
+    today: {
+      labels: [`${MINUS}${MOVE_SCALE[tf]}%`, '0%', `+${MOVE_SCALE[tf]}%`],
+      from: -1,
+      missing: tf === '1D' ? undefined : t('heatmapLegendNoData', 'No data'),
+    },
+    high: {
+      labels: [
+        t('heatmapLegend30Below', '30% below'),
+        t('heatmapLegend15Below', '15% below'),
+        t('heatmapAtHigh', 'At high'),
+      ],
+      from: -1,
+      missing: t('heatmapLegendNoData', 'No data'),
+    },
+    health: {
+      labels: ['35', '60', '85+'],
+      from: -1,
+      missing: t('heatmapLegendNotRated', 'Not rated'),
+    },
+    yield: { labels: ['0%', '2%', '4%+'], from: 0 },
+    pe: {
+      labels: ['40+', '25', '10'],
+      from: -1,
+      missing: t('heatmapLegendNoPe', 'No P/E'),
+    },
+  };
+  const { labels, from, missing } = scale[colorBy];
+  const stops = [from, (from + 1) / 2, 1].flatMap((v, i, arr) =>
+    i < arr.length - 1 ? [heatFill(v), heatFill((v + arr[i + 1]) / 2)] : [heatFill(v)]
+  );
+
+  const hint: Record<ColorBy, string> = {
+    today: {
+      '1D': t('heatmapHintToday', 'How much each stock has moved since the last close.'),
+      '1W': t('heatmapHint1W', 'How much each stock has moved over the past five trading days.'),
+      '1M': t('heatmapHint1M', 'How much each stock has moved over the past month of trading.'),
+      YTD: t('heatmapHintYTD', 'How much each stock has moved since the last close of last year.'),
+    }[tf],
+    high: t('heatmapHintHigh', 'How far each stock sits below its highest price of the past year.'),
+    health: t('heatmapHintHealth', "BullPen's 0 to 100 score of a company's finances. Higher is healthier."),
+    yield: t('heatmapHintYield', 'Yearly dividends as a share of the stock price.'),
+    pe: t('heatmapHintPe', 'Price compared with a year of profit. A lower P/E reads as cheaper.'),
+  };
+
   return (
-    <div className="flex items-center gap-3 flex-wrap">
-      <span className="text-xs text-muted-foreground font-medium shrink-0">{t('heatmapPerformanceLabel', 'Performance:')}</span>
-      <div className="flex items-center gap-1.5 flex-wrap">
-        {LEGEND_STEPS.map((s) => (
-          <div key={s.label} className="flex items-center gap-1">
-            <div className="h-3 w-4 rounded-sm" style={{ backgroundColor: s.fill }} />
-            <span className="text-xs text-muted-foreground">{s.label}</span>
+    <div className="space-y-2">
+      <p className="text-xs text-muted-foreground">{hint[colorBy]}</p>
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-muted-foreground">
+        <div className="w-48 shrink-0">
+          <div
+            aria-hidden
+            className="h-2.5 w-full rounded-sm"
+            style={{
+              background: `linear-gradient(to right, ${stops.join(', ')})`,
+            }}
+          />
+          <div className="mt-1 flex justify-between font-mono tabular-nums">
+            {labels.map((l) => (
+              <span key={l}>{l}</span>
+            ))}
           </div>
-        ))}
+        </div>
+        {missing && (
+          <span className="flex items-center gap-1.5">
+            <span aria-hidden className="h-3 w-4 rounded-sm" style={{ background: NOT_RATED_FILL }} />
+            {missing}
+          </span>
+        )}
+        {showOwned && (
+          <span className="flex items-center gap-1.5">
+            <span
+              aria-hidden
+              className="h-3 w-4 rounded-sm"
+              style={{ background: heatFill(0), boxShadow: OWNED_RING }}
+            />
+            {t('heatmapLegendOwned', 'You own it')}
+          </span>
+        )}
+        <span className="flex items-center gap-1.5">
+          <span aria-hidden className="relative h-3 w-4 rounded-sm" style={{ background: heatFill(0) }}>
+            <span className="absolute right-0.5 top-0.5 h-1.5 w-1.5 rounded-full bg-white ring-1 ring-black/50" />
+          </span>
+          {t('heatmapLegendEarnings', 'Reports earnings within 7 days')}
+        </span>
       </div>
     </div>
   );
 }
 
-// ─── Sector filter strip (quick access — stays in fixed GICS order rather ────
-// than re-sorting by performance, so pills don't jump around as prices move
-// and stay muscle-memory-findable. The Sector Leaderboard below is the
-// rank-sorted view; the two intentionally serve different jobs. ─────────────
+// ─── Summary ─────────────────────────────────────────────────────────────────
+// Counted from the tiles on screen, never written by a model.
+
+function HeatmapSummary({
+  stocks: all,
+  mode,
+  sector,
+  tf,
+}: {
+  stocks: LiveStock[];
+  mode: HeatmapMode;
+  sector: string | null;
+  tf: Timeframe;
+}) {
+  const { t } = useTranslation('tools');
+  // Only stocks with a move: a 1W view of a stock listed last week has none.
+  const stocks = all.filter((s) => s.move != null);
+  if (stocks.length === 0) return null;
+  const up = stocks.filter((s) => s.move! > 0).length;
+  const down = stocks.filter((s) => s.move! < 0).length;
+  const move = capWeighted(stocks);
+  const pct = Math.abs(move).toFixed(2);
+  const dir = Math.abs(move) < 0.005 ? 'Flat' : move > 0 ? 'Up' : 'Down';
+
+  const vars = { up, down, total: stocks.length };
+  const counts = {
+    '1D': t('heatmapSummaryCounts', '{{up}} of {{total}} stocks are up and {{down}} are down.', vars),
+    '1W': t('heatmapSummaryCounts1W', 'Over the past week, {{up}} of {{total}} stocks are up and {{down}} are down.', vars),
+    '1M': t('heatmapSummaryCounts1M', 'Over the past month, {{up}} of {{total}} stocks are up and {{down}} are down.', vars),
+    YTD: t('heatmapSummaryCountsYTD', 'This year, {{up}} of {{total}} stocks are up and {{down}} are down.', vars),
+  }[tf];
+  let moveText: string;
+  if (mode === 'my-stocks' && !sector) {
+    moveText =
+      dir === 'Flat'
+        ? t('heatmapSummaryMineFlat', 'Weighted by size, your stocks are flat.')
+        : dir === 'Up'
+          ? t('heatmapSummaryMineUp', 'Weighted by size, your stocks are up {{pct}}%.', { pct })
+          : t('heatmapSummaryMineDown', 'Weighted by size, your stocks are down {{pct}}%.', { pct });
+  } else {
+    const scope = sector ?? t('heatmapSummaryIndex', 'the S&P 500');
+    moveText =
+      dir === 'Flat'
+        ? t('heatmapSummaryFlat', 'Weighted by size, {{scope}} is flat.', {
+            scope,
+          })
+        : dir === 'Up'
+          ? t('heatmapSummaryUp', 'Weighted by size, {{scope}} is up {{pct}}%.', { scope, pct })
+          : t('heatmapSummaryDown', 'Weighted by size, {{scope}} is down {{pct}}%.', { scope, pct });
+  }
+  return (
+    <p className="text-sm text-foreground" aria-live="polite">
+      {counts} {moveText}
+    </p>
+  );
+}
+
+// ─── Sector filter strip ─────────────────────────────────────────────────────
+// Fixed GICS order so pills don't jump as prices move; the leaderboard below
+// is the ranked view.
 
 const SECTOR_ORDER = [
   'Information Technology',
@@ -336,30 +684,34 @@ function SectorFilter({
     ...SECTOR_ORDER.filter((s) => sectors.includes(s)),
     ...sectors.filter((s) => !SECTOR_ORDER.includes(s)).sort(),
   ];
+  const pill = (on: boolean) =>
+    cn(
+      'shrink-0 whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-medium transition-colors',
+      'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
+      on
+        ? 'border-primary bg-primary text-primary-foreground'
+        : 'border-border text-muted-foreground hover:border-foreground/30 hover:text-foreground'
+    );
 
+  // One scrolling row on a phone (eleven wrapped pills ate a third of the
+  // screen above the map), wrapping from sm up.
   return (
-    <div className="flex items-center gap-1.5 flex-wrap">
+    <div className="-mx-4 flex items-center gap-1.5 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
       <button
+        type="button"
         onClick={() => onChange(null)}
-        className={cn(
-          'rounded-full px-3 py-1 text-xs font-medium transition-colors border',
-          active === null
-            ? 'bg-primary text-primary-foreground border-primary'
-            : 'border-border text-muted-foreground hover:text-foreground hover:border-foreground/30'
-        )}
+        aria-pressed={active === null}
+        className={pill(active === null)}
       >
         {t('heatmapSectorAll', 'All')}
       </button>
       {ordered.map((s) => (
         <button
           key={s}
+          type="button"
           onClick={() => onChange(active === s ? null : s)}
-          className={cn(
-            'rounded-full px-3 py-1 text-xs font-medium transition-colors border whitespace-nowrap',
-            active === s
-              ? 'bg-primary text-primary-foreground border-primary'
-              : 'border-border text-muted-foreground hover:text-foreground hover:border-foreground/30'
-          )}
+          aria-pressed={active === s}
+          className={pill(active === s)}
         >
           {s}
         </button>
@@ -368,89 +720,244 @@ function SectorFilter({
   );
 }
 
-// ─── Floating tooltip ─────────────────────────────────────────────────────────
+// ─── Floating tooltip (mouse) ─────────────────────────────────────────────────
 
-function FloatingTooltip({ pos, session }: { pos: TooltipPos | null; session: Session }) {
-  const { t } = useTranslation('tools');
-  if (!pos) return null;
-  const { x, y, stock } = pos;
-  const pct = `${stock.change >= 0 ? '+' : ''}${stock.change.toFixed(2)}%`;
+function FloatingTooltip({
+  stock,
+  x,
+  y,
+  session,
+  colorBy,
+  tf,
+  owned,
+}: {
+  stock: LiveStock;
+  x: number;
+  y: number;
+  session: Session;
+  colorBy: ColorBy;
+  tf: Timeframe;
+  owned: boolean;
+}) {
+  const { t, i18n } = useTranslation('tools');
   const extended = sessionLabel(session, t);
-  const absChange =
-    stock.previousClose != null && stock.previousClose > 0
-      ? stock.price - stock.previousClose
-      : null;
+  const absChange = stock.previousClose != null && stock.previousClose > 0 ? stock.price - stock.previousClose : null;
+  const metric = metricSentence(colorBy, stock, t, tf);
+  // Flip to the cursor's left near the right edge so the card never runs off screen.
+  const flip = typeof window !== 'undefined' && x > window.innerWidth - 260;
 
   return (
     <div
-      className="pointer-events-none fixed z-50 rounded-xl border border-border/60 bg-background/95 backdrop-blur-md shadow-2xl p-3 min-w-[180px]"
-      style={{ left: x + 16, top: y - 8 }}
+      className="pointer-events-none fixed z-50 w-[240px] rounded-xl border border-border/60 bg-background/95 p-3 shadow-2xl backdrop-blur-md"
+      style={{ left: flip ? x - 256 : x + 16, top: y - 8 }}
     >
-      <div className="flex items-center gap-2 mb-1">
-        <p className="font-bold text-sm text-foreground">{stock.ticker}</p>
+      <div className="flex items-center gap-2">
+        <CompanyLogo name={stock.name} ticker={stock.ticker} logoUrl={stock.logoUrl ?? null} size={24} decorative />
+        <p className="text-sm font-bold text-foreground">{stock.ticker}</p>
         {extended && (
-          <span className="text-[11px] font-medium px-1.5 py-0.5 rounded-full bg-amber-500/15 text-amber-500 border border-amber-500/20">
+          <span className="rounded-full border border-amber-500/20 bg-amber-500/15 px-1.5 py-0.5 text-[11px] font-medium text-amber-700 dark:text-amber-500">
             {extended}
           </span>
         )}
       </div>
       {stock.name && stock.name !== stock.ticker && (
-        <p className="text-xs text-muted-foreground mt-0.5 max-w-[220px] truncate">{stock.name}</p>
+        // clamp-ok: company name is a short label, the stock page has it in full
+        <p className="mt-1 truncate text-xs text-muted-foreground">{stock.name}</p>
       )}
       <div className="mt-2 space-y-1 text-xs">
         <div className="flex justify-between gap-4">
           <span className="text-muted-foreground">{t('heatmapTooltipPrice', 'Price')}</span>
-          <span className="font-mono tabular-nums font-semibold">
-            ${stock.price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-          </span>
+          <span className="font-mono font-semibold tabular-nums">{fmtUsd(stock.price)}</span>
         </div>
         <div className="flex justify-between gap-4">
           <span className="text-muted-foreground">{t('heatmapTooltipChange', 'Change')}</span>
-          <span className={cn('font-mono tabular-nums font-semibold', stock.change >= 0 ? 'text-emerald-400' : 'text-red-400')}>
-            {pct}
+          <span
+            className={cn(
+              'font-mono font-semibold tabular-nums',
+              stock.change >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-red-700 dark:text-red-400'
+            )}
+          >
+            {fmtSignedPct(stock.change)}
             {absChange != null && (
-              <span className="font-normal ml-1 text-muted-foreground">
-                ({absChange >= 0 ? '+' : '-'}${Math.abs(absChange).toFixed(2)})
-              </span>
+              <span className="ml-1 font-normal text-muted-foreground">({fmtSignedUsd(absChange)})</span>
             )}
           </span>
         </div>
         {stock.previousClose != null && stock.previousClose > 0 && (
           <div className="flex justify-between gap-4">
             <span className="text-muted-foreground">{t('heatmapTooltipPrevClose', 'Prev Close')}</span>
-            <span className="font-mono tabular-nums">
-              ${stock.previousClose.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-            </span>
+            <span className="font-mono tabular-nums">{fmtUsd(stock.previousClose)}</span>
           </div>
         )}
         {stock.volume != null && stock.volume > 0 && (
           <div className="flex justify-between gap-4">
             <span className="text-muted-foreground">{t('heatmapTooltipVolume', 'Volume')}</span>
-            <span className="font-mono tabular-nums">
-              {stock.volume >= 1_000_000
-                ? `${(stock.volume / 1_000_000).toFixed(1)}M`
-                : stock.volume >= 1_000
-                ? `${(stock.volume / 1_000).toFixed(0)}K`
-                : stock.volume.toString()}
-            </span>
+            <span className="font-mono tabular-nums">{fmtVolume(stock.volume)}</span>
           </div>
         )}
       </div>
+      {(metric || stock.earningsDate || owned) && (
+        <div className="mt-2 space-y-1 border-t border-border/50 pt-2 text-xs text-foreground">
+          {metric && <p>{metric}</p>}
+          {stock.earningsDate && (
+            <p>
+              {t('heatmapEarningsOn', 'Reports earnings {{date}}', {
+                date: fmtDay(stock.earningsDate, i18n.language),
+              })}
+            </p>
+          )}
+          {owned && <p className="text-muted-foreground">{t('heatmapYouOwnThis', 'You own this stock')}</p>}
+        </div>
+      )}
     </div>
   );
 }
 
-// ─── Sector Leaderboard ─────────────────────────────────────────────────────
-// Ranked, best-to-worst, mirroring the diverging-bar-around-zero-line language
-// already established on Discover's "Where money moved" (SectorRow.tsx) —
-// same emerald-400/red-400 bars, same signed-percentage-carries-the-meaning
-// approach, same staggered growth-from-zero entrance. Replaces the old flat
-// grid of sector buttons with something that reads as an actual ranking.
+// ─── Phone card ───────────────────────────────────────────────────────────────
+// A tap on a touch screen opens this instead of leaving the map: on a phone
+// there is no hover, so jumping straight to the stock page made the map
+// impossible to browse.
 
-interface LeaderboardRow {
-  name: string;
-  avgChange: number;
+function StockCard({
+  stock,
+  peers,
+  colorBy,
+  tf,
+  owned,
+  onPeer,
+  onClose,
+}: {
+  stock: LiveStock | null;
+  peers: { list: LiveStock[]; byIndustry: boolean };
+  colorBy: ColorBy;
+  tf: Timeframe;
+  owned: boolean;
+  onPeer: (ticker: string) => void;
+  onClose: () => void;
+}) {
+  const { t, i18n } = useTranslation('tools');
+  const absChange = stock?.previousClose != null && stock.previousClose > 0 ? stock.price - stock.previousClose : null;
+  const metric = stock ? metricSentence(colorBy, stock, t, tf) : null;
+
+  return (
+    <Sheet open={!!stock} onOpenChange={(open) => !open && onClose()}>
+      <SheetContent
+        side="bottom"
+        // Opened by a tap: focus the card itself, not the first peer chip,
+        // which drew a focus ring nobody asked for. Tab still reaches the chips.
+        onOpenAutoFocus={(e) => {
+          e.preventDefault();
+          (e.currentTarget as HTMLElement).focus();
+        }}
+        className="max-h-[85dvh] focus:outline-none overflow-y-auto px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-5"
+      >
+        {stock && (
+          <>
+            <SheetHeader className="flex-row items-center gap-3 p-0 pr-10 text-left">
+              <CompanyLogo
+                name={stock.name}
+                ticker={stock.ticker}
+                logoUrl={stock.logoUrl ?? null}
+                size={40}
+                decorative
+              />
+              <div className="min-w-0">
+                <SheetTitle className="text-base leading-snug">{stock.name}</SheetTitle>
+                <SheetDescription className="text-xs">
+                  <span className="font-mono">{stock.ticker}</span>
+                  {stock.industry ? ` · ${stock.industry}` : ''}
+                </SheetDescription>
+              </div>
+            </SheetHeader>
+
+            <div className="mt-4 flex items-baseline gap-3">
+              <span className="font-mono text-2xl font-semibold tabular-nums">{fmtUsd(stock.price)}</span>
+              <span
+                className={cn(
+                  'flex items-center gap-1 font-mono text-sm font-semibold tabular-nums',
+                  stock.change >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-red-700 dark:text-red-400'
+                )}
+              >
+                {stock.change >= 0 ? (
+                  <ArrowUp className="h-3.5 w-3.5" aria-hidden />
+                ) : (
+                  <ArrowDown className="h-3.5 w-3.5" aria-hidden />
+                )}
+                {fmtSignedPct(stock.change)}
+                {absChange != null && (
+                  <span className="ml-1 font-normal text-muted-foreground">({fmtSignedUsd(absChange)})</span>
+                )}
+              </span>
+            </div>
+
+            {(metric || stock.earningsDate || owned) && (
+              <div className="mt-3 space-y-1.5 text-sm">
+                {metric && <p>{metric}</p>}
+                {stock.earningsDate && (
+                  <p className="flex items-center gap-1.5">
+                    <CalendarClock className="h-4 w-4 text-muted-foreground" aria-hidden />
+                    {t('heatmapEarningsOn', 'Reports earnings {{date}}', {
+                      date: fmtDay(stock.earningsDate, i18n.language),
+                    })}
+                  </p>
+                )}
+                {owned && <p className="text-muted-foreground">{t('heatmapYouOwnThis', 'You own this stock')}</p>}
+              </div>
+            )}
+
+            {peers.list.length > 0 && (
+              <div className="mt-5">
+                <p className="mb-2 text-xs font-medium text-muted-foreground">
+                  {peers.byIndustry && stock.industry
+                    ? t('heatmapPeersIn', 'Others in {{industry}}', {
+                        industry: stock.industry,
+                      })
+                    : t('heatmapPeersSector', 'Others in {{sector}}', {
+                        sector: stock.sector,
+                      })}
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {peers.list.map((p) => (
+                    <button
+                      key={p.ticker}
+                      type="button"
+                      onClick={() => onPeer(p.ticker)}
+                      className="flex min-h-11 items-center gap-2 rounded-lg border border-border px-3 text-sm transition-colors hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                    >
+                      <CompanyLogo name={p.name} ticker={p.ticker} logoUrl={p.logoUrl ?? null} size={20} decorative />
+                      <span className="font-mono font-semibold">{p.ticker}</span>
+                      <span
+                        className={cn(
+                          'font-mono text-xs tabular-nums',
+                          p.change >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-red-700 dark:text-red-400'
+                        )}
+                      >
+                        {fmtSignedPct(p.change)}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <Button asChild className="mt-5 h-11 w-full">
+              <Link href={slugToAssetPath(stock.ticker)}>
+                {t('heatmapOpenStock', 'Open {{ticker}}', {
+                  ticker: stock.ticker,
+                })}
+              </Link>
+            </Button>
+          </>
+        )}
+      </SheetContent>
+    </Sheet>
+  );
 }
+
+// ─── Sector Leaderboard ─────────────────────────────────────────────────────
+// Ranked best to worst, weighted by market cap like the map's box sizes. It
+// used to average every stock equally, so a small cap's big day could put a
+// sector at the top while its giants (the boxes you see) were red.
 
 function SectorLeaderboardRow({
   row,
@@ -461,7 +968,7 @@ function SectorLeaderboardRow({
   index,
   onSelect,
 }: {
-  row: LeaderboardRow;
+  row: SectorView;
   rank: number;
   scale: number;
   active: boolean;
@@ -469,9 +976,8 @@ function SectorLeaderboardRow({
   index: number;
   onSelect: () => void;
 }) {
-  const positive = row.avgChange >= 0;
-  const width = scale > 0 ? Math.min(50, (Math.abs(row.avgChange) / scale) * 50) : 0;
-  const pct = `${positive ? '+' : ''}${row.avgChange.toFixed(2)}%`;
+  const positive = row.change >= 0;
+  const width = scale > 0 ? Math.min(50, (Math.abs(row.change) / scale) * 50) : 0;
 
   return (
     <li className="border-b border-border/25 last:border-b-0">
@@ -480,27 +986,25 @@ function SectorLeaderboardRow({
         onClick={onSelect}
         aria-pressed={active}
         className={cn(
-          'flex w-full items-center gap-3 px-3 py-2.5 text-left sm:gap-4 sm:px-4',
+          'flex min-h-11 w-full items-center gap-3 px-3 py-2.5 text-left sm:gap-4 sm:px-4',
           'transition-colors duration-150 hover:bg-muted/25',
           'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary',
           active && 'bg-primary/10'
         )}
       >
-        <span className="w-5 shrink-0 text-right font-mono text-[11px] tabular-nums text-muted-foreground">
-          {rank}
-        </span>
+        <span className="w-5 shrink-0 text-right font-mono text-[11px] tabular-nums text-muted-foreground">{rank}</span>
+        {/* clamp-ok: sector names are short fixed labels */}
         <span className="min-w-0 shrink-0 basis-[104px] truncate text-[13px] font-medium text-foreground sm:basis-[188px]">
           {row.name}
         </span>
 
-        {/* Diverging bar. Decorative — the signed percentage beside it carries
-            the meaning for anyone who can't distinguish the colours. */}
+        {/* Decorative: the signed percentage beside it carries the meaning. */}
         <span className="relative h-5 min-w-0 flex-1" aria-hidden>
           <span className="absolute inset-y-0 left-1/2 w-px -translate-x-1/2 bg-border/50" />
           <span
             className={cn(
               'absolute top-1/2 h-2.5 -translate-y-1/2 rounded-sm transition-transform duration-300 ease-out',
-              positive ? 'left-1/2 origin-left bg-emerald-400/85' : 'right-1/2 origin-right bg-red-400/85'
+              positive ? 'left-1/2 origin-left bg-emerald-500/85' : 'right-1/2 origin-right bg-red-500/85'
             )}
             style={{
               width: `${width}%`,
@@ -513,10 +1017,10 @@ function SectorLeaderboardRow({
         <span
           className={cn(
             'shrink-0 basis-[68px] text-right font-mono text-[13px] font-semibold tabular-nums',
-            positive ? 'text-emerald-400' : 'text-red-400'
+            positive ? 'text-emerald-700 dark:text-emerald-400' : 'text-red-700 dark:text-red-400'
           )}
         >
-          {pct}
+          {fmtSignedPct(row.change)}
         </span>
       </button>
     </li>
@@ -525,15 +1029,14 @@ function SectorLeaderboardRow({
 
 function SectorLeaderboard({
   sectors,
-  livePrices,
   sectorFilter,
   onSelect,
 }: {
-  sectors: HeatmapSector[];
-  livePrices: Map<string, { changePercent?: number }>;
+  sectors: SectorView[];
   sectorFilter: string | null;
   onSelect: (name: string) => void;
 }) {
+  const { t } = useTranslation('tools');
   const prefersReducedMotion = useReducedMotion();
   const [grown, setGrown] = useState(false);
 
@@ -542,36 +1045,23 @@ function SectorLeaderboard({
     return () => cancelAnimationFrame(raf);
   }, []);
 
-  const rows = useMemo<LeaderboardRow[]>(() => {
-    const computed = sectors.map((sector) => {
-      let sum = 0;
-      let count = 0;
-      for (const stock of sector.stocks) {
-        const live = livePrices.get(stock.ticker);
-        sum += live?.changePercent ?? stock.change;
-        count++;
-      }
-      return { name: sector.name, avgChange: count > 0 ? sum / count : sector.avgChange };
-    });
-    return computed.sort((a, b) => b.avgChange - a.avgChange);
-  }, [sectors, livePrices]);
-
-  const scale = useMemo(() => {
-    const max = Math.max(...rows.map((r) => Math.abs(r.avgChange)), 0);
-    return max > 0 ? max : 1;
-  }, [rows]);
-
-  const { t } = useTranslation('tools');
+  const rows = useMemo(() => [...sectors].sort((a, b) => b.change - a.change), [sectors]);
+  const scale = Math.max(...rows.map((r) => Math.abs(r.change)), 0) || 1;
 
   if (rows.length === 0) return null;
 
   return (
     <section aria-labelledby="leaderboard-heading">
-      <div className="mb-3 flex items-center gap-2">
-        <ListOrdered className="h-4 w-4 text-primary" aria-hidden />
-        <h2 id="leaderboard-heading" className="text-lg font-semibold tracking-tight text-foreground">
-          {t('heatmapSectorLeaderboard', 'Sector Leaderboard')}
-        </h2>
+      <div className="mb-3 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+        <div className="flex items-center gap-2">
+          <ListOrdered className="h-4 w-4 text-muted-foreground" aria-hidden />
+          <h2 id="leaderboard-heading" className="text-lg font-semibold tracking-tight text-foreground">
+            {t('heatmapSectorLeaderboard', 'Sector Leaderboard')}
+          </h2>
+        </div>
+        <p className="text-xs text-muted-foreground">
+          {t('heatmapLeaderboardNote', 'Bigger companies count for more, as on the map.')}
+        </p>
       </div>
       <div className="overflow-hidden rounded-xl border border-border/50 bg-background/40">
         <ul>
@@ -594,13 +1084,12 @@ function SectorLeaderboard({
 }
 
 // ─── Skeleton ─────────────────────────────────────────────────────────────────
+// Same box as the loaded map. Columns share the row by flex-grow, not percent
+// widths: percents plus the gaps wrapped the last column onto a second line.
 
-// Same box as the loaded treemap. Columns share the row by flex-grow, not
-// percent widths: percents summing to 100 plus the gaps wrapped the last
-// column onto a second 65vh line below the card.
 function HeatmapSkeleton() {
   return (
-    <div className="flex h-[55vh] w-full gap-2 sm:h-[65vh]">
+    <div className="flex h-[62vh] min-h-[380px] w-full gap-2 sm:h-[68vh]">
       {[35, 25, 15, 10, 8, 7].map((grow, i) => (
         <Skeleton key={i} className="h-full min-w-0 rounded-xl" style={{ flexGrow: grow, flexBasis: 0 }} />
       ))}
@@ -614,14 +1103,21 @@ export default function HeatmapClientPage() {
   const clock = useClock();
   const { t } = useTranslation('tools');
   const router = useRouter();
-  const prefersReducedMotion = useReducedMotion();
   const { isAuthenticated } = useAuth();
+  const { data: holdings } = useHoldings();
   const [mode, setMode] = useState<HeatmapMode>('sp500');
+  const [colorBy, setColorBy] = useState<ColorBy>('today');
+  const [tf, setTf] = useState<Timeframe>('1D');
   const [sectorFilter, setSectorFilter] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
-  const searchRef = useRef<HTMLInputElement>(null);
   const { prices: livePrices, session: liveSession, connected } = useHeatmapStream();
-  const [tooltipPos, setTooltipPos] = useState<TooltipPos | null>(null);
+  const [hover, setHover] = useState<{
+    ticker: string;
+    x: number;
+    y: number;
+  } | null>(null);
+  const [cardTicker, setCardTicker] = useState<string | null>(null);
+  const colorByOptions = useColorByOptions(t);
 
   const { data, isLoading, isError, refetch } = useQuery<HeatmapResponse>({
     queryKey: ['heatmap', mode],
@@ -630,7 +1126,9 @@ export default function HeatmapClientPage() {
     refetchInterval: false,
   });
 
-  // Clear search on Escape
+  // Open positions only: useHoldings() drops sold (quantity 0) rows.
+  const owned = useMemo(() => new Set((holdings ?? []).map((h) => h.symbol.toUpperCase())), [holdings]);
+
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
       if (e.key === 'Escape') setSearchQuery('');
@@ -639,19 +1137,59 @@ export default function HeatmapClientPage() {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
-  // Cells navigate with router.push, so nothing prefetches them: one resting
-  // on a cell for 150ms (a tap fires mouseenter first too) warms its stock
-  // page. The wait keeps a sweep across 500 cells from prefetching them all.
-  const prefetchTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const handleHover = useCallback((pos: TooltipPos | null) => {
-    setTooltipPos(pos);
-    if (prefetchTimer.current) clearTimeout(prefetchTimer.current);
-    if (pos) prefetchTimer.current = setTimeout(() => router.prefetch(slugToAssetPath(pos.stock.ticker)), 150);
-  }, [router]);
+  const session: Session = liveSession !== 'closed' ? liveSession : (data?.session ?? 'closed');
 
-  const handleNavigate = useCallback(
-    (ticker: string) => {
-      router.push(slugToAssetPath(ticker));
+  // Snapshot merged with live prices, grouped by sector, sector move weighted by cap.
+  const allSectors = useMemo<SectorView[]>(
+    () =>
+      (data?.sectors ?? []).map((sector) => {
+        const stocks: LiveStock[] = sector.stocks.map((stock) => {
+          const live = livePrices.get(stock.ticker);
+          const merged: HeatmapStock & { volume?: number } = live
+            ? {
+                ...stock,
+                change: live.changePercent ?? stock.change,
+                price: live.price ?? stock.price,
+                previousClose: live.previousClose ?? stock.previousClose,
+                volume: live.volume,
+              }
+            : stock;
+          return { ...merged, move: moveOver(tf, merged) };
+        });
+        return { name: sector.name, stocks, change: capWeighted(stocks) };
+      }),
+    [data?.sectors, livePrices, tf]
+  );
+
+  const visibleSectors = useMemo(
+    () => (sectorFilter ? allSectors.filter((s) => s.name === sectorFilter) : allSectors),
+    [allSectors, sectorFilter]
+  );
+  const visibleStocks = useMemo(() => visibleSectors.flatMap((s) => s.stocks), [visibleSectors]);
+  const byTicker = useMemo(
+    () => new Map(allSectors.flatMap((s) => s.stocks.map((x) => [x.ticker, x] as const))),
+    [allSectors]
+  );
+
+  // Cells navigate with router.push, so nothing prefetches them: a mouse
+  // resting on a tile for 150ms warms its stock page.
+  const prefetchTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const handleHover = useCallback(
+    (ticker: string | null, x: number, y: number) => {
+      setHover(ticker ? { ticker, x, y } : null);
+      if (prefetchTimer.current) clearTimeout(prefetchTimer.current);
+      if (ticker) prefetchTimer.current = setTimeout(() => router.prefetch(slugToAssetPath(ticker)), 150);
+    },
+    [router]
+  );
+
+  const handlePick = useCallback(
+    (ticker: string, pointerType: string) => {
+      if (pointerType === 'mouse') router.push(slugToAssetPath(ticker));
+      else {
+        setHover(null);
+        setCardTicker(ticker);
+      }
     },
     [router]
   );
@@ -660,62 +1198,40 @@ export default function HeatmapClientPage() {
     setSectorFilter((cur) => (cur === name ? null : name));
   }, []);
 
-  // Determine active session: live stream session (once connected) > initial snapshot session
-  const session: Session = liveSession !== 'closed' ? liveSession : (data?.session ?? 'closed');
+  const searchTicker = searchQuery.trim();
+  const searchMiss = !!searchTicker && byTicker.size > 0 && !byTicker.has(searchTicker);
 
-  // Build treemap data, merging live prices over snapshot
-  const allSectorNames = useMemo(
-    () => (data?.sectors ?? []).map((s) => s.name),
-    [data?.sectors]
-  );
+  const cardStock = cardTicker ? (byTicker.get(cardTicker) ?? null) : null;
+  const peers = useMemo(() => {
+    if (!cardStock) return { list: [], byIndustry: false };
+    const pool = [...byTicker.values()]
+      .filter((s) => s.ticker !== cardStock.ticker)
+      .sort((a, b) => b.marketCap - a.marketCap);
+    // Apple is alone in Consumer Electronics: under two industry peers, show the sector's biggest.
+    const industry = cardStock.industry ? pool.filter((s) => s.industry === cardStock.industry) : [];
+    if (industry.length >= 2) return { list: industry.slice(0, 6), byIndustry: true };
+    return {
+      list: pool.filter((s) => s.sector === cardStock.sector).slice(0, 6),
+      byIndustry: false,
+    };
+  }, [cardStock, byTicker]);
 
-  const treemapData = useMemo(() => {
-    const upperSearch = searchQuery.toUpperCase().trim();
-    const sectors =
-      sectorFilter != null
-        ? (data?.sectors ?? []).filter((s) => s.name === sectorFilter)
-        : (data?.sectors ?? []);
+  const hoverStock = hover ? byTicker.get(hover.ticker) : undefined;
 
-    return sectors.map((sector) => ({
-      name: sector.name,
-      children: sector.stocks.map((stock) => {
-        const live = livePrices.get(stock.ticker);
-        return {
-          name: stock.ticker,
-          value: stock.marketCap,
-          fullName: stock.name,
-          change: live?.changePercent ?? stock.change,
-          price: live?.price ?? stock.price,
-          previousClose: live?.previousClose ?? stock.previousClose,
-          volume: live?.volume,
-          isHighlighted: upperSearch ? stock.ticker === upperSearch : false,
-        };
-      }),
-    }));
-  }, [data?.sectors, livePrices, sectorFilter, searchQuery]);
-
-  const contentRenderer = useCallback(
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    (nodeProps: any) => renderCell(nodeProps, handleHover, handleNavigate, searchQuery),
-    [handleHover, handleNavigate, searchQuery]
-  );
-
-  const lastUpdated = data?.lastUpdated
-    ? fmtClockTime(new Date(data.lastUpdated), clock)
-    : null;
-
-  const motionProps = prefersReducedMotion
-    ? {}
-    : { initial: { opacity: 0, y: 8 }, animate: { opacity: 1, y: 0 } };
+  const lastUpdated = data?.lastUpdated ? fmtClockTime(new Date(data.lastUpdated), clock) : null;
 
   return (
     <ToolPage width="wide">
-        <ToolHeader
-          className="mb-5"
-          icon={<Grid3X3 />}
-          title={mode === 'my-stocks' ? t('heatmapMyStocksTitle', 'My Stocks Heatmap') : t('heatmapSp500Title', 'S&P 500 Sector Heatmap')}
-          description={t('heatmapSubtitle', "Sized by market cap · colored by today's performance")}
-          actions={
+      <ToolHeader
+        className="mb-5"
+        icon={<Grid3X3 />}
+        title={
+          mode === 'my-stocks'
+            ? t('heatmapMyStocksTitle', 'My Stocks Heatmap')
+            : t('heatmapSp500Title', 'S&P 500 Sector Heatmap')
+        }
+        description={t('heatmapSubtitleSize', 'Each box is a company, sized by its market value.')}
+        actions={
           <div className="flex flex-wrap items-center gap-2">
             {isAuthenticated && (
               <Tabs value={mode} onValueChange={(v) => setMode(v as HeatmapMode)}>
@@ -727,140 +1243,192 @@ export default function HeatmapClientPage() {
             )}
             <SessionBadge session={session} connected={connected} />
             {!connected && lastUpdated && (
-              <span className="text-xs text-muted-foreground tabular-nums">{t('heatmapAsOf', 'As of {{time}}', { time: lastUpdated })}</span>
+              <span className="text-xs text-muted-foreground tabular-nums">
+                {t('heatmapAsOf', 'As of {{time}}', { time: lastUpdated })}
+              </span>
             )}
           </div>
-          }
-        />
+        }
+      />
 
-        {/* Legend + search + sector filter */}
-        <motion.div
-          {...motionProps}
-          transition={{ duration: 0.3, delay: prefersReducedMotion ? 0 : 0.05 }}
-          className="mb-4 space-y-3"
-        >
-          <div className="flex items-center justify-between gap-3 flex-wrap">
-            <HeatmapLegend />
-
-            {/* Search */}
-            <div className="relative flex items-center">
-              <Search className="absolute left-2.5 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
-              <input
-                ref={searchRef}
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value.toUpperCase())}
-                placeholder="Find ticker…"
-                maxLength={6}
-                className="h-8 rounded-lg border border-border bg-background pl-8 pr-7 text-xs font-mono uppercase placeholder:normal-case placeholder:font-sans placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary w-32"
-              />
-              {searchQuery && (
-                <button
-                  onClick={() => setSearchQuery('')}
-                  className="absolute right-1.5 text-muted-foreground hover:text-foreground"
-                  aria-label={t('heatmapClearSearch', 'Clear search')}
-                >
-                  <X className="h-3.5 w-3.5" />
-                </button>
-              )}
-            </div>
+      <div className="mb-4 space-y-3">
+        <div className="flex flex-wrap items-center gap-3">
+          <ControlSelect
+            id="heatmap-color-by"
+            label={t('heatmapColorBy', 'Color by')}
+            value={colorBy}
+            onChange={(v) => setColorBy(v as ColorBy)}
+            options={colorByOptions}
+            width="sm:w-[230px]"
+          />
+          {/* The period only changes the price move; the other metrics are a single reading. */}
+          {colorBy === 'today' && (
+            <Tabs value={tf} onValueChange={(v) => setTf(v as Timeframe)}>
+              <TabsList aria-label={t('heatmapTimeframe', 'Time period')}>
+                {TIMEFRAMES.map((x) => (
+                  <TabsTrigger key={x} value={x} className="font-mono text-xs">
+                    {x}
+                  </TabsTrigger>
+                ))}
+              </TabsList>
+            </Tabs>
+          )}
+          <div className="relative flex w-full items-center sm:ml-auto sm:w-auto">
+            <Search className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-muted-foreground" aria-hidden />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value.toUpperCase())}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && byTicker.has(searchTicker)) {
+                  handlePick(searchTicker, window.matchMedia('(hover: none)').matches ? 'touch' : 'mouse');
+                }
+              }}
+              placeholder={t('heatmapFindTicker', 'Find ticker')}
+              aria-label={t('heatmapFindTicker', 'Find ticker')}
+              maxLength={6}
+              className="h-9 w-full rounded-md border border-input bg-background pl-8 pr-8 font-mono text-base uppercase placeholder:font-sans placeholder:normal-case placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring/30 sm:w-40 sm:text-xs"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery('')}
+                className="absolute right-1 flex h-7 w-7 items-center justify-center rounded text-muted-foreground hover:text-foreground"
+                aria-label={t('heatmapClearSearch', 'Clear search')}
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            )}
           </div>
-
-          {/* Sector filter pills. The S&P list is always the 11 GICS sectors,
-              so it shows while loading too and the map below doesn't jump. */}
-          {(allSectorNames.length > 0 || (isLoading && mode === 'sp500')) && (
-            <SectorFilter
-              sectors={allSectorNames.length > 0 ? allSectorNames : SECTOR_ORDER}
-              active={sectorFilter}
-              onChange={setSectorFilter}
-            />
-          )}
-        </motion.div>
-
-        <motion.div
-          {...motionProps}
-          transition={{ duration: 0.35, delay: prefersReducedMotion ? 0 : 0.1 }}
-          className="rounded-2xl border border-border/50 bg-background/60 backdrop-blur-xl p-4"
-        >
-          {isLoading ? (
-            <HeatmapSkeleton />
-          ) : isError || !data?.success ? (
-            <div className="flex flex-col items-center justify-center gap-4" style={{ height: '65vh' }}>
-              <div className="flex items-start gap-3 rounded-xl border border-destructive/30 bg-destructive/10 p-4 max-w-md">
-                <AlertCircle className="h-5 w-5 text-destructive shrink-0 mt-0.5" />
-                <div>
-                  <p className="font-medium text-destructive">{t('heatmapErrorTitle', 'Failed to load heatmap')}</p>
-                  <p className="text-sm text-muted-foreground mt-1">
-                    {data?.error ?? t('heatmapErrorFallback', 'An unexpected error occurred. Please try again.')}
-                  </p>
-                </div>
-              </div>
-              <Button variant="outline" onClick={() => refetch()}>{t('tryAgainButton', 'Try again')}</Button>
-            </div>
-          ) : treemapData.length === 0 ? (
-            <div className="flex h-[55vh] items-center justify-center sm:h-[65vh]">
-              {mode === 'my-stocks' && !sectorFilter ? (
-                <EmptyState
-                  pose="shrug"
-                  title={t('heatmapMyStocksEmptyTitle', 'Nothing to show yet')}
-                  description={t('heatmapMyStocksEmptyDescription', 'Add a stock to your holdings or watchlist to see it here.')}
-                  imageSize={120}
-                >
-                  <div className="flex justify-center gap-3 text-xs">
-                    <Link href="/holdings" className="text-primary underline-offset-4 hover:underline">
-                      {t('heatmapGoToHoldings', 'Go to Holdings')}
-                    </Link>
-                    <Link href="/watchlist" className="text-primary underline-offset-4 hover:underline">
-                      {t('heatmapGoToWatchlist', 'Go to Watchlist')}
-                    </Link>
-                  </div>
-                </EmptyState>
-              ) : (
-                <EmptyState
-                  pose="shrug"
-                  title={sectorFilter ? t('heatmapNoDataForSector', 'No data for {{sector}}', { sector: sectorFilter }) : t('heatmapNoDataGeneric', 'No heatmap data available')}
-                  imageSize={120}
-                />
-              )}
-            </div>
-          ) : (
-            <div className="h-[55vh] w-full sm:h-[65vh]">
-              <ResponsiveContainer width="100%" height="100%">
-                <Treemap
-                  data={treemapData}
-                  dataKey="value"
-                  nameKey="name"
-                  content={contentRenderer}
-                  isAnimationActive={false}
-                />
-              </ResponsiveContainer>
-            </div>
-          )}
-        </motion.div>
-
-        {/* Sector Leaderboard — ranked, reflects live changes */}
-        {data?.success && (data.sectors?.length ?? 0) > 0 && (
-          <motion.div
-            {...motionProps}
-            transition={{ duration: 0.3, delay: prefersReducedMotion ? 0 : 0.25 }}
-            className="mt-8"
-          >
-            <SectorLeaderboard
-              sectors={data.sectors ?? []}
-              livePrices={livePrices}
-              sectorFilter={sectorFilter}
-              onSelect={handleSectorSelect}
-            />
-          </motion.div>
+        </div>
+        {searchMiss && (
+          <p className="text-xs text-muted-foreground" role="status">
+            {t('heatmapSearchMiss', '{{ticker}} is not on this map.', {
+              ticker: searchTicker,
+            })}
+          </p>
         )}
 
-        <p className="mt-6 text-center text-[11px] text-muted-foreground">
-          {t(
-            'heatmapFooterNote',
-            'Prices stream live via WebSocket during market hours. Sector and market-cap classification refresh periodically.'
-          )}
-        </p>
-      <FloatingTooltip pos={tooltipPos} session={session} />
+        {/* The S&P list is always the 11 GICS sectors, so it shows while
+            loading too and the map below doesn't jump. */}
+        {(allSectors.length > 0 || (isLoading && mode === 'sp500')) && (
+          <SectorFilter
+            sectors={allSectors.length > 0 ? allSectors.map((s) => s.name) : SECTOR_ORDER}
+            active={sectorFilter}
+            onChange={setSectorFilter}
+          />
+        )}
+      </div>
+
+      <div className="rounded-2xl border border-border/50 bg-background/60 p-2 sm:p-3">
+        {isLoading ? (
+          <HeatmapSkeleton />
+        ) : isError || !data?.success ? (
+          <div className="flex h-[62vh] min-h-[380px] flex-col items-center justify-center gap-4 sm:h-[68vh]">
+            <div
+              role="alert"
+              className="flex max-w-md items-start gap-3 rounded-xl border border-destructive/30 bg-destructive/10 p-4"
+            >
+              <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-destructive" />
+              <div>
+                <p className="font-medium text-destructive">{t('heatmapErrorTitle', 'Failed to load heatmap')}</p>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  {data?.error ?? t('heatmapErrorFallback', 'An unexpected error occurred. Please try again.')}
+                </p>
+              </div>
+            </div>
+            <Button variant="outline" onClick={() => refetch()}>
+              {t('tryAgainButton', 'Try again')}
+            </Button>
+          </div>
+        ) : visibleSectors.length === 0 ? (
+          <div className="flex h-[62vh] min-h-[380px] items-center justify-center sm:h-[68vh]">
+            {mode === 'my-stocks' && !sectorFilter ? (
+              <EmptyState
+                pose="shrug"
+                title={t('heatmapMyStocksEmptyTitle', 'Nothing to show yet')}
+                description={t(
+                  'heatmapMyStocksEmptyDescription',
+                  'Add a stock to your holdings or watchlist to see it here.'
+                )}
+                imageSize={120}
+              >
+                <div className="flex justify-center gap-3 text-xs">
+                  <Link href="/holdings" className="text-primary underline-offset-4 hover:underline">
+                    {t('heatmapGoToHoldings', 'Go to Holdings')}
+                  </Link>
+                  <Link href="/watchlist" className="text-primary underline-offset-4 hover:underline">
+                    {t('heatmapGoToWatchlist', 'Go to Watchlist')}
+                  </Link>
+                </div>
+              </EmptyState>
+            ) : (
+              <EmptyState
+                pose="shrug"
+                title={
+                  sectorFilter
+                    ? t('heatmapNoDataForSector', 'No data for {{sector}}', {
+                        sector: sectorFilter,
+                      })
+                    : t('heatmapNoDataGeneric', 'No heatmap data available')
+                }
+                imageSize={120}
+              />
+            )}
+          </div>
+        ) : (
+          <div className="space-y-3">
+            <div className="space-y-2 px-1 pt-1">
+              <HeatmapSummary stocks={visibleStocks} mode={mode} sector={sectorFilter} tf={tf} />
+              <HeatmapLegend colorBy={colorBy} tf={tf} showOwned={owned.size > 0} />
+            </div>
+            <HeatmapMap
+              sectors={visibleSectors}
+              colorBy={colorBy}
+              tf={tf}
+              owned={owned}
+              searchTicker={searchTicker}
+              onHover={handleHover}
+              onPick={handlePick}
+              onSectorClick={handleSectorSelect}
+            />
+          </div>
+        )}
+      </div>
+
+      {data?.success && allSectors.length > 0 && (
+        <div className="mt-8">
+          <SectorLeaderboard sectors={allSectors} sectorFilter={sectorFilter} onSelect={handleSectorSelect} />
+        </div>
+      )}
+
+      <p className="mt-6 text-center text-xs text-muted-foreground">
+        {t(
+          'heatmapFooterNote2',
+          'Prices stream live during market hours. Sectors, market values and the Color by figures refresh daily.'
+        )}
+      </p>
+
+      {hover && hoverStock && (
+        <FloatingTooltip
+          stock={hoverStock}
+          x={hover.x}
+          y={hover.y}
+          session={session}
+          colorBy={colorBy}
+          tf={tf}
+          owned={owned.has(hoverStock.ticker)}
+        />
+      )}
+      <StockCard
+        stock={cardStock}
+        peers={peers}
+        colorBy={colorBy}
+        tf={tf}
+        owned={!!cardStock && owned.has(cardStock.ticker)}
+        onPeer={setCardTicker}
+        onClose={() => setCardTicker(null)}
+      />
     </ToolPage>
   );
 }

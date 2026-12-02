@@ -12,6 +12,12 @@ import { isDuplicateShareClass } from '@/lib/market-data/dual-class-shares';
 import { fetchAndUpsertScreenerStats } from '@/lib/market-data/screener-stats';
 import { inferAssetType } from '@/lib/assets/asset-type';
 import type { Session } from '@/app/api/market/heatmap/stream/route';
+import { getLogoManifest, logoUrlFromManifest } from '@/lib/logos/logo-manifest';
+import { getCalendarRange } from '@/lib/market-data/calendar-days';
+import { addDays, todayET } from '@/lib/dates/calendar-format';
+import { getClosesOn } from '@/lib/market-data/daily-closes';
+import { baseDate } from '@/lib/heatmap/layout';
+import type { EarningsCalendarItem } from '@/lib/twelvedata/twelvedata-client';
 
 export const dynamic = 'force-dynamic';
 
@@ -24,6 +30,19 @@ export interface HeatmapStock {
   price: number;
   previousClose?: number;
   isExtended?: boolean;
+  /** Direct storage URL, or null so CompanyLogo uses the self-healing proxy. */
+  logoUrl?: string | null;
+  industry?: string | null;
+  /** null = not rated (method 3 leaves thinly covered stocks unscored), never 0. */
+  healthScore?: number | null;
+  pe?: number | null;
+  week52High?: number | null;
+  /** Fraction: 0.031 = 3.1%. */
+  dividendYield?: number | null;
+  /** YYYY-MM-DD when the company reports within the next 7 days. */
+  earningsDate?: string | null;
+  /** Official close each timeframe is measured from (lib/heatmap/layout.ts baseDate); null when the table has none. */
+  closes?: Partial<Record<'1W' | '1M' | 'YTD', number | null>>;
 }
 
 export interface HeatmapSector {
@@ -114,7 +133,11 @@ function buildSectors(stocks: HeatmapStock[]): HeatmapSector[] {
     .map(([name, group]) => {
       const sorted = [...group].sort((a, b) => b.marketCap - a.marketCap);
       const totalMarketCap = sorted.reduce((sum, s) => sum + s.marketCap, 0);
-      const avgChange = sorted.reduce((sum, s) => sum + s.change, 0) / (sorted.length || 1);
+      // Weighted by market cap, like the tile sizes: an equal-weight average
+      // let a small cap's 8% day outvote the sector's giants.
+      const avgChange = totalMarketCap > 0
+        ? sorted.reduce((sum, s) => sum + s.change * s.marketCap, 0) / totalMarketCap
+        : 0;
       return { name, totalMarketCap, avgChange, stocks: sorted };
     })
     .sort((a, b) => {
@@ -125,6 +148,93 @@ function buildSectors(stocks: HeatmapStock[]): HeatmapSector[] {
       if (bi === -1) return -1;
       return ai - bi;
     });
+}
+
+interface StatsExtra {
+  ticker: string;
+  /** screener_stats' cleaned name ("Microsoft Corporation", not the SEC's "MICROSOFT CORP"). */
+  name?: string | null;
+  industry: string | null;
+  health_score: number | null;
+  pe_ratio: number | null;
+  week52_high: number | null;
+  dividend_yield: number | null;
+}
+
+type StockExtras = Partial<Pick<HeatmapStock, 'name'>> & Pick<
+  HeatmapStock,
+  'logoUrl' | 'industry' | 'healthScore' | 'pe' | 'week52High' | 'dividendYield' | 'earningsDate' | 'closes'
+>;
+
+/** Logo, earnings this week and the Color by metrics. All already stored or
+ *  cached (the storage manifest, screener_stats, a cache-only calendar read
+ *  with allowFetch: false), so none of it spends TwelveData credits. */
+async function buildExtras(tickers: string[], rows: StatsExtra[]): Promise<Record<string, StockExtras>> {
+  const stats = new Map(rows.map((r) => [r.ticker, r]));
+  const today = todayET();
+  const timeframes = ['1W', '1M', 'YTD'] as const;
+  const [manifest, earnings, ...closes] = await Promise.all([
+    getLogoManifest(),
+    getCalendarRange<EarningsCalendarItem>('earnings', today, addDays(today, 6), { allowFetch: false }).catch(() => null),
+    // A failed read leaves that timeframe as 'No data' rather than failing the map.
+    ...timeframes.map((tf) => getClosesOn(baseDate(tf, today), tickers).catch(() => new Map<string, number>())),
+  ]);
+  const earningsDate = new Map<string, string>();
+  for (const [date, dayRows] of earnings?.byDate ?? []) {
+    for (const row of dayRows) {
+      const sym = row.symbol?.toUpperCase();
+      const seen = sym ? earningsDate.get(sym) : undefined;
+      if (sym && (!seen || date < seen)) earningsDate.set(sym, date);
+    }
+  }
+  return Object.fromEntries(
+    tickers.map((ticker) => {
+      const x = stats.get(ticker);
+      return [
+        ticker,
+        {
+          ...(x?.name ? { name: x.name.replace(/ Common Stock$/, '') } : {}),
+          logoUrl: logoUrlFromManifest(manifest, ticker),
+          industry: x?.industry ?? null,
+          healthScore: x?.health_score ?? null,
+          pe: x?.pe_ratio ?? null,
+          week52High: x?.week52_high ?? null,
+          dividendYield: x?.dividend_yield ?? null,
+          earningsDate: earningsDate.get(ticker) ?? null,
+          closes: Object.fromEntries(timeframes.map((tf, i) => [tf, closes[i].get(ticker) ?? null])),
+        },
+      ];
+    })
+  );
+}
+
+// Dated, so the 1W / 1M / YTD bases move to the new session at midnight New York.
+const sp500ExtrasKey = () => `heatmap:extras:v4:${todayET()}`;
+const SP500_EXTRAS_TTL_SECONDS = 30 * 60;
+
+/** Kept apart from the price board so the board keeps its cache key, and with
+ *  it the stale-board fallback that covers a TwelveData credit crunch. */
+async function getSp500Extras(): Promise<Record<string, StockExtras>> {
+  const key = sp500ExtrasKey();
+  const cached = await getCached<Record<string, StockExtras>>(key);
+  if (cached) return cached;
+  const { data } = await createServerClient()
+    .from('screener_stats')
+    .select('ticker, name, industry, health_score, pe_ratio, week52_high, dividend_yield')
+    .in('ticker', SP500_TICKERS);
+  const extras = await buildExtras(SP500_TICKERS, (data ?? []) as unknown as StatsExtra[]);
+  void setCached(key, 'MARKET', 'heatmap', extras, SP500_EXTRAS_TTL_SECONDS);
+  return extras;
+}
+
+function applyExtras(response: HeatmapResponse, extras: Record<string, StockExtras>): HeatmapResponse {
+  return {
+    ...response,
+    sectors: response.sectors?.map((sector) => ({
+      ...sector,
+      stocks: sector.stocks.map((s) => ({ ...s, ...extras[s.ticker] })),
+    })),
+  };
 }
 
 /**
@@ -270,9 +380,10 @@ async function resolveMyStocks(userId: string): Promise<HeatmapStock[]> {
 
   const { data: cachedStats } = await supabase
     .from('screener_stats')
-    .select('ticker, name, sector, market_cap')
+    .select('ticker, name, sector, market_cap, industry, health_score, pe_ratio, week52_high, dividend_yield')
     .in('ticker', uniqueSymbols);
 
+  const extraRows = (cachedStats ?? []) as unknown as StatsExtra[];
   const statsMap = new Map<string, { name: string; sector: string | null; market_cap: number | null }>();
   for (const row of cachedStats ?? []) {
     statsMap.set(row.ticker as string, row as { name: string; sector: string | null; market_cap: number | null });
@@ -284,6 +395,7 @@ async function resolveMyStocks(userId: string): Promise<HeatmapStock[]> {
       const freshRows = await fetchAndUpsertScreenerStats(missing);
       for (const row of freshRows) {
         statsMap.set(row.ticker, { name: row.name, sector: row.sector, market_cap: row.market_cap });
+        extraRows.push(row as unknown as StatsExtra);
       }
     } catch (err) {
       // A cold-fetch failure for some symbols shouldn't blank the whole
@@ -321,7 +433,8 @@ async function resolveMyStocks(userId: string): Promise<HeatmapStock[]> {
     });
   }
 
-  return stocks;
+  const extras = await buildExtras(uniqueSymbols, extraRows);
+  return stocks.map((s) => ({ ...s, ...extras[s.ticker] }));
 }
 
 /** A board missing whole quote chunks is not "the S&P 500" (2026-11-10: 3
@@ -337,10 +450,10 @@ async function getCompleteStaleBoard(): Promise<HeatmapResponse | null> {
   return stale?.success && isCompleteBoard(count) ? stale : null;
 }
 
-async function handleSp500(): Promise<NextResponse> {
+async function sp500Board(): Promise<HeatmapResponse> {
   const cachedHeatmap = await getCached<HeatmapResponse>(HEATMAP_CACHE_KEY);
   if (cachedHeatmap) {
-    return NextResponse.json(cachedHeatmap);
+    return cachedHeatmap;
   }
 
   const session = getCurrentSession();
@@ -356,11 +469,11 @@ async function handleSp500(): Promise<NextResponse> {
       const stale = await getCompleteStaleBoard();
       if (stale) {
         logger.error(`Heatmap API: only ${stocks.length} symbols resolved, served stale cache`);
-        return NextResponse.json(stale);
+        return stale;
       }
       logger.error(`Heatmap API: only ${stocks.length} symbols resolved, no complete stale cache`);
-      if (stocks.length === 0) return NextResponse.json({ success: false, error: GENERIC_LOAD_ERROR });
-      return NextResponse.json({ success: true, sectors: buildSectors(stocks), session, lastUpdated: new Date().toISOString() });
+      if (stocks.length === 0) return { success: false, error: GENERIC_LOAD_ERROR };
+      return { success: true, sectors: buildSectors(stocks), session, lastUpdated: new Date().toISOString() };
     }
 
     const response: HeatmapResponse = {
@@ -372,7 +485,7 @@ async function handleSp500(): Promise<NextResponse> {
 
     void setCached(HEATMAP_CACHE_KEY, 'MARKET', 'heatmap', response, HEATMAP_CACHE_TTL_SECONDS);
 
-    return NextResponse.json(response);
+    return response;
   } catch (err) {
     // Log the real cause server-side; the client only ever sees a generic,
     // provider-agnostic message — no status codes, no vendor names.
@@ -380,14 +493,19 @@ async function handleSp500(): Promise<NextResponse> {
     const stale = await getCompleteStaleBoard();
     if (stale) {
       logger.error('Heatmap API error, served stale cache');
-      return NextResponse.json(stale);
+      return stale;
     }
-    return NextResponse.json({ success: false, error: GENERIC_LOAD_ERROR });
+    return { success: false, error: GENERIC_LOAD_ERROR };
   }
 }
 
+async function handleSp500(): Promise<NextResponse> {
+  const [board, extras] = await Promise.all([sp500Board(), getSp500Extras().catch(() => ({}))]);
+  return NextResponse.json(board.success ? applyExtras(board, extras) : board);
+}
+
 async function handleMyStocks(userId: string): Promise<NextResponse> {
-  const cacheKey = `heatmap:my-stocks:v1:${userId}`;
+  const cacheKey = `heatmap:my-stocks:v2:${userId}`;
   const cachedHeatmap = await getCached<HeatmapResponse>(cacheKey);
   if (cachedHeatmap) {
     return NextResponse.json(cachedHeatmap);

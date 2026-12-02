@@ -83,6 +83,10 @@
       "schedule": "30 21 * * 1-5"
     },
     {
+      "path": "/api/cron/record-daily-closes",
+      "schedule": "15 15 * * 1-5"
+    },
+    {
       "path": "/api/cron/market-movers-period",
       "schedule": "40 21 * * 1-5"
     },
