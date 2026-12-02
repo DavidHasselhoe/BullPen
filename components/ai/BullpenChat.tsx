@@ -646,6 +646,20 @@ export const BullpenChat = forwardRef<BullpenChatHandle, BullpenChatProps>(funct
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    // Tab in an empty box takes the suggested prompt (the screener's
+    // "Describe" hint), like a code editor's ghost text. Only a real
+    // suggestion: the generic "Ask anything" is not one, so Tab moves focus.
+    if (e.key === 'Tab' && !e.shiftKey && !e.altKey && !e.ctrlKey && !e.metaKey && inputHint && !e.currentTarget.value) {
+      e.preventDefault();
+      const el = e.currentTarget;
+      el.value = inputHint;
+      inputRef.current = inputHint;
+      setHasInput(true);
+      el.setSelectionRange(inputHint.length, inputHint.length);
+      el.style.height = 'auto';
+      el.style.height = `${Math.min(el.scrollHeight, 120)}px`;
+      return;
+    }
     // isComposing: Enter that confirms a Japanese/Chinese IME candidate must
     // not send the half-typed message.
     if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
@@ -976,16 +990,31 @@ export const BullpenChat = forwardRef<BullpenChatHandle, BullpenChatProps>(funct
         onClick={handleFormClick}
         className="shrink-0 border-t border-border/50 bg-background p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] flex items-end gap-2"
       >
-        <textarea
-          ref={textareaRef}
-          rows={1}
-          onChange={handleInput}
-          onKeyDown={handleKeyDown}
-          placeholder={inputHint ?? t('chatInputPlaceholder')}
-          aria-label={t('chatInputAriaLabel')}
-          className="flex-1 resize-none rounded-xl border border-input bg-background px-3.5 py-2.5 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring max-h-[120px] overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
-          style={{ height: 'auto' }}
-        />
+        <div className="relative flex min-w-0 flex-1">
+          <textarea
+            ref={textareaRef}
+            rows={1}
+            onChange={handleInput}
+            onKeyDown={handleKeyDown}
+            placeholder={inputHint ?? t('chatInputPlaceholder')}
+            aria-label={t('chatInputAriaLabel')}
+            aria-keyshortcuts={inputHint && !hasInput ? 'Tab' : undefined}
+            className={cn(
+              'flex-1 resize-none rounded-xl border border-input bg-background px-3.5 py-2.5 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring max-h-[120px] overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]',
+              inputHint && !hasInput && 'pointer-fine:pr-12',
+            )}
+            style={{ height: 'auto' }}
+          />
+          {/* Tab takes the suggestion (handleKeyDown). Pointer devices only:
+              a phone has no Tab key. */}
+          {inputHint && !hasInput && (
+            <kbd
+              className="pointer-events-none absolute right-2.5 top-1/2 hidden h-[18px] -translate-y-1/2 items-center rounded border border-border/70 bg-muted/60 px-1 font-sans text-[11px] font-medium text-muted-foreground pointer-fine:inline-flex"
+            >
+              {t('chatSuggestionKey')}
+            </kbd>
+          )}
+        </div>
         {isStreaming ? (
           <Button
             type="button"

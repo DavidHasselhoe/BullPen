@@ -3,12 +3,34 @@
 import * as React from "react"
 import * as DialogPrimitive from "@radix-ui/react-dialog"
 import { XIcon } from "lucide-react"
+import { usePathname } from "next/navigation"
 
 import { cn } from "@/lib/utils"
+
+/**
+ * A dialog that is open when the page changes closes. Any link or
+ * router.push inside a modal (Settings > Plan's "Try Pro") would otherwise
+ * leave it covering the page it just opened. Only controlled dialogs, and
+ * only once they were open before the change, so one opened in the same
+ * commit as a navigation stays.
+ */
+export function useCloseOnNavigate(open: boolean | undefined, onOpenChange: ((open: boolean) => void) | undefined) {
+  const pathname = usePathname()
+  const openedAt = React.useRef<string | null>(null)
+  React.useEffect(() => {
+    if (!open) { openedAt.current = null; return }
+    if (openedAt.current === null) { openedAt.current = pathname; return }
+    if (openedAt.current !== pathname) {
+      openedAt.current = null
+      onOpenChange?.(false)
+    }
+  }, [open, pathname, onOpenChange])
+}
 
 function Dialog({
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Root>) {
+  useCloseOnNavigate(props.open, props.onOpenChange)
   return <DialogPrimitive.Root data-slot="dialog" {...props} />
 }
 

@@ -17,6 +17,7 @@
   "chatGenericError": "Une erreur s'est produite. Veuillez réessayer.",
   "chatImBull": "Je suis Bull",
   "chatInputAriaLabel": "Champ de saisie des messages",
+  "chatSuggestionKey": "Tab",
   "chatInputPlaceholder": "Posez n'importe quelle question…",
   "chatIntroDefault": "Votre assistant de recherche personnel. Analysez n'importe quelle action, gérez vos positions ou définissez des alertes de prix, le tout par chat.",
   "chatIntroWithContext": "Votre assistant de recherche personnel. Posez-moi n'importe quelle question sur {{label}}.",

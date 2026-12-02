@@ -260,7 +260,9 @@ export function ProfileModal({ open, onOpenChange }: ProfileModalProps) {
   );
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    // Text fields save on blur, and Escape closes without one: flush here so
+    // a name typed and then dismissed with Escape is not lost.
+    <Dialog open={open} onOpenChange={(next) => { if (!next) void handleTextFieldBlur(); onOpenChange(next); }}>
       <DialogContent className="w-[94vw] !max-w-xl sm:!max-w-xl max-h-[88vh] overflow-hidden flex flex-col gap-0 p-0">
         <DialogHeader className="border-b px-5 pt-5 pb-4 text-left sm:px-6 sm:pt-6">
           <DialogTitle>{t('profileModalTitle')}</DialogTitle>

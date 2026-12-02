@@ -4,10 +4,12 @@ import * as React from "react"
 import * as PopoverPrimitive from "@radix-ui/react-popover"
 
 import { cn } from "@/lib/utils"
+import { useCloseOnNavigate } from "@/components/ui/dialog"
 
 function Popover({
   ...props
 }: React.ComponentProps<typeof PopoverPrimitive.Root>) {
+  useCloseOnNavigate(props.open, props.onOpenChange)
   return <PopoverPrimitive.Root data-slot="popover" {...props} />
 }
 

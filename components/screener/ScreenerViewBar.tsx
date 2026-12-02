@@ -56,11 +56,13 @@ function RenamePill({
   view,
   isActive,
   onDone,
+  onError,
   onViewChange,
 }: {
   view: ScreenerView;
   isActive: boolean;
   onDone: () => void;
+  onError: () => void;
   onViewChange: (v: ActiveView) => void;
 }) {
   const { t } = useTranslation('tools');
@@ -73,7 +75,8 @@ function RenamePill({
     didSave.current = true;
     const trimmed = (inputRef.current?.value ?? '').trim();
     if (trimmed && trimmed !== view.name) {
-      await updateView.mutateAsync({ id: view.id, name: trimmed }).catch(() => {});
+      // A failed rename reverts the pill, so say so rather than look saved.
+      await updateView.mutateAsync({ id: view.id, name: trimmed }).catch(onError);
     }
     onDone();
   };
@@ -116,6 +119,7 @@ export function ScreenerViewBar({ activeView, onViewChange, totalCount }: Props)
 
   const [watchlistOpen, setWatchlistOpen] = useState(false);
   const [renamingId, setRenamingId] = useState<string | null>(null);
+  const [viewError, setViewError] = useState<string | null>(null);
 
   const isActive = (v: ActiveView) => {
     if (v.type !== activeView.type) return false;
@@ -126,12 +130,15 @@ export function ScreenerViewBar({ activeView, onViewChange, totalCount }: Props)
 
   const handleCreate = async () => {
     const name = t('screenerViewDefaultName', { count: customViews.length + 1 });
+    setViewError(null);
     try {
       const view = await createView.mutateAsync({ name, tickers: [] });
       onViewChange({ type: 'custom', view });
       // Start rename mode immediately
       setRenamingId(view.id);
-    } catch {}
+    } catch {
+      setViewError(t('screenerViewSaveError'));
+    }
   };
 
   const handleDelete = async (e: React.MouseEvent, view: ScreenerView) => {
@@ -139,7 +146,12 @@ export function ScreenerViewBar({ activeView, onViewChange, totalCount }: Props)
     if (activeView.type === 'custom' && activeView.view.id === view.id) {
       onViewChange({ type: 'sp500' });
     }
-    await deleteView.mutateAsync(view.id);
+    setViewError(null);
+    try {
+      await deleteView.mutateAsync(view.id);
+    } catch {
+      setViewError(t('screenerViewDeleteError'));
+    }
   };
 
   const activeWatchlistLabel = () => {
@@ -236,6 +248,7 @@ export function ScreenerViewBar({ activeView, onViewChange, totalCount }: Props)
               view={view}
               isActive={active}
               onDone={() => setRenamingId(null)}
+              onError={() => setViewError(t('screenerViewSaveError'))}
               onViewChange={onViewChange}
             />
           );
@@ -316,6 +329,10 @@ export function ScreenerViewBar({ activeView, onViewChange, totalCount }: Props)
           <Plus className="h-3 w-3" />
           {createView.isPending ? t('screenerCreatingView') : t('screenerNewView')}
         </button>
+      )}
+
+      {viewError && (
+        <p role="alert" className="basis-full text-xs text-destructive">{viewError}</p>
       )}
     </div>
   );

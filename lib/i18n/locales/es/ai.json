@@ -17,6 +17,7 @@
   "chatGenericError": "Algo salió mal. Por favor, intenta de nuevo.",
   "chatImBull": "Soy Bull",
   "chatInputAriaLabel": "Campo de entrada de mensaje",
+  "chatSuggestionKey": "Tab",
   "chatInputPlaceholder": "Pregunta lo que quieras…",
   "chatIntroDefault": "Tu asistente de investigación personal. Investiga cualquier acción, gestiona tus posiciones o establece alertas de precio, todo desde el chat.",
   "chatIntroWithContext": "Tu asistente de investigación personal. Pregúntame cualquier cosa sobre {{label}}.",

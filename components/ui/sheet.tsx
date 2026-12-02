@@ -6,8 +6,10 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import { XIcon } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
+import { useCloseOnNavigate } from '@/components/ui/dialog';
 
 function Sheet(props: React.ComponentProps<typeof DialogPrimitive.Root>) {
+  useCloseOnNavigate(props.open, props.onOpenChange);
   return <DialogPrimitive.Root data-slot="sheet" {...props} />;
 }
 

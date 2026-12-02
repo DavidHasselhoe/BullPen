@@ -17,6 +17,7 @@
   "chatGenericError": "«Soomeethiing weent wroong. Pleeaasee try aagaaiin.»",
   "chatImBull": "«II'm Buull»",
   "chatInputAriaLabel": "«Meessaagee iinpuut»",
+  "chatSuggestionKey": "«Taab»",
   "chatInputPlaceholder": "«AAsk aanythiing…»",
   "chatIntroDefault": "«Yoouur peersoonaal reeseeaarch aassiistaant. Reeseeaarch aany stoock, maanaagee yoouur hooldiings, oor seet priicee aaleerts, aall froom chaat.»",
   "chatIntroWithContext": "«Yoouur peersoonaal reeseeaarch aassiistaant. AAsk mee aanythiing aaboouut {{label}}.»",

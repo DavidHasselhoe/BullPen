@@ -17,6 +17,7 @@
   "chatGenericError": "出了点问题。请重试。",
   "chatImBull": "我是 Bull",
   "chatInputAriaLabel": "消息输入框",
+  "chatSuggestionKey": "Tab",
   "chatInputPlaceholder": "问任何问题…",
   "chatIntroDefault": "您的个人研究助手。研究任何股票、管理您的持仓或设置价格提醒，全部通过聊天完成。",
   "chatIntroWithContext": "您的个人研究助手。向我询问有关 {{label}} 的任何问题。",

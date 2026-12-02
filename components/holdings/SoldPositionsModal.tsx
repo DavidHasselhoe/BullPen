@@ -79,7 +79,11 @@ function SoldPositionRow({ sale }: { sale: HoldingSale }) {
 
   if (editing) {
     return (
-      <div className="space-y-3 rounded-xl border bg-card px-4 py-3">
+      // A form, so Enter in any field saves.
+      <form
+        onSubmit={(e) => { e.preventDefault(); void handleSave(); }}
+        className="space-y-3 rounded-xl border bg-card px-4 py-3"
+      >
         <div className="flex items-center gap-2">
           <span className="truncate text-sm font-semibold text-foreground" title={sale.company_name ?? undefined}>
             {displayCompanyName(sale.company_name || sale.symbol, sale.symbol)}
@@ -123,7 +127,7 @@ function SoldPositionRow({ sale }: { sale: HoldingSale }) {
           </div>
         </div>
         {updateSale.isError && (
-          <p className="text-xs text-red-500">
+          <p role="alert" className="text-xs text-red-500">
             {updateSale.error instanceof Error ? updateSale.error.message : t('soldPositionsUpdateError')}
           </p>
         )}
@@ -131,14 +135,14 @@ function SoldPositionRow({ sale }: { sale: HoldingSale }) {
           <Button type="button" variant="outline" size="sm" onClick={() => setEditing(false)} disabled={updateSale.isPending}>
             {t('soldPositionsCancel')}
           </Button>
-          <Button type="button" size="sm" onClick={handleSave} disabled={!canSave || updateSale.isPending}>
+          <Button type="submit" size="sm" disabled={!canSave || updateSale.isPending}>
             {updateSale.isPending
               ? <Loader2 className="h-3.5 w-3.5 animate-spin" />
               : <Check className="h-3.5 w-3.5" />}
             {t('soldPositionsSave')}
           </Button>
         </div>
-      </div>
+      </form>
     );
   }
 

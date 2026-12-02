@@ -17,6 +17,7 @@
   "chatGenericError": "エラーが発生しました。もう一度試してください。",
   "chatImBull": "私はBullです",
   "chatInputAriaLabel": "メッセージ入力",
+  "chatSuggestionKey": "Tab",
   "chatInputPlaceholder": "何でも質問してください…",
   "chatIntroDefault": "あなたの個人的なリサーチアシスタント。任意の株を調べたり、保有銘柄を管理したり、価格アラートを設定したりできます。すべてチャットから。",
   "chatIntroWithContext": "あなたの個人的なリサーチアシスタント。{{label}}についてなんでも聞いてください。",

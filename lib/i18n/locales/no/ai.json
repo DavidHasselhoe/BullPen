@@ -17,6 +17,7 @@
   "chatGenericError": "Noe gikk galt. Prøv igjen.",
   "chatImBull": "Jeg er Bull",
   "chatInputAriaLabel": "Meldingsinput",
+  "chatSuggestionKey": "Tab",
   "chatInputPlaceholder": "Spør om hva som helst…",
   "chatIntroDefault": "Din personlige analysestøtte. Analyser enhver aksje, håndter beholdningen din, eller sett prispåminnelser – alt fra chat.",
   "chatIntroWithContext": "Din personlige analysestøtte. Spør meg hva som helst om {{label}}.",

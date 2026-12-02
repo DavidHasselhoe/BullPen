@@ -17,6 +17,7 @@
   "chatGenericError": "Etwas ist schief gelaufen. Bitte versuche es erneut.",
   "chatImBull": "Ich bin Bull",
   "chatInputAriaLabel": "Nachrichteneingabe",
+  "chatSuggestionKey": "Tab",
   "chatInputPlaceholder": "Frag mich alles…",
   "chatIntroDefault": "Dein persönlicher Recherche-Assistent. Recherchiere jede Aktie, verwalte deine Positionen oder stelle Preisalarme ein – alles im Chat.",
   "chatIntroWithContext": "Dein persönlicher Recherche-Assistent. Frag mich alles über {{label}}.",
