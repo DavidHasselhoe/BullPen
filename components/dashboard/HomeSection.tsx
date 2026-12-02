@@ -10,10 +10,13 @@ export const homePanel = 'rounded-xl border border-border/60 bg-card';
 
 export function HomeSection({
   title,
+  description,
   aside,
   children,
 }: {
   title: ReactNode;
+  /** One line under the title, such as why this section shows what it does. */
+  description?: ReactNode;
   aside?: ReactNode;
   children: ReactNode;
 }) {
@@ -21,10 +24,14 @@ export function HomeSection({
   return (
     <section aria-labelledby={id} className="min-w-0">
       <div className="mb-3 flex items-baseline justify-between gap-4">
-        <h2 id={id} className="text-lg font-semibold tracking-tight text-foreground">
-          {title}
-        </h2>
-        {aside}
+        <div className="min-w-0">
+          <h2 id={id} className="text-lg font-semibold tracking-tight text-foreground">
+            {title}
+          </h2>
+          {description && <p className="mt-0.5 text-sm text-muted-foreground">{description}</p>}
+        </div>
+        {/* A description fills the row; the aside keeps its one line. */}
+        {aside && <div className="shrink-0 whitespace-nowrap">{aside}</div>}
       </div>
       {children}
     </section>

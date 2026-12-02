@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -13,12 +13,14 @@ import { FollowFundButton } from '@/components/institutions/FollowFundButton';
 import { Change } from '@/components/dashboard/MoverRow';
 import { useHomePortfolio } from '@/hooks/use-home-portfolio';
 import { useAddToWatchlist, useWatchlist } from '@/hooks/use-watchlist';
+import { useEntitlements } from '@/hooks/use-entitlements';
 import { inferAssetType, slugToAssetPath, symbolToSlug } from '@/lib/assets/asset-type';
 import { fmtTradingDate, intlLocale } from '@/lib/dates/clock';
 import { todayET } from '@/lib/dates/calendar-format';
 import { fetchHoldingQuotes } from '@/lib/holdings/holding-quotes';
 import { cn } from '@/lib/utils';
 import type { Spotlight } from '@/app/api/stock/[ticker]/spotlight/route';
+import { pickSpotlight, type SpotlightEvent, type SpotlightReason } from '@/lib/home/spotlight-pick';
 
 const PILLAR_KEY: Record<string, string> = {
   health_profitability: 'spotlightPillarProfitability',
@@ -40,10 +42,18 @@ function quarterOf(iso: string): string {
   return `Q${Math.floor((month - 1) / 3) + 1} ${year}`;
 }
 
+/** A disclosure or filing this recent gets a New mark. */
+const NEW_WITHIN_DAYS = 14;
+
+/** Whole days from one YYYY-MM-DD to another. */
+const daysBetween = (from: string, to: string) => Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000);
+
 /**
- * The person's biggest position, up close: what BullPen already knows about
+ * One of the person's stocks up close (the one with the freshest reason, see
+ * pickSpotlight, else the biggest): what BullPen already knows about
  * it (health score, next earnings), who in Washington and on Wall Street
- * trades or holds it, with a Follow on each, and the largest companies in its
+ * trades or holds it and what each just did (fund changes past the first row
+ * are Pro), with a Follow on each, and the largest companies in its
  * industry to watch. For a new account that owns one stock and follows nobody
  * this is most of Home, and each Follow or Watch feeds the sections around it.
  *
@@ -55,24 +65,59 @@ export function YourStockUpClose() {
   const { t, i18n } = useTranslation('discover');
   const { holdings, quotes, toUsd, pricesFailed, listsLoading } = useHomePortfolio();
   const { data: watchlist } = useWatchlist();
+  const { isPro } = useEntitlements();
 
-  // Biggest open position by value; until prices arrive a second holding
-  // could still outrank the first, so wait rather than load the wrong stock.
-  const anchor = useMemo(() => {
+  // Open positions biggest first; until prices arrive a second holding could
+  // still outrank the first, so wait rather than load the wrong stock.
+  const ranked = useMemo(() => {
     // Holdings still loading read as none: it fetched a watchlist stock, then swapped to the holding.
     if (listsLoading) return null;
     const listed = holdings.filter((h) => isListed(h.symbol));
     if (listed.length > 1 && !quotes && !pricesFailed) return null;
     const value = (h: (typeof listed)[number]) => (quotes?.[h.symbol]?.price ?? 0) * (h.quantity ?? 0) * toUsd(h);
-    const top = [...listed].sort((a, b) => value(b) - value(a))[0];
-    if (top) return top.symbol;
-    return (watchlist ?? []).find((w) => isListed(w.symbol))?.symbol ?? null;
-  }, [listsLoading, holdings, quotes, pricesFailed, toUsd, watchlist]);
+    // ponytail: the 50 biggest, the events route's cap; a smaller holding's news waits.
+    return [...new Set([...listed].sort((a, b) => value(b) - value(a)).map((h) => h.symbol))].slice(0, 50);
+  }, [listsLoading, holdings, quotes, pricesFailed, toUsd]);
+
+  const eventsKey = ranked && ranked.length > 1 ? [...ranked].sort().join(',') : null;
+  const events = useQuery({
+    queryKey: ['spotlight-events', eventsKey],
+    queryFn: async (): Promise<Record<string, SpotlightEvent>> => {
+      const res = await fetch(`/api/home/spotlight-events?symbols=${encodeURIComponent(eventsKey!)}`);
+      if (!res.ok) throw new Error(`spotlight-events ${res.status}`);
+      return (await res.json()).events;
+    },
+    enabled: !!eventsKey,
+    staleTime: 30 * 60 * 1000,
+    retry: false,
+  });
+
+  const pick = useMemo((): { symbol: string; reason: SpotlightReason | null } | null => {
+    if (!ranked) return null;
+    if (ranked.length === 0) {
+      const watched = (watchlist ?? []).find((w) => isListed(w.symbol))?.symbol;
+      return watched ? { symbol: watched, reason: null } : null;
+    }
+    // A failed lookup falls back to the biggest holding rather than hiding the section.
+    if (eventsKey && events.isPending) return null;
+    return pickSpotlight(ranked, events.data ?? {}, (s) => {
+      const pct = quotes?.[s]?.changePercent;
+      return pct != null && Number.isFinite(pct) ? pct : null;
+    });
+  }, [ranked, watchlist, eventsKey, events.isPending, events.data, quotes]);
+
+  // The first pick stays for the visit: a live quote crossing 3% must not swap
+  // the stock under someone reading it. A new pick only once it is sold.
+  const [shown, setShown] = useState<typeof pick>(null);
+  const gone = !!shown && !!ranked && ranked.length > 0 && !ranked.includes(shown.symbol);
+  if (pick && (!shown || gone) && pick.symbol !== shown?.symbol) setShown(pick);
+  const anchor = shown?.symbol ?? null;
 
   const query = useQuery({
-    queryKey: ['stock-spotlight', anchor],
+    queryKey: ['stock-spotlight', anchor, isPro],
     queryFn: async (): Promise<Spotlight> => {
-      const res = await fetch(`/api/stock/${symbolToSlug(anchor!)}/spotlight`);
+      // Pro asks for every fund's change; the free view is the CDN-cached one.
+      const res = await fetch(`/api/stock/${symbolToSlug(anchor!)}/spotlight${isPro ? '?view=pro' : ''}`);
       if (!res.ok) throw new Error(`spotlight ${res.status}`);
       return (await res.json()).spotlight;
     },
@@ -134,9 +179,49 @@ export function YourStockUpClose() {
     return { date, when, session };
   })();
 
+  const today = todayET();
+  // The year only when it isn't this one: "Nov 2", "Dec 18, 2025".
+  const short = (iso: string) =>
+    fmtTradingDate(new Date(`${iso}T12:00:00Z`), iso.slice(0, 4) === today.slice(0, 4) ? { month: 'short', day: 'numeric' } : { month: 'short', day: 'numeric', year: 'numeric' });
+  const isNew = (iso: string | null) => !!iso && daysBetween(iso, today) <= NEW_WITHIN_DAYS;
+  const fmtPct = (n: number, digits = n < 10 ? 1 : 0) => new Intl.NumberFormat(locale, { maximumFractionDigits: digits }).format(n);
+
+  const reason = shown?.reason;
+  const reasonText =
+    !reason || reason.kind === 'only' ? null
+    : reason.kind === 'earnings'
+      ? t('spotlightWhyEarnings', { when: new Intl.RelativeTimeFormat(locale, { numeric: 'auto' }).format(daysBetween(today, reason.date), 'day') })
+    : reason.kind === 'congress' ? t('spotlightWhyCongress', { date: short(reason.date) })
+    : reason.kind === 'fund' ? t('spotlightWhyFund', { date: short(reason.date) })
+    : reason.kind === 'move' ? t(reason.pct > 0 ? 'spotlightWhyUp' : 'spotlightWhyDown', { pct: fmtPct(Math.abs(reason.pct)) })
+    : t('spotlightWhyBiggest');
+
+  const memberLine = (m: Spotlight['members'][number]) => {
+    const verb = m.direction === 'buy' ? 'Bought' : m.direction === 'sell' ? 'Sold' : 'Traded';
+    return m.disclosed
+      ? t(`spotlightMember${verb}Disclosed`, { date: short(m.date), disclosed: short(m.disclosed) })
+      : t(`spotlightMember${verb}`, { date: short(m.date) });
+  };
+
+  const fundLine = (f: Spotlight['funds'][number]) => {
+    const quarter = quarterOf(f.periodOfReport);
+    const c = f.change;
+    const change =
+      !c ? null
+      : c.status === 'new' ? t('spotlightFundNew', { quarter })
+      : c.status === 'sold_out' ? t('spotlightFundSoldOut', { quarter })
+      : c.status === 'increased' ? t('spotlightFundAdded', { pct: fmtPct(c.pct ?? 0), quarter })
+      : (c.pct ?? 0) <= -90 ? t('spotlightFundSoldMost', { quarter })
+      : t('spotlightFundTrimmed', { pct: fmtPct(-(c.pct ?? 0)), quarter });
+    const weight = f.portfolioPct != null && f.portfolioPct > 0 ? fmtPct(f.portfolioPct, f.portfolioPct < 1 ? 2 : 1) : null;
+    if (change) return weight ? `${change} · ${t('spotlightFundWeight', { pct: weight })}` : change;
+    return weight ? t('spotlightFundHolds', { pct: weight, quarter }) : t('spotlightFundHoldsNoPct', { quarter });
+  };
+
   return (
     <HomeSection
       title={t('spotlightTitle', { name: s.name })}
+      description={reasonText}
       aside={
         <Link
           href={slugToAssetPath(s.symbol)}
@@ -190,13 +275,14 @@ export function YourStockUpClose() {
                 <li key={m.slug} className="flex items-center gap-3 py-1.5">
                   <PoliticianAvatar displayName={m.displayName} slug={m.slug} size={32} />
                   <div className="min-w-0 flex-1">
-                    <Link href={`/discover/politicians/${m.slug}`} className={nameLink}>
-                      {m.displayName}
-                    </Link>
+                    <span className="flex items-center gap-2">
+                      <Link href={`/discover/politicians/${m.slug}`} className={nameLink}>
+                        {m.displayName}
+                      </Link>
+                      {isNew(m.disclosed) && <NewMark label={t('spotlightNew')} />}
+                    </span>
                     <p className="text-xs text-muted-foreground">
-                      {t(m.direction === 'buy' ? 'spotlightMemberBought' : m.direction === 'sell' ? 'spotlightMemberSold' : 'spotlightMemberTraded', {
-                        date: fmtTradingDate(new Date(`${m.date}T12:00:00Z`), { month: 'short', day: 'numeric', year: 'numeric' }),
-                      })}
+                      {memberLine(m)}
                       {m.trades > 1 && ` · ${t('spotlightMemberTrades', { count: m.trades })}`}
                     </p>
                   </div>
@@ -207,22 +293,29 @@ export function YourStockUpClose() {
                 <li key={f.slug} className="flex items-center gap-3 py-1.5">
                   <FundAvatar displayName={f.name} logoUrl={f.logoUrl} size={32} />
                   <div className="min-w-0 flex-1">
-                    <Link href={`/discover/institutions/${f.slug}`} className={nameLink}>
-                      {f.name}
-                    </Link>
-                    <p className="text-xs text-muted-foreground">
-                      {f.portfolioPct != null && f.portfolioPct > 0
-                        ? t('spotlightFundHolds', {
-                            pct: new Intl.NumberFormat(locale, { maximumFractionDigits: f.portfolioPct < 1 ? 2 : 1 }).format(f.portfolioPct),
-                            quarter: quarterOf(f.periodOfReport),
-                          })
-                        : t('spotlightFundHoldsNoPct', { quarter: quarterOf(f.periodOfReport) })}
-                    </p>
+                    <span className="flex items-center gap-2">
+                      <Link href={`/discover/institutions/${f.slug}`} className={nameLink}>
+                        {f.name}
+                      </Link>
+                      {isNew(f.filedDate) && <NewMark label={t('spotlightNew')} />}
+                    </span>
+                    <p className="text-xs text-muted-foreground">{fundLine(f)}</p>
                   </div>
                   <FollowFundButton slug={f.slug} displayName={f.name} inList />
                 </li>
               ))}
             </ul>
+            {s.hiddenFundChanges > 0 && s.funds[0] && (
+              <p className="mt-2 text-xs text-muted-foreground">
+                {t('spotlightFundHidden', { count: s.hiddenFundChanges, symbol: s.symbol, quarter: quarterOf(s.funds[0].periodOfReport) })}{' '}
+                <Link
+                  href="/upgrade"
+                  className="rounded-sm font-medium text-primary transition-colors hover:text-primary/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  {t('spotlightFundHiddenCta')}
+                </Link>
+              </p>
+            )}
           </div>
         )}
 
@@ -278,5 +371,15 @@ export function YourStockUpClose() {
         )}
       </div>
     </HomeSection>
+  );
+}
+
+/** The dot-and-word New mark Washington's overlap rows use. */
+function NewMark({ label }: { label: string }) {
+  return (
+    <span className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-foreground">
+      <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-primary" aria-hidden />
+      {label}
+    </span>
   );
 }
