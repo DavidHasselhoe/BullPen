@@ -90,17 +90,21 @@ export function useHomePortfolio() {
     };
   }, [quotes, holdings, rates.data, usdRate, cashValue]);
 
+  const meta = useMemo(() => {
+    const map = new Map<string, { name: string; logoUrl: string | null; held: boolean }>();
+    for (const w of watchlist ?? []) map.set(w.symbol, { name: w.company_name || w.symbol, logoUrl: null, held: false });
+    for (const h of holdings) map.set(h.symbol, { name: h.company_name || h.symbol, logoUrl: h.logo_url ?? null, held: true });
+    return map;
+  }, [holdings, watchlist]);
+
   const movers = useMemo((): HomeMover[] => {
     if (!quotes) return [];
-    const meta = new Map<string, { name: string; logoUrl: string | null; held: boolean }>();
-    for (const w of watchlist ?? []) meta.set(w.symbol, { name: w.company_name || w.symbol, logoUrl: null, held: false });
-    for (const h of holdings) meta.set(h.symbol, { name: h.company_name || h.symbol, logoUrl: h.logo_url ?? null, held: true });
     return symbols
       .filter((s) => quotes[s] && Number.isFinite(quotes[s].changePercent))
       .map((s) => ({ symbol: s, ...meta.get(s)!, ...quotes[s] }))
       .sort((a, b) => Math.abs(b.changePercent) - Math.abs(a.changePercent))
       .slice(0, 5);
-  }, [quotes, symbols, holdings, watchlist]);
+  }, [quotes, symbols, meta]);
 
   return {
     currency,
@@ -110,6 +114,8 @@ export function useHomePortfolio() {
     toUsd: (h: { trading_currency: string | null }) => listingToUsd(h.trading_currency, rates.data),
     session: session as TradingSession,
     holdings,
+    /** Name, logo and whether it is held, per symbol on Home (holdings win over the watchlist). */
+    meta,
     symbols,
     hasHoldings: holdings.length > 0,
     hasWatchlist: (watchlist?.length ?? 0) > 0,

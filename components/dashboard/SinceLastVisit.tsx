@@ -7,6 +7,8 @@ import { useQuery } from '@tanstack/react-query';
 import { X } from 'lucide-react';
 import { HomeSection, homePanel } from '@/components/dashboard/HomeSection';
 import { Change } from '@/components/dashboard/MoverRow';
+import { CompanyLogo } from '@/components/company/CompanyLogo';
+import { displayCompanyName } from '@/lib/market-data/company-name';
 import { useAuth } from '@/hooks/use-auth';
 import { useHomePortfolio } from '@/hooks/use-home-portfolio';
 import { useUserSettings } from '@/hooks/use-user-settings';
@@ -24,15 +26,16 @@ const MIN_MOVE_PCT = 1;
 const noop = () => () => {};
 const dismissedToday = () => localStorage.getItem(DISMISS_KEY) === todayET();
 
-/** Keeps the end dots off the panel edge, in % of the strip. */
-const INSET = 4;
+/** Past this many stocks the list folds to its first SHOW_COLLAPSED rows. */
+const COLLAPSE_OVER = 8;
+const SHOW_COLLAPSED = 6;
 
 /**
  * "Since Tuesday": the person was away for at least one full session, so
- * Home opens with how their stocks did over the whole gap. A race, not a
- * list: every stock they own or watch is a dot on one line, placed by its
- * move since that day's close, with the leader and the one that came last
- * named at the ends. Owners also get one number for their money.
+ * Home opens with how their stocks did over the whole gap: how many rose,
+ * then every stock they own or watch as a labelled row, best to worst, with
+ * its move since that day's close and a bar from zero. Owned stocks come
+ * first. Owners also get one number for their money.
  *
  * The notification center already tells each day's story (daily recap,
  * price moves, earnings, filings); this is only the gap. No card when the
@@ -73,6 +76,7 @@ function Race({ since, closes, onDismiss }: { since: string; closes: Record<stri
   const { t, i18n } = useTranslation('discover');
   const { roundNumbers } = useUserSettings();
   const home = useHomePortfolio();
+  const [expanded, setExpanded] = useState(false);
 
   const runners = useMemo(() => {
     if (!home.quotes) return [];
@@ -119,24 +123,64 @@ function Race({ since, closes, onDismiss }: { since: string; closes: Record<stri
     : { month: 'short', day: 'numeric', timeZone: 'UTC' },
   ).format(new Date(`${since}T12:00:00Z`));
 
-  const leader = runners[0];
-  const laggard = runners[runners.length - 1];
-  const lo = Math.min(laggard.pct, 0);
-  const hi = Math.max(leader.pct, 0);
-  const x = (pct: number) => INSET + ((pct - lo) / (hi - lo || 1)) * (100 - 2 * INSET);
+  const up = runners.filter((r) => r.pct > 0.005).length;
+  const breadth = up === runners.length ? 'homeSinceBreadthAll' : up === 0 ? 'homeSinceBreadthNone' : 'homeSinceBreadth';
+  // One scale for every bar, so the longest bar is the biggest move either way.
+  const maxAbs = Math.max(...runners.map((r) => Math.abs(r.pct))) || 1;
 
-  const end = (r: typeof leader, align: 'left' | 'right') => (
-    <Link
-      href={slugToAssetPath(r.symbol)}
-      className={cn(
-        'group inline-flex min-h-11 items-center gap-2 rounded-sm text-sm',
-        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-        align === 'right' && 'flex-row-reverse',
-      )}
-    >
-      <span className="font-mono font-medium text-foreground underline-offset-4 group-hover:underline">{r.symbol}</span>
-      <Change pct={r.pct} />
-    </Link>
+  // Owned first: that's their money. Each group keeps its best-to-worst order.
+  const owned = runners.filter((r) => home.meta.get(r.symbol)?.held);
+  const watched = runners.filter((r) => !home.meta.get(r.symbol)?.held);
+  // Folded, keep the biggest moves either way (owned before watched), so a
+  // big drop never hides behind "Show all"; rows still read best to worst.
+  const collapsed = !expanded && runners.length > COLLAPSE_OVER;
+  const kept = new Set(
+    [...owned, ...watched]
+      .map((r, i) => ({ r, owned: i < owned.length }))
+      .sort((a, b) => Number(b.owned) - Number(a.owned) || Math.abs(b.r.pct) - Math.abs(a.r.pct))
+      .slice(0, SHOW_COLLAPSED)
+      .map(({ r }) => r.symbol),
+  );
+  const ownedShown = collapsed ? owned.filter((r) => kept.has(r.symbol)) : owned;
+  const watchedShown = collapsed ? watched.filter((r) => kept.has(r.symbol)) : watched;
+  const grouped = owned.length > 0 && watched.length > 0;
+
+  const list = (rows: typeof runners, label: string) => rows.length > 0 && (
+    <div>
+      {grouped && <h3 className="mb-1 text-xs font-medium text-muted-foreground">{label}</h3>}
+      <ol aria-label={grouped ? label : t('homeSinceListLabel')}>
+        {rows.map((r) => {
+          const width = (Math.abs(r.pct) / maxAbs) * 50;
+          const info = home.meta.get(r.symbol);
+          const name = displayCompanyName(info?.name || r.symbol, r.symbol);
+          return (
+            <li key={r.symbol}>
+              <Link
+                href={slugToAssetPath(r.symbol)}
+                aria-label={`${name} (${r.symbol}) ${r.pct >= 0 ? '+' : '−'}${Math.abs(r.pct).toFixed(2)}%`}
+                className="group -mx-2 grid min-h-11 grid-cols-[minmax(0,8rem)_minmax(3rem,1fr)_5.5rem] items-center gap-3 rounded-md px-2 transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:grid-cols-[minmax(0,15rem)_minmax(0,1fr)_6rem]"
+              >
+                <span className="flex min-w-0 items-center gap-2.5">
+                  <CompanyLogo ticker={r.symbol} name={name} logoUrl={info?.logoUrl} size={24} decorative />
+                  {/* clamp-ok: a company name in a dense row; the full name is in the title */}
+                  <span className="truncate text-sm font-medium text-foreground underline-offset-4 group-hover:underline" title={name}>{name}</span>
+                  {/* DESIGN.md Name-First: the ticker follows small and dim, where there's room for it. */}
+                  {name !== r.symbol && <span className="hidden shrink-0 font-mono text-xs text-muted-foreground sm:inline">{r.symbol}</span>}
+                </span>
+                <span className="relative h-2" aria-hidden>
+                  <span className="absolute -inset-y-1 left-1/2 w-px bg-border" />
+                  <span
+                    className={cn('absolute inset-y-0', r.pct >= 0 ? 'rounded-r-sm bg-emerald-500/70 dark:bg-emerald-400/80' : 'rounded-l-sm bg-red-500/70 dark:bg-red-400/80')}
+                    style={r.pct >= 0 ? { left: '50%', width: `${width}%` } : { right: '50%', width: `${width}%` }}
+                  />
+                </span>
+                <Change pct={r.pct} className="justify-end text-sm font-medium" />
+              </Link>
+            </li>
+          );
+        })}
+      </ol>
+    </div>
   );
 
   return (
@@ -162,38 +206,22 @@ function Race({ since, closes, onDismiss }: { since: string; closes: Record<stri
           </p>
         )}
 
-        {runners.length > 1 ? (
-          <>
-            <p className="text-sm text-foreground">{t('homeSinceRace', { leader: leader.symbol, laggard: laggard.symbol })}</p>
-            <div>
-              <div className="relative h-6" aria-hidden>
-                <div className="absolute inset-x-0 top-1/2 h-px bg-border" />
-                <div className="absolute top-0.5 h-5 w-px -translate-x-1/2 bg-foreground/40" style={{ left: `${x(0)}%` }} />
-                {[...runners].reverse().map((r) => (
-                  <span
-                    key={r.symbol}
-                    title={`${r.symbol} ${r.pct >= 0 ? '+' : '−'}${Math.abs(r.pct).toFixed(2)}%`}
-                    className={cn(
-                      'absolute top-1/2 h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full ring-2 ring-card',
-                      r.pct >= 0 ? 'bg-emerald-500' : 'bg-red-500',
-                    )}
-                    style={{ left: `${x(r.pct)}%` }}
-                  />
-                ))}
-              </div>
-              <div className="flex items-center justify-between gap-4">
-                {end(laggard, 'left')}
-                {end(leader, 'right')}
-              </div>
-              <ol aria-label={t('homeSinceListLabel')} className="sr-only">
-                {runners.map((r) => (
-                  <li key={r.symbol}>{r.symbol} {r.pct >= 0 ? '+' : '−'}{Math.abs(r.pct).toFixed(2)}%</li>
-                ))}
-              </ol>
-            </div>
-          </>
-        ) : (
-          !money && end(leader, 'left')
+        {runners.length > 1 && (
+          <p className="text-sm text-foreground">{t(breadth, { up, total: runners.length })}</p>
+        )}
+        <div className="space-y-3">
+          {list(ownedShown, t('homeSinceGroupOwned'))}
+          {list(watchedShown, t('homeSinceGroupWatching'))}
+        </div>
+        {runners.length > COLLAPSE_OVER && (
+          <button
+            type="button"
+            onClick={() => setExpanded((v) => !v)}
+            aria-expanded={expanded}
+            className="-mx-2 inline-flex min-h-11 items-center rounded-md px-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            {expanded ? t('homeSinceShowFewer') : t('homeSinceShowAll', { total: runners.length })}
+          </button>
         )}
       </div>
     </HomeSection>
