@@ -59,10 +59,14 @@ import {
   reportDateToFiscalQuarter,
   dividendFields,
   plausibleProfitMargin,
+  type IncomeStatementPeriod,
+  type BalanceSheetPeriod,
+  type CashFlowPeriod,
 } from '@/lib/twelvedata/twelvedata-client';
+import { quartersMakeAYear } from '@/lib/finance/health-score';
 import { payerSchedules } from '@/lib/dividends/dividend-schedule';
 import type { DividendEvent } from '@/lib/dividends/dividend-income';
-import { getCached, setCached, COMPANY_PROFILE_TTL_SECONDS } from '@/lib/cache/market-data-cache';
+import { getCached, getCachedStale, setCached, COMPANY_PROFILE_TTL_SECONDS } from '@/lib/cache/market-data-cache';
 import { rmget, rset } from '@/lib/cache/redis-cache';
 import { SIGNIFICANT_TICKERS } from '@/lib/market-data/significant-tickers';
 import { getActiveUniverse } from '@/lib/market-data/screener-universe';
@@ -80,6 +84,8 @@ const APIKEY = () => process.env.TWELVE_DATA_API_KEY ?? '';
 
 const STATS_TTL = 24 * 60 * 60;           // 24h — price-dependent, refresh daily
 const FINANCIALS_TTL = STATEMENTS_TTL_SECONDS;
+/** Annual rows change once a year; /last_change checks expire them early when a new year lands. */
+const ANNUAL_STATEMENTS_TTL = 90 * 24 * 60 * 60;
 const STATS_BATCH_SIZE = 5;               // symbols per batch (5 × 70 credits ≈ 350/call)
 /** /statistics (~50 credits/symbol) + /earnings (20 credits/symbol), reserved
  *  worst-case per symbol before firing — same shared per-minute budget
@@ -495,6 +501,40 @@ async function handleFinancials(
 
     const results = await Promise.allSettled(
       syms.map(async sym => {
+        // An annual or half-year filer's quarterly rows can't make a trailing
+        // year (Unilever's are from 2010), so the Health Score uses its latest
+        // fiscal year: refresh that instead, for the same 303 credits. The old
+        // quarterly rows are re-stamped with the annual TTL so the queue above
+        // (which looks at quarterly rows) leaves the symbol alone until then.
+        // ponytail: a filer that later starts reporting quarterly stays on
+        // annual until its quarterly row is deleted; checking quarterly once a
+        // year is the upgrade.
+        const [staleIncome, staleCashflow, staleBalance] = await Promise.all([
+          getCachedStale<IncomeStatementPeriod[]>(`financials:${sym}:income:quarterly`),
+          getCachedStale<CashFlowPeriod[]>(`financials:${sym}:cashflow:quarterly`),
+          getCachedStale<BalanceSheetPeriod[]>(`financials:${sym}:balance:quarterly`),
+        ]);
+        if (staleIncome && staleCashflow && !quartersMakeAYear(staleIncome, staleCashflow)) {
+          const restamp = () => Promise.all([
+            setCached(`financials:${sym}:income:quarterly`, sym, 'financials', staleIncome, ANNUAL_STATEMENTS_TTL),
+            setCached(`financials:${sym}:cashflow:quarterly`, sym, 'financials', staleCashflow, ANNUAL_STATEMENTS_TTL),
+            setCached(`financials:${sym}:balance:quarterly`, sym, 'financials', staleBalance ?? [], ANNUAL_STATEMENTS_TTL),
+          ]);
+          // Annual rows still fresh (the Financials tab or an earlier run fetched them): nothing to pay for.
+          if (await getCached(`financials:${sym}:income:annual`)) return void (await restamp());
+          const [income, balance, cashflow] = await Promise.all([
+            getIncomeStatement(sym, 'annual'),
+            getBalanceSheet(sym, 'annual'),
+            getCashFlow(sym, 'annual'),
+          ]);
+          await Promise.all([
+            setCached(`financials:${sym}:income:annual`, sym, 'financials', income, ANNUAL_STATEMENTS_TTL),
+            setCached(`financials:${sym}:balance:annual`, sym, 'financials', balance, ANNUAL_STATEMENTS_TTL),
+            setCached(`financials:${sym}:cashflow:annual`, sym, 'financials', cashflow, ANNUAL_STATEMENTS_TTL),
+            restamp(),
+          ]);
+          return;
+        }
         const [income, balance, cashflow] = await Promise.all([
           getIncomeStatement(sym, 'quarterly'),
           getBalanceSheet(sym, 'quarterly'),

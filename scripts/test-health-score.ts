@@ -77,6 +77,21 @@ const bare = computeHealthScore(stats({ profitMargin: 0.2 }), [], [], []);
 assert.equal(bare.insufficientData, true);
 assert.equal(healthColumns(bare).health_score, null, 'insufficient data stores a null score');
 
+// AVX scored A 100 on a balance sheet plus /statistics: one current ratio,
+// a profit margin, two growth rates and a negative beta. No income statement, no score.
+const avx = computeHealthScore(
+  stats({ profitMargin: 0.2, revenueGrowthTTM: 3.6, epsGrowthTTM: 3.6, beta: -0.26 }),
+  [], [bs({ long_term_debt: null })], [],
+);
+assert.equal(avx.insufficientData, true, `a score from five /statistics fields is not a score (coverage ${avx.coverage}%)`);
+assert.equal(solid.coverage, 100, 'a fully reported company has full coverage');
+assert.equal(bank.coverage, 100, 'a bank is not short of data for lacking a Cash Flow pillar');
+assert.equal(bank.insufficientData, false);
+
+// A negative beta says the price ignores the market, not that it is calm.
+const negBeta = computeHealthScore(stats({ beta: -0.26 }), four(() => q()), [bs()], four(() => cf()));
+assert.equal(cat(negBeta, 'Market Risk').dataAvailable, false, 'negative beta leaves Stability out');
+
 // Gold Fields: TwelveData's "quarterly" income and cash flow rows were from 2015-2018,
 // and its Cash Flow pillar scored 20/20 on them. Old statements count for nothing.
 const old = (y: number) => `${y}-06-30`;
@@ -96,6 +111,30 @@ assert.equal(cat(staleBalance, 'Financial Strength').dataAvailable, false, 'a 20
 const halves = [0, 6, 12, 18].map((m) => cf({ fiscal_date: monthsAgo(m + 2), operating_cash_flow: 50, free_cash_flow: 40 }));
 const semi = computeHealthScore(stats(), [], [bs()], halves);
 assert.equal(cat(semi, 'Cash Flow').dataAvailable, false, 'half-year rows are not summed as four quarters');
+
+// Annual filers: Unilever's TwelveData quarters are from 2010, so the latest
+// fiscal year stands in for the trailing year (a year of figures, not a quarter).
+const FY = monthsAgo(11);
+const annual = {
+  income: [2025, 2024, 2023, 2022].map((y, i) => q({ fiscal_date: i ? `${y}-12-31` : FY, revenue: 400, operating_income: 120, net_income: 88, ebitda: 140, interest_expense: 8, income_tax_expense: 20 })),
+  balance: [bs({ fiscal_date: FY }), bs({ fiscal_date: '2024-12-31', long_term_debt: 900 })],
+  cashflow: [cf({ fiscal_date: FY, operating_cash_flow: 112, capital_expenditures: -24, free_cash_flow: 88 })],
+};
+const ul = computeHealthScore(stats(), [q({ fiscal_date: '2010-12-31' })], [bs({ fiscal_date: RECENT, long_term_debt: null })], [], { annual });
+assert.equal(ul.insufficientData, false, `an annual filer with a recent fiscal year is rated (coverage ${ul.coverage}%)`);
+assert.equal(ul.grade, solid.grade, `the same business reported annually grades like the quarterly one: ${ul.score} vs ${solid.score}`);
+assert.equal(ul.fiscalDate, FY, 'history is keyed by the fiscal year scored, not the 2010 quarter');
+assert.equal(cat(ul, 'Profitability').inputs?.netMargin, 0.22, 'margin from the fiscal year itself');
+assert.equal(cat(ul, 'Financial Strength').inputs?.netDebtToEbitda, 0.3571, 'balance sheet from the same fiscal year as the income');
+// Quarterly income but half-year cash flow (Ferrovial, Stellantis) also uses the fiscal year.
+const fer = computeHealthScore(stats(), four(() => q()), [bs()], [cf({ fiscal_date: monthsAgo(2) }), cf({ fiscal_date: monthsAgo(8) })], { annual });
+assert.equal(fer.fiscalDate, FY, 'half-year cash flow cannot make a year, so the fiscal year is scored');
+assert.equal(cat(fer, 'Cash Flow').dataAvailable, true, 'and Cash Flow is measured');
+// Quarters that make a year always win, so quarterly filers never change.
+assert.deepEqual(computeHealthScore(stats(), four(() => q()), [bs()], four(() => cf()), { annual }).score, solid.score, 'quarterly filers ignore annual rows');
+// A fiscal year over 550 days old does not describe the company today.
+const oldFy = computeHealthScore(stats(), [], [], [], { annual: { ...annual, income: annual.income.map((r) => ({ ...r, fiscal_date: monthsAgo(19) })) } });
+assert.equal(oldFy.insufficientData, true, 'a 19-month-old fiscal year is too stale to rate');
 
 // Losing money, burning cash and heavily indebted is an F.
 const weak = computeHealthScore(

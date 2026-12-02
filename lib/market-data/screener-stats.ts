@@ -58,7 +58,8 @@ import {
   type CashFlowPeriod,
 } from '@/lib/twelvedata/twelvedata-client';
 import { getCached, getCachedStale } from '@/lib/cache/market-data-cache';
-import { computeHealthScore, crossedGradeWithBuffer, healthColumns, scoreToGrade, HEALTH_SCORE_METHOD } from '@/lib/finance/health-score';
+import { computeHealthScore, crossedGradeWithBuffer, healthColumns, scoreToGrade, quartersMakeAYear, HEALTH_SCORE_METHOD } from '@/lib/finance/health-score';
+import { readAnnualStatements } from '@/lib/finance/get-health-score';
 import { recordHealthScoreSnapshot, findQuarterlyHealthChanges, type CurrentQuarterScore } from '@/lib/finance/health-score-history';
 import { normalizeSector } from '@/lib/finance/sector-benchmarks';
 import { fixForeignValuation } from '@/lib/currency/latest-rates';
@@ -380,16 +381,17 @@ export async function fetchAndUpsertScreenerStats(symbols: string[]): Promise<Sc
         normalizeSector(cachedSectorMap.get(sym)) ??
         normalizeSector(priorMetaMap.get(sym)?.sector) ??
         normalizeSector(company?.sector);
-      const healthScore = computeHealthScore(companyStats, income, balance, cashflow, { sector });
+      const annual = quartersMakeAYear(income, cashflow) ? undefined : await readAnnualStatements(sym);
+      const healthScore = computeHealthScore(companyStats, income, balance, cashflow, { sector, annual });
 
       // Fire-and-forget: record a history snapshot only when we have complete,
       // non-degraded financials AND a real fiscal quarter identifier. This
       // overwrites the row for the current quarter (see health-score-history.ts)
       // so it stays in sync whether this cron or a user visiting the stock page
       // computed it most recently.
-      if (!degraded && !healthScore.insufficientData && income[0]?.fiscal_date) {
-        void recordHealthScoreSnapshot(sym, healthScore, income[0].fiscal_date);
-        quarterScores.set(sym, { fiscalDate: income[0].fiscal_date, score: healthScore.score, categories: healthScore.categories, method: healthScore.method });
+      if (!degraded && !healthScore.insufficientData && healthScore.fiscalDate) {
+        void recordHealthScoreSnapshot(sym, healthScore, healthScore.fiscalDate);
+        quarterScores.set(sym, { fiscalDate: healthScore.fiscalDate, score: healthScore.score, categories: healthScore.categories, method: healthScore.method });
       }
 
       rows.push({

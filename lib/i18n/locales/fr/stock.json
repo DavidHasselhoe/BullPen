@@ -477,6 +477,8 @@
   "washingtonTradeCount_one": "{{count}} transaction",
   "washingtonTradeCount_other": "{{count}} transactions",
   "healthNoChange": "Pas de changement",
+  "healthNotRated": "Non noté",
+  "healthNotRatedBody": "Nous n’avons pas assez d’états financiers récents de cette entreprise pour la noter. Une note fondée sur quelques chiffres paraîtrait bien plus sûre qu’elle ne l’est.",
   "earningsEstimatedDate": "Date estimée",
   "earningsEstimatedDateHint": "Projetée à partir des dates de rapports antérieurs. La société ne l'a pas encore annoncée.",
   "fiscalQuarterLabel": "Q{{quarter}} FY{{year}}",

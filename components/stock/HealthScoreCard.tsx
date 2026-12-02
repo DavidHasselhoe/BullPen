@@ -296,8 +296,27 @@ export function HealthScoreCard({ ticker, onSignalsReady }: HealthScoreCardProps
     );
   }
 
-  // No balance sheet or cash flow statement: nothing honest to grade.
-  if (!data?.success || !data.data || data.data.insufficientData) return null;
+  if (!data?.success || !data.data) return null;
+
+  // Too little of the company's financials to grade. Said out loud, so a
+  // missing card is not read as a missing feature, and no number pretends.
+  if (data.data.insufficientData) {
+    return (
+      <Card className="mb-8">
+        <CardHeader className="pb-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <CardTitle role="heading" aria-level={2} className="whitespace-nowrap text-base font-semibold">{t('healthCardTitle')}</CardTitle>
+            <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full border bg-muted text-muted-foreground border-border">
+              {t('healthNotRated')}
+            </span>
+          </div>
+        </CardHeader>
+        <CardContent className="pt-0">
+          <p className="text-sm text-muted-foreground">{t('healthNotRatedBody')}</p>
+        </CardContent>
+      </Card>
+    );
+  }
 
   const hs = data.data;
 

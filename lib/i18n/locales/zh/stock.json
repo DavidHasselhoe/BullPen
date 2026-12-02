@@ -488,6 +488,8 @@
   "washingtonTradeCount_one": "{{count}} 笔交易",
   "washingtonTradeCount_other": "{{count}} 笔交易",
   "healthNoChange": "无变化",
+  "healthNotRated": "未评级",
+  "healthNotRatedBody": "我们没有足够的该公司近期财务报表来评级。仅凭少数几个数字得出的分数会显得比实际可靠得多。",
   "earningsEstimatedDate": "预计日期",
   "earningsEstimatedDateHint": "根据历往财报发布日期推算。公司尚未公布具体日期。",
   "fiscalQuarterLabel": "第{{quarter}}季度 FY{{year}}",

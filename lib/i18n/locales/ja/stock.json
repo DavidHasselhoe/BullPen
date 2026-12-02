@@ -488,6 +488,8 @@
   "washingtonTradeCount_one": "{{count}} 件の取引",
   "washingtonTradeCount_other": "{{count}} 件の取引",
   "healthNoChange": "変化なし",
+  "healthNotRated": "評価なし",
+  "healthNotRatedBody": "この企業の最新の財務諸表が十分にないため、評価できません。わずかな数字だけのスコアは、実際よりずっと確かに見えてしまいます。",
   "earningsEstimatedDate": "推定日時",
   "earningsEstimatedDateHint": "過去の報告日から予測されています。会社はまだ発表していません。",
   "fiscalQuarterLabel": "第{{quarter}}四半期 FY{{year}}",

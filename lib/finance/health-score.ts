@@ -32,6 +32,14 @@
  * metric needs a year) plus TwelveData /statistics. A pillar with no usable
  * inputs is left out and the total re-weighted over the pillars that have
  * data, rather than counting missing data as a failure.
+ *
+ * Method 3 (2026-12-02): re-weighting has a floor. A stock is rated only with
+ * a recent income statement and at least MIN_COVERAGE% of the inputs
+ * measured; 129 stocks lost scores built mostly from /statistics (AVX 100,
+ * Unilever D 44 from 2010 statements). A negative beta no longer reads as calm.
+ * Annual and half-year filers whose quarters can't make a trailing year are
+ * scored on their latest fiscal year (under 550 days old) instead: 46 of 61
+ * such stocks rated again, Unilever B 70, Rio Tinto A 88, BHP A 85.
  */
 
 import type {
@@ -42,7 +50,7 @@ import type {
 } from '@/lib/twelvedata/twelvedata-client';
 
 /** Stored alongside every score and history snapshot. Bump when the method changes. */
-export const HEALTH_SCORE_METHOD = 2;
+export const HEALTH_SCORE_METHOD = 3;
 
 /** The five pillars in display order, with their screener_stats column. */
 export const HEALTH_CATEGORIES = [
@@ -111,12 +119,28 @@ export interface HealthScore {
   valuation: number;
   method: number;
   /**
-   * Neither Financial Strength nor Cash Flow had data (no balance sheet or
-   * cash flow statement). A score from margins and growth alone ignores debt
-   * entirely, so writers store no score rather than a guess.
+   * Share of the method's inputs that had data, 0-100 (a bank's Cash Flow
+   * pillar does not apply, so it is left out of the base, not counted missing).
+   */
+  coverage: number;
+  /**
+   * Too little was measured to rate the company (coverage under
+   * MIN_COVERAGE, or no income statement). Re-weighting then turns a handful
+   * of /statistics fields into a confident 100: AVX scored A 100 from a
+   * profit margin, one current ratio, two growth rates off a tiny base and a
+   * negative beta. Writers store no score rather than a guess.
    */
   insufficientData: boolean;
+  /**
+   * End of the newest income period the score was built from: the latest
+   * quarter, or the fiscal year for an annual filer. History snapshots are
+   * keyed by it (Unilever's newest quarterly row is from 2010).
+   */
+  fiscalDate: string | null;
 }
+
+/** Below this share of inputs measured, a stock is not rated. */
+export const MIN_COVERAGE = 70;
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Helpers
@@ -207,6 +231,8 @@ function tier(value: number, steps: [number, number][], otherwise = 0): number {
 // ─────────────────────────────────────────────────────────────────────────────
 
 interface Fundamentals {
+  /** End of the newest income period scored (a quarter, or a fiscal year for annual filers). */
+  fiscalDate: string | null;
   revenue: number | null;
   netIncome: number | null;
   operatingIncome: number | null;
@@ -235,20 +261,44 @@ const DAY_MS = 86_400_000;
 /** Newer than this, a statement still describes the company today (a quarter plus filing lag, with room). */
 const STALE_AFTER_DAYS = 400;
 
-const isRecent = (r: { fiscal_date: string }, now: number) => now - Date.parse(r.fiscal_date) < STALE_AFTER_DAYS * DAY_MS;
+/** A fiscal year plus up to six months of filing and TwelveData lag. */
+const ANNUAL_STALE_AFTER_DAYS = 550;
 
+const isRecent = (r: { fiscal_date: string }, now: number) => now - Date.parse(r.fiscal_date) < STALE_AFTER_DAYS * DAY_MS;
+const finite = (v: number | null | undefined) => (v != null && Number.isFinite(v) ? v : null);
+
+/** Annual statements, newest first, as cached under financials:<T>:<kind>:annual. */
+export interface AnnualStatements {
+  income: IncomeStatementPeriod[];
+  balance: BalanceSheetPeriod[];
+  cashflow: CashFlowPeriod[];
+}
 /**
  * The periods that make up the trailing year: the newest one, if it is recent,
  * and those ending within 11 months before it. TwelveData gives some foreign
  * filers "quarterly" rows from 2015-2018 (Gold Fields scored 20/20 on Cash
  * Flow from 2015's quarters), and a twice-a-year filer's last four halves are
  * two years, which ttm() would have summed as one.
- * ponytail: half-year filers end up with no TTM (under 3 rows); summing two halves is the upgrade.
+ * Half-year filers end up with under 3 rows here and are scored on their
+ * latest fiscal year instead (see quartersMakeAYear).
+ * ponytail: a fresh H1 still waits for the annual; summing the last two halves is the upgrade.
  */
 function trailingYear<T extends { fiscal_date: string }>(rows: T[], now: number): T[] {
   const newest = Math.max(...rows.map((r) => Date.parse(r.fiscal_date)).filter(Number.isFinite));
   if (!(now - newest < STALE_AFTER_DAYS * DAY_MS)) return [];
   return rows.filter((r) => newest - Date.parse(r.fiscal_date) < 335 * DAY_MS);
+}
+
+/**
+ * Whether the quarterly income and cash flow each make a recent trailing year.
+ * When either can't, the latest fiscal year stands in for both: annual filers
+ * (Unilever's quarterly rows on TwelveData are from 2010, Rio Tinto's 2019)
+ * and half-year filers (Ferrovial and Stellantis file quarterly income but
+ * half-year cash flow). The nightly prefetch fetches annual statements for
+ * these instead of quarterly ones.
+ */
+export function quartersMakeAYear(income: IncomeStatementPeriod[], cashflow: CashFlowPeriod[], now = Date.now()): boolean {
+  return trailingYear(income, now).length >= 3 && trailingYear(cashflow, now).length >= 3;
 }
 
 function fundamentals(
@@ -257,10 +307,26 @@ function fundamentals(
   allCashflow: CashFlowPeriod[],
   sector: string | null,
   now: number,
+  annual: AnnualStatements | undefined,
 ): Fundamentals {
-  const income = trailingYear(allIncome, now);
-  const cashflow = trailingYear(allCashflow, now);
-  const balance = allBalance.filter((r) => isRecent(r, now));
+  const a = annual?.income[0];
+  const useAnnual =
+    !quartersMakeAYear(allIncome, allCashflow, now) && a != null && now - Date.parse(a.fiscal_date) < ANNUAL_STALE_AFTER_DAYS * DAY_MS;
+  // Cash flow and balance sheet from the same fiscal year as the income, so
+  // cash is checked against that year's earnings and ROA and debt/EBITDA
+  // compare like with like. Unilever's newest quarterly balance sheet had no
+  // debt line, which cost it the debt check.
+  const ac = useAnnual ? annual!.cashflow.find((r) => r.fiscal_date === a!.fiscal_date) : undefined;
+  const ab = useAnnual
+    ? annual!.balance.find((r) => r.fiscal_date === a!.fiscal_date) ??
+      annual!.balance.find((r) => now - Date.parse(r.fiscal_date) < ANNUAL_STALE_AFTER_DAYS * DAY_MS)
+    : undefined;
+  const income = useAnnual ? [a!] : trailingYear(allIncome, now);
+  const cashflow = useAnnual ? (ac ? [ac] : []) : trailingYear(allCashflow, now);
+  const balance = ab ? [ab] : allBalance.filter((r) => isRecent(r, now));
+  /** A year of a figure: the fiscal year's own value, or the quarters' ttm(). */
+  const yearI = (get: (r: IncomeStatementPeriod) => number | null | undefined) => (useAnnual ? finite(get(a!)) : ttm(income, get));
+  const yearC = (get: (r: CashFlowPeriod) => number | null | undefined) => (useAnnual ? (ac ? finite(get(ac)) : null) : ttm(cashflow, get));
   const b = balance.find((r) => r.total_assets != null) ?? balance[0];
   const liabilitiesShare =
     b?.total_assets != null && b.total_liabilities != null && b.total_assets > 0
@@ -271,21 +337,23 @@ function fundamentals(
     liabilitiesShare > 0.85 &&
     ((b!.total_current_assets == null && b!.total_current_liabilities == null) || sector === 'Financial Services');
 
-  const fcfDirect = ttm(cashflow, (c) => c.free_cash_flow);
-  const ocf = ttm(cashflow, (c) => c.operating_cash_flow);
-  const capex = ttm(cashflow, (c) => c.capital_expenditures);
+  const fcfDirect = yearC((c) => c.free_cash_flow);
+  const ocf = yearC((c) => c.operating_cash_flow);
+  const capex = yearC((c) => c.capital_expenditures);
 
-  const netIncome = ttm(income, (q) => q.net_income);
-  const operatingIncome = ttm(income, (q) => q.operating_income);
+  const netIncome = yearI((q) => q.net_income);
+  const operatingIncome = yearI((q) => q.operating_income);
   // Missing interest expense usually means none was reported.
-  const interest = income.length >= 3 ? ttm(income, (q) => q.interest_expense ?? 0) : null;
-  const tax = ttm(income, (q) => q.income_tax_expense);
-  const quarters = income.slice(0, 4).filter((q) => q.net_income != null);
+  const interest = useAnnual || income.length >= 3 ? yearI((q) => q.interest_expense ?? 0) : null;
+  const tax = yearI((q) => q.income_tax_expense);
+  // Earnings consistency: the last four quarters, or for an annual filer the last four years.
+  const quarters = (useAnnual ? annual!.income : income).slice(0, 4).filter((q) => q.net_income != null);
   return {
-    revenue: ttm(income, (q) => q.revenue),
+    fiscalDate: income[0]?.fiscal_date ?? null,
+    revenue: yearI((q) => q.revenue),
     netIncome,
     operatingIncome,
-    ebitda: ttm(income, (q) => q.ebitda),
+    ebitda: yearI((q) => q.ebitda),
     interest,
     ebit: operatingIncome ?? (netIncome != null && interest != null ? netIncome + (tax ?? 0) + Math.abs(interest) : null),
     ocf,
@@ -426,7 +494,9 @@ function scoreMarketRisk(stats: CompanyStatistics, f: Fundamentals, signals: Sig
   // No beta (recent listings and spin-offs, e.g. SNDK) leaves the pillar
   // out. Scoring it on earnings consistency alone scaled 4/4 up to 10/10 and
   // showed a beta-2 memory stock as the calmest on the market.
-  if (stats.beta == null) return t;
+  // A negative beta means the price ignores the market, not that it is calm:
+  // AVX (beta -0.26) traded between $0.40 and $7.55 in a year and scored 10/10.
+  if (stats.beta == null || stats.beta < 0) return t;
   // Only high volatility costs points; a calm, low-beta stock is not a risk.
   const pts = stats.beta <= 1 ? 6 : stats.beta <= 1.3 ? 5 : stats.beta <= 1.6 ? 3 : stats.beta <= 2 ? 1 : 0;
   t.add(6, pts);
@@ -487,7 +557,7 @@ function valuationScore(stats: CompanyStatistics): number {
 // Summary
 // ─────────────────────────────────────────────────────────────────────────────
 
-function buildSummary(score: number, cats: CategoryScore[]): string {
+export function buildSummary(score: number, cats: CategoryScore[]): string {
   const ratio = (name: string) => {
     const c = cats.find((x) => x.name === name);
     return c && c.dataAvailable !== false ? c.score / c.max : null;
@@ -566,9 +636,9 @@ export function computeHealthScore(
   income: IncomeStatementPeriod[],
   balance: BalanceSheetPeriod[],
   cashflow: CashFlowPeriod[],
-  opts: { sector?: string | null; now?: number } = {},
+  opts: { sector?: string | null; now?: number; annual?: AnnualStatements } = {},
 ): HealthScore {
-  const f = fundamentals(income, balance, cashflow, opts.sector ?? null, opts.now ?? Date.now());
+  const f = fundamentals(income, balance, cashflow, opts.sector ?? null, opts.now ?? Date.now(), opts.annual);
   const signals: Signals = {};
 
   const pillars: [string, number, Tally][] = [
@@ -578,6 +648,11 @@ export function computeHealthScore(
     ['Growth', 15, scoreGrowth(stats, signals)],
     ['Market Risk', 10, scoreMarketRisk(stats, f, signals)],
   ];
+
+  // Every pillar's sub-checks add up to its max, so points with data, summed,
+  // is the share of the method that was measured.
+  const measured = pillars.reduce((s, [, , t]) => s + t.possible, 0);
+  const coverage = Math.round((measured / (f.bankLike ? 80 : 100)) * 100);
 
   const inputs = pillarInputs(stats, f);
   const categories: CategoryScore[] = pillars.map(([name, max, t]) => {
@@ -606,6 +681,10 @@ export function computeHealthScore(
     metricSignals: signals,
     valuation: valuationScore(stats),
     method: HEALTH_SCORE_METHOD,
-    insufficientData: !categories[1].dataAvailable && !categories[2].dataAvailable,
+    coverage,
+    // No income statement: profit and profitability would come from one
+    // /statistics margin, which is how AVX showed 30/30 on a -544% margin.
+    insufficientData: coverage < MIN_COVERAGE || f.netIncome == null,
+    fiscalDate: f.fiscalDate,
   };
 }

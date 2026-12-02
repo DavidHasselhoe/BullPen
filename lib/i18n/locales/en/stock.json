@@ -494,6 +494,8 @@
   "washingtonTradeCount_one": "{{count}} trade",
   "washingtonTradeCount_other": "{{count}} trades",
   "healthNoChange": "No change",
+  "healthNotRated": "Not rated",
+  "healthNotRatedBody": "We do not have enough of this company's recent financial statements to grade it. A score built on a few numbers would look far more certain than it is.",
   "earningsEstimatedDate": "Estimated date",
   "earningsEstimatedDateHint": "Projected from past reporting dates. The company hasn't announced it yet.",
   "fiscalQuarterLabel": "Q{{quarter}} FY{{year}}",

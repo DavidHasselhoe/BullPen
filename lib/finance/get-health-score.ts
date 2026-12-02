@@ -25,7 +25,7 @@ import { getCached, getCachedStale, setCached } from '@/lib/cache/market-data-ca
 import { STATEMENTS_TTL_SECONDS } from '@/lib/cache/fundamentals-freshness';
 import { coalesce } from '@/lib/cache/request-coalesce';
 import { tryReserveOrganicCredits } from '@/lib/twelvedata/credit-budget';
-import { computeHealthScore, healthColumns, HEALTH_SCORE_METHOD, type HealthScore } from '@/lib/finance/health-score';
+import { computeHealthScore, healthColumns, buildSummary, catLabel, quartersMakeAYear, HEALTH_CATEGORIES, HEALTH_SCORE_METHOD, type AnnualStatements, type HealthScore } from '@/lib/finance/health-score';
 import { recordHealthScoreSnapshot } from '@/lib/finance/health-score-history';
 import { createServerClient } from '@/lib/supabase/client';
 
@@ -34,6 +34,24 @@ const FINANCIALS_TTL = STATEMENTS_TTL_SECONDS;
 // Same reservations as the /statistics and /financials routes.
 const STATS_CREDITS = 50;
 const STATEMENT_CREDITS = 101;
+
+/**
+ * The annual statements for an annual or half-year filer, from cache only
+ * (expired rows included: the score itself drops a fiscal year over 550 days
+ * old). The nightly prefetch fetches them; a page view never pays for them.
+ */
+export async function readAnnualStatements(sym: string): Promise<AnnualStatements> {
+  const kinds = ['income', 'balance', 'cashflow'] as const;
+  const { data } = await createServerClient()
+    .from('market_data_cache')
+    .select('cache_key, payload')
+    .in('cache_key', kinds.map((k) => `financials:${sym}:${k}:annual`));
+  const rows = (k: string) => {
+    const p = (data as { cache_key: string; payload: unknown }[] | null)?.find((r) => r.cache_key === `financials:${sym}:${k}:annual`)?.payload;
+    return Array.isArray(p) ? p : [];
+  };
+  return { income: rows('income'), balance: rows('balance'), cashflow: rows('cashflow') };
+}
 
 export interface HealthScoreResult {
   healthScore: HealthScore;
@@ -69,12 +87,15 @@ export async function computeAndSyncHealthScore(
   const sym = symbol.toUpperCase();
   // Sector sets the leverage bar (utilities, real estate) and the persisted
   // score is the degraded fallback, so one read serves both.
-  const { data: persisted } = await createServerClient()
-    .from('screener_stats')
-    .select('sector, health_score, health_score_grade, health_score_version')
-    .eq('ticker', sym)
-    .maybeSingle();
-  const computed = computeHealthScore(stats, income, balance, cashflow, { sector: persisted?.sector ?? null });
+  const [{ data: persisted }, annual] = await Promise.all([
+    createServerClient()
+      .from('screener_stats')
+      .select(`sector, health_score, health_score_grade, health_score_version, ${HEALTH_CATEGORIES.map((c) => c.column).join(', ')}`)
+      .eq('ticker', sym)
+      .maybeSingle(),
+    quartersMakeAYear(income, cashflow) ? undefined : readAnnualStatements(sym),
+  ]);
+  const computed = computeHealthScore(stats, income, balance, cashflow, { sector: persisted?.sector ?? null, annual });
 
   if (!degraded) {
     void createServerClient()
@@ -84,7 +105,7 @@ export async function computeAndSyncHealthScore(
       .then(({ error }) => {
         if (error) console.warn('[health-score] screener_stats sync failed:', error.message);
       });
-    if (!computed.insufficientData) void recordHealthScoreSnapshot(sym, computed, income[0]?.fiscal_date);
+    if (!computed.insufficientData) void recordHealthScoreSnapshot(sym, computed, computed.fiscalDate);
     return { healthScore: computed, degraded: false };
   }
 
@@ -99,12 +120,25 @@ export async function computeAndSyncHealthScore(
     persisted.health_score_version === HEALTH_SCORE_METHOD
   ) {
     const grade = persisted.health_score_grade as HealthScore['grade'];
+    // The pillars and sentence come from the same stored row as the score.
+    // Mixing them showed AVX's stored 100 over bars and a summary that added
+    // up to 63.
+    const stored = persisted as unknown as Record<string, number | null>;
+    const score = stored.health_score!;
+    const categories = computed.categories.map((c) => {
+      const v = stored[HEALTH_CATEGORIES.find((x) => x.name === c.name)!.column];
+      return v == null
+        ? { ...c, score: 0, dataAvailable: false, label: 'No data' }
+        : { ...c, score: v, dataAvailable: true, label: catLabel(v, c.max) };
+    });
     return {
       healthScore: {
         ...computed,
-        score: persisted.health_score,
+        score,
         grade,
         label: gradeLabel(grade),
+        summary: buildSummary(score, categories),
+        categories,
         insufficientData: false,
       },
       degraded: true,

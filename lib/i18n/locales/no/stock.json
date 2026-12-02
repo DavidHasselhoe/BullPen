@@ -481,6 +481,8 @@
   "washingtonTradeCount_one": "{{count}} handel",
   "washingtonTradeCount_other": "{{count}} handler",
   "healthNoChange": "Ingen endring",
+  "healthNotRated": "Ikke vurdert",
+  "healthNotRatedBody": "Vi har ikke nok ferske regnskaper fra dette selskapet til å vurdere det. En score bygget på noen få tall ville sett langt sikrere ut enn den er.",
   "earningsEstimatedDate": "Estimert dato",
   "earningsEstimatedDateHint": "Anslått basert på tidligere rapporteringsdatoer. Selskapet har ikke kunngjort det ennå.",
   "fiscalQuarterLabel": "K{{quarter}} FY{{year}}",

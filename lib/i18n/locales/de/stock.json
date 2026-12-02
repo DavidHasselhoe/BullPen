@@ -480,6 +480,8 @@
   "washingtonTradeCount_one": "{{count}} Trade",
   "washingtonTradeCount_other": "{{count}} Trades",
   "healthNoChange": "Keine Veränderung",
+  "healthNotRated": "Nicht bewertet",
+  "healthNotRatedBody": "Uns fehlen zu viele aktuelle Finanzberichte dieses Unternehmens, um es zu bewerten. Eine Note aus wenigen Zahlen würde viel sicherer wirken, als sie ist.",
   "earningsEstimatedDate": "Geschätztes Datum",
   "earningsEstimatedDateHint": "Prognostiziert anhand früherer Meldetage. Das Unternehmen hat es noch nicht bekannt gegeben.",
   "fiscalQuarterLabel": "Q{{quarter}} GJ{{year}}",

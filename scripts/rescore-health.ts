@@ -53,13 +53,15 @@ async function allRows(): Promise<Row[]> {
 
 async function statements(tickers: string[]) {
   const map = new Map<string, unknown[]>();
-  const keys = tickers.flatMap((t) => ['income', 'balance', 'cashflow'].map((s) => `financials:${t}:${s}:quarterly`));
+  // Annual rows too: annual and half-year filers are scored on their latest fiscal year.
+  const keys = tickers.flatMap((t) => ['income', 'balance', 'cashflow'].flatMap((s) => [`financials:${t}:${s}:quarterly`, `financials:${t}:${s}:annual`]));
   for (let i = 0; i < keys.length; i += 300) {
     const { data, error } = await supabase.from('market_data_cache').select('cache_key, payload').in('cache_key', keys.slice(i, i + 300));
     if (error) throw new Error(error.message);
     for (const r of data ?? []) if (Array.isArray(r.payload)) map.set(r.cache_key as string, r.payload as unknown[]);
   }
-  return (t: string, s: 'income' | 'balance' | 'cashflow') => (map.get(`financials:${t}:${s}:quarterly`) ?? []) as never[];
+  return (t: string, s: 'income' | 'balance' | 'cashflow', period: 'quarterly' | 'annual' = 'quarterly') =>
+    (map.get(`financials:${t}:${s}:${period}`) ?? []) as never[];
 }
 
 function statsFrom(r: Row): CompanyStatistics {
@@ -89,8 +91,9 @@ async function main() {
     const income = get(row.ticker, 'income') as IncomeStatementPeriod[];
     const balance = get(row.ticker, 'balance') as BalanceSheetPeriod[];
     const cashflow = get(row.ticker, 'cashflow') as CashFlowPeriod[];
-    const hs = computeHealthScore(statsFrom(row), income, balance, cashflow, { sector: row.sector });
-    results.push({ row, hs, income, hasStatements: income.length >= 4 && balance.length > 0 });
+    const annual = { income: get(row.ticker, 'income', 'annual'), balance: get(row.ticker, 'balance', 'annual'), cashflow: get(row.ticker, 'cashflow', 'annual') };
+    const hs = computeHealthScore(statsFrom(row), income, balance, cashflow, { sector: row.sector, annual });
+    results.push({ row, hs, income, hasStatements: (income.length >= 4 && balance.length > 0) || annual.income.length > 0 });
   }
 
   const big = (r: (typeof results)[number]) => (r.row.market_cap ?? 0) >= 10e9;
@@ -108,6 +111,17 @@ async function main() {
     const c = Object.fromEntries(r.hs.categories.map((x) => [x.name, x.dataAvailable === false ? ' -' : String(x.score).padStart(2)]));
     return `${r.row.ticker.padEnd(6)} ${String(r.row.health_score ?? '-').padStart(3)}${(r.row.health_score_grade ?? ' ').padStart(2)} -> ${r.hs.insufficientData ? '  - -' : `${String(r.hs.score).padStart(3)} ${r.hs.grade}`}prof ${c['Profitability']}/30  str ${c['Financial Strength']}/25  cash ${c['Cash Flow']}/20  grw ${c['Growth']}/15  risk ${c['Market Risk']}/10  ${r.hasStatements ? '' : '(stats only)'}`;
   };
+  const buckets = [100, 90, 80, 70].map((b, i, a) => `${b}${i ? `-${a[i - 1] - 1}` : ''}%: ${scored.filter((r) => r.hs.coverage >= b && (i === 0 || r.hs.coverage < a[i - 1])).length}`);
+  console.log(`\nData coverage of scored stocks: ${buckets.join('  ')}`);
+  const thin = scored.filter((r) => r.hs.coverage < 80 && r.hs.score >= 85);
+  console.log(`A grades on under 80% coverage: ${thin.length}`);
+  for (const r of thin.slice(0, 20)) console.log(`  ${line(r)}  coverage ${r.hs.coverage}%`);
+  const unrated = results.filter((r) => r.row.health_score != null && r.hs.insufficientData);
+  console.log(`\nLosing their score (too little data): ${unrated.length}, of which >$10B ${unrated.filter(big).length}, were A ${unrated.filter((r) => r.row.health_score_grade === 'A').length}`);
+  for (const r of unrated.sort((a, b) => (b.row.market_cap ?? 0) - (a.row.market_cap ?? 0)).slice(0, 40)) {
+    console.log(`  ${line(r)}  coverage ${r.hs.coverage}%  $${((r.row.market_cap ?? 0) / 1e9).toFixed(2)}B`);
+  }
+
   console.log('\nSpot checks (old -> new):');
   for (const t of SHOW) { const r = results.find((x) => x.row.ticker === t); if (r) console.log('  ' + line(r)); }
   const sorted = scored.filter(big).sort((a, b) => b.hs.score - a.hs.score);
@@ -130,8 +144,8 @@ async function main() {
     if (error) throw new Error(error.message);
     written += batch.length;
     const snaps = batch
-      .filter((r) => r.income[0]?.fiscal_date && !r.hs.insufficientData)
-      .map(({ row, hs, income }) => ({ ticker: row.ticker, fiscal_date: income[0].fiscal_date, snapshot_date: today, score: hs.score, grade: hs.grade, categories: hs.categories, method: HEALTH_SCORE_METHOD }));
+      .filter((r) => r.hs.fiscalDate && !r.hs.insufficientData)
+      .map(({ row, hs }) => ({ ticker: row.ticker, fiscal_date: hs.fiscalDate!, snapshot_date: today, score: hs.score, grade: hs.grade, categories: hs.categories, method: HEALTH_SCORE_METHOD }));
     if (snaps.length > 0) {
       const { error: hErr } = await supabase.from('health_score_history').upsert(snaps, { onConflict: 'ticker,fiscal_date' });
       if (hErr) throw new Error(hErr.message);

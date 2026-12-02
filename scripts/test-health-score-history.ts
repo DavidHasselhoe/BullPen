@@ -20,6 +20,7 @@ function fakeScore(score: number, grade: HealthScore['grade']): HealthScore {
     grade,
     label: 'Test',
     summary: 'Test summary',
+    fiscalDate: null,
     categories: [
       { name: 'Profitability', score: score * 0.3, max: 30, label: 'Test' },
     ],
@@ -27,6 +28,7 @@ function fakeScore(score: number, grade: HealthScore['grade']): HealthScore {
     valuation: 0,
     method: HEALTH_SCORE_METHOD,
     insufficientData: false,
+    coverage: 100,
   };
 }
 
