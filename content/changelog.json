@@ -1,5 +1,37 @@
 [
   {
+    "date": "2026-12-02",
+    "entries": [
+      {
+        "type": "improved",
+        "text": "The Financial Health Score is now only given when we have enough of a company's recent financial statements. Stocks that were graded from a handful of numbers now say Not rated instead of showing a score that looked more certain than it was",
+        "highlight": true
+      },
+      {
+        "type": "improved",
+        "text": "Companies that report once or twice a year, like Unilever, Rio Tinto and BHP, are now scored from their latest full year instead of years-old figures"
+      },
+      {
+        "type": "new",
+        "text": "The market heatmap shows company logos, readable sector names and calmer colours, outlines the stocks you own, and can color the map by Health Score, distance from the 52-week high, dividend yield or P/E. It also shows the last week, month or year to date",
+        "highlight": true
+      },
+      {
+        "type": "improved",
+        "text": "The Since card on Home lists all your stocks from best to worst with their logos, split into the ones you own and the ones you watch"
+      },
+      {
+        "type": "improved",
+        "text": "The stock up close on Home now picks the one with news (earnings this week, a new filing or a big move), says why, and shows what each fund and member of Congress just did",
+        "highlight": true
+      },
+      {
+        "type": "improved",
+        "text": "Small fixes that save a click: Settings closes when you start a Pro trial, Tab fills in Bull's suggested question, Enter saves an edited sale, and saved screener views say so when a change fails"
+      }
+    ]
+  },
+  {
     "date": "2026-12-01",
     "entries": [
       {
@@ -44,6 +76,10 @@
       {
         "type": "fixed",
         "text": "The heatmap’s loading placeholder stays inside its card"
+      },
+      {
+        "type": "fixed",
+        "text": "Members of Congress without a photo from our data provider now show their official portrait, and a photo that fails to load shows clean initials"
       }
     ]
   },
