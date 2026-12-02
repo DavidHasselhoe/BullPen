@@ -514,7 +514,18 @@ async function handleFinancials(
           getCachedStale<CashFlowPeriod[]>(`financials:${sym}:cashflow:quarterly`),
           getCachedStale<BalanceSheetPeriod[]>(`financials:${sym}:balance:quarterly`),
         ]);
-        if (staleIncome && staleCashflow && !quartersMakeAYear(staleIncome, staleCashflow)) {
+        // Only a filer that really doesn't report quarterly: its newest row is
+        // over 400 days old, or its rows are half a year apart. A recent IPO
+        // with two quarters also fails quartersMakeAYear, and moving it to
+        // annual would stop its next quarters from ever being fetched.
+        const notQuarterly = (rows: { fiscal_date: string }[]) => {
+          const ds = rows.map((r) => Date.parse(r.fiscal_date)).filter(Number.isFinite).sort((a, b) => b - a);
+          return ds.length === 0 || Date.now() - ds[0] > 400 * 86_400_000 || (ds.length > 1 && ds[0] - ds[1] > 150 * 86_400_000);
+        };
+        if (
+          staleIncome && staleCashflow && !quartersMakeAYear(staleIncome, staleCashflow) &&
+          (notQuarterly(staleIncome) || notQuarterly(staleCashflow))
+        ) {
           const restamp = () => Promise.all([
             setCached(`financials:${sym}:income:quarterly`, sym, 'financials', staleIncome, ANNUAL_STATEMENTS_TTL),
             setCached(`financials:${sym}:cashflow:quarterly`, sym, 'financials', staleCashflow, ANNUAL_STATEMENTS_TTL),

@@ -453,7 +453,7 @@ export async function fetchAndUpsertScreenerStats(symbols: string[]): Promise<Sc
         // for a stock with no beta. Keep today's score instead.
         if (
           prior && prior.health_score != null && prior.health_score_version === HEALTH_SCORE_METHOD &&
-          (prior.health_market_risk == null) === (row.beta == null)
+          (prior.health_market_risk == null) === (row.beta == null || row.beta < 0)
         ) {
           row.health_score = prior.health_score;
           row.health_score_grade = prior.health_score_grade as ScreenerRow['health_score_grade'];
