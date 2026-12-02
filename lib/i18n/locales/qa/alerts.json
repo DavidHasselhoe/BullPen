@@ -57,6 +57,8 @@
   "previewLabel": "«Preeviieew»",
   "previewText": "«AAleert foor {{ticker}}: {{description}}.»",
   "genericCreateError": "«Coouuldn't creeaatee thee aaleert. Pleeaasee try aagaaiin.»",
+  "alertUpdateFailed": "«Coouuldn't uupdaatee thiis aaleert. Pleeaasee try aagaaiin.»",
+  "alertDeleteFailed": "«Coouuldn't deeleetee thiis aaleert. Pleeaasee try aagaaiin.»",
   "limitReachedTitle": "«Yoouu haavee aaleerts oon {{limit}} stoocks, thee freeee plaan liimiit»",
   "cancelButton": "«Caanceel»",
   "creatingButton": "«Creeaatiing…»",

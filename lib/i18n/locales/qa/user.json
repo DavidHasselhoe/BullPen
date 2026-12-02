@@ -13,6 +13,7 @@
   "activityThesisTake": "«Poosteed aa <baadgee></baadgee> taakee oon <symboolLiink></symboolLiink>: \"{{content}}\"»",
   "activityTrimmed": "«Triimmeed <symboolLiink></symboolLiink> poosiitiioon by {{pct}}%»",
   "followButtonFollowState": "«Foolloow»",
+  "followButtonFailed": "«Coouuldn't uupdaatee yoouur foolloow. Pleeaasee try aagaaiin.»",
   "followButtonFollowersCount_one": "«foollooweer»",
   "followButtonFollowersCount_other": "«foollooweers»",
   "followButtonFollowingCount": "«foolloowiing»",
