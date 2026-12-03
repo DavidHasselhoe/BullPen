@@ -6,8 +6,8 @@
  * UTC) with the JSON scripts/sync-index-constituents.ts writes: every ticker
  * that joined or left the S&P 500, Nasdaq-100 or Dow 30 since the last sync,
  * and SPY/DIA holding weights. Stores both and notifies watchers and holders
- * of the stocks that changed. A rerun of the same payload stores and sends
- * nothing new.
+ * of the stocks that changed. Also keeps every index member in the screener
+ * universe. A rerun of the same payload stores and sends nothing new.
  */
 
 import { NextRequest, NextResponse } from 'next/server';
@@ -15,7 +15,7 @@ import { withCronReport } from '@/lib/cron/report';
 import { logSecurityEvent } from '@/lib/security/security-events';
 import { INDEX_IDS, recordIndexChanges, type IndexChangesPayload } from '@/lib/market-data/index-events';
 import { notifyIndexMembershipChanges } from '@/lib/notifications/notification-creators';
-import { dropDelistedTickers } from '@/lib/market-data/screener-universe';
+import { addIndexMembers, dropDelistedTickers } from '@/lib/market-data/screener-universe';
 
 export const maxDuration = 60;
 
@@ -47,6 +47,8 @@ async function handlePOST(request: NextRequest): Promise<NextResponse> {
   try {
     const stored = await recordIndexChanges(payload);
     const notified = await notifyIndexMembershipChanges(stored);
+    // Before the drop, so a departed company still in the deployed lists goes again.
+    await addIndexMembers(payload.events);
     // A company usually leaves an index because it was acquired. Drop it from
     // the screener once TwelveData stops listing it in the US; one that merely
     // moved down an index is still listed and keeps its place.

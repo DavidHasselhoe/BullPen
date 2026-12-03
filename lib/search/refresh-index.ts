@@ -13,7 +13,7 @@ import { getUsStocksList, getUsEtfList, getUsFundsList, type StockReference } fr
 import { rankFromMarketCap, rankFromEtfName, INDEX_MEMBER_RANK, INDEX_FUND_RANK } from '@/lib/search/index-rank';
 import { SP500_TICKERS } from '@/lib/market-data/sp500';
 import { NASDAQ100_TICKERS } from '@/lib/market-data/nasdaq100';
-import { NAME_FIXES } from '@/lib/market-data/ticker-overrides';
+import { NAME_FIXES, getTickerOverride } from '@/lib/market-data/ticker-overrides';
 import { chunk } from '@/lib/utils';
 
 /** Exchanges a retail user can actually trade on. OTC is deliberately excluded:
@@ -35,6 +35,15 @@ const STOCK_TYPES = new Set([
 const VALID_TICKER = /^[A-Z0-9][A-Z0-9.-]*$/;
 
 const UPSERT_CHUNK = 500;
+
+/** Exchanges whose stocks join the screener universe (same as its first seed). */
+const UNIVERSE_EXCHANGES = new Set(['NYSE', 'NASDAQ']);
+
+/** Whether a listing belongs in the screener universe. The feed files some
+ *  rights, warrants and units (BIDWR, FWACW) as common stock: five letters
+ *  ending in R, W or U. Preferred shares have a dash or dot. */
+export const isUniverseListing = (ticker: string, exchange: string) =>
+  UNIVERSE_EXCHANGES.has(exchange) && /^[A-Z]{1,5}$/.test(ticker) && !/^[A-Z]{4}[RWU]$/.test(ticker) && !getTickerOverride(ticker);
 
 /** A US open-end fund ticker: exactly five letters ending in X (VFIAX, FXAIX).
  *  The /funds feed files structured notes and bank CDs under "Mutual Fund" too,
@@ -185,6 +194,7 @@ export async function refreshSearchIndex(
 
     const seen = new Set<string>();
     const rows: IndexRow[] = [];
+    const listings: Array<{ ticker: string; name: string; exchange: string; type: string; country: string; tier: number; source: string }> = [];
 
     // Stocks first so a symbol listed as both keeps its equity identity.
     for (const s of stocks) {
@@ -201,6 +211,9 @@ export async function refreshSearchIndex(
           rankFromMarketCap(caps.get(ticker)) ||
           (indexMembers.has(ticker) ? INDEX_MEMBER_RANK : 0),
       });
+      if (isUniverseListing(ticker, s.exchange)) {
+        listings.push({ ticker, name: NAME_FIXES[ticker] ?? (s.name || ticker), exchange: s.exchange, type: s.type, country: s.country, tier: 0, source: 'twelvedata_stocks' });
+      }
     }
 
     for (const e of etfs) {
@@ -271,6 +284,18 @@ export async function refreshSearchIndex(
         .lt('updated_at', sweepCutoff)
         .eq('kind', 'f');
       if (error) throw new Error(`prune funds: ${error.message}`);
+    }
+
+    // New listings join the screener universe as tier 0; the nightly discovery
+    // sweep sizes them and promotes the big ones. Insert-only, so a tier 1 row
+    // is never downgraded. Only the manual seed did this before, and it skipped
+    // REITs: GLPI and EPRT were missing until 2026-12-03.
+    for (const group of chunk(listings, UPSERT_CHUNK)) {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const { error } = await (supabase as any)
+        .from('screener_universe')
+        .upsert(group, { onConflict: 'ticker', ignoreDuplicates: true });
+      if (error) throw new Error(`screener universe: ${error.message}`);
     }
 
     return {

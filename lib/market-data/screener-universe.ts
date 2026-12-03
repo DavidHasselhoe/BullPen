@@ -1,4 +1,6 @@
 import { SP500_TICKERS } from './sp500';
+import { NASDAQ100_TICKERS } from './nasdaq100';
+import type { IndexChangesPayload } from './index-events';
 import { createServerClient } from '@/lib/supabase/client';
 import { getTickerOverride } from './ticker-overrides';
 import { getUsStocksList } from '@/lib/twelvedata/twelvedata-client';
@@ -72,6 +74,27 @@ export async function getDiscoveryBatch(limit: number): Promise<string[]> {
   } catch {
     return [];
   }
+}
+
+/**
+ * Makes every S&P 500 and Nasdaq-100 member tier 1. Runs weekly, after the
+ * constituent sync: it used to run only in the manual seed, so a company that
+ * joined an index or listed after June 2026 (SPCX, HONA, VYLR) never got a row.
+ *
+ * Pass the sync's own events too: the lists deployed here only catch up when
+ * the sync's commit is merged. Writing every member, not just the new ones,
+ * repairs a week whose request failed.
+ */
+export async function addIndexMembers(events: IndexChangesPayload['events'] = []): Promise<number> {
+  const added = events.filter((e) => e.change === 'added');
+  // The Dow 30 is a subset of the S&P 500.
+  const sp500 = new Set([...SP500_TICKERS, ...added.filter((e) => e.indexId !== 'nasdaq100').map((e) => e.ticker)]);
+  const rows = [...new Set([...sp500, ...NASDAQ100_TICKERS, ...added.map((e) => e.ticker)])]
+    .map((ticker) => ({ ticker, tier: 1, source: sp500.has(ticker) ? 'sp500' : 'nasdaq100' }));
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const { error } = await (createServerClient() as any).from('screener_universe').upsert(rows, { onConflict: 'ticker' });
+  if (error) throw new Error(`adding index members: ${error.message}`);
+  return rows.length;
 }
 
 /**

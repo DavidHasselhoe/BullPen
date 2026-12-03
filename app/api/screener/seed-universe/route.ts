@@ -9,16 +9,15 @@
  * Subsequent runs preserve existing tiers (the broad pass skips existing rows),
  * so market-cap-based promotions are not clobbered.
  *
- * Auth: Bearer CRON_SECRET. Run once to bootstrap, then occasionally to pick up
- * newly-listed tickers.
+ * Auth: Bearer CRON_SECRET. Run once to bootstrap. After that the weekly
+ * refresh-search-index and record-index-changes jobs add new tickers.
  */
 
 import { NextRequest, NextResponse } from 'next/server';
 import { logSecurityEvent } from '@/lib/security/security-events';
 import { createServerClient } from '@/lib/supabase/client';
 import { getUsStocksList, TwelveDataRateLimitError } from '@/lib/twelvedata/twelvedata-client';
-import { SP500_TICKERS } from '@/lib/market-data/sp500';
-import { NASDAQ100_TICKERS } from '@/lib/market-data/nasdaq100';
+import { addIndexMembers } from '@/lib/market-data/screener-universe';
 import { chunk } from '@/lib/utils';
 
 export const dynamic = 'force-dynamic';
@@ -76,20 +75,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     }
 
     // ── 2. Index pass — force S&P 500 + Nasdaq 100 to tier 1 ───────────────────
-    const sp500 = new Set(SP500_TICKERS.map((t) => t.toUpperCase()));
-    const indexRows = [...new Set([...SP500_TICKERS, ...NASDAQ100_TICKERS].map((t) => t.toUpperCase()))]
-      .map((ticker) => ({
-        ticker,
-        tier: 1,
-        source: sp500.has(ticker) ? 'sp500' : 'nasdaq100',
-      }));
-
-    for (const group of chunk(indexRows, UPSERT_CHUNK)) {
-      const { error } = await db
-        .from('screener_universe')
-        .upsert(group, { onConflict: 'ticker' });
-      if (error) throw new Error(`index seed: ${error.message}`);
-    }
+    const indexTier1 = await addIndexMembers();
 
     const { count: activeCount } = await db
       .from('screener_universe')
@@ -100,7 +86,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       success: true,
       broadCandidates: broadRows.length,
       broadInserted,
-      indexTier1: indexRows.length,
+      indexTier1,
       activeTier1Total: activeCount ?? null,
     });
   } catch (err) {
