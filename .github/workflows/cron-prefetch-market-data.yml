@@ -22,8 +22,10 @@ on:
 
 jobs:
   # Vercel starts this workflow on time (app/api/cron/dispatch-workflow).
-  # GitHub's own schedule fires 4-10h late and is only the fallback for a
-  # missed dispatch: it skips when a dispatch already ran in the last 20 hours.
+  # GitHub's own schedule fires 4-23h late and is only the fallback for a
+  # missed dispatch: it skips when a dispatch already ran in the last 23h55m.
+  # (20h let 21-23h late runs through, so jobs ran twice, 12-02 and 12-03.
+  # 24h or more would count yesterday's dispatch and never fall back.)
   gate:
     runs-on: ubuntu-latest
     outputs:
@@ -36,10 +38,10 @@ jobs:
           RECENT=0
           if [ "${{ github.event_name }}" = "schedule" ]; then
             WF=$(basename "${GITHUB_WORKFLOW_REF%@*}")
-            SINCE=$(date -u -d '20 hours ago' +%Y-%m-%dT%H:%M:%SZ)
+            SINCE=$(date -u -d '1435 minutes ago' +%Y-%m-%dT%H:%M:%SZ)
             RECENT=$(gh run list -R "$GITHUB_REPOSITORY" -w "$WF" -e workflow_dispatch --created ">=$SINCE" --json databaseId --jq length || echo 0)
           fi
-          echo "Dispatched runs in the last 20h: $RECENT"
+          echo "Dispatched runs in the last 23h55m: $RECENT"
           echo "run=$([ "$RECENT" = "0" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
 
   prefetch:

@@ -9,7 +9,7 @@
  * need a runner that lives for hours, which a Vercel function (800s max) is not,
  * so Vercel's cron only starts them: a `workflow_dispatch` begins within
  * seconds. Each workflow keeps its `schedule:` as a fallback whose gate job
- * skips the run when a dispatch already happened in the last 20 hours.
+ * skips the run when a dispatch already happened in the last 23h55m.
  *
  * Needs GITHUB_DISPATCH_TOKEN: a fine-grained PAT on the BullPen repo with
  * Actions read and write.
