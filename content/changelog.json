@@ -1,5 +1,33 @@
 [
   {
+    "date": "2026-12-03",
+    "entries": [
+      {
+        "type": "improved",
+        "text": "The Market Calendar now shows one day at a time, with economic reports, earnings and dividends in their own sections. Companies that have reported are marked Beat or Missed",
+        "highlight": true
+      },
+      {
+        "type": "fixed",
+        "text": "The dividend calendar shows the right amount per share. Some companies, like McDonald's, were listed with a payment from a foreign exchange",
+        "highlight": true
+      },
+      {
+        "type": "new",
+        "text": "The screener has almost 500 more stocks, including Gaming and Leisure Properties and Essential Properties, and new listings now join every week",
+        "highlight": true
+      },
+      {
+        "type": "fixed",
+        "text": "Stocks whose ticker used to belong to another company now show the right company name"
+      },
+      {
+        "type": "improved",
+        "text": "Pages for stocks that no longer trade, like Kenvue, open again and say that the stock is not trading"
+      }
+    ]
+  },
+  {
     "date": "2026-12-02",
     "entries": [
       {
