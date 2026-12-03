@@ -75,6 +75,23 @@ export async function getDiscoveryBatch(limit: number): Promise<string[]> {
 }
 
 /**
+ * Whether a set of TwelveData exchange names includes a real US listing. IEX
+ * alone isn't one: it is a venue every US stock also trades on, and the row
+ * TwelveData leaves behind when a company is acquired (KVUE, QRVO, RAMP). Its
+ * quote then fails with a vague 400 instead of "symbol is invalid".
+ */
+export function isListedInUs(exchanges: string[]): boolean {
+  return exchanges.some((e) => isUsExchange(e) && e.toUpperCase() !== 'IEX');
+}
+
+/** Asks TwelveData's reference list (1 credit). Stocks only: /stocks has no ETFs. */
+export async function hasUsListing(ticker: string): Promise<boolean> {
+  // Any country, then the exchange: an ADR's row can carry the issuer's
+  // home country while it trades on the NYSE.
+  return isListedInUs((await getUsStocksList({ symbol: ticker, country: '' })).map((s) => s.exchange));
+}
+
+/**
  * Removes the given tickers from the universe and the screener when
  * TwelveData's reference list no longer has them as a US listing. When a US
  * company is acquired the bare symbol either stops resolving or goes to a
@@ -91,9 +108,7 @@ export async function dropDelistedTickers(candidates: string[]): Promise<string[
   const checks = await Promise.allSettled(
     candidates
       .filter((t) => !getTickerOverride(t))
-      // Any country, then the exchange: an ADR's row can carry the issuer's
-      // home country while it trades on the NYSE.
-      .map(async (t) => ((await getUsStocksList({ symbol: t, country: '' })).some((s) => isUsExchange(s.exchange)) ? null : t)),
+      .map(async (t) => ((await hasUsListing(t)) ? null : t)),
   );
   const drop = checks.flatMap((c) => (c.status === 'fulfilled' && c.value ? [c.value] : []));
   if (drop.length === 0) return [];

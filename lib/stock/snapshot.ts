@@ -17,6 +17,7 @@ import { tryReserveOrganicCredits } from '@/lib/twelvedata/credit-budget';
 import { slugToSymbol, inferAssetType, hasEarnings } from '@/lib/assets/asset-type';
 import { fixForeignValuation } from '@/lib/currency/latest-rates';
 import { getTickerOverride } from '@/lib/market-data/ticker-overrides';
+import { hasUsListing } from '@/lib/market-data/screener-universe';
 
 const APIKEY = () => process.env.TWELVE_DATA_API_KEY ?? '';
 
@@ -227,6 +228,13 @@ export async function buildSnapshot(tickerParam: string): Promise<StockSnapshot>
         } else {
           const msg = fallbackErr instanceof Error ? fallbackErr.message : String(fallbackErr);
           console.error(`[snapshot] ${sym} quote fallback failed:`, msg);
+          // TwelveData's answer for an acquired company (KVUE) or a symbol now
+          // used only abroad (EA). The message alone proves nothing, so the
+          // listing decides; a failed lookup leaves it unconfirmed. Without this
+          // the CDN copy of the page threw on every visit, a permanent 500.
+          if (!lastQuote && /error in the query/i.test(msg)) {
+            quoteConfirmedInvalid = !(await hasUsListing(sym).catch(() => true));
+          }
         }
       }
     }

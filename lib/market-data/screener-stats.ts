@@ -332,7 +332,8 @@ export async function fetchAndUpsertScreenerStats(symbols: string[]): Promise<Sc
     // months and nothing said why.
     for (const [sym, why] of Object.entries(failed)) {
       console.warn(`[screener-stats] /statistics failed for ${sym}: ${why}`);
-      if (isInvalidSymbolMessage(why)) foreignListings.push(sym);
+      // "Data not found" is what an acquired company's leftover IEX row returns.
+      if (isInvalidSymbolMessage(why) || /data not found/i.test(why)) foreignListings.push(sym);
     }
 
     // Pure cache reads (see readCachedFinancials) — zero TwelveData credits,
