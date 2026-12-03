@@ -3,9 +3,8 @@
 import { useTranslation } from 'react-i18next';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
-import { monthWeeks } from '@/lib/dates/calendar-format';
+import { WEEKDAY_LABELS, monthWeeks } from '@/lib/dates/calendar-format';
 import { DayCell } from './DayCell';
-import { WeekdayHeader } from './CalendarGrid';
 import { useGridKeyboardNav } from './useGridKeyboardNav';
 import type { DayModel } from './types';
 import { dayHasEvents } from './day-model';
@@ -66,7 +65,6 @@ export function MonthCalendarGrid({ monthKey, days, today, mySymbols, onOpenDay 
                   today={today}
                   mySymbols={mySymbols}
                   onOpenDay={onOpenDay}
-                  compact
                   tabIndex={date === tabStop ? 0 : -1}
                 />
               )
@@ -74,6 +72,23 @@ export function MonthCalendarGrid({ monthKey, days, today, mySymbols, onOpenDay 
           </div>
         ))}
       </div>
+    </div>
+  );
+}
+
+function WeekdayHeader({ className }: { className?: string }) {
+  return (
+    <div className={className} role="row">
+      {WEEKDAY_LABELS.map((label) => (
+        <div
+          key={label}
+          role="columnheader"
+          className="text-center text-xs font-bold uppercase tracking-wide text-muted-foreground"
+        >
+          <span className="sm:hidden">{label.slice(0, 1)}</span>
+          <span className="hidden sm:inline">{label}</span>
+        </div>
+      ))}
     </div>
   );
 }

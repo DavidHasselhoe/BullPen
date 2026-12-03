@@ -12,6 +12,7 @@ import type {
   EventType,
 } from './types';
 import type { EconomicEvent } from '@/lib/market-data/economic-kinds';
+import { hasFailed, isFirstLoad } from './day-view';
 
 /**
  * Throws on any non-success response (HTTP-level or `{success:false}` in the
@@ -43,10 +44,10 @@ const PARTIAL_REFETCH_MS = 1500;
  * the credit budget. When that happens this polls until it converges, so a
  * user paging back to an old month sees it fill in rather than sit empty.
  */
-export function useCalendarEvents(from: string, to: string, opts: { perDay?: number; enabled?: boolean } = {}) {
-  const { perDay, enabled = true } = opts;
-  // per_day raises the server's per-day cap (max 200); the day dialog asks for a single full day.
-  const cap = perDay ? `&per_day=${perDay}` : '';
+export function useCalendarEvents(from: string, to: string, opts: { perDay?: number; symbols?: string; enabled?: boolean } = {}) {
+  const { perDay, symbols, enabled = true } = opts;
+  // per_day raises the server's per-day cap (max 200). symbols asks for those companies only, tracked or not.
+  const cap = `${perDay ? `&per_day=${perDay}` : ''}${symbols ? `&symbols=${encodeURIComponent(symbols)}` : ''}`;
   const common = {
     enabled,
     staleTime: 60 * 60 * 1000,
@@ -57,22 +58,22 @@ export function useCalendarEvents(from: string, to: string, opts: { perDay?: num
   } as const;
 
   const earningsQ = useQuery<CalendarResponse<EarningsItem>>({
-    queryKey: ['calendar-earnings', from, to, perDay],
+    queryKey: ['calendar-earnings', from, to, perDay, symbols],
     queryFn: () => fetchCalendar<EarningsItem>(`/api/calendar/earnings?from=${from}&to=${to}${cap}`),
     ...common,
   });
   const dividendsQ = useQuery<CalendarResponse<DividendItem>>({
-    queryKey: ['calendar-dividends', from, to, perDay],
+    queryKey: ['calendar-dividends', from, to, perDay, symbols],
     queryFn: () => fetchCalendar<DividendItem>(`/api/calendar/dividends?from=${from}&to=${to}${cap}`),
     ...common,
   });
   const splitsQ = useQuery<CalendarResponse<SplitItem>>({
-    queryKey: ['calendar-splits', from, to, perDay],
+    queryKey: ['calendar-splits', from, to, perDay, symbols],
     queryFn: () => fetchCalendar<SplitItem>(`/api/calendar/splits?from=${from}&to=${to}${cap}`),
     ...common,
   });
   const ipoQ = useQuery<CalendarResponse<IPOItem>>({
-    queryKey: ['calendar-ipo', from, to, perDay],
+    queryKey: ['calendar-ipo', from, to, perDay, symbols],
     queryFn: () => fetchCalendar<IPOItem>(`/api/calendar/ipo?from=${from}&to=${to}${cap}`),
     ...common,
   });
@@ -122,11 +123,15 @@ export function useCalendarEvents(from: string, to: string, opts: { perDay?: num
     return out;
   }, [earningsQ.data, dividendsQ.data, splitsQ.data, ipoQ.data]);
 
-  const isLoading = earningsQ.isLoading || dividendsQ.isLoading || splitsQ.isLoading || ipoQ.isLoading;
+  const queries = [earningsQ, dividendsQ, splitsQ, ipoQ, economicQ];
+  const isLoading = queries.some(isFirstLoad);
   const isPartial = Boolean(
     earningsQ.data?.partial || dividendsQ.data?.partial || splitsQ.data?.partial || ipoQ.data?.partial
   );
-  const error = earningsQ.error ?? dividendsQ.error ?? splitsQ.error ?? ipoQ.error ?? null;
+  const failed = queries.filter(hasFailed);
+  const isRetrying = failed.some((q) => q.isFetching);
+  /** Refetches only what failed, so the parts already on screen stay put. */
+  const retry = () => failed.forEach((q) => void q.refetch());
 
-  return { events, economicEvents, dayTotals, isLoading, isPartial, error };
+  return { events, economicEvents, dayTotals, isLoading, isPartial, hasError: failed.length > 0, isRetrying, retry };
 }

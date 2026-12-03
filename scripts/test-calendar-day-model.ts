@@ -1,6 +1,10 @@
 // Verifies buildDayModel: mine-first ordering, market-cap ranking of the rest,
 // the 3-item cell cap + moreCount math, empty days, and type filtering.
+import assert from 'node:assert/strict';
 import { buildDayModel } from '../components/tools/calendar/day-model';
+import { QueryClient, QueryObserver } from '@tanstack/react-query';
+import { startDay, validDay, tabDays, withMine, epsVerdict, earningsGroups, earningsSummary, nextRelease, isFirstLoad, hasFailed } from '../components/tools/calendar/day-view';
+import { parseCalendarPrefs } from '../lib/market-data/calendar-prefs';
 import type { UnifiedEvent, EventType } from '../components/tools/calendar/types';
 
 function ev(overrides: Pick<UnifiedEvent, 'symbol' | 'date' | 'type'> & Partial<UnifiedEvent>): UnifiedEvent {
@@ -18,7 +22,7 @@ const events: UnifiedEvent[] = [
   ev({ symbol: 'NOMKTCAP', date: '2026-08-04', type: 'ipo', marketCap: null }),
 ];
 
-function main() {
+async function main() {
   // Busy day: my holding surfaces first, then the two mega-caps by market cap, rest overflow.
   const mySymbols = new Set(['MYHOLD']);
   const days = buildDayModel(events, weekDates, mySymbols, allTypes);
@@ -120,6 +124,77 @@ function main() {
   }
   if (elapsed > 400) throw new Error(`5000 events across 31 days took ${elapsed}ms, expected well under 400ms`);
   console.log(`PASS: 5000 events x 31 days bucketed and ranked in ${elapsed}ms`);
+
+  // ── The day view: which day opens, tabs, earnings groups ───────────────────
+  const rep = (symbol: string, raw: object, marketCap = 1) =>
+    ev({ symbol, date: '2026-08-04', type: 'earnings', marketCap, raw: raw as never });
+  const model = (events: UnifiedEvent[], mine: string[] = [], totals?: Record<string, { earnings: number }>) =>
+    buildDayModel(events, weekDates, new Set(mine), allTypes, 3, totals);
+  const tuesday = (...args: Parameters<typeof model>) => model(...args)[1];
+
+  // Weekends open on the coming Monday.
+  assert.equal(startDay('2026-12-03'), '2026-12-03');
+  assert.equal(startDay('2026-12-05'), '2026-12-07');
+  assert.equal(startDay('2026-12-06'), '2026-12-07');
+
+  // Monday to Friday, plus a weekend day only when it has events or is the one selected.
+  assert.equal(tabDays(model([]), '2026-08-04').length, 5);
+  assert.equal(tabDays(model([]), '2026-08-08').length, 6);
+  assert.equal(tabDays(model([ev({ symbol: 'X', date: '2026-08-09', type: 'splits' })]), '2026-08-04').length, 6);
+
+  // Compared as displayed, in cents.
+  assert.equal(epsVerdict({ eps_actual: 1.234, eps_estimate: 1.23 }), 'inline');
+  assert.equal(epsVerdict({ eps_actual: 0.29, eps_estimate: 0.285 }), 'inline');
+  assert.equal(epsVerdict({ eps_actual: 1.25, eps_estimate: 1.23 }), 'beat');
+  assert.equal(epsVerdict({ eps_actual: -0.2, eps_estimate: -0.1 }), 'missed');
+  assert.equal(epsVerdict({ eps_actual: null, eps_estimate: 1 }), null);
+
+  // Upcoming: by time, empty groups left out, the user's stocks first. Past: one list.
+  const reports = [rep('BIG', { time: 'BMO' }, 9), rep('MINE', { time: 'BMO' }, 2), rep('LATE', { time: 'After Hours' }), rep('TBA', { time: '' })];
+  const shape = (past: boolean) => earningsGroups(tuesday(reports, ['MINE']), past).map((g) => [g.key, g.events.map((e) => e.symbol)]);
+  assert.deepEqual(shape(false), [['before', ['MINE', 'BIG']], ['after', ['LATE']], ['unknown', ['TBA']]]);
+  assert.deepEqual(shape(true), [['results', ['MINE', 'BIG', 'LATE', 'TBA']]]);
+
+  // A missing result is neither a beat nor a miss, and upcoming days only count companies.
+  const results = [rep('A', { eps_actual: 2, eps_estimate: 1 }), rep('B', { eps_actual: 1, eps_estimate: 2 }), rep('C', { eps_actual: null, eps_estimate: 1 })];
+  assert.deepEqual(earningsSummary(tuesday(results), true), { total: 3, beat: 1, missed: 1 });
+  assert.deepEqual(earningsSummary(tuesday(results), false), { total: 3, beat: 0, missed: 0 });
+  // Only part of a busy day has loaded, so a beat count would be wrong.
+  assert.deepEqual(earningsSummary(tuesday(results, [], { '2026-08-04': { earnings: 90 } }), true), { total: 90, beat: 0, missed: 0 });
+
+  // The user's own stocks are asked for by name, so a small one the week's request left out joins the rest, once.
+  const merged = withMine([rep('BIG', {}), ev({ symbol: 'WED', date: '2026-08-05', type: 'earnings' })], [rep('BIG', {}), rep('TINY', {})]);
+  assert.deepEqual(merged.map((e) => e.symbol).sort(), ['BIG', 'TINY', 'WED']);
+
+  // A day from the URL must exist, or no week contains it and the page never finishes loading.
+  assert.equal(validDay('2026-12-03'), '2026-12-03');
+  for (const bad of ['2026-02-31', '2026-13-01', 'soon', null]) assert.equal(validDay(bad), null);
+
+  // Later than the selected day and not released yet.
+  const release = (date: string) => ({ date, release_at: `${date}T12:30:00Z` }) as never;
+  const releases = [release('2026-08-04'), release('2026-08-05'), release('2026-08-07')];
+  assert.equal(nextRelease(releases, '2026-08-03', new Date('2026-08-06T00:00:00Z'))?.date, '2026-08-07');
+  assert.equal(nextRelease(releases, '2026-08-07', new Date('2026-08-06T00:00:00Z')), null);
+  console.log('PASS: day view rules');
+
+  // Someone who once switched the Earnings chip off has that saved; the chips are gone, so it must not hide anything.
+  const saved = parseCalendarPrefs({ types: ['dividends'], scope: 'mine', economicKinds: ['jobs'] });
+  assert.deepEqual(saved, { scope: 'mine', economicKinds: ['jobs'] });
+  console.log('PASS: saved prefs drop the old type filter');
+
+  // "Try again" on a failed request must not blank what is already on screen, and the error stays up while it retries.
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const observer = new QueryObserver(client, { queryKey: ['x'], queryFn: () => Promise.reject(new Error('down')) });
+  const stop = observer.subscribe(() => {});
+  assert.deepEqual([isFirstLoad(observer.getCurrentResult()), hasFailed(observer.getCurrentResult())], [true, false]);
+  await new Promise((done) => setTimeout(done, 20));
+  assert.deepEqual([isFirstLoad(observer.getCurrentResult()), hasFailed(observer.getCurrentResult())], [false, true]);
+  void observer.refetch();
+  assert.equal(observer.getCurrentResult().isFetching, true);
+  assert.deepEqual([isFirstLoad(observer.getCurrentResult()), hasFailed(observer.getCurrentResult())], [false, true]);
+  stop();
+  client.clear();
+  console.log('PASS: retrying keeps the page and the error on screen');
 }
 
 main();

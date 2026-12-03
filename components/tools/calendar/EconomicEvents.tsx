@@ -8,12 +8,10 @@ import { CalendarResult } from '@/components/economy/CalendarResult';
 import { cn } from '@/lib/utils';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { useClock } from '@/hooks/use-clock';
-import { useExperienceLevel } from '@/hooks/use-experience-level';
 import { useEntitlements } from '@/hooks/use-entitlements';
 import {
   ECONOMIC_KINDS,
   BIG_FOUR_LESSON,
-  fmtReleaseTimeShort,
   fmtReleaseTimeForViewer,
   economyHref,
   type EconomicEvent,
@@ -37,35 +35,25 @@ export const ECONOMIC_ICONS: Record<EconomicKind, ElementType> = {
  */
 const CHIP = 'border border-border/70 bg-foreground/[0.04] text-foreground';
 
-/** Grid-cell chip. Month cells get icon + short label, week cells add the viewer's local time. */
-export function EconomicChip({ event, compact }: { event: EconomicEvent; compact?: boolean }) {
+/** Month-cell chip: icon, plus the short name where there is room. */
+export function EconomicChip({ event }: { event: EconomicEvent }) {
   const { t } = useTranslation('tools');
-  useClock(); // re-render when the time zone or 12/24h clock changes
   const Icon = ECONOMIC_ICONS[event.kind];
   return (
-    // Wraps instead of truncating: a week column is ~110px, and "JOLTS 4 PM" cut to "J…" says nothing.
-    <span className={cn('flex min-w-0 flex-wrap items-center gap-x-1 rounded-md px-1.5 py-0.5 text-xs font-medium leading-tight', CHIP)}>
-      <span className="flex items-center gap-1 whitespace-nowrap">
-        <Icon className="h-3 w-3 shrink-0" aria-hidden />
-        <span className={cn(compact && 'hidden sm:inline')}>{t(`economicShort_${event.kind}`)}</span>
-      </span>
-      {!compact && (
-        <span className="whitespace-nowrap tabular-nums text-muted-foreground">{fmtReleaseTimeShort(event.release_at)}</span>
-      )}
+    <span className={cn('flex items-center gap-1 whitespace-nowrap rounded-md px-1.5 py-0.5 text-xs font-medium leading-tight', CHIP)}>
+      <Icon className="h-3 w-3 shrink-0" aria-hidden />
+      <span className="hidden sm:inline">{t(`economicShort_${event.kind}`)}</span>
     </span>
   );
 }
 
-/** Full row for the day dialog and the list view: what it is, when, why it matters, where to read or watch it. */
+/** Full row for the day panel: what it is, when, why it matters, where to read or watch it. */
 export function EconomicDetailRow({ event }: { event: EconomicEvent }) {
   const { t } = useTranslation('tools');
   const { t: tEconomy } = useTranslation('economy');
   useClock(); // re-render when the time zone or 12/24h clock changes
   const meta = ECONOMIC_KINDS[event.kind];
   const Icon = ECONOMIC_ICONS[event.kind];
-  // Beginners get the explainer open; everyone else can expand it. Collapsed
-  // by default otherwise: DESIGN.md's no-static-text-walls rule.
-  const { isSimplified } = useExperienceLevel();
   const { isPro } = useEntitlements();
   const lessonTitle = (href: string) => t(href === BIG_FOUR_LESSON ? 'economicLessonBigFour' : 'economicLessonRates');
 
@@ -76,10 +64,10 @@ export function EconomicDetailRow({ event }: { event: EconomicEvent }) {
       </span>
       <div className="min-w-0 flex-1 space-y-1">
         <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
-          <p className="text-sm font-semibold text-foreground">
+          <h3 className="text-base font-semibold leading-snug text-foreground">
             {t(`economicName_${event.kind}`, meta.name)}
-            {event.detail && <span className="font-normal text-muted-foreground"> · {event.detail}</span>}
-          </p>
+            {event.detail && <span className="text-sm font-normal text-muted-foreground"> · {event.detail}</span>}
+          </h3>
           <p className="text-xs tabular-nums text-muted-foreground">
             {fmtReleaseTimeForViewer(event.release_at, t)}
           </p>
@@ -90,10 +78,11 @@ export function EconomicDetailRow({ event }: { event: EconomicEvent }) {
           </span>
         )}
         <CalendarResult event={event} />
-        <p className="text-xs leading-relaxed text-muted-foreground">{t(`economicWhy_${event.kind}`)}</p>
-        <Accordion type="single" collapsible defaultValue={isSimplified ? 'explain' : undefined}>
+        <p className="text-sm leading-relaxed text-muted-foreground">{t(`economicWhy_${event.kind}`)}</p>
+        {/* Closed for everyone: the line above already says why it matters (DESIGN.md's no-static-text-walls rule). */}
+        <Accordion type="single" collapsible>
           <AccordionItem value="explain" className="border-b-0">
-            <AccordionTrigger className="flex-none justify-start gap-1 py-1 text-xs font-medium text-foreground/85 hover:no-underline hover:text-primary">
+            <AccordionTrigger className="flex-none justify-start gap-1 py-3 sm:py-1 text-xs font-medium text-foreground/85 hover:no-underline hover:text-primary">
               {t('economicExplainTrigger')}
             </AccordionTrigger>
             <AccordionContent className="space-y-2.5 pb-1 pt-1">

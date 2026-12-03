@@ -1,11 +1,13 @@
 'use client';
 
-import { useCallback, useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import Link from 'next/link';
+import * as Tabs from '@radix-ui/react-tabs';
 import { useTranslation } from 'react-i18next';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import { CalendarDays, Info, Loader2 } from 'lucide-react';
 import { ToolPage, ToolHeader } from '@/components/tools/ToolHeader';
+import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useHoldings } from '@/hooks/use-holdings';
@@ -19,7 +21,6 @@ import {
   weekRangeOf,
   fmtWeekRange,
   fmtMonthLabel,
-  fmtShortDate,
   weekDatesBetween,
   monthKeyOf,
   monthRange,
@@ -27,82 +28,70 @@ import {
   isValidMonthKey,
 } from '@/lib/dates/calendar-format';
 import { useCalendarEvents } from '@/components/tools/calendar/useCalendarEvents';
-import { buildDayModel, dayHasEvents } from '@/components/tools/calendar/day-model';
-import { YourWeekStrip } from '@/components/tools/calendar/YourWeekStrip';
-import { TypeFilterChips } from '@/components/tools/calendar/TypeFilterChips';
-import { CalendarGrid } from '@/components/tools/calendar/CalendarGrid';
+import { buildDayModel } from '@/components/tools/calendar/day-model';
+import { hasFailed, isFirstLoad, nextRelease, startDay, tabDays, validDay, withMine } from '@/components/tools/calendar/day-view';
+import { DayPanel } from '@/components/tools/calendar/DayPanel';
+import { DayTabs } from '@/components/tools/calendar/DayTabs';
+import { EconomicReleasesMenu } from '@/components/tools/calendar/EconomicReleasesMenu';
 import { MonthCalendarGrid, MonthCalendarSkeleton } from '@/components/tools/calendar/MonthCalendarGrid';
-import { ListCalendar } from '@/components/tools/calendar/ListCalendar';
-import { DayDetailDialog } from '@/components/tools/calendar/DayDetailDialog';
 import { CalendarViewToggle, CalendarDateNav, type CalendarView } from '@/components/tools/calendar/CalendarControls';
 import type { EventType, MarketDayNote } from '@/components/tools/calendar/types';
 import { ControlSelect } from '@/components/ui/ControlSelect';
 import { useCalendarPrefs } from '@/hooks/use-calendar-prefs';
 import type { CalendarScope } from '@/lib/market-data/calendar-prefs';
 
-/** Cell event limits — month rows are shorter than week rows. */
 const MONTH_CELL_LIMIT = 6;
-const WEEK_CELL_LIMIT = 3;
-/** Days covered by the rolling agenda in list view. */
-const LIST_SPAN_DAYS = 13;
+/** The calendar route's own per-day ceiling. A busy earnings Thursday is ~115 tracked companies. */
+const FULL_DAY = 200;
 
-const VALID_VIEWS = new Set<CalendarView>(['list', 'week', 'month']);
-const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const ALL_TYPES = new Set<EventType>(['earnings', 'dividends', 'splits', 'ipo']);
 
 export function CalendarClientPage() {
   const { t } = useTranslation('tools');
-  const router = useRouter();
   const searchParams = useSearchParams();
   const { isAuthenticated } = useAuth();
 
   const today = todayET();
+  const openingDay = startDay(today);
 
-  // View + anchor live in the URL so a specific week is shareable, browser
-  // back/forward pages through dates, and a reload keeps its place.
-  const rawView = searchParams.get('view') as CalendarView | null;
-  const view: CalendarView = rawView && VALID_VIEWS.has(rawView) ? rawView : 'week';
-  const rawDate = searchParams.get('date');
-  const anchor = rawDate && DATE_RE.test(rawDate) && !Number.isNaN(Date.parse(`${rawDate}T12:00:00Z`))
-    ? rawDate
-    : today;
+  // View + selected day live in the URL so a day is shareable and a reload
+  // keeps its place. Anything but month (old view=list links too) is the week.
+  const view: CalendarView = searchParams.get('view') === 'month' ? 'month' : 'week';
+  const selected = validDay(searchParams.get('date')) ?? openingDay;
 
-  // Saved filters (account-wide when signed in). Economic kinds are kept apart
-  // from company types: releases are not ticker events (see DayModel.economic).
+  // Saved filters (account-wide when signed in).
   const { prefs, update: updatePrefs } = useCalendarPrefs();
-  const typeFilter = useMemo(() => new Set<EventType>(prefs.types), [prefs.types]);
   // Scoping to "mine" needs holdings/watchlist, so signed-out visitors always see everything.
   const scope: CalendarScope = isAuthenticated ? prefs.scope : 'all';
-  const [openDate, setOpenDate] = useState<string | null>(null);
 
-  const setParams = useCallback(
-    (next: { view?: CalendarView; date?: string }) => {
-      const params = new URLSearchParams(searchParams.toString());
-      params.delete('pick'); // open-the-menu-on-arrival is for the arrival only, not every reload after
-      params.set('view', next.view ?? view);
-      params.set('date', next.date ?? anchor);
-      router.replace(`/tools/calendar?${params.toString()}`, { scroll: false });
-    },
-    [router, searchParams, view, anchor],
-  );
+  // The History API rather than the router: Next keeps useSearchParams in sync
+  // with it, and a day tab switches at once instead of after a server request.
+  const setParams = (next: { view?: CalendarView; date?: string }, history: 'replaceState' | 'pushState' = 'replaceState') => {
+    const params = new URLSearchParams(searchParams.toString());
+    params.delete('pick'); // open-the-menu-on-arrival is for the arrival only, not every reload after
+    params.set('view', next.view ?? view);
+    params.set('date', next.date ?? selected);
+    window.history[history](null, '', `/tools/calendar?${params.toString()}`);
+  };
 
   // ── Range for the active view ──────────────────────────────────────────────
   const { from, to } = useMemo(() => {
-    if (view === 'month') {
-      const key = isValidMonthKey(monthKeyOf(anchor)) ? monthKeyOf(anchor) : monthKeyOf(today);
-      const r = monthRange(key);
-      return { from: r.first, to: r.last };
-    }
-    if (view === 'list') {
-      return { from: anchor, to: addDays(anchor, LIST_SPAN_DAYS) };
-    }
-    return weekRangeOf(anchor);
-  }, [view, anchor, today]);
+    if (view === 'week') return weekRangeOf(selected);
+    const key = isValidMonthKey(monthKeyOf(selected)) ? monthKeyOf(selected) : monthKeyOf(today);
+    const r = monthRange(key);
+    return { from: r.first, to: r.last };
+  }, [view, selected, today]);
 
   const rangeDates = useMemo(() => weekDatesBetween(from, to), [from, to]);
-  const { events, economicEvents, dayTotals, isLoading, isPartial } = useCalendarEvents(from, to);
+  const range = useCalendarEvents(from, to, { perDay: view === 'week' ? FULL_DAY : undefined });
+  const { economicEvents, dayTotals, isLoading, isPartial } = range;
 
-  const { data: holdings } = useHoldings();
-  const { data: watchlist } = useWatchlist();
+  const holdingsQ = useHoldings();
+  const watchlistQ = useWatchlist();
+  const holdings = holdingsQ.data;
+  const watchlist = watchlistQ.data;
+  const lists = [holdingsQ, watchlistQ];
+  const listsLoading = lists.some(isFirstLoad);
   const holdingSymbols = useMemo(() => {
     const set = new Set<string>();
     for (const h of holdings ?? []) if (isOpenPosition(h)) set.add(h.symbol.toUpperCase());
@@ -114,6 +103,23 @@ export function CalendarClientPage() {
     return set;
   }, [watchlist]);
   const mySymbols = useMemo(() => new Set([...holdingSymbols, ...watchlistSymbols]), [holdingSymbols, watchlistSymbols]);
+
+  // Asked for by name, or a small company the user owns would be left out. After the
+  // range, so the two never fetch the same missing day from the provider.
+  const symbols = useMemo(() => [...mySymbols].sort().join(','), [mySymbols]);
+  const mine = useCalendarEvents(from, to, { symbols, enabled: symbols !== '' && !listsLoading && !isLoading && !isPartial });
+  const events = useMemo(() => withMine(range.events, mine.events), [range.events, mine.events]);
+
+  const failedLists = lists.filter(hasFailed);
+  const loadFailed = range.hasError || mine.hasError || failedLists.length > 0;
+  const isRetrying = range.isRetrying || mine.isRetrying || failedLists.some((q) => q.isFetching);
+  const retry = () => {
+    range.retry();
+    mine.retry();
+    failedLists.forEach((q) => void q.refetch());
+  };
+  // Until everything is in, an empty day is not called empty.
+  const isIncomplete = isPartial || loadFailed || listsLoading || mine.isLoading || mine.isPartial;
 
   const scopeSymbols = scope === 'holdings' ? holdingSymbols : scope === 'watchlist' ? watchlistSymbols : mySymbols;
   const scopedEvents = useMemo(
@@ -137,49 +143,35 @@ export function CalendarClientPage() {
     return map;
   }, [exchangeData]);
 
-  const cellLimit = view === 'month' ? MONTH_CELL_LIMIT : WEEK_CELL_LIMIT;
   const days = useMemo(
     // Server day totals count every company, so they only apply to the "all" scope;
     // scoped, "+N more" counts what is actually left.
-    () => buildDayModel(scopedEvents, rangeDates, mySymbols, typeFilter, cellLimit, scope === 'all' ? dayTotals : undefined, scopedEconomic)
+    () => buildDayModel(scopedEvents, rangeDates, mySymbols, ALL_TYPES, MONTH_CELL_LIMIT, scope === 'all' ? dayTotals : undefined, scopedEconomic)
       .map((d) => ({ ...d, market: marketDays.get(d.date) ?? null })),
-    [scopedEvents, rangeDates, mySymbols, typeFilter, cellLimit, scope, dayTotals, scopedEconomic, marketDays],
+    [scopedEvents, rangeDates, mySymbols, scope, dayTotals, scopedEconomic, marketDays],
   );
 
-  const openModel = days.find((d) => d.date === openDate) ?? null;
+  const selectedDay = days.find((d) => d.date === selected);
 
   // ── Navigation ─────────────────────────────────────────────────────────────
-  const step = view === 'list' ? LIST_SPAN_DAYS + 1 : 7;
-  const goPrev = () =>
-    setParams({ date: view === 'month' ? `${shiftMonth(monthKeyOf(anchor), -1)}-01` : addDays(anchor, -step) });
-  const goNext = () =>
-    setParams({ date: view === 'month' ? `${shiftMonth(monthKeyOf(anchor), 1)}-01` : addDays(anchor, step) });
+  const goTo = (direction: 1 | -1) =>
+    setParams({
+      date: view === 'month'
+        ? startDay(`${shiftMonth(monthKeyOf(selected), direction)}-01`)
+        : weekRangeOf(addDays(selected, 7 * direction)).from,
+    });
 
-  const periodLabel =
-    view === 'month' ? fmtMonthLabel(monthKeyOf(anchor))
-    : view === 'week' ? fmtWeekRange(from, to)
-    : t('calendarDateRange', '{{from}} to {{to}}', { from: fmtShortDate(from), to: fmtShortDate(to) });
-
-  // "Today" only appears once the anchor has left the current period, so it
+  // "Today" only appears once the view has left the current period, so it
   // isn't a permanently-lit control that does nothing.
-  const showToday = view === 'month'
-    ? monthKeyOf(anchor) !== monthKeyOf(today)
-    : !(today >= from && today <= to);
+  const showToday = !(openingDay >= from && openingDay <= to);
 
   // ── Empty-state context ────────────────────────────────────────────────────
   const earningsCount = useMemo(() => events.filter((e) => e.type === 'earnings').length, [events]);
   // Gated on !isPartial so a range still filling in never claims to be empty.
   // Only meaningful across all companies: a scoped view is often empty for ordinary reasons.
-  const showEarningsGap = scope === 'all' && !isLoading && !isPartial && typeFilter.has('earnings') && earningsCount === 0;
+  const showEarningsGap = scope === 'all' && !isLoading && !isIncomplete && earningsCount === 0;
   // Scoped to a list that has nothing on it yet: say so, rather than showing an empty calendar.
   const scopeIsEmpty = scope !== 'all' && scopeSymbols.size === 0 && holdings !== undefined && watchlist !== undefined;
-  const hasAnyEvents = days.some(dayHasEvents);
-
-  function toggleType(type: EventType) {
-    const next = prefs.types.includes(type) ? prefs.types.filter((t) => t !== type) : [...prefs.types, type];
-    // Never let every chip turn off, that would silently blank the grid.
-    if (next.length > 0) updatePrefs({ types: next });
-  }
 
   return (
     <ToolPage width="wide">
@@ -189,57 +181,57 @@ export function CalendarClientPage() {
           description={t('calendarSubtitle', 'Earnings, dividends, splits, IPOs & economic releases')}
         />
 
-        {/* View + date navigation */}
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <CalendarViewToggle view={view} onChange={(v) => setParams({ view: v })} />
-          <CalendarDateNav
-            label={periodLabel}
-            prevLabel={
-              view === 'month'
-                ? t('calendarPreviousMonth', 'Previous month')
-                : view === 'week'
-                ? t('calendarPreviousWeek', 'Previous week')
-                : t('calendarPreviousPeriod', 'Previous period')
-            }
-            nextLabel={
-              view === 'month'
-                ? t('calendarNextMonth', 'Next month')
-                : view === 'week'
-                ? t('calendarNextWeek', 'Next week')
-                : t('calendarNextPeriod', 'Next period')
-            }
-            onPrev={goPrev}
-            onNext={goNext}
-            onToday={() => setParams({ date: today })}
-            showToday={showToday}
-          />
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-3">
+            <CalendarViewToggle view={view} onChange={(v) => setParams({ view: v })} />
+            <CalendarDateNav
+              label={view === 'month' ? fmtMonthLabel(monthKeyOf(selected)) : fmtWeekRange(from, to)}
+              prevLabel={view === 'month' ? t('calendarPreviousMonth') : t('calendarPreviousWeek')}
+              nextLabel={view === 'month' ? t('calendarNextMonth') : t('calendarNextWeek')}
+              onPrev={() => goTo(-1)}
+              onNext={() => goTo(1)}
+              onToday={() => setParams({ date: openingDay })}
+              showToday={showToday}
+            />
+          </div>
+          <div className="flex flex-wrap items-center gap-3">
+            <EconomicReleasesMenu
+              kinds={prefs.economicKinds}
+              onChange={(economicKinds) => updatePrefs({ economicKinds })}
+              defaultOpen={searchParams.get('pick') === 'economic'}
+            />
+            {isAuthenticated && (
+              <ControlSelect
+                id="calendar-scope"
+                label={t('calendarScopeLabel')}
+                value={scope}
+                onChange={(v) => updatePrefs({ scope: v as CalendarScope })}
+                width="sm:w-52"
+                options={[
+                  { value: 'all', label: t('calendarScopeAll') },
+                  { value: 'mine', label: t('calendarScopeMine') },
+                  { value: 'holdings', label: t('calendarScopeHoldings') },
+                  { value: 'watchlist', label: t('calendarScopeWatchlist') },
+                ]}
+              />
+            )}
+          </div>
         </div>
 
-        {/* Filters: whose events, then which kinds */}
-        <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
-          <TypeFilterChips
-            active={typeFilter}
-            onToggle={toggleType}
-            economicKinds={prefs.economicKinds}
-            onEconomicKindsChange={(economicKinds) => updatePrefs({ economicKinds })}
-            economicMenuOpen={searchParams.get('pick') === 'economic'}
-          />
-          {isAuthenticated && (
-            <ControlSelect
-              id="calendar-scope"
-              label={t('calendarScopeLabel')}
-              value={scope}
-              onChange={(v) => updatePrefs({ scope: v as CalendarScope })}
-              width="sm:w-52"
-              options={[
-                { value: 'all', label: t('calendarScopeAll') },
-                { value: 'mine', label: t('calendarScopeMine') },
-                { value: 'holdings', label: t('calendarScopeHoldings') },
-                { value: 'watchlist', label: t('calendarScopeWatchlist') },
-              ]}
-            />
-          )}
-        </div>
+        {loadFailed && (
+          <div role="alert" className="mb-6 flex flex-wrap items-center gap-3 rounded-lg border border-border bg-muted/30 px-3 py-2 text-sm text-foreground">
+            {t('calendarLoadError')}
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={isRetrying}
+              className="max-sm:h-11"
+              onClick={retry}
+            >
+              {t('tryAgainButton')}
+            </Button>
+          </div>
+        )}
 
         {scopeIsEmpty && (
           <div className="mb-6 flex items-start gap-2 rounded-lg border border-border/50 bg-muted/30 px-3 py-2.5 text-xs text-muted-foreground">
@@ -275,67 +267,49 @@ export function CalendarClientPage() {
           </div>
         )}
 
-        {isAuthenticated && <YourWeekStrip days={days} />}
-
-        <Card>
-          <CardContent className="px-4 pb-5 pt-5 sm:px-5">
-            {isLoading ? (
-              view === 'month' ? (
-                <MonthCalendarSkeleton monthKey={monthKeyOf(anchor)} />
-              ) : view === 'week' ? (
-                <>
-                  <div className="hidden grid-cols-7 gap-2 sm:grid">
-                    {rangeDates.map((d) => <Skeleton key={d} className="min-h-[136px] rounded-lg" />)}
-                  </div>
-                  <div className="flex flex-col gap-2 sm:hidden">
-                    {rangeDates.slice(0, 4).map((d) => <Skeleton key={d} className="h-16 rounded-lg" />)}
-                  </div>
-                </>
+        {view === 'month' ? (
+          <Card>
+            <CardContent className="px-4 pb-5 pt-5 sm:px-5">
+              {isLoading ? (
+                <MonthCalendarSkeleton monthKey={monthKeyOf(selected)} />
               ) : (
-                <div className="flex flex-col gap-2">
-                  {rangeDates.slice(0, 6).map((d) => <Skeleton key={d} className="h-14 rounded-lg" />)}
-                </div>
-              )
-            ) : view === 'month' ? (
-              <MonthCalendarGrid
-                monthKey={monthKeyOf(anchor)}
-                days={days}
-                today={today}
-                mySymbols={mySymbols}
-                onOpenDay={setOpenDate}
-              />
-            ) : view === 'week' ? (
-              <>
-                {/* A 7-column grid at 375px gives ~41px per column, too narrow
-                    for a logo and a ticker, so phones get the same week as a
-                    list rather than a squeezed grid or a 7-item stack. */}
-                <div className="hidden sm:block">
-                  <CalendarGrid days={days} today={today} mySymbols={mySymbols} onOpenDay={setOpenDate} />
-                </div>
-                <div className="sm:hidden">
-                  {hasAnyEvents
-                    ? <ListCalendar days={days} today={today} mySymbols={mySymbols} holdingSymbols={holdingSymbols} onOpenDay={setOpenDate} />
-                    : <EmptyRange />}
-                </div>
-              </>
-            ) : (
-              hasAnyEvents
-                ? <ListCalendar days={days} today={today} mySymbols={mySymbols} holdingSymbols={holdingSymbols} onOpenDay={setOpenDate} />
-                : <EmptyRange />
-            )}
-          </CardContent>
-        </Card>
-
-        <DayDetailDialog model={openModel} onOpenChange={(open) => { if (!open) setOpenDate(null); }} />
+                <MonthCalendarGrid
+                  monthKey={monthKeyOf(selected)}
+                  days={days}
+                  today={today}
+                  mySymbols={mySymbols}
+                  onOpenDay={(date) => setParams({ view: 'week', date }, 'pushState')}
+                />
+              )}
+            </CardContent>
+          </Card>
+        ) : isLoading || !selectedDay ? (
+          <WeekSkeleton />
+        ) : (
+          <Tabs.Root value={selected} onValueChange={(date) => setParams({ date })}>
+            <DayTabs days={tabDays(days, selected)} today={today} isIncomplete={isIncomplete} />
+            <Tabs.Content value={selected} className="mt-6 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+              <DayPanel key={selected} day={selectedDay} today={today} next={nextRelease(scopedEconomic, selected, new Date())} isIncomplete={isIncomplete} />
+            </Tabs.Content>
+          </Tabs.Root>
+        )}
     </ToolPage>
   );
 }
 
-function EmptyRange() {
-  const { t } = useTranslation('tools');
+function WeekSkeleton() {
   return (
-    <p className="py-10 text-center text-sm text-muted-foreground">
-      {t('calendarNothingScheduled', 'Nothing scheduled in this range.')}
-    </p>
+    <div aria-hidden>
+      <div className="grid grid-cols-5 gap-1.5 sm:gap-3">
+        {[0, 1, 2, 3, 4].map((i) => <Skeleton key={i} className="h-[78px] rounded-xl sm:h-[140px]" />)}
+      </div>
+      <Skeleton className="mb-5 mt-6 h-7 w-56" />
+      <div className="grid gap-x-10 gap-y-5 lg:grid-cols-[minmax(0,1fr)_360px]">
+        <div className="flex flex-col gap-2">
+          {[0, 1, 2, 3, 4, 5].map((i) => <Skeleton key={i} className="h-12" />)}
+        </div>
+        <Skeleton className="h-56 rounded-xl" />
+      </div>
+    </div>
   );
 }
