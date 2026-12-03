@@ -11,8 +11,7 @@
  *   3. Creates a grouped notification for any user whose tracked stocks go
  *      ex-dividend that day
  *
- * `/dividends_calendar` is a global feed with no country scoping (thousands
- * of rows/day across every exchange — see CLAUDE.md's golden rules), so this
+ * `/dividends_calendar` drops days from a multi-day range (see CLAUDE.md), so this
  * only ever asks for ONE day at a time via the shared per-day cache, then
  * filters down to tracked symbols client-side — same shape as
  * check-earnings-upcoming, just targeting a future day instead of today.
@@ -118,7 +117,7 @@ async function handleGET(request: NextRequest): Promise<NextResponse> {
       return NextResponse.json({ ...summary, message: `No ex-dividend events on ${targetDate}` });
     }
 
-    // Build lookup: symbol → ex-date. This global-feed Map is never iterated,
+    // Build lookup: symbol → ex-date. This whole-market Map is never iterated,
     // only looked up against each user's own (small) tracked-symbol set below.
     const dividendMap = new Map<string, string>();
     for (const d of calendar) {

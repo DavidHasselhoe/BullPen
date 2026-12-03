@@ -330,10 +330,9 @@ function mergeSettledEarningsDay(
 }
 
 /**
- * Rows to request per dividends call. That feed is global and uncapped-by-
- * country, so a weekday has thousands of ex-dividend events worldwide and the
- * 100-row default can contain none of our US universe. See the warning on
- * getDividendsCalendar. Deliberately not applied to the other three endpoints:
+ * Rows to request per dividends call. A weekday has up to ~1,000 US ex-dividend
+ * events (funds and OTC included), far past the 100-row default. See the
+ * warning on getDividendsCalendar. Deliberately not applied to the other three endpoints:
  * earnings ignores it, splits breaks on it.
  */
 const DIVIDENDS_OUTPUTSIZE = 5000;
@@ -342,18 +341,21 @@ const DIVIDENDS_OUTPUTSIZE = 5000;
  * Kinds that must be fetched one day at a time because a multi-day request
  * gets truncated and silently loses whole days.
  *   earnings  — hard 1200-row cap, drops the earliest days (the original bug).
- *   dividends — global feed, thousands/day; a range shares one cap across all
- *               days, so Aug 3-7 collapsed to Aug 7 only.
+ *   dividends — up to ~1,000 rows/day; a range shares one cap across all days,
+ *               so Aug 3-7 collapsed to Aug 7 only.
  * Splits and IPOs are low-volume enough to fetch as one range.
  */
 const PER_DAY_KINDS: ReadonlySet<CalendarKind> = new Set<CalendarKind>(['earnings', 'dividends']);
 
 // ── Cache keys ───────────────────────────────────────────────────────────────
 
-/** Only earnings is country-scoped; the other three endpoints take no country. */
+/**
+ * Earnings and dividends are fetched for the US only. Dividend days cached
+ * before 2026-12-03 have no US in their key and hold foreign listings.
+ */
 export function calendarDayKey(kind: CalendarKind, date: string): string {
-  return kind === 'earnings'
-    ? `calendar-day:earnings:US:${date}`
+  return kind === 'earnings' || kind === 'dividends'
+    ? `calendar-day:${kind}:US:${date}`
     : `calendar-day:${kind}:${date}`;
 }
 

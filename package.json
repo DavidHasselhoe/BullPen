@@ -58,6 +58,7 @@
     "test-trading-day": "tsx scripts/test-trading-day.ts",
     "test-economic-calendar": "tsx scripts/test-economic-calendar.ts",
     "sync-economic-calendar": "tsx scripts/sync-economic-calendar.ts",
+    "test-us-dividends": "tsx scripts/test-us-dividends.ts",
     "test-earnings-misdated": "tsx scripts/test-earnings-misdated.ts",
     "refresh-search-index": "tsx scripts/refresh-search-index.ts",
     "test-import": "tsx scripts/test-import.ts",

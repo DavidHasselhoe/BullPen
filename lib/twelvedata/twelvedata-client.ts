@@ -4,6 +4,7 @@
  * News is NOT included — use Finnhub or another provider.
  */
 
+import { listingMic } from '@/lib/assets/asset-type';
 import { assertNoTickerCollision, NAME_FIXES } from '@/lib/market-data/ticker-overrides';
 import { fetchNasdaqEarningsDay } from '@/lib/market-data/nasdaq-earnings-calendar';
 import { sessionDateET, tradingMinutesET } from '@/lib/market-data/trading-day';
@@ -2323,6 +2324,7 @@ export interface DividendsCalendarItem {
  */
 interface TwelveDataDivCalItem {
   symbol?: string;
+  mic_code?: string;
   ex_date?: string;
   amount?: number | string | null;
 }
@@ -2330,21 +2332,33 @@ interface TwelveDataDivCalItem {
 type TwelveDataDivCalResponse = TwelveDataDivCalItem[] | { status?: string; code?: number; message?: string };
 
 /**
- * GET /dividends_calendar — upcoming ex-dividend dates.
+ * US-listed rows only. A symbol is not unique worldwide: on 2026-12-01 the feed
+ * had MCD five times (129.87, 1.64, 1.78, 1.93, 37.96), one per listing in its
+ * own currency, and the calendar showed the first. A row with no exchange, or
+ * an OTC one (foreign shares, currency unstated), cannot be confirmed and goes.
+ */
+export function usDividendRows(rows: TwelveDataDivCalItem[]): DividendsCalendarItem[] {
+  return rows
+    .filter((d) => d.mic_code && !listingMic(d.mic_code))
+    .map((d) => ({
+      symbol: d.symbol ?? '',
+      ex_dividend_date: d.ex_date ?? '',
+      dividend_amount: d.amount != null ? Number(d.amount) : null,
+    }));
+}
+
+/**
+ * GET /dividends_calendar — upcoming ex-dividend dates of US-listed stocks.
  * Cost: 40 credits per request. Available on Venture+.
  *
- * ⚠️ Defaults to only 100 rows, and this feed is GLOBAL (unlike
- * /earnings_calendar it takes no `country`), so a single weekday genuinely has
- * thousands of ex-dividend events worldwide. At the default, a request is
- * dominated by foreign listings and can contain none of our ~1,200-ticker US
- * universe at all. Verified 2026-08-10: 2026-08-03 returns exactly `outputsize`
- * rows at 500/1000/2000, i.e. always truncated; a Sunday returns 6, so the date
- * filter itself is honoured.
+ * ⚠️ Without `country` the feed is GLOBAL: thousands of rows a day, over 5000
+ * at month end, mostly foreign listings. `country` is honoured (2026-12-01:
+ * 939 rows, all US venues), and usDividendRows checks each row anyway.
  *
- * `outputsize` raises the cap, so callers should pass one. Note this is NOT
- * true of the sibling endpoints: /earnings_calendar ignores outputsize
- * entirely (still 1200), and /splits_calendar returns ZERO rows when it is
- * supplied. Per-endpoint quirks, do not generalise.
+ * `outputsize` raises the 100-row default, so callers should pass one. Note
+ * this is NOT true of the sibling endpoints: /earnings_calendar ignores
+ * outputsize entirely (still 1200), and /splits_calendar returns ZERO rows
+ * when it is supplied. Per-endpoint quirks, do not generalise.
  */
 export async function getDividendsCalendar(
   startDate: string,
@@ -2353,6 +2367,7 @@ export async function getDividendsCalendar(
 ): Promise<DividendsCalendarItem[]> {
   logUsage('/dividends_calendar', `${startDate}..${endDate}`);
   const url = buildUrl('/dividends_calendar', {
+    country: 'United States',
     start_date: startDate,
     end_date: endDate,
     ...(outputsize ? { outputsize } : {}),
@@ -2364,11 +2379,7 @@ export async function getDividendsCalendar(
     if (/rate.?limit|credits? exceeded/i.test(msg) || json.code === 429) throw new TwelveDataRateLimitError(msg);
     throw new Error(msg);
   }
-  return json.map((d) => ({
-    symbol: d.symbol ?? '',
-    ex_dividend_date: d.ex_date ?? '',
-    dividend_amount: d.amount != null ? Number(d.amount) : null,
-  }));
+  return usDividendRows(json);
 }
 
 export interface SplitsCalendarItem {
