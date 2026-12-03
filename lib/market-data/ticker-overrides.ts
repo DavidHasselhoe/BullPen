@@ -29,6 +29,13 @@
  *    ETF to Eastfield Resources (TSXV, zero revenue).
  *  - THR (Thermon Group, NYSE), checked 2026-11-25 (/stocks): only Thor Energy
  *    Plc (LSE) and its ASX/CXA CDIs.
+ *  - SATS (EchoStar until 2026-06-24, now ECHO) is a Strive, Inc. preferred
+ *    stock. TwelveData blends the two: EchoStar's name, market cap and 52-week
+ *    range with Strive's revenue and losses. Checked 2026-12-03. Its name is
+ *    in NAME_FIXES below.
+ *  - MCVT (Sui Group until it became SUIG) is the Miller Convertible Total
+ *    Return ETF. TwelveData pairs the ETF's price with Sui Group's 2025
+ *    statements. Checked 2026-12-03.
  *
  * If a future check finds TwelveData *does* have the correct listing behind
  * a country/exchange/mic_code filter, replace `unavailable` with a
@@ -49,6 +56,8 @@ export const TICKER_OVERRIDES: Record<string, TickerOverride> = {
   NDX: { collidesWith: 'Nordex SE - Unsponsored ADR (Frankfurt, Germany, EUR)', unavailable: true },
   ETF: { collidesWith: 'Eastfield Resources Ltd. (TSXV, Canada)', unavailable: true },
   THR: { collidesWith: 'Thor Energy Plc (LSE, United Kingdom)', unavailable: true },
+  SATS: { collidesWith: 'EchoStar Corporation (now ECHO) mixed with Strive, Inc.', unavailable: true },
+  MCVT: { collidesWith: 'Sui Group Holdings (now SUIG) mixed with the Miller Convertible ETF', unavailable: true },
 };
 
 /**
@@ -70,6 +79,15 @@ export const NAME_FIXES: Record<string, string> = {
   HBAN: 'Huntington Bancshares Incorporated', // TD: HubSpot Inc.
   KKR: 'KKR & Co. Inc.',                  // TD: Korro Bio, Inc.
   MTB: 'M&T Bank Corporation',            // TD /profile: CareCloud, Inc.
+  SATS: 'Strive, Inc. 15.00% Series A Perpetual SATS Preferred Stock', // TD: EchoStar Corporation
+  // Checked 2026-12-03 against nasdaqtrader.com's nasdaqtraded.txt: the ticker's previous owner.
+  S: 'SentinelOne, Inc.',                 // TD: Safe & Green Holdings Corp.
+  PS: 'Pershing Square Inc.',             // TD: Pluralsight Inc
+  JAN: 'Janus Living, Inc.',              // TD: JanOne Inc
+  PARA: 'Parabolic Technologies, Inc.',   // TD: Paramount Global
+  AKTS: 'Aktis Oncology, Inc.',           // TD: Akoustis Technologies Inc.
+  MCVT: 'Miller Convertible Total Return ETF', // TD: Sui Group Holdings Ltd.
+  SUIG: 'Sui Group Holdings Limited',     // TD: Mill City Ventures III, Ltd.
 };
 
 export function getTickerOverride(symbol: string): TickerOverride | undefined {

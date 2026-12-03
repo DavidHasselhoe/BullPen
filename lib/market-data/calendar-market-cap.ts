@@ -1,6 +1,7 @@
 import { createServerClient } from '@/lib/supabase/client';
 import { getCached, setCached } from '@/lib/cache/market-data-cache';
 import { getLogoManifest, logoUrlFromManifest } from '@/lib/logos/logo-manifest';
+import { NAME_FIXES } from '@/lib/market-data/ticker-overrides';
 
 interface MarketCapRow {
   ticker: string;
@@ -101,7 +102,8 @@ export interface CalendarMeta {
  * resolve to null too.
  *
  * `name` is backfilled from screener_stats only when the provider omitted it —
- * /dividends_calendar and /splits_calendar return no company name at all.
+ * /dividends_calendar and /splits_calendar return no company name at all. A
+ * NAME_FIXES entry beats the provider's, which names the ticker's old owner.
  */
 export async function attachCalendarMeta<T extends { symbol: string; name?: string }>(
   items: T[]
@@ -115,7 +117,7 @@ export async function attachCalendarMeta<T extends { symbol: string; name?: stri
     const meta = sym ? metaMap.get(sym) : undefined;
     return {
       ...item,
-      name: item.name || meta?.[1] || undefined,
+      name: NAME_FIXES[sym] || item.name || meta?.[1] || undefined,
       market_cap: meta?.[0] ?? null,
       logo_url: sym ? logoUrlFromManifest(logoManifest, sym) : null,
     };
