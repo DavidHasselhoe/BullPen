@@ -465,6 +465,8 @@
   "stockNavCommunity": "Comunidad",
   "stockNotFoundTitle": "No se encontró acción para {{ticker}}",
   "stockNotFoundBody": "No pudimos encontrar una acción con ese símbolo. Verifica el ticker o busca el nombre de una empresa.",
+  "stockDelistedTitle": "{{ticker}} no cotiza",
+  "stockDelistedBody": "No hay precio en vivo. Es posible que la empresa haya sido comprada, haya cambiado de nombre o haya salido de la bolsa, así que los datos de esta página pueden ser antiguos.",
   "stockNotFoundCta": "Volver al inicio",
   "positionHeading": "Tu posición",
   "positionHoldingsLink": "Mis tenencias",

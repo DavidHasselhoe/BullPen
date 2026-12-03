@@ -95,8 +95,11 @@ interface CompanyResponse {
   error?: string;
 }
 
-export default function StockPageClient({ initialName, indices = [], indexFacts, subpages }: {
+export default function StockPageClient({ initialName, delisted = false, indices = [], indexFacts, subpages }: {
   initialName?: string;
+  /** TwelveData confirmed to the server that the symbol has no listing. From the
+   *  server because a signed-out /api snapshot never asks (lib/stock/snapshot.ts). */
+  delisted?: boolean;
   indices?: IndexId[];
   indexFacts?: Partial<Record<IndexId, IndexBadgeFact>>;
   /** Which of /stock/[ticker]/dividends, /congress-trades, /fund-holders have data, for the side nav. */
@@ -478,7 +481,16 @@ export default function StockPageClient({ initialName, indices = [], indexFacts,
               )}
 
               {/* Price panel — needs only ticker, not DB record */}
-              <StockPricePanel ticker={ticker} />
+              {delisted && !hasRealQuote ? (
+                <Card className="mb-8">
+                  <CardContent>
+                    <h2 className="text-lg font-semibold tracking-tight text-foreground">{t('stockDelistedTitle', { ticker })}</h2>
+                    <p className="mt-1 max-w-prose text-sm leading-relaxed text-muted-foreground">{t('stockDelistedBody')}</p>
+                  </CardContent>
+                </Card>
+              ) : (
+                <StockPricePanel ticker={ticker} />
+              )}
               {isHeld && <YourPositionCard ticker={ticker} />}
             </div>
 

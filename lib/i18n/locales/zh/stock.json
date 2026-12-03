@@ -473,6 +473,8 @@
   "stockNavCommunity": "社区",
   "stockNotFoundTitle": "找不到 {{ticker}} 的股票",
   "stockNotFoundBody": "我们找不到该代码的股票。请检查代码，或搜索公司名称。",
+  "stockDelistedTitle": "{{ticker}} 目前没有交易",
+  "stockDelistedBody": "没有实时价格。该公司可能已被收购、更名或退市，因此本页数据可能已过时。",
   "stockNotFoundCta": "返回首页",
   "positionHeading": "你的持仓",
   "positionHoldingsLink": "我的持仓",

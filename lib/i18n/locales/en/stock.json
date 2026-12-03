@@ -479,6 +479,8 @@
   "stockNavCommunity": "Community",
   "stockNotFoundTitle": "No stock found for {{ticker}}",
   "stockNotFoundBody": "We couldn't find a stock with that symbol. Double-check the ticker, or search for a company name.",
+  "stockDelistedTitle": "{{ticker}} is not trading",
+  "stockDelistedBody": "There is no live price. The company may have been bought, renamed or taken off the stock exchange, so the numbers on this page can be old.",
   "stockNotFoundCta": "Back to Home",
   "positionHeading": "Your position",
   "positionHoldingsLink": "My Holdings",

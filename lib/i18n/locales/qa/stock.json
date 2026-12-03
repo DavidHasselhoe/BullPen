@@ -479,6 +479,8 @@
   "stockNavCommunity": "«Coommuuniity»",
   "stockNotFoundTitle": "«Noo stoock foouund foor {{ticker}}»",
   "stockNotFoundBody": "«Wee coouuldn't fiind aa stoock wiith thaat symbool. Doouublee-cheeck thee tiickeer, oor seeaarch foor aa coompaany naamee.»",
+  "stockDelistedTitle": "«{{ticker}} iis noot traadiing»",
+  "stockDelistedBody": "«Theeree iis noo liivee priicee. Thee coompaany maay haavee beeeen boouught, reenaameed oor taakeen ooff thee stoock eexchaangee, soo thee nuumbeers oon thiis paagee caan bee oold.»",
   "stockNotFoundCta": "«Baack too Hoomee»",
   "positionHeading": "«Yoouur poosiitiioon»",
   "positionHoldingsLink": "«My Hooldiings»",

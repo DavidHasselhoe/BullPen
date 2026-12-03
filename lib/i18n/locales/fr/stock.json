@@ -462,6 +462,8 @@
   "stockNavCommunity": "Communauté",
   "stockNotFoundTitle": "Aucune action trouvée pour {{ticker}}",
   "stockNotFoundBody": "Nous n'avons pas trouvé d'action avec ce symbole. Vérifiez le ticker ou recherchez un nom d'entreprise.",
+  "stockDelistedTitle": "{{ticker}} n'est pas en cotation",
+  "stockDelistedBody": "Aucun cours en direct. L'entreprise a peut-être été rachetée, renommée ou retirée de la bourse. Les chiffres de cette page peuvent donc être anciens.",
   "stockNotFoundCta": "Retour à l'accueil",
   "positionHeading": "Votre position",
   "positionHoldingsLink": "Mes actifs",

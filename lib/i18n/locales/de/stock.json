@@ -465,6 +465,8 @@
   "stockNavProfile": "Profil",
   "stockNotFoundTitle": "Keine Aktie für {{ticker}} gefunden",
   "stockNotFoundBody": "Wir konnten keine Aktie mit diesem Symbol finden. Überprüfe das Kürzel oder suche nach einem Unternehmensname.",
+  "stockDelistedTitle": "{{ticker}} wird nicht gehandelt",
+  "stockDelistedBody": "Es gibt keinen Live-Kurs. Das Unternehmen wurde möglicherweise übernommen, umbenannt oder von der Börse genommen. Die Zahlen auf dieser Seite können daher veraltet sein.",
   "stockNotFoundCta": "Zurück zur Startseite",
   "positionHeading": "Deine Position",
   "positionHoldingsLink": "Meine Positionen",

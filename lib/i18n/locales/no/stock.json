@@ -466,6 +466,8 @@
   "stockNavCommunity": "Fellesskap",
   "stockNotFoundTitle": "Ingen aksje funnet for {{ticker}}",
   "stockNotFoundBody": "Vi kunne ikke finne en aksje med det symbolet. Sjekk tickeren på nytt, eller søk etter et selskapsnavn.",
+  "stockDelistedTitle": "{{ticker}} handles ikke",
+  "stockDelistedBody": "Det finnes ingen livekurs. Selskapet kan ha blitt kjøpt opp, byttet navn eller tatt av børs, så tallene på denne siden kan være gamle.",
   "stockNotFoundCta": "Tilbake til hjem",
   "positionHeading": "Din posisjon",
   "positionHoldingsLink": "Min beholdning",

@@ -473,6 +473,8 @@
   "stockNavCommunity": "コミュニティ",
   "stockNotFoundTitle": "{{ticker}} に一致する銘柄が見つかりません",
   "stockNotFoundBody": "その銘柄記号の銘柄が見つかりませんでした。ティッカーシンボルをもう一度確認するか、企業名で検索してください。",
+  "stockDelistedTitle": "{{ticker}} は現在取引されていません",
+  "stockDelistedBody": "リアルタイムの株価はありません。買収、社名変更、または上場廃止の可能性があるため、このページの数値は古い場合があります。",
   "stockNotFoundCta": "ホームに戻る",
   "positionHeading": "あなたのポジション",
   "positionHoldingsLink": "保有銘柄",

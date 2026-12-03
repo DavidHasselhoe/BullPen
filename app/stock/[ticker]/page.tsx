@@ -107,6 +107,7 @@ export default async function StockPage({
           too: the header used to wait for a browser-side company fetch. */}
       <StockPageClient
         initialName={name}
+        delisted={snapshot?.quoteConfirmedInvalid === true}
         indices={indices}
         indexFacts={indexFacts}
         subpages={coverage ? { dividends: coverage.dividends.has(ticker), congress: coverage.congress.has(ticker), funds: coverage.funds.has(ticker) } : undefined}
