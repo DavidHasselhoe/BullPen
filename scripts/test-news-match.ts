@@ -13,7 +13,7 @@ const followed: FollowedCompany[] = [
   { symbol: 'T', name: 'AT&T Inc.' },
   { symbol: 'BTC/USD', name: 'Bitcoin' },
 ];
-const sym = (h: string) => matchFollowed(h, followed)?.symbol ?? null;
+const sym = (h: string) => matchFollowed(h, followed)[0]?.symbol ?? null;
 
 assert.equal(sym('Should You Invest $1,000 in Costco Stock in October?'), 'COST');
 assert.equal(sym('INTC, AMD, MU, SNDK, SOXX: Chips Slip Premarket'), 'AMD');
@@ -27,5 +27,25 @@ assert.equal(sym('T-Mobile and Verizon cut prices'), null);
 assert.equal(sym('Why amd shares are moving'), null);
 // Not part of a longer word.
 assert.equal(sym('Applebee owner reports earnings'), null);
+
+// The label names the stock in words, so a wrong match reads as a false claim.
+followed.push({ symbol: 'TGT', name: 'Target Corporation' }, { symbol: 'AI', name: 'C3.ai, Inc.' });
+assert.equal(sym('Nvidia Price Target Raised at Morgan Stanley'), 'NVDA');
+assert.equal(sym('Analysts lift their price targets'), null);
+assert.equal(sym('AI Stocks Soar After Fed Decision'), null);
+assert.equal(sym('Target Cuts Its Holiday Forecast'), 'TGT');
+// A first word that is everyday English is not the company.
+followed.push(
+  { symbol: 'BBY', name: 'Best Buy Co., Inc.' }, { symbol: 'TTD', name: 'The Trade Desk, Inc.' },
+  { symbol: 'HD', name: 'The Home Depot, Inc.' }, { symbol: 'BAC', name: 'Bank of America Corporation' },
+  { symbol: 'KO', name: 'The Coca-Cola Company' }, { symbol: 'PLTR', name: 'Palantir Technologies Inc.' },
+);
+assert.equal(sym('2 Best Stocks to Buy Now'), null);
+assert.equal(sym('Trade War Fears Return as Home Prices Fall and Bank Stocks Slide'), null);
+assert.equal(sym('Coca-Cola Lands Cinema Deal'), 'KO');
+assert.equal(sym('Home Depot Beats Estimates'), 'HD');
+assert.equal(sym('Palantir Wins Army Contract'), 'PLTR');
+// Every followed company in the headline is named, not only the first.
+assert.deepEqual(matchFollowed('Nvidia and AMD Lead Chips Higher', followed).map((c) => c.symbol), ['AMD', 'NVDA']);
 
 console.log('ok - news-match');

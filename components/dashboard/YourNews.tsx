@@ -2,17 +2,20 @@
 
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
-import { useMemo } from 'react';
-import { ExternalLink, Newspaper } from 'lucide-react';
+import { Fragment, useMemo } from 'react';
+import { ExternalLink } from 'lucide-react';
 import { CompanyLogo } from '@/components/company/CompanyLogo';
 import { useWatchlist } from '@/hooks/use-watchlist';
 import { matchFollowed, type FollowedCompany } from '@/lib/dashboard/news-match';
 import { HomeSection, homePanel } from '@/components/dashboard/HomeSection';
 import { useHomePortfolio } from '@/hooks/use-home-portfolio';
 import { useMarketNews } from '@/hooks/use-market-data';
+import { displayCompanyName } from '@/lib/market-data/company-name';
 import { cn } from '@/lib/utils';
 
 const LIMIT = 5;
+/** The feed tags market-wide stories with a ticker; about a third name a followed company. */
+const FETCH = 15;
 
 function ago(unixSeconds: number, t: TFunction): string {
   const mins = Math.floor((Date.now() - unixSeconds * 1000) / 60_000);
@@ -42,9 +45,16 @@ export function YourNews() {
     return [...bySymbol.values()];
   }, [watchlist, holdings]);
   const companySymbols = symbols.filter((s) => !s.includes('/'));
-  const { data: news, isLoading, isError } = useMarketNews('general', LIMIT, companySymbols);
+  const { data: news, isLoading, isError } = useMarketNews('general', FETCH, companySymbols);
 
   if (companySymbols.length === 0) return null;
+
+  // Logo and label come from the headline, never the feed's `related`, which is
+  // the symbol that was queried (an Nvidia headline came back as AAPL).
+  const rows = (news ?? [])
+    .map((a) => ({ a, matches: matchFollowed(a.headline, followed) }))
+    .filter((r) => r.matches.length > 0)
+    .slice(0, LIMIT);
 
   return (
     <HomeSection title={t('homeNewsTitle')}>
@@ -57,16 +67,14 @@ export function YourNews() {
             </div>
           ))}
         </div>
-      ) : isError || !news || news.length === 0 ? (
+      ) : isError || rows.length === 0 ? (
         <p className={cn(homePanel, 'p-5 text-sm text-muted-foreground')}>
           {isError ? t('homeNewsError') : t('homeNewsEmpty')}
         </p>
       ) : (
         <ul className={cn(homePanel, 'divide-y divide-border/60')}>
-          {news.map((a) => {
-            // The logo comes from the headline, never the feed's `related`, which is
-            // the symbol that was queried (an Nvidia headline came back as AAPL).
-            const about = matchFollowed(a.headline, followed);
+          {rows.map(({ a, matches }) => {
+            const about = matches[0];
             return (
               <li key={a.id}>
                 <a
@@ -75,16 +83,22 @@ export function YourNews() {
                   rel="noopener noreferrer"
                   className="group flex items-start gap-3 px-5 py-3.5 transition-colors hover:bg-muted/40"
                 >
-                  {about ? (
-                    <CompanyLogo size={28} ticker={about.symbol} name={about.name ?? about.symbol} className="mt-0.5 shrink-0" />
-                  ) : (
-                    <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground" aria-hidden>
-                      <Newspaper className="h-3.5 w-3.5" />
-                    </span>
-                  )}
+                  <CompanyLogo size={28} ticker={about.symbol} name={about.name ?? about.symbol} className="mt-0.5 shrink-0" decorative />
                   <span className="min-w-0 flex-1">
                     <span className="block text-sm font-medium leading-snug text-foreground">{a.headline}</span>
-                    <span className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
+                    <span className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-muted-foreground">
+                      {matches.map((c) => {
+                        const name = displayCompanyName(c.name || c.symbol, c.symbol);
+                        return (
+                          <Fragment key={c.symbol}>
+                            <span>
+                              <span className="font-medium text-foreground">{name}</span>
+                              {name !== c.symbol && <span className="font-mono"> {c.symbol}</span>}
+                            </span>
+                            <span aria-hidden>·</span>
+                          </Fragment>
+                        );
+                      })}
                       <span>{a.source || tMarket('newsFallbackSource')}</span>
                       <span aria-hidden>·</span>
                       <span>{ago(a.datetime, tMarket)}</span>
