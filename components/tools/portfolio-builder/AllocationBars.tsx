@@ -8,6 +8,7 @@ import { AddHoldingModal } from '@/components/holdings/AddHoldingModal';
 import { cn } from '@/lib/utils';
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from '@/components/ui/accordion';
 import { CompanyLogo } from '@/components/company/CompanyLogo';
+import { StockRelationTag } from '@/components/company/StockMark';
 import { TermTooltip } from '@/components/ui/TermTooltip';
 import { glossaryText } from '@/components/ui/GlossaryText';
 import { tierBadgeClass } from '@/lib/ui/severity-tiers';
@@ -118,11 +119,7 @@ export function AllocationBars({ holdings, logoMap, isSimplified }: Props) {
                         <span className={cn('shrink-0 rounded-full border px-1.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide', ROLE_BADGE_CLASS[h.role])}>
                           {isSimplified ? rolePlainLabel[h.role] : roleLabel[h.role]}
                         </span>
-                        {owned.has(h.ticker.toUpperCase()) && (
-                          <span className="shrink-0 rounded-full border border-border/70 bg-muted/50 px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground">
-                            {t('portfolioBuilderAlreadyOwned')}
-                          </span>
-                        )}
+                        {owned.has(h.ticker.toUpperCase()) && <StockRelationTag relation="owned" compact />}
                         {/* clamp-ok: company name in a dense bar row, not a sentence */}
                         <span className="text-xs text-muted-foreground truncate">{h.company}</span>
                         <span className="ml-auto shrink-0 font-mono text-xs font-semibold tabular-nums text-foreground">

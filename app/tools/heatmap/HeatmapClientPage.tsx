@@ -14,7 +14,8 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { ControlSelect } from '@/components/ui/ControlSelect';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { CompanyLogo } from '@/components/company/CompanyLogo';
-import { Grid3X3, AlertCircle, Search, X, ListOrdered, CalendarClock, ArrowUp, ArrowDown } from 'lucide-react';
+import { StockMark } from '@/components/company/StockMark';
+import { Grid3X3, AlertCircle, Search, X, ListOrdered, ArrowUp, ArrowDown } from 'lucide-react';
 import { ToolPage, ToolHeader } from '@/components/tools/ToolHeader';
 import { useHeatmapStream } from '@/hooks/use-heatmap-stream';
 import { useHoldings } from '@/hooks/use-holdings';
@@ -81,13 +82,18 @@ function fmtVolume(v: number): string {
 }
 
 /** Date-only value: noon UTC so no time zone shifts the day. */
-function fmtDay(d: string, lang: string): string {
+function fmtDay(d: string, lang: string, weekday = true): string {
   return new Date(`${d}T12:00:00Z`).toLocaleDateString(lang, {
-    weekday: 'short',
+    weekday: weekday ? 'short' : undefined,
     month: 'short',
     day: 'numeric',
     timeZone: 'UTC',
   });
+}
+
+/** The API only sends dates up to 7 days out; a cached board can hold one already past. */
+function reportsSoon(s: HeatmapStock, today: string): boolean {
+  return !!s.earningsDate && s.earningsDate >= today;
 }
 
 /** The value a tile prints for the chosen Color by metric. '' when there is none. */
@@ -194,8 +200,12 @@ function SessionBadge({ session, connected }: { session: Session; connected: boo
 
 // ─── Tile ─────────────────────────────────────────────────────────────────────
 
-/** White ring with a dark hairline inside it, so it reads on every fill. */
-const OWNED_RING = 'inset 0 0 0 2.5px #fff, inset 0 0 0 4px rgb(0 0 0 / 0.45)';
+type MarkKind = 'owned' | 'earnings';
+
+/** Width of a StockMark with its label. 11px semibold runs ~6.2px a character, CJK the full 11. */
+function markWidth(label: string): number {
+  return [...label].reduce((w, c) => w + (c > '\u2e80' ? 11 : 6.2), 30);
+}
 
 /** Largest font (px) at which `text` fits in `width`, or 0 below 10px: dropped beats clipped. */
 function fitFont(text: string, width: number, max: number, charEm: number): number {
@@ -214,9 +224,9 @@ const Tile = memo(function Tile({
   h,
   fill,
   value,
-  owned,
   dimmed,
   highlighted,
+  owned,
   earnings,
 }: {
   ticker: string;
@@ -228,17 +238,18 @@ const Tile = memo(function Tile({
   h: number;
   fill: string;
   value: string;
-  owned: boolean;
   dimmed: boolean;
   highlighted: boolean;
-  earnings: boolean;
+  /** The words for each mark, or '' when the stock doesn't have it. */
+  owned: string;
+  earnings: string;
 }) {
   // Big tile: logo, ticker and value. Medium: logo and value. Small: logo only.
   const big = w >= 64 && h >= 60;
   const medium = !big && w >= 36 && h >= 36;
   const small = !big && !medium && w >= 14 && h >= 14;
   const m = Math.min(w, h);
-  const logo = big
+  const fullLogo = big
     ? Math.round(Math.min(36, Math.max(18, m * 0.32)))
     : medium
       ? Math.round(Math.min(24, Math.max(12, Math.min(w, h - 15) * 0.6)))
@@ -246,12 +257,23 @@ const Tile = memo(function Tile({
   // Geist Sans bold caps run ~0.68em a character, Geist Mono 0.6em.
   const tickerSize = big ? fitFont(ticker, w, 18, 0.68) : 0;
   const valueSize = big || medium ? fitFont(value, w, 14, 0.6) : 0;
+  // Marks sit in the top corners, spelled out when there is room above the logo.
+  // A logo-only tile lines them up beside a smaller logo, or instead of it when
+  // both won't fit. Under 14px there is no mark: the legend buttons pick those out.
+  const markWords =
+    h >= 128 && w >= 12 + (owned ? markWidth(owned) : 0) + (earnings ? markWidth(earnings) : 0);
+  const markSize = markWords ? 20 : big ? 18 : medium ? 14 : 11;
+  const inline = small && !!(owned || earnings);
+  const long = Math.max(w, h);
+  const logo = inline ? Math.min(fullLogo, Math.round(long - (owned && earnings ? 30 : 17))) : fullLogo;
+  const corner = big ? 'top-1' : 'top-0.5';
 
   return (
     <div
       data-ticker={ticker}
       className={cn(
         'absolute flex cursor-pointer select-none flex-col items-center justify-center gap-0.5 overflow-hidden rounded-[3px] text-white',
+        inline && w > h && 'flex-row',
         'transition-opacity duration-150 hover:z-10 hover:outline hover:outline-2 hover:-outline-offset-2 hover:outline-white/80',
         dimmed && 'opacity-30'
       )}
@@ -261,11 +283,12 @@ const Tile = memo(function Tile({
         width: Math.max(0, w - 1),
         height: Math.max(0, h - 1),
         background: fill,
-        boxShadow: highlighted ? 'inset 0 0 0 3px #fff' : owned ? OWNED_RING : undefined,
+        // Page ink, not white: a 6px sliver with a white edge would vanish into a light page.
+        boxShadow: highlighted ? `inset 0 0 0 ${m < 24 ? 2 : 3}px var(--foreground)` : undefined,
         touchAction: 'manipulation',
       }}
     >
-      {(big || medium || small) && (
+      {(big || medium || small) && (!inline || logo >= 12) && (
         <CompanyLogo name={name} ticker={ticker} logoUrl={logoUrl} size={logo} loading="eager" decorative />
       )}
       {tickerSize > 0 && (
@@ -278,8 +301,23 @@ const Tile = memo(function Tile({
           {value}
         </span>
       )}
-      {earnings && w >= 22 && h >= 22 && (
-        <span aria-hidden className="absolute right-1 top-1 h-1.5 w-1.5 rounded-full bg-white ring-1 ring-black/50" />
+      {(owned || earnings) && (
+        <span className="sr-only">{[tickerSize > 0 ? '' : ticker, owned, earnings].filter(Boolean).join(', ')}</span>
+      )}
+      {(big || medium || small) && (
+        <>
+          {owned && (
+            <span aria-hidden className={cn('flex', !inline && ['absolute', corner, big ? 'left-1' : 'left-0.5'])}>
+              <StockMark kind="owned" size={markSize} label={markWords ? owned : undefined} />
+            </span>
+          )}
+          {/* Owned wins when a tiny tile fits only one. */}
+          {earnings && !(inline && owned && long < 28) && (
+            <span aria-hidden className={cn('flex', !inline && ['absolute', corner, big ? 'right-1' : 'right-0.5'])}>
+              <StockMark kind="earnings" size={markSize} label={markWords ? earnings : undefined} />
+            </span>
+          )}
+        </>
       )}
     </div>
   );
@@ -354,6 +392,7 @@ function HeatmapMap({
   colorBy,
   tf,
   owned,
+  spotlight,
   searchTicker,
   onHover,
   onPick,
@@ -363,12 +402,13 @@ function HeatmapMap({
   colorBy: ColorBy;
   tf: Timeframe;
   owned: Set<string>;
+  spotlight: MarkKind | null;
   searchTicker: string;
   onHover: (ticker: string | null, x: number, y: number) => void;
   onPick: (ticker: string, pointerType: string) => void;
   onSectorClick: (name: string) => void;
 }) {
-  const { t } = useTranslation('tools');
+  const { t, i18n } = useTranslation('tools');
   const [ref, size] = useElementSize<HTMLDivElement>();
   const lastPointer = useRef('mouse');
 
@@ -406,6 +446,7 @@ function HeatmapMap({
     (target as Element).closest<HTMLElement>('[data-ticker]')?.dataset.ticker ?? null;
 
   const today = todayET();
+  const ownedLabel = t('common:stockOwned', 'You own it');
 
   return (
     <div
@@ -461,6 +502,11 @@ function HeatmapMap({
             )}
             {tiles.map(({ item: s, x, y, w, h }) => {
               const score = colorScore(colorBy, s, tf);
+              const isOwned = owned.has(s.ticker);
+              const reports = reportsSoon(s, today);
+              const lit = searchTicker
+                ? s.ticker === searchTicker
+                : !spotlight || (spotlight === 'owned' ? isOwned : reports);
               return (
                 <Tile
                   key={s.ticker}
@@ -473,10 +519,16 @@ function HeatmapMap({
                   h={h}
                   fill={score == null ? NOT_RATED_FILL : heatFill(score)}
                   value={tileValue(colorBy, s, t)}
-                  owned={owned.has(s.ticker)}
-                  dimmed={!!searchTicker && s.ticker !== searchTicker}
-                  highlighted={!!searchTicker && s.ticker === searchTicker}
-                  earnings={!!s.earningsDate && s.earningsDate >= today}
+                  dimmed={!lit}
+                  highlighted={lit && !!(searchTicker || spotlight)}
+                  owned={isOwned ? ownedLabel : ''}
+                  earnings={
+                    reports
+                      ? t('heatmapMarkEarnings', 'Earnings {{date}}', {
+                          date: fmtDay(s.earningsDate!, i18n.language, false),
+                        })
+                      : ''
+                  }
                 />
               );
             })}
@@ -502,8 +554,25 @@ function useColorByOptions(t: TFunction): { value: ColorBy; label: string }[] {
   ];
 }
 
-function HeatmapLegend({ colorBy, tf, showOwned }: { colorBy: ColorBy; tf: Timeframe; showOwned: boolean }) {
+function HeatmapLegend({
+  colorBy,
+  tf,
+  marks,
+  spotlight,
+  onSpotlight,
+}: {
+  colorBy: ColorBy;
+  tf: Timeframe;
+  /** The marks that are on this map; a mark nobody can see needs no explaining. */
+  marks: MarkKind[];
+  spotlight: MarkKind | null;
+  onSpotlight: (kind: MarkKind | null) => void;
+}) {
   const { t } = useTranslation('tools');
+  const markLabel: Record<MarkKind, string> = {
+    owned: t('common:stockOwned', 'You own it'),
+    earnings: t('heatmapLegendEarnings', 'Earnings within 7 days'),
+  };
 
   const scale: Record<ColorBy, { labels: [string, string, string]; from: number; missing?: string }> = {
     today: {
@@ -574,22 +643,33 @@ function HeatmapLegend({ colorBy, tf, showOwned }: { colorBy: ColorBy; tf: Timef
             {missing}
           </span>
         )}
-        {showOwned && (
-          <span className="flex items-center gap-1.5">
-            <span
-              aria-hidden
-              className="h-3 w-4 rounded-sm"
-              style={{ background: heatFill(0), boxShadow: OWNED_RING }}
-            />
-            {t('heatmapLegendOwned', 'You own it')}
-          </span>
+        {marks.length > 0 && (
+          <div role="group" aria-label={t('heatmapHighlight', 'Highlight')} className="flex flex-wrap items-center gap-2">
+            <span aria-hidden className="hidden sm:inline">
+              {t('heatmapHighlight', 'Highlight')}
+            </span>
+            {marks.map((kind) => (
+              <button
+                key={kind}
+                type="button"
+                aria-pressed={spotlight === kind}
+                onClick={() => onSpotlight(spotlight === kind ? null : kind)}
+                className={cn(
+                  'relative flex min-h-8 items-center gap-1.5 rounded-full border px-2.5 text-xs font-medium transition-colors',
+                  // 44px to tap, 32px to look at.
+                  'before:absolute before:inset-x-0 before:-inset-y-1.5',
+                  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
+                  spotlight === kind
+                    ? 'border-primary bg-primary text-primary-foreground'
+                    : 'border-border text-foreground hover:border-foreground/30'
+                )}
+              >
+                <StockMark kind={kind} size={16} />
+                {markLabel[kind]}
+              </button>
+            ))}
+          </div>
         )}
-        <span className="flex items-center gap-1.5">
-          <span aria-hidden className="relative h-3 w-4 rounded-sm" style={{ background: heatFill(0) }}>
-            <span className="absolute right-0.5 top-0.5 h-1.5 w-1.5 rounded-full bg-white ring-1 ring-black/50" />
-          </span>
-          {t('heatmapLegendEarnings', 'Reports earnings within 7 days')}
-        </span>
       </div>
     </div>
   );
@@ -800,13 +880,19 @@ function FloatingTooltip({
         <div className="mt-2 space-y-1 border-t border-border/50 pt-2 text-xs text-foreground">
           {metric && <p>{metric}</p>}
           {stock.earningsDate && (
-            <p>
+            <p className="flex items-center gap-1.5">
+              <StockMark kind="earnings" size={14} />
               {t('heatmapEarningsOn', 'Reports earnings {{date}}', {
                 date: fmtDay(stock.earningsDate, i18n.language),
               })}
             </p>
           )}
-          {owned && <p className="text-muted-foreground">{t('heatmapYouOwnThis', 'You own this stock')}</p>}
+          {owned && (
+            <p className="flex items-center gap-1.5">
+              <StockMark kind="owned" size={14} />
+              {t('heatmapYouOwnThis', 'You own this stock')}
+            </p>
+          )}
         </div>
       )}
     </div>
@@ -895,13 +981,18 @@ function StockCard({
                 {metric && <p>{metric}</p>}
                 {stock.earningsDate && (
                   <p className="flex items-center gap-1.5">
-                    <CalendarClock className="h-4 w-4 text-muted-foreground" aria-hidden />
+                    <StockMark kind="earnings" size={16} />
                     {t('heatmapEarningsOn', 'Reports earnings {{date}}', {
                       date: fmtDay(stock.earningsDate, i18n.language),
                     })}
                   </p>
                 )}
-                {owned && <p className="text-muted-foreground">{t('heatmapYouOwnThis', 'You own this stock')}</p>}
+                {owned && (
+                  <p className="flex items-center gap-1.5">
+                    <StockMark kind="owned" size={16} />
+                    {t('heatmapYouOwnThis', 'You own this stock')}
+                  </p>
+                )}
               </div>
             )}
 
@@ -1109,6 +1200,7 @@ export default function HeatmapClientPage() {
   const [colorBy, setColorBy] = useState<ColorBy>('today');
   const [tf, setTf] = useState<Timeframe>('1D');
   const [sectorFilter, setSectorFilter] = useState<string | null>(null);
+  const [spotlightPick, setSpotlight] = useState<MarkKind | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const { prices: livePrices, session: liveSession, connected } = useHeatmapStream();
   const [hover, setHover] = useState<{
@@ -1166,6 +1258,12 @@ export default function HeatmapClientPage() {
     [allSectors, sectorFilter]
   );
   const visibleStocks = useMemo(() => visibleSectors.flatMap((s) => s.stocks), [visibleSectors]);
+  const today = todayET();
+  const marks = (['owned', 'earnings'] as const).filter((kind) =>
+    visibleStocks.some((s) => (kind === 'owned' ? owned.has(s.ticker) : reportsSoon(s, today)))
+  );
+  // A sector with none of the picked stocks would otherwise dim its whole map.
+  const spotlight = spotlightPick && marks.includes(spotlightPick) ? spotlightPick : null;
   const byTicker = useMemo(
     () => new Map(allSectors.flatMap((s) => s.stocks.map((x) => [x.ticker, x] as const))),
     [allSectors]
@@ -1380,13 +1478,20 @@ export default function HeatmapClientPage() {
           <div className="space-y-3">
             <div className="space-y-2 px-1 pt-1">
               <HeatmapSummary stocks={visibleStocks} mode={mode} sector={sectorFilter} tf={tf} />
-              <HeatmapLegend colorBy={colorBy} tf={tf} showOwned={owned.size > 0} />
+              <HeatmapLegend
+                colorBy={colorBy}
+                tf={tf}
+                marks={marks}
+                spotlight={spotlight}
+                onSpotlight={setSpotlight}
+              />
             </div>
             <HeatmapMap
               sectors={visibleSectors}
               colorBy={colorBy}
               tf={tf}
               owned={owned}
+              spotlight={spotlight}
               searchTicker={searchTicker}
               onHover={handleHover}
               onPick={handlePick}

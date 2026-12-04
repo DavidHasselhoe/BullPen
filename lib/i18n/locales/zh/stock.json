@@ -664,7 +664,6 @@
   "commodityOwnKind_producer_metal": "矿业公司",
   "commodityOwnKind_producer_oil": "石油公司",
   "commodityOwnKind_sector": "美国能源公司基金",
-  "commodityOwnYours": "你已持有",
   "commodityOwnNote_metal": "持有实物金属的基金紧密跟随现货价格，但会扣除少量年费。矿业公司的股价通常比金属价格波动更大，涨跌幅度都更明显。",
   "commodityOwnNote_oil": "石油基金持有的是期货合约而非实际桶装原油，因此在数月的时间里，随着合约不断滚动更替，其表现可能会偏离现货价格。石油公司还从炼油业务中获利，因此其股价波动通常小于油价。",
   "commodityContextTitle": "{{name}}概览",

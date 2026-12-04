@@ -670,7 +670,6 @@
   "commodityOwnKind_producer_metal": "Mining company",
   "commodityOwnKind_producer_oil": "Oil company",
   "commodityOwnKind_sector": "Fund of US energy companies",
-  "commodityOwnYours": "You own this",
   "commodityOwnNote_metal": "Funds that hold the metal follow spot closely, minus a small yearly fee. Miners usually move more than the metal, in both directions.",
   "commodityOwnNote_oil": "Oil funds hold futures contracts, not barrels, so over months they can drift away from spot as they roll from one contract to the next. Oil companies also earn from refining, so they move less than oil.",
   "commodityContextTitle": "{{name}} in context",

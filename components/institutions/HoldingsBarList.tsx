@@ -19,6 +19,7 @@ import Link from 'next/link';
 import { ChevronDown, TrendingDown, TrendingUp } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { CompanyLogo } from '@/components/company/CompanyLogo';
+import { StockRelationTag } from '@/components/company/StockMark';
 import {
   Accordion,
   AccordionContent,
@@ -120,7 +121,6 @@ interface HoldingRowProps {
 }
 
 function HoldingRow({ entry, hasDiff, owned, change, highlighted, onHighlight }: HoldingRowProps) {
-  const { t } = useTranslation('discover');
   const barPct = Math.max(MIN_BAR_PCT, entry.pct);
   const name = friendlyIssuerName(entry.name);
 
@@ -155,11 +155,8 @@ function HoldingRow({ entry, hasDiff, owned, change, highlighted, onHighlight }:
               <span className="shrink-0 truncate text-sm text-foreground">{name}</span>
             )}
             {owned && (
-              <span
-                className="shrink-0 rounded-full bg-primary/10 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide leading-none text-primary"
-                title={t('barYouOwnTitle')}
-              >
-                {t('congOverlapYouOwn')}
+              <span className="flex shrink-0 self-center">
+                <StockRelationTag relation="owned" compact />
               </span>
             )}
             {/* The issuer name is the first thing dropped as width tightens:

@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowDown, ArrowUp, Minus, Sparkles } from 'lucide-react';
 import { CompanyLogo } from '@/components/company/CompanyLogo';
+import { StockRelationTag } from '@/components/company/StockMark';
 import { ClampedText } from '@/components/ui/ClampedText';
 import { InkReveal, InkBullets } from '@/components/ai/InkText';
 import { useEntitlements } from '@/hooks/use-entitlements';
@@ -118,8 +119,10 @@ export function MoverRow({ mover, why, onWhy, source = 'home' }: { mover: HomeMo
           <span className="block truncate text-sm font-semibold text-foreground group-hover:underline" title={mover.name}>
             {displayCompanyName(mover.name || mover.symbol, mover.symbol)}
           </span>
-          <span className="block text-xs text-muted-foreground">
-            {mover.held ? t('homeMoverHeld', { name: mover.symbol }) : t('homeMoverWatching', { name: mover.symbol })}
+          <span className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">
+            <span className="font-mono">{mover.symbol}</span>
+            {/* Everything on the watchlist page is watched, so only owned says something there. */}
+            {(mover.held || source === 'home') && <StockRelationTag relation={mover.held ? 'owned' : 'watched'} />}
           </span>
         </Link>
         <Change pct={mover.changePercent} className="text-sm font-medium" />

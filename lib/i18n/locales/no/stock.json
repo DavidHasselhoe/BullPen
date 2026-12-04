@@ -654,7 +654,6 @@
   "commodityOwnKind_producer_metal": "Gruveselskap",
   "commodityOwnKind_producer_oil": "Oljeselskap",
   "commodityOwnKind_sector": "Fond med amerikanske energiselskaper",
-  "commodityOwnYours": "Du eier dette",
   "commodityOwnNote_metal": "Fond som holder metallet følger spotprisen tett, minus en liten årlig avgift. Gruveselskaper beveger seg vanligvis mer enn metallet, i begge retninger.",
   "commodityOwnNote_oil": "Oljefond holder futureskontrakter, ikke fat, så over måneder kan de avvike fra spotprisen når de rulles fra én kontrakt til neste. Oljeselskaper tjener også på raffinering, så de beveger seg mindre enn oljen.",
   "commodityContextTitle": "{{name}} i kontekst",

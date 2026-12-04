@@ -12,6 +12,7 @@ import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 import { ArrowDownRight, ArrowUpRight, ChevronDown, Info } from 'lucide-react';
 import { CompanyLogo } from '@/components/company/CompanyLogo';
+import { StockRelationTag } from '@/components/company/StockMark';
 import { useHoldings } from '@/hooks/use-holdings';
 import { useWatchlist } from '@/hooks/use-watchlist';
 import { amountBounds, compactAmount, formatAmountRange, tradeDirection, type CongressTradeRow } from '@/lib/congress/types';
@@ -116,8 +117,8 @@ function StockRow({ stock }: { stock: FilingStock }) {
                 <span className="shrink-0 font-mono text-xs text-muted-foreground">{stock.symbol}</span>
               )}
               {stock.relation && (
-                <span className="shrink-0 rounded-full border border-border px-1.5 py-px text-[11px] text-foreground/80">
-                  {t(stock.relation === 'owned' ? 'filingOwned' : 'filingWatched')}
+                <span className="flex self-center">
+                  <StockRelationTag relation={stock.relation === 'owned' ? 'owned' : 'watched'} />
                 </span>
               )}
             </div>

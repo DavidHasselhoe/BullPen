@@ -195,6 +195,9 @@ Three button languages by register, and the split is intentional, not an inconsi
 ### Navigation
 Sidebar/top nav uses the same neutral surface tokens as cards (`--sidebar`, one step off background), with active/hover states driven by the same `accent`/`accent-foreground` pair used for interactive product chrome — never the emerald signal color, which stays reserved for financial meaning.
 
+### Owned and Watched Marks
+- One sign everywhere a stock is the reader's: the white pill from `components/company/StockMark.tsx`, a check for "You own it", a bookmark for "Watching". Use `StockRelationTag` in rows and `StockMark` where only the icon fits. Never a logo ring or a one-off badge: a ring in the text or border color disappears on a light page.
+
 ### Page Width
 Three widths, chosen by what the page is, so the header does not jump as people move around the app. Every in-app page wrapper uses the same side padding, `px-4 sm:px-6 lg:px-8`, so pages of one width start their content at exactly the same x.
 - **Standard, `max-w-6xl` (1152px):** the default for card grids and mixed pages: Dashboard, Discover, Watchlist, Members, Tools, Market Calendar, Compare, Picks. Wide enough for four watchlist cards or seven calendar columns without truncating, narrow enough that a card row does not drift apart on a large monitor.

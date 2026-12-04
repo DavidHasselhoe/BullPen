@@ -23,6 +23,7 @@ import { useAuth } from '@/hooks/use-auth';
 import { ProBadge } from '@/components/billing/ProBadge';
 import { PeekButton, PeekNotice } from '@/components/billing/FreePeek';
 import { CompanyLogo } from '@/components/company/CompanyLogo';
+import { StockRelationTag } from '@/components/company/StockMark';
 import { PoliticianAvatar } from '@/components/congress/PoliticianAvatar';
 import { formatAmountRange, tradeDirection } from '@/lib/congress/types';
 import { groupOverlap, isNewTrade, type OverlapPerson, type OverlapStock } from '@/lib/congress/overlap-groups';
@@ -354,7 +355,7 @@ function StockRow({
 }) {
   const { t } = useTranslation('discover');
   const panelId = `overlap-${stock.symbol}`;
-  const relation = stock.held ? t('congOverlapOwned') : t('congOverlapWatching');
+  const relation = <StockRelationTag relation={stock.held ? 'owned' : 'watched'} />;
   return (
     <li>
       <button
@@ -378,12 +379,9 @@ function StockRow({
             <span className="truncate text-sm font-semibold text-foreground" title={name}>{name}</span>
             <span className="shrink-0 font-mono text-xs text-muted-foreground">{stock.symbol}</span>
             {/* On a phone this moves to the line below, so the company name keeps its room. */}
-            <span className="hidden shrink-0 text-xs text-muted-foreground sm:inline">
-              <span aria-hidden>· </span>
-              {relation}
-            </span>
+            <span className="hidden shrink-0 self-center sm:inline-flex">{relation}</span>
           </span>
-          <span className="mt-0.5 flex flex-wrap items-center gap-x-2.5 text-xs tabular-nums text-muted-foreground">
+          <span className="mt-0.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs tabular-nums text-muted-foreground">
             {stock.newCount > 0 && (
               <span className="inline-flex items-center gap-1.5 font-medium text-foreground">
                 <NewDot />
@@ -403,7 +401,7 @@ function StockRow({
               </span>
             )}
             <span className="whitespace-nowrap">{t('congOverlapLatest', { date: fmtDate(stock.latestDate) })}</span>
-            <span className="sm:hidden">{relation}</span>
+            <span className="flex sm:hidden">{relation}</span>
           </span>
         </span>
         <Faces people={stock.people} max={FACES} moreLabel={(n) => t('congOverlapMorePeople', { count: n })} />

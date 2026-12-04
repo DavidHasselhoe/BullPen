@@ -655,7 +655,6 @@
   "commodityOwnKind_producer_metal": "Empresa minera",
   "commodityOwnKind_producer_oil": "Petrolera",
   "commodityOwnKind_sector": "Fondo de empresas energéticas de EE. UU.",
-  "commodityOwnYours": "Tú lo tienes",
   "commodityOwnNote_metal": "Los fondos que poseen el metal siguen de cerca el precio al contado, menos una pequeña comisión anual. Las mineras suelen moverse más que el metal, tanto al alza como a la baja.",
   "commodityOwnNote_oil": "Los fondos de petróleo poseen contratos de futuros, no barriles, así que a lo largo de los meses pueden alejarse del precio al contado al pasar de un contrato al siguiente. Las petroleras también ganan dinero con la refinación, por lo que se mueven menos que el petróleo.",
   "commodityContextTitle": "{{name}} en contexto",

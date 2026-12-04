@@ -664,7 +664,6 @@
   "commodityOwnKind_producer_metal": "鉱山会社",
   "commodityOwnKind_producer_oil": "石油会社",
   "commodityOwnKind_sector": "米国のエネルギー企業のファンド",
-  "commodityOwnYours": "保有中",
   "commodityOwnNote_metal": "金属を保有するファンドは、わずかな年間手数料を差し引いたうえで現物価格に近い値動きをします。鉱山会社は通常、金属価格より大きく、上下両方向に動く傾向があります。",
   "commodityOwnNote_oil": "原油ファンドは樽ではなく先物契約を保有するため、数か月単位では、限月を次の契約に乗り換える（ロールする）ことで現物価格から乖離することがあります。石油会社は精製事業からも収益を得るため、原油価格より値動きが小さくなります。",
   "commodityContextTitle": "文脈で見る{{name}}",

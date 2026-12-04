@@ -8,6 +8,7 @@ import { useAIPanel } from '@/components/ai/AIPanelProvider';
 import { useWhyTodayGate } from '@/hooks/use-why-today-gate';
 import { useEntitlements } from '@/hooks/use-entitlements';
 import { useTradingSession } from '@/hooks/use-trading-session';
+import { useOwnedSymbols } from '@/hooks/use-owned-symbols';
 import { trackEvent } from '@/lib/analytics/track';
 import { WHY_TODAY_MIN_MOVE } from '@/lib/ai/why-today-shared';
 import { displayCompanyName } from '@/lib/market-data/company-name';
@@ -40,6 +41,7 @@ export function ListMovers({ listName, items, quotes, seed }: ListMoversProps) {
   const { t: tHome } = useTranslation('discover');
   const { open } = useAIPanel();
   const session = useTradingSession();
+  const ownedSymbols = useOwnedSymbols();
   const canWhy = useEntitlements().can('why_today');
   const { requestWhyToday, paywallOpen, setPaywallOpen, paywallQuota } = useWhyTodayGate();
 
@@ -56,7 +58,7 @@ export function ListMovers({ listName, items, quotes, seed }: ListMoversProps) {
             symbol: i.symbol,
             name: i.display_name || displayCompanyName(i.company_name || i.symbol, i.symbol),
             logoUrl: i.logo_url ?? null,
-            held: false,
+            held: ownedSymbols.has(i.symbol.toUpperCase()),
             price: q.price,
             change: q.change,
             changePercent: q.changePercent,

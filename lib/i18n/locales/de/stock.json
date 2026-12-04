@@ -653,7 +653,6 @@
   "commodityOwnKind_producer_metal": "Bergbauunternehmen",
   "commodityOwnKind_producer_oil": "Ölunternehmen",
   "commodityOwnKind_sector": "Fonds aus US-Energieunternehmen",
-  "commodityOwnYours": "Das besitzt du bereits",
   "commodityOwnNote_metal": "Fonds, die das Metall halten, folgen dem Spotpreis eng, abzüglich einer kleinen jährlichen Gebühr. Minenaktien schwanken meist stärker als das Metall, in beide Richtungen.",
   "commodityOwnNote_oil": "Öl-Fonds halten Futures-Kontrakte statt Barrel. Über Monate können sie deshalb vom Spotpreis abweichen, weil sie von einem Kontrakt auf den nächsten wechseln. Ölunternehmen verdienen außerdem an der Raffination, deshalb schwanken sie weniger stark als Öl.",
   "commodityContextTitle": "{{name}} im Kontext",

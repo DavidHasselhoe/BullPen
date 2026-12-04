@@ -6,9 +6,9 @@ import { useTranslation } from 'react-i18next';
 import { ArrowUpRight, GraduationCap } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Badge } from '@/components/ui/badge';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { CompanyLogo } from '@/components/company/CompanyLogo';
+import { StockRelationTag } from '@/components/company/StockMark';
 import { RangeBar } from '@/components/viz/RangeBar';
 import { useAuth } from '@/components/auth/AuthProvider';
 import { useHoldings } from '@/hooks/use-holdings';
@@ -153,7 +153,7 @@ export function CommodityOwnCard({ commodity, slug }: { commodity: Commodity; sl
                       <span className="font-mono">{o.ticker}</span>
                       {/* clamp-ok: fund names are short proper nouns */}
                       <span className="truncate font-normal text-muted-foreground" title={o.name}>{o.name}</span>
-                      {owned.has(o.ticker) && <Badge variant="secondary" className="text-[11px]">{t('commodityOwnYours')}</Badge>}
+                      {owned.has(o.ticker) && <StockRelationTag relation="owned" />}
                     </p>
                     <p className="text-xs text-muted-foreground">{kindLabel(o.kind)}</p>
                   </div>

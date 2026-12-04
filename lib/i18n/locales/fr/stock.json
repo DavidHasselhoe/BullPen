@@ -652,7 +652,6 @@
   "commodityOwnKind_producer_metal": "Société minière",
   "commodityOwnKind_producer_oil": "Société pétrolière",
   "commodityOwnKind_sector": "Fonds de sociétés américaines du secteur de l'énergie",
-  "commodityOwnYours": "Vous détenez ceci",
   "commodityOwnNote_metal": "Les fonds qui détiennent le métal suivent de près le cours au comptant, à une petite commission annuelle près. Les sociétés minières évoluent généralement plus que le métal, dans les deux sens.",
   "commodityOwnNote_oil": "Les fonds pétroliers détiennent des contrats à terme, et non des barils. Sur plusieurs mois, leur cours peut donc s'écarter du prix au comptant, car ils doivent remplacer un contrat par le suivant. Les compagnies pétrolières tirent aussi des revenus du raffinage, ce qui fait qu'elles suivent moins fidèlement le pétrole.",
   "commodityContextTitle": "{{name}} en contexte",

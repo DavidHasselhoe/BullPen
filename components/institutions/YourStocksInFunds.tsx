@@ -23,6 +23,7 @@ import { useAuth } from '@/hooks/use-auth';
 import { ProBadge } from '@/components/billing/ProBadge';
 import { PeekButton, PeekNotice } from '@/components/billing/FreePeek';
 import { CompanyLogo } from '@/components/company/CompanyLogo';
+import { StockRelationTag } from '@/components/company/StockMark';
 import { OwnershipFilter, byOwnership, type Ownership } from '@/components/discover/OwnershipFilter';
 import { displayCompanyName } from '@/lib/market-data/company-name';
 import { fmtUsd } from '@/lib/institutions/format';
@@ -204,7 +205,7 @@ export function YourStocksInFunds() {
 function StockRow({ group, name, isOpen, onToggle }: { group: StockGroup; name: string; isOpen: boolean; onToggle: () => void }) {
   const { t } = useTranslation('discover');
   const panelId = `fund-overlap-${group.symbol}`;
-  const relation = group.held ? t('congOverlapOwned') : t('congOverlapWatching');
+  const relation = <StockRelationTag relation={group.held ? 'owned' : 'watched'} />;
   return (
     <li>
       <button
@@ -222,12 +223,9 @@ function StockRow({ group, name, isOpen, onToggle }: { group: StockGroup; name: 
             {/* clamp-ok: a company name in a dense row; the ticker and the stock page carry the rest */}
             <span className="truncate text-sm font-semibold text-foreground" title={name}>{name}</span>
             <span className="shrink-0 font-mono text-xs text-muted-foreground">{group.symbol}</span>
-            <span className="hidden shrink-0 text-xs text-muted-foreground sm:inline">
-              <span aria-hidden>· </span>
-              {relation}
-            </span>
+            <span className="hidden shrink-0 self-center sm:inline-flex">{relation}</span>
           </span>
-          <span className="mt-0.5 flex flex-wrap items-center gap-x-2.5 text-xs tabular-nums text-muted-foreground">
+          <span className="mt-0.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs tabular-nums text-muted-foreground">
             {group.buying > 0 && (
               <span className="inline-flex items-center gap-1 text-foreground">
                 <ArrowUp className="h-3 w-3" aria-hidden />
@@ -240,7 +238,7 @@ function StockRow({ group, name, isOpen, onToggle }: { group: StockGroup; name: 
                 {t('instOverlapSelling', { count: group.selling })}
               </span>
             )}
-            <span className="sm:hidden">{relation}</span>
+            <span className="flex sm:hidden">{relation}</span>
           </span>
         </span>
         <FundLogos funds={group.moves.map((m) => m.fund)} max={LOGOS} />
