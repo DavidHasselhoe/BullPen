@@ -12,6 +12,8 @@
   "save": "保存",
   "search": "搜索",
   "noMatches": "没有匹配项",
+  "stockOwned": "你持有",
+  "stockWatched": "你关注",
   "success": "成功",
   "tickerPreviewAdd": "添加到关注列表",
   "tickerPreviewNoProfile": "暂无该公司的信息资料。",

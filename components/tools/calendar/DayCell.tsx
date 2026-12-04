@@ -14,6 +14,7 @@ interface DayCellProps {
   model: DayModel;
   today: string;
   mySymbols: Set<string>;
+  ownedSymbols: Set<string>;
   onOpenDay: (date: string) => void;
   /** Roving-tabindex: only the active cell is in the tab order. */
   tabIndex?: number;
@@ -50,7 +51,7 @@ export function MarketDayChip({ note, date, compact }: { note: MarketDayNote; da
 }
 
 /** A day in the month grid: the number, the market note, economic chips and the biggest companies' logos. */
-export function DayCell({ model, today, mySymbols, onOpenDay, tabIndex }: DayCellProps) {
+export function DayCell({ model, today, mySymbols, ownedSymbols, onOpenDay, tabIndex }: DayCellProps) {
   const { t } = useTranslation('tools');
   const isToday = model.date === today;
   const sizeClass = 'min-h-[52px] p-1 sm:min-h-[100px] sm:p-1.5';
@@ -100,12 +101,12 @@ export function DayCell({ model, today, mySymbols, onOpenDay, tabIndex }: DayCel
         </span>
       )}
 
-      <span className="flex flex-wrap items-center gap-1">
+      <span className="flex flex-wrap items-center gap-1 pl-0.5 pt-0.5">
         {model.shown.map((event, i) => (
           <LogoTile
             key={`${event.type}-${event.symbol}-${i}`}
             event={event}
-            isMine={mySymbols.has(event.symbol.toUpperCase())}
+            relation={ownedSymbols.has(event.symbol.toUpperCase()) ? 'owned' : mySymbols.has(event.symbol.toUpperCase()) ? 'watched' : null}
             className={cn(i > 0 && 'hidden sm:flex')}
           />
         ))}

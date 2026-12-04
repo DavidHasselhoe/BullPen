@@ -14,6 +14,7 @@ interface MonthCalendarGridProps {
   days: DayModel[];
   today: string;
   mySymbols: Set<string>;
+  ownedSymbols: Set<string>;
   onOpenDay: (date: string) => void;
 }
 
@@ -33,7 +34,7 @@ const EMPTY_DAY = (date: string): DayModel => ({
  * phone the cells drop content instead (one logo, no ticker) rather than
  * dropping the shape.
  */
-export function MonthCalendarGrid({ monthKey, days, today, mySymbols, onOpenDay }: MonthCalendarGridProps) {
+export function MonthCalendarGrid({ monthKey, days, today, mySymbols, ownedSymbols, onOpenDay }: MonthCalendarGridProps) {
   const { t } = useTranslation('tools');
   const byDate = new Map(days.map((d) => [d.date, d]));
   const weeks = monthWeeks(monthKey);
@@ -63,7 +64,7 @@ export function MonthCalendarGrid({ monthKey, days, today, mySymbols, onOpenDay 
                   key={date}
                   model={byDate.get(date) ?? EMPTY_DAY(date)}
                   today={today}
-                  mySymbols={mySymbols}
+                  mySymbols={mySymbols} ownedSymbols={ownedSymbols}
                   onOpenDay={onOpenDay}
                   tabIndex={date === tabStop ? 0 : -1}
                 />

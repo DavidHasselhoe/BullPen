@@ -48,18 +48,17 @@ export interface UnifiedEvent {
 
 export interface DayModel {
   date: string;
-  /** This day's events matching the user's holdings/watchlist (type-filtered), unsliced. */
+  /** This day's events matching the user's holdings/watchlist, unsliced. */
   mine: UnifiedEvent[];
   /** This day's other events, ranked by market cap desc (nulls last), unsliced. */
   others: UnifiedEvent[];
-  /** `[...mine, ...others].slice(0, cellLimit)` — what a compact grid cell renders. */
+  /** `[...mine, ...others].slice(0, cellLimit)` — what a month cell renders. */
   shown: UnifiedEvent[];
   /** Events beyond `shown`, including any the server capped away. Drives "+N more". */
   moreCount: number;
   /** True total for the day, server-capped rows included. */
   total: number;
-  /** Per-type counts for the whole day, so non-earnings types stay discoverable
-   *  even when earnings dominates the ranked list. */
+  /** True count of each type that day, server-capped rows included. */
   typeCounts: Record<EventType, number>;
   /**
    * Market-wide economic releases on this day, in release order. Kept out of

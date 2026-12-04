@@ -31,9 +31,9 @@ export function useCalendarPrefs() {
   // prefs (or this browser's) are the source of truth.
   const [edited, setEdited] = useState<CalendarPrefs | null>(null);
   // Through useSyncExternalStore, not a useState initializer: the server has no
-  // localStorage, so reading it on the first client render made the filter
-  // chips hydrate differently from the server HTML (a hydration error for
-  // anyone with saved filters). The server snapshot is null, so hydration uses
+  // localStorage, so reading it on the first client render made the
+  // saved filters hydrate differently from the server HTML (a hydration error
+  // for anyone who has some). The server snapshot is null, so hydration uses
   // the defaults and the saved copy applies right after.
   const localRaw = useSyncExternalStore(subscribeStorage, readStorage, () => null);
   const local = useMemo<CalendarPrefs>(() => {

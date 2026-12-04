@@ -29,12 +29,24 @@ const SIDE_SECTIONS = [
 ] as const;
 
 /** Everything on one day. Mount with `key={day.date}` so expanded lists close when the day changes. */
-export function DayPanel({ day, today, next, isIncomplete }: { day: DayModel; today: string; next: EconomicEvent | null; isIncomplete: boolean }) {
+export function DayPanel({ day, today, next, isIncomplete, ownedSymbols }: {
+  day: DayModel;
+  today: string;
+  next: EconomicEvent | null;
+  isIncomplete: boolean;
+  ownedSymbols: Set<string>;
+}) {
   const { t } = useTranslation('tools');
   useClock(); // re-render when the time zone or 12/24h clock changes
   const isPast = day.date < today;
   const groups = earningsGroups(day, isPast);
-  const renderRow = (e: UnifiedEvent) => <EventRow event={e} isMine={day.mine.includes(e)} isPast={isPast} />;
+  const renderRow = (e: UnifiedEvent) => (
+    <EventRow
+      event={e}
+      relation={!day.mine.includes(e) ? null : ownedSymbols.has(e.symbol.toUpperCase()) ? 'owned' : 'watched'}
+      isPast={isPast}
+    />
+  );
 
   const economy = day.economic.length > 0 && (
     <SideCard>

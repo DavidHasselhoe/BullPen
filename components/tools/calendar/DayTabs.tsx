@@ -3,6 +3,7 @@
 import * as TabsPrimitive from '@radix-ui/react-tabs';
 import { useTranslation } from 'react-i18next';
 import { CompanyLogo } from '@/components/company/CompanyLogo';
+import { StockMark } from '@/components/company/StockMark';
 import { useClock } from '@/hooks/use-clock';
 import { fmtDayHeader } from '@/lib/dates/calendar-format';
 import { ECONOMIC_KIND_ORDER } from '@/lib/market-data/calendar-prefs';
@@ -13,6 +14,7 @@ import { earningsSummary } from './day-view';
 import type { DayModel } from './types';
 
 const TAB_LOGOS = 6;
+const PHONE_LINE = 'max-w-full hyphens-auto text-center text-xs leading-tight [overflow-wrap:anywhere] sm:hidden';
 
 /** The week as tabs. The page owns the surrounding Tabs root, so arrow keys and the selected panel come from Radix. */
 export function DayTabs({ days, today, isIncomplete }: { days: DayModel[]; today: string; isIncomplete: boolean }) {
@@ -48,7 +50,6 @@ function DayTab({ day, today, isIncomplete }: { day: DayModel; today: string; is
     day.mine.length > 0 ? t('calendarTabYours', { count: day.mine.length })
     : total > 0 ? t('calendarTabReportsShort', { count: total })
     : lead ? t(`economicShort_${lead.kind}`)
-    : day.market ? t(day.market.closed ? 'calendarMarketClosedShort' : 'calendarMarketHalfDayShort')
     : '';
 
   return (
@@ -61,21 +62,22 @@ function DayTab({ day, today, isIncomplete }: { day: DayModel; today: string; is
         'min-h-[78px] items-center gap-0.5 px-1 py-2.5 sm:min-h-[140px] sm:items-stretch sm:gap-1.5 sm:p-3.5',
       )}
     >
-      {/* Phone: five tabs in 343px leave room for the date and one fact. */}
+      {/* Phone: five tabs in 343px leave room for the date and one fact, plus a holiday or half day. */}
       <span className="text-xs text-muted-foreground sm:hidden">{weekday}</span>
       <span className="text-base font-semibold leading-tight tabular-nums text-foreground sm:hidden">{Number(day.date.slice(8))}</span>
-      <span className={cn('max-w-full hyphens-auto text-center text-xs leading-tight [overflow-wrap:anywhere] sm:hidden', day.mine.length > 0 ? 'font-semibold text-foreground' : 'text-muted-foreground')}>
+      {day.market && (
+        <span className={cn(PHONE_LINE, 'text-muted-foreground')}>
+          {t(day.market.closed ? 'calendarMarketClosedShort' : 'calendarMarketHalfDayShort')}
+        </span>
+      )}
+      <span className={cn(PHONE_LINE, day.mine.length > 0 ? 'font-semibold text-foreground' : 'text-muted-foreground')}>
         {phoneLine}
       </span>
 
       <span className="hidden flex-wrap items-center gap-x-2 gap-y-1 sm:flex">
         <span className="whitespace-nowrap text-sm font-semibold text-foreground">{fmtDayHeader(day.date)}</span>
         {day.date === today && <span className="text-xs text-muted-foreground">{t('calendarTodayButton')}</span>}
-        {day.mine.length > 0 && (
-          <span className="whitespace-nowrap rounded bg-foreground px-1.5 text-xs font-semibold leading-[18px] text-background">
-            {t('calendarTabYours', { count: day.mine.length })}
-          </span>
-        )}
+        {day.mine.length > 0 && <StockMark kind="yours" size={18} label={t('calendarTabYours', { count: day.mine.length })} />}
       </span>
       {day.market && <span className="hidden sm:block"><MarketDayChip note={day.market} date={day.date} /></span>}
       {lead ? (

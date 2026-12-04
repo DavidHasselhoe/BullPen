@@ -2,6 +2,7 @@
 
 import type { UseQueryResult } from '@tanstack/react-query';
 import { addDays, weekdayMondayFirst } from '@/lib/dates/calendar-format';
+import { isOtherShareClass } from '@/lib/market-data/calendar-share-classes';
 import type { EconomicEvent } from '@/lib/market-data/economic-kinds';
 import { dayHasEvents } from './day-model';
 import { fmtEPS } from './format';
@@ -29,11 +30,12 @@ export function tabDays(week: DayModel[], selected: string): DayModel[] {
 /**
  * Adds the user's own stocks, which are requested by name: the general request
  * leaves out companies too small to be tracked or ranked below a busy day's cap.
+ * It also has one share class per company, so the one the user owns replaces it.
  */
 export function withMine(events: UnifiedEvent[], mine: UnifiedEvent[]): UnifiedEvent[] {
-  const key = (e: UnifiedEvent) => `${e.type}|${e.date}|${e.symbol}`;
-  const seen = new Set(events.map(key));
-  return [...events, ...mine.filter((e) => !seen.has(key(e)))];
+  const replaces = (own: UnifiedEvent, e: UnifiedEvent) =>
+    own.type === e.type && own.date === e.date && (own.symbol === e.symbol || isOtherShareClass(own, e));
+  return [...events.filter((e) => !mine.some((own) => replaces(own, e))), ...mine];
 }
 
 export type EpsVerdict = 'beat' | 'missed' | 'inline';

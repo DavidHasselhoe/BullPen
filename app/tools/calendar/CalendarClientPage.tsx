@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useMemo, useRef } from 'react';
 import Link from 'next/link';
 import * as Tabs from '@radix-ui/react-tabs';
 import { useTranslation } from 'react-i18next';
@@ -35,7 +35,7 @@ import { DayTabs } from '@/components/tools/calendar/DayTabs';
 import { EconomicReleasesMenu } from '@/components/tools/calendar/EconomicReleasesMenu';
 import { MonthCalendarGrid, MonthCalendarSkeleton } from '@/components/tools/calendar/MonthCalendarGrid';
 import { CalendarViewToggle, CalendarDateNav, type CalendarView } from '@/components/tools/calendar/CalendarControls';
-import type { EventType, MarketDayNote } from '@/components/tools/calendar/types';
+import type { MarketDayNote } from '@/components/tools/calendar/types';
 import { ControlSelect } from '@/components/ui/ControlSelect';
 import { useCalendarPrefs } from '@/hooks/use-calendar-prefs';
 import type { CalendarScope } from '@/lib/market-data/calendar-prefs';
@@ -43,8 +43,6 @@ import type { CalendarScope } from '@/lib/market-data/calendar-prefs';
 const MONTH_CELL_LIMIT = 6;
 /** The calendar route's own per-day ceiling. A busy earnings Thursday is ~115 tracked companies. */
 const FULL_DAY = 200;
-
-const ALL_TYPES = new Set<EventType>(['earnings', 'dividends', 'splits', 'ipo']);
 
 export function CalendarClientPage() {
   const { t } = useTranslation('tools');
@@ -72,6 +70,16 @@ export function CalendarClientPage() {
     params.set('view', next.view ?? view);
     params.set('date', next.date ?? selected);
     window.history[history](null, '', `/tools/calendar?${params.toString()}`);
+  };
+
+  // Opening a day from the month removes the button that was clicked, so focus
+  // moves to that day's tab once the week has loaded. Not if the user has
+  // focused something else meanwhile.
+  const focusDayTab = useRef(false);
+  const onWeekMount = (week: HTMLDivElement | null) => {
+    if (!week || !focusDayTab.current) return;
+    focusDayTab.current = false;
+    if (document.activeElement === document.body) week.querySelector<HTMLElement>('[role="tab"][data-state="active"]')?.focus();
   };
 
   // ── Range for the active view ──────────────────────────────────────────────
@@ -146,7 +154,7 @@ export function CalendarClientPage() {
   const days = useMemo(
     // Server day totals count every company, so they only apply to the "all" scope;
     // scoped, "+N more" counts what is actually left.
-    () => buildDayModel(scopedEvents, rangeDates, mySymbols, ALL_TYPES, MONTH_CELL_LIMIT, scope === 'all' ? dayTotals : undefined, scopedEconomic)
+    () => buildDayModel(scopedEvents, rangeDates, mySymbols, MONTH_CELL_LIMIT, scope === 'all' ? dayTotals : undefined, scopedEconomic)
       .map((d) => ({ ...d, market: marketDays.get(d.date) ?? null })),
     [scopedEvents, rangeDates, mySymbols, scope, dayTotals, scopedEconomic, marketDays],
   );
@@ -278,7 +286,11 @@ export function CalendarClientPage() {
                   days={days}
                   today={today}
                   mySymbols={mySymbols}
-                  onOpenDay={(date) => setParams({ view: 'week', date }, 'pushState')}
+                  ownedSymbols={holdingSymbols}
+                  onOpenDay={(date) => {
+                    focusDayTab.current = true;
+                    setParams({ view: 'week', date }, 'pushState');
+                  }}
                 />
               )}
             </CardContent>
@@ -286,10 +298,10 @@ export function CalendarClientPage() {
         ) : isLoading || !selectedDay ? (
           <WeekSkeleton />
         ) : (
-          <Tabs.Root value={selected} onValueChange={(date) => setParams({ date })}>
+          <Tabs.Root ref={onWeekMount} value={selected} onValueChange={(date) => setParams({ date })}>
             <DayTabs days={tabDays(days, selected)} today={today} isIncomplete={isIncomplete} />
             <Tabs.Content value={selected} className="mt-6 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-              <DayPanel key={selected} day={selectedDay} today={today} next={nextRelease(scopedEconomic, selected, new Date())} isIncomplete={isIncomplete} />
+              <DayPanel key={selected} day={selectedDay} today={today} next={nextRelease(scopedEconomic, selected, new Date())} isIncomplete={isIncomplete} ownedSymbols={holdingSymbols} />
             </Tabs.Content>
           </Tabs.Root>
         )}

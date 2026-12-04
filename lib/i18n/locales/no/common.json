@@ -11,6 +11,8 @@
   "save": "Lagre",
   "search": "Søk",
   "noMatches": "Ingen treff",
+  "stockOwned": "Du eier den",
+  "stockWatched": "Du følger den",
   "success": "Suksess",
   "tickerPreviewAdd": "Legg til i favorittliste",
   "tickerPreviewNoProfile": "Vi har ikke et selskapsproﬁl for denne ennå.",

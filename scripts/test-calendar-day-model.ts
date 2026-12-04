@@ -1,18 +1,18 @@
 // Verifies buildDayModel: mine-first ordering, market-cap ranking of the rest,
-// the 3-item cell cap + moreCount math, empty days, and type filtering.
+// the cell cap + moreCount math and empty days. Then the day view's own rules.
 import assert from 'node:assert/strict';
 import { buildDayModel } from '../components/tools/calendar/day-model';
 import { QueryClient, QueryObserver } from '@tanstack/react-query';
 import { startDay, validDay, tabDays, withMine, epsVerdict, earningsGroups, earningsSummary, nextRelease, isFirstLoad, hasFailed } from '../components/tools/calendar/day-view';
+import { onePerCompany } from '../lib/market-data/calendar-share-classes';
 import { parseCalendarPrefs } from '../lib/market-data/calendar-prefs';
-import type { UnifiedEvent, EventType } from '../components/tools/calendar/types';
+import type { UnifiedEvent } from '../components/tools/calendar/types';
 
 function ev(overrides: Pick<UnifiedEvent, 'symbol' | 'date' | 'type'> & Partial<UnifiedEvent>): UnifiedEvent {
   return { name: undefined, marketCap: null, logoUrl: null, raw: {} as never, ...overrides };
 }
 
 const weekDates = ['2026-08-03', '2026-08-04', '2026-08-05', '2026-08-06', '2026-08-07', '2026-08-08', '2026-08-09'];
-const allTypes = new Set<EventType>(['earnings', 'dividends', 'splits', 'ipo']);
 
 const events: UnifiedEvent[] = [
   ev({ symbol: 'AAPL', date: '2026-08-04', type: 'earnings', marketCap: 3_000_000_000_000 }),
@@ -25,7 +25,7 @@ const events: UnifiedEvent[] = [
 async function main() {
   // Busy day: my holding surfaces first, then the two mega-caps by market cap, rest overflow.
   const mySymbols = new Set(['MYHOLD']);
-  const days = buildDayModel(events, weekDates, mySymbols, allTypes);
+  const days = buildDayModel(events, weekDates, mySymbols, 3);
   const day = days.find((d) => d.date === '2026-08-04');
   if (!day) throw new Error('Expected a DayModel for 2026-08-04');
   if (day.total !== 5) throw new Error(`Expected total 5, got ${day.total}`);
@@ -45,19 +45,14 @@ async function main() {
     throw new Error('Expected an empty DayModel for 2026-08-03');
   }
 
-  // Type filter: excluding ipo drops NOMKTCAP, leaving 4 events that day.
-  const earningsOnly = buildDayModel(events, weekDates, new Set(), new Set(['earnings']));
-  const filteredDay = earningsOnly.find((d) => d.date === '2026-08-04')!;
-  if (filteredDay.total !== 4) throw new Error(`Expected 4 events after excluding ipo, got ${filteredDay.total}`);
-
-  console.log('PASS: buildDayModel groups, ranks, caps, and filters correctly');
+  console.log('PASS: buildDayModel groups, ranks and caps correctly');
 
   // ── Per-type counts ────────────────────────────────────────────────────────
   const counted = days.find((d) => d.date === '2026-08-04')!;
   if (counted.typeCounts.earnings !== 4 || counted.typeCounts.ipo !== 1) {
     throw new Error(`Expected typeCounts earnings=4/ipo=1, got ${JSON.stringify(counted.typeCounts)}`);
   }
-  console.log('PASS: typeCounts reports per-type totals for the footer strip');
+  console.log('PASS: typeCounts reports per-type totals');
 
   // ── Server day_totals win over what actually arrived ───────────────────────
   // The API caps rows per day, so a busy day sends fewer rows than it has.
@@ -66,7 +61,6 @@ async function main() {
     events,
     weekDates,
     new Set(),
-    allTypes,
     3,
     { '2026-08-04': { earnings: 120, ipo: 1 } },
   );
@@ -76,22 +70,14 @@ async function main() {
   if (capped.typeCounts.earnings !== 120) {
     throw new Error(`Expected typeCounts.earnings 120 from server, got ${capped.typeCounts.earnings}`);
   }
-  // A type the user filtered out must not inflate the total.
-  const cappedFiltered = buildDayModel(
-    events, weekDates, new Set(), new Set(['earnings']), 3,
-    { '2026-08-04': { earnings: 120, ipo: 99 } },
-  ).find((d) => d.date === '2026-08-04')!;
-  if (cappedFiltered.total !== 120) {
-    throw new Error(`Expected filtered-out ipo excluded from total, got ${cappedFiltered.total}`);
-  }
-  console.log('PASS: server day_totals drive total/moreCount and respect the type filter');
+  console.log('PASS: server day_totals drive total/moreCount');
 
   // ── Ranking is stable across identical inputs ──────────────────────────────
   // Equal/absent market caps previously fell back to provider row order, which
   // reshuffled tiles between refetches.
   const shuffled = [...events].reverse();
-  const a = buildDayModel(events, weekDates, new Set(), allTypes, 10);
-  const b = buildDayModel(shuffled, weekDates, new Set(), allTypes, 10);
+  const a = buildDayModel(events, weekDates, new Set(), 10);
+  const b = buildDayModel(shuffled, weekDates, new Set(), 10);
   const aOrder = a.find((d) => d.date === '2026-08-04')!.shown.map((e) => e.symbol).join(',');
   const bOrder = b.find((d) => d.date === '2026-08-04')!.shown.map((e) => e.symbol).join(',');
   if (aOrder !== bOrder) throw new Error(`Ranking not stable: ${aOrder} vs ${bOrder}`);
@@ -112,7 +98,7 @@ async function main() {
     }));
   }
   const t0 = Date.now();
-  const bigDays = buildDayModel(bigEvents, monthDates, new Set(['SYM42']), allTypes);
+  const bigDays = buildDayModel(bigEvents, monthDates, new Set(['SYM42']), 3);
   const elapsed = Date.now() - t0;
   const totalAcross = bigDays.reduce((sum, d) => sum + d.total, 0);
   if (totalAcross !== 5000) throw new Error(`Expected all 5000 events bucketed, got ${totalAcross}`);
@@ -129,7 +115,7 @@ async function main() {
   const rep = (symbol: string, raw: object, marketCap = 1) =>
     ev({ symbol, date: '2026-08-04', type: 'earnings', marketCap, raw: raw as never });
   const model = (events: UnifiedEvent[], mine: string[] = [], totals?: Record<string, { earnings: number }>) =>
-    buildDayModel(events, weekDates, new Set(mine), allTypes, 3, totals);
+    buildDayModel(events, weekDates, new Set(mine), 3, totals);
   const tuesday = (...args: Parameters<typeof model>) => model(...args)[1];
 
   // Weekends open on the coming Monday.
@@ -165,6 +151,30 @@ async function main() {
   // The user's own stocks are asked for by name, so a small one the week's request left out joins the rest, once.
   const merged = withMine([rep('BIG', {}), ev({ symbol: 'WED', date: '2026-08-05', type: 'earnings' })], [rep('BIG', {}), rep('TINY', {})]);
   assert.deepEqual(merged.map((e) => e.symbol).sort(), ['BIG', 'TINY', 'WED']);
+
+  // A company with several share classes is one company. Names are the feed's own, which spells them differently per class.
+  const listing = (symbol: string, name: string, date = '2026-08-04') => ({ symbol, name, date });
+  const kept = (...rows: ReturnType<typeof listing>[]) => onePerCompany(rows, (r) => r.date).map((r) => r.symbol);
+  assert.deepEqual(kept(listing('BF.A', 'Brown Forman Corporation'), listing('BF.B', 'Brown Forman Corporation')), ['BF.B']);
+  assert.deepEqual(kept(listing('GOOG', 'Alphabet Inc. Class C Common Stock'), listing('GOOGL', 'Alphabet Inc. Class A Common Stock')), ['GOOGL']);
+  assert.deepEqual(kept(listing('GEF.B', 'Greif Inc. Class B Common Stock'), listing('GEF', 'Greif Inc. Class A Common Stock')), ['GEF']);
+  assert.deepEqual(kept(listing('BATRA', 'Atlanta Braves Holdings, Inc.'), listing('BATRK', 'Atlanta Braves Holdings Inc. Series C Common Stock')), ['BATRA']);
+  assert.deepEqual(kept(listing('LBTYB', 'Liberty Global Ltd.'), listing('LBTYA', 'Liberty Global Ltd. Class A Common Shares'), listing('LBTYK', 'Liberty Global Ltd.')), ['LBTYB']);
+  // Different companies: a similar ticker or the same name alone is not enough, and other days are left alone.
+  assert.equal(kept(listing('FOX', 'Fox Corporation Class B Common Stock'), listing('FOXF', 'Fox Factory Holding Corp.')).length, 2);
+  assert.equal(kept(listing('FBP', 'First BanCorp.'), listing('FBNC', 'First Bancorp')).length, 2);
+  assert.equal(kept(listing('GHC', 'Graham Holdings Co.'), listing('GHM', 'Graham Corporation')).length, 2);
+  assert.equal(kept(listing('NEWA', ''), listing('NEWB', '')).length, 2);
+  assert.equal(kept(listing('BF.A', 'Brown Forman Corporation'), listing('BF.B', 'Brown Forman Corporation', '2026-08-05')).length, 2);
+
+  // The class someone owns replaces the one the general request picked. Owning both shows both.
+  const goog = { ...rep('GOOG', {}), name: 'Alphabet Inc. Class C Common Stock' };
+  const googl = { ...rep('GOOGL', {}), name: 'Alphabet Inc. Class A Common Stock' };
+  const symbolsOf = (list: UnifiedEvent[]) => list.map((e) => e.symbol).sort();
+  assert.deepEqual(symbolsOf(withMine([googl, rep('BIG', {})], [goog])), ['BIG', 'GOOG']);
+  assert.deepEqual(symbolsOf(withMine([googl], [goog, googl])), ['GOOG', 'GOOGL']);
+  assert.deepEqual(symbolsOf(withMine([{ ...googl, type: 'dividends' }], [goog])), ['GOOG', 'GOOGL']);
+  console.log('PASS: one row per company, keeping the share class the user owns');
 
   // A day from the URL must exist, or no week contains it and the page never finishes loading.
   assert.equal(validDay('2026-12-03'), '2026-12-03');

@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 import { ArrowDownRight, ArrowUpRight } from 'lucide-react';
 import { CompanyLogo } from '@/components/company/CompanyLogo';
+import { StockRelationTag, type StockRelation } from '@/components/company/StockMark';
 import { slugToAssetPath } from '@/lib/assets/asset-type';
 import { displayCompanyName } from '@/lib/market-data/company-name';
 import { cn } from '@/lib/utils';
@@ -16,13 +17,13 @@ const FIGURE = 'font-mono text-sm font-semibold tabular-nums text-foreground';
 
 interface EventRowProps {
   event: UnifiedEvent;
-  /** In the user's holdings or watchlist. */
-  isMine: boolean;
+  /** In the user's holdings or watchlist; null for neither. */
+  relation: StockRelation | null;
   isPast: boolean;
 }
 
 /** One company on the selected day: logo, name and ticker, with the day's figure on the right. Opens the stock page. */
-export function EventRow({ event, isMine, isPast }: EventRowProps) {
+export function EventRow({ event, relation, isPast }: EventRowProps) {
   const { t } = useTranslation('tools');
   const name = displayCompanyName(event.name || event.symbol, event.symbol);
   const estimated = event.type === 'earnings' && (event.raw as EarningsItem).date_estimated;
@@ -35,13 +36,13 @@ export function EventRow({ event, isMine, isPast }: EventRowProps) {
         logoUrl={event.logoUrl}
         size={32}
         decorative
-        className={isMine ? 'ring-2 ring-primary' : 'ring-1 ring-border/40'}
+        className="ring-1 ring-border/40"
       />
       <span className="min-w-0 flex-1">
         <span className="block truncate text-sm font-medium text-foreground" title={name}>{name}</span>
-        <span className="flex items-center gap-1.5">
+        <span className="mt-0.5 flex items-center gap-1.5">
           <span className="font-mono text-xs text-muted-foreground">{event.symbol}</span>
-          {isMine && <span className="sr-only">{t('calendarInYourPortfolio')}</span>}
+          {relation && <StockRelationTag relation={relation} />}
           {estimated && (
             <span className="rounded border border-dashed border-border px-1 text-xs leading-4 text-muted-foreground" title={t('calendarEstimatedDateHint')}>
               {t('calendarEstimatedDate')}

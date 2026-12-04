@@ -13,6 +13,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { TwelveDataRateLimitError } from '@/lib/twelvedata/twelvedata-client';
 import { getCalendarRange, type CalendarKind, type CalendarRow } from '@/lib/market-data/calendar-days';
+import { onePerCompany } from '@/lib/market-data/calendar-share-classes';
 import { attachCalendarMeta } from '@/lib/market-data/calendar-market-cap';
 import { getActiveUniverse } from '@/lib/market-data/screener-universe';
 import { todayET } from '@/lib/dates/calendar-format';
@@ -91,15 +92,16 @@ export async function handleCalendarRequest(
     // Citigroup arrives as four separate "C" rows with different amounts —
     // which, ranked by the parent's market cap, filled the top of a day's cell
     // with the same logo four times and pushed out four genuinely different
-    // companies. One row per company per day; the day dialog is where the
-    // individual records belong.
+    // companies. Other share classes (GOOG next to GOOGL) go the same way, except
+    // for an explicit symbol list: someone may own exactly that class.
     const dayTotals: Record<string, number> = {};
     const perDayCount: Record<string, number> = {};
     const seen = new Set<string>();
     const data: typeof enriched = [];
+    const dayOf = (row: CalendarRow) => (row as unknown as Record<string, string>)[opts.dateField];
 
-    for (const row of enriched) {
-      const day = (row as unknown as Record<string, string>)[opts.dateField];
+    for (const row of only ? enriched : onePerCompany(enriched, dayOf)) {
+      const day = dayOf(row);
       if (!day) continue;
       const dedupeKey = row.symbol ? `${day}|${row.symbol}` : '';
       if (dedupeKey && seen.has(dedupeKey)) continue;

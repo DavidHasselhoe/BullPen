@@ -12,6 +12,8 @@
   "save": "Speichern",
   "search": "Suchen",
   "noMatches": "Keine Treffer",
+  "stockOwned": "Du besitzt sie",
+  "stockWatched": "Du beobachtest sie",
   "success": "Erfolg",
   "tickerPreviewAdd": "Zur Beobachtungsliste hinzufügen",
   "tickerPreviewNoProfile": "Für dieses Unternehmen gibt es noch kein Profil.",

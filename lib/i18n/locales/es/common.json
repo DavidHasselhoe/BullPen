@@ -11,6 +11,8 @@
   "save": "Guardar",
   "search": "Buscar",
   "noMatches": "Sin coincidencias",
+  "stockOwned": "La tienes",
+  "stockWatched": "La sigues",
   "success": "Éxito",
   "tickerPreviewAdd": "Añadir a lista de observación",
   "tickerPreviewNoProfile": "Aún no hay perfil de empresa para este.",

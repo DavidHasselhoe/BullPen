@@ -12,6 +12,8 @@
   "save": "Save",
   "search": "Search",
   "noMatches": "No matches",
+  "stockOwned": "You own it",
+  "stockWatched": "Watching",
   "success": "Success",
   "tickerPreviewAdd": "Add to watchlist",
   "tickerPreviewNoProfile": "No company profile for this one yet.",

@@ -12,6 +12,8 @@
   "save": "保存",
   "search": "検索",
   "noMatches": "一致するものがありません",
+  "stockOwned": "保有中",
+  "stockWatched": "ウォッチ中",
   "success": "成功",
   "tickerPreviewAdd": "ウォッチリストに追加",
   "tickerPreviewNoProfile": "このティッカーの企業プロフィールはまだ登録されていません。",
