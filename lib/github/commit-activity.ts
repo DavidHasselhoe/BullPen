@@ -1,7 +1,6 @@
 const REPO = 'DavidHasselhoe/BullPen';
 const LAUNCH_DATE = '2026-01-08';
 const PER_PAGE = 100;
-const MAX_PAGES = 20; // safety cap — 447 commits today is 5 pages; 20 pages covers years of growth
 
 export interface DayActivity {
   /** YYYY-MM-DD, UTC calendar date. */
@@ -59,7 +58,8 @@ export async function getCommitActivity(): Promise<ActivityHeatmapData | null> {
     const counts = new Map<string, number>();
     let totalCommits = 0;
 
-    for (let page = 1; page <= MAX_PAGES; page++) {
+    // ponytail: one request per 100 commits, no token. GitHub allows 60 an hour, so add a token before 6,000 commits.
+    for (let page = 1; ; page++) {
       const commits = await fetchCommitPage(page);
       if (commits.length === 0) break;
 
