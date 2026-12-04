@@ -17,14 +17,15 @@
  * it; Radix traps focus. Reduced motion keeps the cross-fade and drops the slide.
  */
 
-import { useState, useSyncExternalStore, useRef, type ReactNode, type KeyboardEvent, type PointerEvent, type MouseEvent } from 'react';
+import { useSyncExternalStore, useRef, type ReactNode } from 'react';
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
-import { ChevronLeft, ChevronRight, Lock, Play, X } from 'lucide-react';
+import { Lock, Play } from 'lucide-react';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
+import { StoryViewer } from '@/components/ui/StoryViewer';
 import { CompanyLogo } from '@/components/company/CompanyLogo';
 import { ProBadge } from '@/components/billing/ProBadge';
 import { useEarningsHistory } from '@/hooks/use-earnings-history';
@@ -155,6 +156,7 @@ export function EarningsStory({ ticker, name }: { ticker: string; name: string }
       >
         <DialogTitle className="sr-only">{t('earningsStoryTitle', { name, date })}</DialogTitle>
         <StoryViewer
+          id={STORY_ID}
           slides={slides}
           onEnd={() => { toCardOnClose.current = true; closeEarningsStory(); }}
           header={
@@ -167,102 +169,17 @@ export function EarningsStory({ ticker, name }: { ticker: string; name: string }
               </div>
             </div>
           }
-          t={t}
+          onClose={closeEarningsStory}
+          endLabel={t('earningsStoryEnd')}
+          labels={{
+            close: t('earningsStoryClose'),
+            prev: t('earningsStoryPrev'),
+            next: t('earningsStoryNext'),
+            progress: (current, total) => t('earningsStoryProgress', { current, total }),
+          }}
         />
       </DialogContent>
     </Dialog>
-  );
-}
-
-function StoryViewer({ slides, header, onEnd, t }: { slides: { key: string; body: ReactNode }[]; header: ReactNode; onEnd: () => void; t: TFunction }) {
-  const [index, setIndex] = useState(0);
-  const [direction, setDirection] = useState<1 | -1>(1);
-  const swipe = useRef<{ x: number; y: number; moved: boolean } | null>(null);
-  const at = Math.min(index, slides.length - 1);
-  const last = at === slides.length - 1;
-
-  const go = (step: 1 | -1) => {
-    const next = at + step;
-    if (next < 0 || next >= slides.length) return;
-    setDirection(step);
-    setIndex(next);
-  };
-
-  const onKeyDown = (e: KeyboardEvent) => {
-    if (e.key === 'ArrowRight') { e.preventDefault(); go(1); }
-    if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); }
-  };
-  const onPointerDown = (e: PointerEvent) => { swipe.current = { x: e.clientX, y: e.clientY, moved: false }; };
-  const onPointerUp = (e: PointerEvent) => {
-    const s = swipe.current;
-    if (!s) return;
-    const dx = e.clientX - s.x;
-    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(e.clientY - s.y)) {
-      s.moved = true;
-      go(dx < 0 ? 1 : -1);
-    }
-  };
-  // Tap the left third to go back, anywhere else to go on; links and buttons keep their own click.
-  const onClick = (e: MouseEvent<HTMLDivElement>) => {
-    if (swipe.current?.moved) { swipe.current = null; return; }
-    if ((e.target as HTMLElement).closest('a,button')) return;
-    const box = e.currentTarget.getBoundingClientRect();
-    go(e.clientX - box.left < box.width / 3 ? -1 : 1);
-  };
-
-  return (
-    <div id={STORY_ID} tabIndex={-1} className="flex min-h-0 flex-1 flex-col outline-none" onKeyDown={onKeyDown}>
-      <div className="px-4 pt-3 sm:px-5" style={{ paddingTop: 'max(0.75rem, env(safe-area-inset-top))' }}>
-        <div className="flex gap-1" aria-hidden>
-          {slides.map((s, i) => (
-            <span key={s.key} className={cn('h-1 flex-1 rounded-full transition-colors duration-200', i <= at ? 'bg-foreground/80' : 'bg-foreground/15')} />
-          ))}
-        </div>
-        <div className="mt-3 flex items-center justify-between gap-3">
-          {header}
-          <button
-            type="button"
-            onClick={closeEarningsStory}
-            className="-mr-2 inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            aria-label={t('earningsStoryClose')}
-          >
-            <X className="size-5" aria-hidden />
-          </button>
-        </div>
-      </div>
-
-      <div
-        className="relative min-h-0 flex-1 touch-pan-y select-none overflow-y-auto overflow-x-hidden px-5 py-6 sm:px-6"
-        onPointerDown={onPointerDown}
-        onPointerUp={onPointerUp}
-        onClick={onClick}
-      >
-        <p className="sr-only" aria-live="polite">{t('earningsStoryProgress', { current: at + 1, total: slides.length })}</p>
-        <div
-          key={slides[at].key}
-          className={cn(
-            // Top-aligned so the headline sits at the same height on every slide.
-            'pt-2 sm:pt-4 animate-in fade-in duration-200',
-            direction === 1 ? 'motion-safe:slide-in-from-right-6' : 'motion-safe:slide-in-from-left-6',
-          )}
-        >
-          {slides[at].body}
-        </div>
-      </div>
-
-      <div className="flex items-center justify-between gap-3 border-t border-border/60 px-4 py-3" style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}>
-        <Button type="button" variant="ghost" size="sm" className="h-11 gap-1" onClick={() => go(-1)} disabled={at === 0} aria-label={t('earningsStoryPrev')}>
-          <ChevronLeft className="size-4" aria-hidden /> <span className="hidden sm:inline">{t('earningsStoryPrev')}</span>
-        </Button>
-        {last ? (
-          <Button type="button" size="sm" className="h-11" onClick={onEnd}>{t('earningsStoryEnd')}</Button>
-        ) : (
-          <Button type="button" size="sm" className="h-11 gap-1" onClick={() => go(1)}>
-            {t('earningsStoryNext')} <ChevronRight className="size-4" aria-hidden />
-          </Button>
-        )}
-      </div>
-    </div>
   );
 }
 

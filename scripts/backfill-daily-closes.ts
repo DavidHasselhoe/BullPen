@@ -1,9 +1,9 @@
 /**
- * One-time fill of daily_closes for the S&P 500, back to 2025-12-30 so YTD 2026
+ * Fill of daily_closes (lib/year/year-tickers.ts), back to 2025-12-30 so YTD 2026
  * and every 1W / 1M base have a close. One /time_series call per stock.
  *
  *   npx tsx scripts/backfill-daily-closes.ts --measure   one call, prints its real credit cost
- *   npx tsx scripts/backfill-daily-closes.ts             the whole index (~503 credits, ~2 min)
+ *   npx tsx scripts/backfill-daily-closes.ts             the whole list (~535 credits, ~2 min)
  *   npx tsx scripts/backfill-daily-closes.ts --only=ABC,XYZ
  *
  * Paced through the shared cron credit bucket (400/min), so it never pushes
@@ -39,10 +39,10 @@ async function measure(): Promise<void> {
 async function main(): Promise<void> {
   if (process.argv.includes('--measure')) return measure();
 
-  const { SP500_TICKERS } = await import('../lib/market-data/sp500');
+  const { YEAR_TICKERS } = await import('../lib/year/year-tickers');
   const { backfillTicker } = await import('../lib/market-data/daily-closes');
   const only = process.argv.find((a) => a.startsWith('--only='))?.slice(7).split(',');
-  const queue = [...(only ?? SP500_TICKERS)];
+  const queue = [...(only ?? YEAR_TICKERS)];
   const failed: string[] = [];
   let rows = 0;
   let done = 0;

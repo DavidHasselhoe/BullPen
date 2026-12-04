@@ -49,6 +49,8 @@ const ROUTES: Array<{ re: RegExp; load: () => Promise<unknown>; params: (m: RegE
   { re: /^\/discover\/politicians\/([^/]+)$/, load: () => import('@/app/discover/politicians/[slug]/page'), params: (m) => ({ slug: m[1] }) },
   { re: /^\/discover\/institutions$/, load: () => import('@/app/discover/institutions/page'), params: () => ({}) },
   { re: /^\/discover\/institutions\/([^/]+)$/, load: () => import('@/app/discover/institutions/[fund-slug]/page'), params: (m) => ({ 'fund-slug': m[1] }) },
+  { re: /^\/2026$/, load: () => import('@/app/2026/page'), params: () => ({}) },
+  { re: /^\/2026\/([^/]+)$/, load: () => import('@/app/2026/[picks]/page'), params: (m) => ({ picks: m[1] }) },
   { re: /^\/discover\/indexes\/([^/]+)$/, load: () => import('@/app/discover/indexes/[id]/page'), params: (m) => ({ id: m[1] }) },
 ];
 

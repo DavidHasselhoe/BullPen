@@ -95,7 +95,7 @@ export async function middleware(request: NextRequest, event: NextFetchEvent) {
 
   // The public content pages, the same way: see app/cached-page, whose ROUTES
   // list these paths. Only without a query string: the cached copy cannot read one.
-  const contentPage = !request.nextUrl.search && /^\/(?:stocks(?:\/[^/]+)?|glossary(?:\/[^/]+)?|tools\/compare\/[^/]+|discover\/(?:politicians|institutions)(?:\/[^/]+)?|discover\/indexes\/[^/]+)$/.test(request.nextUrl.pathname);
+  const contentPage = !request.nextUrl.search && /^\/(?:stocks(?:\/[^/]+)?|glossary(?:\/[^/]+)?|tools\/compare\/[^/]+|discover\/(?:politicians|institutions)(?:\/[^/]+)?|discover\/indexes\/[^/]+|2026(?:\/[^/]+)?)$/.test(request.nextUrl.pathname);
 
   const response = stockPage && serveCached
     ? // Upper-cased so /stock/aapl and /stock/AAPL share one cache entry.

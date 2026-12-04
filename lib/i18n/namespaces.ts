@@ -9,7 +9,7 @@
  * safe (i18next just gets an empty resource) but pointless until then.
  */
 
-export const NAMESPACES = ['common', 'settings', 'languages', 'tools', 'stock', 'holdings', 'user', 'ai', 'discover', 'market', 'auth', 'academy', 'billing', 'watchlist', 'navigation', 'alerts', 'command-palette', 'economy'] as const;
+export const NAMESPACES = ['common', 'settings', 'languages', 'tools', 'stock', 'holdings', 'user', 'ai', 'discover', 'market', 'auth', 'academy', 'billing', 'watchlist', 'navigation', 'alerts', 'command-palette', 'economy', 'year'] as const;
 export type Namespace = (typeof NAMESPACES)[number];
 
 /**
@@ -57,7 +57,8 @@ export function namespacesForPath(pathname: string): Namespace[] {
   // match below so it gets both, not just 'discover'.
   if (pathname.startsWith('/discover/ideas') || pathname.startsWith('/discover/indexes')) return ['discover', 'tools'];
   // Home's "From who you follow" renders Feed rows, whose copy lives in 'user'.
-  if (pathname.startsWith('/dashboard')) return ['discover', 'user'];
+  if (pathname.startsWith('/dashboard')) return ['discover', 'user', 'year'];
+  if (pathname.startsWith('/2026')) return ['year'];
   // Discover's header shows the command palette's search placeholder on first
   // paint (DiscoverHeader); without it the server HTML said "searchPlaceholder".
   if (pathname === '/discover') return ['discover', 'command-palette'];

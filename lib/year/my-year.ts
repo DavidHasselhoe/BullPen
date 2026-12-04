@@ -1,0 +1,55 @@
+import 'server-only';
+import { getCurrentUserId } from '@/lib/auth/server-session';
+import { getHoldings } from '@/lib/holdings/holdings-db';
+import { getClosesOn } from '@/lib/market-data/daily-closes';
+import { createServerClient } from '@/lib/supabase/client';
+import { listWatchlistItems } from '@/lib/watchlist/list-items';
+import { getYearMoves, getYearStory } from '@/lib/year/year-data';
+import { favoriteSector, type MyYear, type YearStory } from '@/lib/year/year-story';
+
+/**
+ * The signed-in person's year: the stocks they own, or the ones they follow
+ * when they own none. Null when signed out or nothing has a full year of
+ * closes. Works on the CDN copy too: force-static sees no cookies, so no user.
+ */
+export async function getMyYear(): Promise<{ story: YearStory & { end: string }; mine: MyYear } | null> {
+  const userId = await getCurrentUserId();
+  if (!userId) return null;
+  const [year, owned] = await Promise.all([getYearMoves(), getHoldings(userId)]);
+  if (!year) return null;
+
+  // daily_closes holds US listings in dollars: a Frankfurt listing can share a US ticker.
+  const usd = (h: { trading_currency?: string | null }) => (h.trading_currency ?? 'USD') === 'USD';
+  const covered = (symbol: string) => year.moves.has(symbol.toUpperCase());
+  const holdings = owned.holdings ?? [];
+  const inStory = holdings.filter((h) => usd(h) && covered(h.symbol));
+  const own = inStory.length > 0;
+  const symbols = own ? inStory.map((h) => h.symbol) : (await listWatchlistItems(userId)).map((w) => w.symbol).filter(covered);
+  const tickers = [...new Set(symbols.map((s) => s.toUpperCase()))].sort();
+  if (tickers.length === 0) return null;
+
+  const [story, sectors, closes] = await Promise.all([
+    getYearStory(tickers.join(',')),
+    createServerClient().from('screener_stats').select('ticker, sector').in('ticker', tickers).returns<Array<{ ticker: string; sector: string | null }>>(),
+    own ? getClosesOn(year.end, tickers) : null,
+  ]);
+  if (!story) return null;
+
+  // Only with every position counted: a partial total would be a wrong number.
+  let sinceBought: number | null = null;
+  if (closes && inStory.length === holdings.length && holdings.every((h) => h.quantity && h.avg_price)) {
+    const cost = holdings.reduce((n, h) => n + h.quantity! * h.avg_price!, 0);
+    const value = holdings.reduce((n, h) => n + h.quantity! * closes.get(h.symbol.toUpperCase())!, 0);
+    sinceBought = (value / cost - 1) * 100;
+  }
+
+  return {
+    story,
+    mine: {
+      own,
+      favorite: favoriteSector(sectors.data ?? []),
+      sinceBought,
+      skipped: own ? [...new Set(holdings.filter((h) => !inStory.includes(h)).map((h) => h.symbol))] : [],
+    },
+  };
+}

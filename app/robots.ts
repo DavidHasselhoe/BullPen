@@ -51,7 +51,8 @@ export default function robots(): MetadataRoute.Robots {
   return {
     rules: {
       userAgent: '*',
-      allow: ['/', '/api/instagram/render/', ...allowedStockPaths, ...allowedCommodityPaths],
+      // /api/og/: the pictures social sites fetch for a shared link, blocked like Exception #1 was.
+      allow: ['/', '/api/instagram/render/', '/api/og/', ...allowedStockPaths, ...allowedCommodityPaths],
       // /users: member profiles carry real names. Opt-in visibility (lib/social/visibility.ts)
       // decides who can see them in the app; it is not consent to be indexed.
       // /login?, /register?: every stock subpage links /register?redirect=<page>, and the two

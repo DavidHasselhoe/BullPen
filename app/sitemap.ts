@@ -12,6 +12,7 @@ import { THEME_DISPLAY_ORDER } from '@/lib/discover/theme-config';
 import { SECTOR_PAGE_KEYS } from '@/lib/market-data/stock-directory';
 import { listPublicLessonPaths } from '@/lib/academy/public-course';
 import changelog from '@/content/changelog.json';
+import { YEAR_LIVE } from '@/lib/year/year-story';
 
 /**
  * Served at /sitemap.xml.
@@ -52,6 +53,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: '/help', priority: 0.6, changeFrequency: 'monthly' },
     { path: '/glossary', priority: 0.6, changeFrequency: 'monthly' },
     { path: '/stocks', priority: 0.7, changeFrequency: 'weekly' },
+    ...(YEAR_LIVE ? [{ path: '/2026', priority: 0.6, changeFrequency: 'daily' as const }] : []),
     ...SECTOR_PAGE_KEYS.map((key) => ({ path: `/stocks/${key}`, priority: 0.6, changeFrequency: 'daily' as const })),
     // Spot commodities, the only /asset pages robots.ts lets crawlers in.
     ...COMMODITIES.map((c) => ({ path: `/asset/${symbolToSlug(c.ticker)}`, priority: 0.6, changeFrequency: 'daily' as const })),
