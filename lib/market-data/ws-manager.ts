@@ -5,10 +5,14 @@
  * TwelveData Venture plan allows:
  *   - 3 connections max across all environments (prod / stage / local)
  *   - No per-connection symbol limit (1 MB message cap per subscribe call)
- *   - 1 WS credit per subscribed symbol
+ *   - 1 WS credit per subscribed symbol, 500 in total for the whole account:
+ *     every Vercel instance, preview and local dev server draws on the same 500
  *
- * By keeping a single shared connection we never hit the 3-connection ceiling,
- * and subscribing to 500 symbols costs the same 1 round-trip as subscribing to 1.
+ * Past 500, TwelveData refuses the symbols that come last and says so only in
+ * the `fails` list of subscribe-status. So the manager asks for at most
+ * MAX_WS_SYMBOLS, small streams first, and quotes whatever is not streaming
+ * once a minute so it never freezes at its first price.
+ * Check: npm run test-ws-cap.
  *
  * The instance lives in `globalThis` so it survives across warm Vercel invocations
  * on the same process / Node.js instance.
@@ -22,6 +26,13 @@ const WS_URL = 'wss://ws.twelvedata.com/v1/quotes/price';
 const HEARTBEAT_MS = 10_000;
 // Reconnect delay on unexpected close
 const RECONNECT_DELAY_MS = 3_000;
+// ponytail: fixed headroom of 20 credits for stock pages served by other
+// instances. Coordinate through Redis if several instances stream at once often.
+const MAX_WS_SYMBOLS = 480;
+// Symbols without a stream are quoted this often, at 1 API credit each...
+const POLL_MS = 60_000;
+// ...and at most this many per round (of 610 credits/min), taking turns.
+const POLL_MAX = 60;
 
 export interface PriceTick {
   symbol: string;
@@ -48,6 +59,8 @@ interface TwelveDataPriceEvent {
   change?: string;
   percent_change?: string;
   previous_close?: string;
+  /** On subscribe-status: the symbols TwelveData refused */
+  fails?: { symbol?: string; message?: string }[];
 }
 
 // ---- singleton state (survives warm restarts) ----
@@ -57,6 +70,9 @@ interface ManagerState {
   listeners: Map<string, WsListener>;
   /** Current set of symbols the WS is subscribed to */
   subscribed: Set<string>;
+  /** Symbols we may hold now: MAX_WS_SYMBOLS, or fewer when other instances use the credits */
+  limit: number;
+  pollTimer: ReturnType<typeof setInterval> | null;
   /** Previous-close map used to compute change when not provided */
   prevClose: Map<string, number>;
   heartbeatTimer: ReturnType<typeof setInterval> | null;
@@ -74,6 +90,8 @@ function getState(): ManagerState {
       ws: null,
       listeners: new Map(),
       subscribed: new Set(),
+      limit: MAX_WS_SYMBOLS,
+      pollTimer: null,
       prevClose: new Map(),
       heartbeatTimer: null,
       reconnectTimer: null,
@@ -146,33 +164,76 @@ function send(ws: WebSocket, payload: unknown): void {
   }
 }
 
-function computeWantedSymbols(state: ManagerState): Set<string> {
-  const all = new Set<string>();
+/** Every requested symbol, smallest listener first: a stock page outranks the heatmap. */
+function wantedSymbols(state: ManagerState): string[] {
+  const listeners = [...state.listeners.values()].sort((a, b) => a.symbols.size - b.symbols.size);
+  return [...new Set(listeners.flatMap((l) => [...l.symbols]))];
+}
+
+function unstreamedSymbols(state: ManagerState): string[] {
+  return wantedSymbols(state).filter((s) => !state.subscribed.has(s));
+}
+
+function fanOut(state: ManagerState, tick: PriceTick): void {
   for (const listener of state.listeners.values()) {
-    for (const sym of listener.symbols) all.add(sym);
+    if (!listener.symbols.has(tick.symbol)) continue;
+    try {
+      listener.onTick(tick);
+    } catch {
+      // Listener may have closed — harmless
+    }
   }
-  return all;
 }
 
 function syncSubscriptions(state: ManagerState): void {
   const ws = state.ws;
   if (!ws || ws.readyState !== WebSocket.OPEN) return;
 
-  const wanted = computeWantedSymbols(state);
+  const wanted = new Set(wantedSymbols(state).slice(0, state.limit));
 
-  // New symbols to subscribe
-  const toAdd = [...wanted].filter((s) => !state.subscribed.has(s));
-  if (toAdd.length > 0) {
-    send(ws, { action: 'subscribe', params: { symbols: toAdd.join(',') } });
-    for (const s of toAdd) state.subscribed.add(s);
-  }
-
-  // Symbols to drop
+  // Drop first: the new symbols may need the credits this frees
   const toDrop = [...state.subscribed].filter((s) => !wanted.has(s));
   if (toDrop.length > 0) {
     send(ws, { action: 'unsubscribe', params: { symbols: toDrop.join(',') } });
     for (const s of toDrop) state.subscribed.delete(s);
   }
+
+  const toAdd = [...wanted].filter((s) => !state.subscribed.has(s));
+  if (toAdd.length > 0) {
+    send(ws, { action: 'subscribe', params: { symbols: toAdd.join(',') } });
+    for (const s of toAdd) state.subscribed.add(s);
+  }
+}
+
+function handleRefused(state: ManagerState, fails: { symbol?: string; message?: string }[]): void {
+  for (const f of fails) if (f.symbol) state.subscribed.delete(f.symbol);
+
+  // Out of credits (an unknown symbol is refused without this message): keep to
+  // what we hold, and re-sync so the smallest listeners get those slots.
+  if (fails.some((f) => /credits/i.test(f.message ?? '')) && state.subscribed.size < state.limit) {
+    console.warn(`[WsManager] Out of WebSocket credits, ${fails.length} symbols refused, streaming ${state.subscribed.size}`);
+    state.limit = state.subscribed.size;
+    syncSubscriptions(state);
+  }
+}
+
+/** Real quotes for the symbols without a stream, then another try at streaming them. */
+async function pollUnstreamed(state: ManagerState): Promise<void> {
+  const missing = unstreamedSymbols(state);
+  if (missing.length > 0) {
+    const round = Math.floor(Date.now() / POLL_MS) % Math.ceil(missing.length / POLL_MAX);
+    try {
+      // Imported here because seed-prices imports this file.
+      const { seedPrices } = await import('./seed-prices');
+      await seedPrices(missing.slice(round * POLL_MAX, (round + 1) * POLL_MAX), (symbol, { volume, ...quote }) => {
+        if (!state.subscribed.has(symbol)) fanOut(state, { symbol, ...quote, dayVolume: volume });
+      });
+    } catch (err) {
+      console.warn('[WsManager] Polling unstreamed symbols failed', err);
+    }
+  }
+  state.limit = MAX_WS_SYMBOLS;
+  syncSubscriptions(state);
 }
 
 // ---- connection management ----
@@ -192,12 +253,9 @@ function connect(state: ManagerState): void {
   state.ws = ws;
 
   ws.addEventListener('open', () => {
-    // Subscribe to all currently-wanted symbols
-    const wanted = computeWantedSymbols(state);
-    if (wanted.size > 0) {
-      send(ws, { action: 'subscribe', params: { symbols: [...wanted].join(',') } });
-      state.subscribed = new Set(wanted);
-    }
+    state.subscribed.clear();
+    state.limit = MAX_WS_SYMBOLS;
+    syncSubscriptions(state);
 
     // Heartbeat — TwelveData docs recommend every ~10s
     if (state.heartbeatTimer) clearInterval(state.heartbeatTimer);
@@ -209,26 +267,19 @@ function connect(state: ManagerState): void {
   });
 
   ws.addEventListener('message', (event) => {
+    if (state.ws !== ws) return; // replaced by a newer connection
     try {
       // TwelveData sends text frames; anything else is not a price event.
       if (typeof event.data !== 'string') return;
       const raw = JSON.parse(event.data) as TwelveDataPriceEvent;
+      if (raw.fails?.length) handleRefused(state, raw.fails);
       // Only forward actual price events
       if (!raw.symbol || raw.event === 'subscribe-status' || raw.event === 'unsubscribe-status') return;
 
       const tick = parseTick(raw, state);
       if (!tick) return;
 
-      // Fan out to every listener that requested this symbol
-      for (const listener of state.listeners.values()) {
-        if (listener.symbols.has(tick.symbol)) {
-          try {
-            listener.onTick(tick);
-          } catch {
-            // Listener may have closed — harmless
-          }
-        }
-      }
+      fanOut(state, tick);
     } catch {
       // Ignore malformed frames
     }
@@ -240,6 +291,10 @@ function connect(state: ManagerState): void {
 
   ws.addEventListener('close', ({ code, reason }) => {
     console.warn(`[WsManager] Connection closed (${code} ${reason})`);
+    // A viewer can arrive while the old socket is still closing. Without this its
+    // close event wiped the new connection's state, and that connection stayed
+    // open, untracked, holding its credits.
+    if (state.ws !== ws) return;
     if (state.heartbeatTimer) {
       clearInterval(state.heartbeatTimer);
       state.heartbeatTimer = null;
@@ -280,6 +335,7 @@ export const WsManager = {
     state.listeners.set(listener.id, listener);
     ensureConnected(state);
     syncSubscriptions(state);
+    state.pollTimer ??= setInterval(() => void pollUnstreamed(state), POLL_MS);
   },
 
   /**
@@ -300,6 +356,10 @@ export const WsManager = {
         clearTimeout(state.reconnectTimer);
         state.reconnectTimer = null;
       }
+      if (state.pollTimer) {
+        clearInterval(state.pollTimer);
+        state.pollTimer = null;
+      }
       state.ws?.close();
       state.ws = null;
       state.subscribed.clear();
@@ -317,6 +377,11 @@ export const WsManager = {
   /** Current number of subscribed symbols. */
   get subscribedCount(): number {
     return getState().subscribed.size;
+  },
+
+  /** Requested symbols with no live stream; these are quoted every POLL_MS instead. */
+  unstreamedSymbols(): string[] {
+    return unstreamedSymbols(getState());
   },
 
   /** Returns true if prevClose is already seeded for this symbol. */

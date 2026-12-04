@@ -5,11 +5,21 @@
 | Metric | Value |
 |--------|-------|
 | **API credits per minute** | 610 (base tier); 1,597 or 2,584 with higher tiers |
-| **WebSocket credits** | 500 |
+| **WebSocket credits** | 500, shared by every connection on the account (measured 2026-12-04) |
 | **Daily limits** | None (unlimited within minute scope) |
-| **Price** | $499/mo ($414/mo annual) |
+| **Price** | $149/mo ($124/mo annual) for the 610 tier |
 | **Markets** | 75 global markets |
 | **SLA** | 99.95% |
+
+Venture tiers, from [twelvedata.com/pricing-business](https://twelvedata.com/pricing-business), checked 2026-12-04:
+
+| API credits/min | WebSocket credits | Monthly | Annual, per month |
+|---|---|---|---|
+| **610 (ours)** | 500 | $149 | $124 |
+| 1,597 | 1,500 | $299 | $248 |
+| 2,584 | 2,500 | $499 | $414 |
+
+The pricing page opens on the 2,584 tier, which is where this doc's earlier $499 came from. `/api_usage` reports our account as `venture` with a limit of 610. These are list prices, not our invoice.
 
 ## Key Venture Plan Features
 
