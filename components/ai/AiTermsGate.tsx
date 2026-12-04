@@ -64,6 +64,9 @@ export function AiTermsGate({ onAccept }: AiTermsGateProps) {
           {t('termsGateDisclosureData')}
         </DisclosureItem>
         <DisclosureItem>
+          {t('termsGateDisclosureRetention')}
+        </DisclosureItem>
+        <DisclosureItem>
           <Trans
             i18nKey="termsGateDisclosureNotAdvice"
             ns="ai"

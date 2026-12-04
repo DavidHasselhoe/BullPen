@@ -67,5 +67,9 @@ git checkout preview
 **7. Confirm deployment triggered**
 Use `mcp__claude_ai_Vercel__list_deployments` to verify a new deployment appeared for `main`. Report the deployment URL to the user.
 
+**8. One-off reminders**
+Once the production deployment is READY, give the user each reminder below that applies. Delete its line when it is done, and this whole step when none are left.
+- **Publish the Bull chat clause in Termly** (asked for 2026-12-04). Applies once `app/api/cron/purge-ai-conversations` is on `main`. It is saved as a draft in the privacy policy (Final Details > Additional Clause); David presses Publish, or signs in to Termly and asks you to.
+
 **Why this matters:** Keeping `main` = what's in production means git history is the source of truth, the `sync-preview` GitHub Action stays a no-op, and there's no drift between the dashboard-promoted build and the actual branch state.
 

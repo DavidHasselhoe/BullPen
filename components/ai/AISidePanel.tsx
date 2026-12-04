@@ -4,8 +4,6 @@ import { lazy, Suspense, useEffect, useRef, useState, useCallback } from 'react'
 import { X, PanelRightClose, Settings, History, SquarePen, ArrowLeft } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
-import { useIntlLocale } from '@/hooks/use-intl-locale';
-import { useQuery } from '@tanstack/react-query';
 import type { UIMessage } from 'ai';
 import {
   Tooltip,
@@ -14,6 +12,7 @@ import {
 } from '@/components/ui/tooltip';
 import { AiTermsGate } from './AiTermsGate';
 import { AuthGate } from './AuthGate';
+import { ChatHistoryMenu } from './ChatHistoryMenu';
 import { useAiTerms } from '@/hooks/use-ai-terms';
 import type { BullpenChatHandle } from './BullpenChat';
 
@@ -43,21 +42,10 @@ const PANEL_WIDTH = 480;
 // Spring: well-damped, natural drawer feel
 const spring = { type: 'spring' as const, stiffness: 280, damping: 28, restDelta: 0.5 };
 
-interface ConversationSummary {
-  id: string;
-  title: string;
-  updated_at: string;
-}
-
-function formatShortDate(iso: string, locale: string): string {
-  return new Date(iso).toLocaleDateString(locale, { month: 'short', day: 'numeric' });
-}
-
 export function AISidePanel({ open, onClose, initialQuery, aiContext, onConsumedQuery, inputHint, whyToday, onCloseWhyToday }: AISidePanelProps) {
   // The closed panel is in every server render, before 'ai' has loaded, so its
   // header label and close button read from 'navigation' (always loaded).
   const { t } = useTranslation('ai');
-  const locale = useIntlLocale();
   const { user, isLoading, isAuthenticated } = useAuth();
   const { hasAccepted: hasAcceptedAiTerms } = useAiTerms();
   const isMobile = useIsMobile();
@@ -76,45 +64,6 @@ export function AISidePanel({ open, onClose, initialQuery, aiContext, onConsumed
   const [conversationId, setConversationId] = useState<string>(() => crypto.randomUUID());
   const [initialMessages, setInitialMessages] = useState<UIMessage[] | undefined>(undefined);
   const [historyOpen, setHistoryOpen] = useState(false);
-  const [loadingConversationId, setLoadingConversationId] = useState<string | null>(null);
-  const [historyError, setHistoryError] = useState(false);
-
-  const { data: history, isLoading: historyLoading } = useQuery({
-    queryKey: ['ai-conversations-list'],
-    queryFn: async () => {
-      const res = await fetch('/api/ai/conversations');
-      if (!res.ok) throw new Error('Failed to load chat history');
-      const json = await res.json();
-      return (json.conversations ?? []) as ConversationSummary[];
-    },
-    enabled: historyOpen,
-    staleTime: 5 * 60_000,
-    retry: false,
-  });
-
-  const selectConversation = useCallback(async (id: string) => {
-    if (id === conversationId) {
-      setHistoryOpen(false);
-      return;
-    }
-    setLoadingConversationId(id);
-    setHistoryError(false);
-    try {
-      const res = await fetch(`/api/ai/conversations/${id}`);
-      if (!res.ok) {
-        setHistoryError(true);
-        return;
-      }
-      const json = await res.json();
-      setInitialMessages(json.conversation?.messages ?? []);
-      setConversationId(id);
-      setHistoryOpen(false);
-    } catch {
-      setHistoryError(true);
-    } finally {
-      setLoadingConversationId(null);
-    }
-  }, [conversationId]);
 
   const startNewChat = useCallback(() => {
     setConversationId(crypto.randomUUID());
@@ -124,9 +73,7 @@ export function AISidePanel({ open, onClose, initialQuery, aiContext, onConsumed
 
   // Collapse the dropdown when the panel itself closes, so reopening later
   // doesn't flash it back open.
-  useEffect(() => {
-    if (!open) setHistoryOpen(false);
-  }, [open]);
+  if (!open && historyOpen) setHistoryOpen(false);
 
   const handleClose = useCallback(() => {
     onClose();
@@ -291,35 +238,21 @@ export function AISidePanel({ open, onClose, initialQuery, aiContext, onConsumed
 
         {/* Chat history dropdown */}
         {historyOpen && (
-          <div className="absolute top-16 right-4 z-30 w-72 max-h-80 overflow-y-auto rounded-lg border border-border/40 bg-background shadow-lg py-1.5">
-            {historyError && (
-              <p role="alert" className="px-3 py-2 text-xs text-destructive">{t('sidePanelHistoryLoadFailed')}</p>
-            )}
-            {historyLoading ? (
-              <div className="px-3 py-4 text-xs text-muted-foreground text-center">{t('sidePanelHistoryLoading')}</div>
-            ) : !history || history.length === 0 ? (
-              <div className="px-3 py-4 text-xs text-muted-foreground text-center">{t('sidePanelHistoryEmpty')}</div>
-            ) : (
-              history.map((c) => (
-                <button
-                  key={c.id}
-                  type="button"
-                  onClick={() => selectConversation(c.id)}
-                  disabled={loadingConversationId === c.id}
-                  className={cn(
-                    'w-full text-left px-3 py-2 text-xs transition-colors hover:bg-muted/40 disabled:opacity-50',
-                    c.id === conversationId && 'bg-muted/30'
-                  )}
-                >
-                  <span className="block font-mono text-xs text-muted-foreground">
-                    {formatShortDate(c.updated_at, locale)}
-                  </span>
-                  {/* clamp-ok: a conversation title in a one-line list row; full title on hover */}
-                  <span className="block text-foreground/90 truncate" title={c.title}>{c.title}</span>
-                </button>
-              ))
-            )}
-          </div>
+          <ChatHistoryMenu
+            conversationId={conversationId}
+            onClose={() => setHistoryOpen(false)}
+            onSelect={(id, messages) => {
+              setInitialMessages(messages);
+              setConversationId(id);
+              setHistoryOpen(false);
+            }}
+            onBeforeDelete={(id) => {
+              if (id === conversationId) chatRef.current?.stop();
+            }}
+            onDeleted={(id) => {
+              if (id === conversationId) startNewChat();
+            }}
+          />
         )}
 
         {/* Body */}

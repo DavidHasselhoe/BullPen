@@ -4,6 +4,7 @@ import { createServerClient } from '@/lib/supabase/client';
 import { createClient } from '@supabase/supabase-js';
 import { getCurrentUserId } from '@/lib/auth/server-session';
 import { getStripe } from '@/lib/billing/stripe';
+import { fetchAllPages } from '@/lib/supabase/paging';
 
 /**
  * Deletes all user data from Supabase and then removes the auth user.
@@ -116,14 +117,25 @@ export async function exportUserData(): Promise<{
 
     const supabase = createServerClient();
 
-    const [profileResult, holdingsResult] = await Promise.all([
+    const [profileResult, holdingsResult, chatsResult] = await Promise.all([
       supabase.from('users').select('*').eq('id', userId).single(),
       // closed-ok: a data export includes sold positions.
       supabase.from('user_holdings').select('*').eq('user_id', userId),
+      fetchAllPages(() =>
+        supabase
+          .from('ai_conversations')
+          .select('id, title, messages, created_at, updated_at')
+          .eq('user_id', userId)
+          .order('created_at')
+          .order('id')
+      ),
     ]);
 
     if (profileResult.error) {
       return { success: false, error: profileResult.error.message };
+    }
+    if (chatsResult.error) {
+      return { success: false, error: chatsResult.error };
     }
 
     return {
@@ -132,6 +144,7 @@ export async function exportUserData(): Promise<{
         exportedAt: new Date().toISOString(),
         profile: profileResult.data,
         holdings: holdingsResult.data ?? [],
+        bullChats: chatsResult.rows,
       },
     };
   } catch (err) {

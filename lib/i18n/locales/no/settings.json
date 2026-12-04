@@ -200,7 +200,7 @@
   "notifEconomicEventsDescription": "Et morgenvarsel på dager med en amerikansk økonomisk rapport du følger. Fed, CPI, jobbrapporten, PCE og BNP sender også resultatet når det er ute. Velg hvilke rapporter under Økonomisk i Markedskalenderen.",
   "deleteDialogTitle": "Slette kontoen din?",
   "deleteDialogIntro": "Dette sletter BullPen-kontoen din permanent. Det kan ikke angres.",
-  "deleteDialogDataPoint": "Beholdningen din, favorittlisten, varsler, notater og innstillinger slettes for alltid.",
+  "deleteDialogDataPoint": "Beholdningen din, favorittlisten, varsler, notater, samtaler med Bull og innstillinger slettes for alltid.",
   "deleteDialogSubscriptionPoint": "BullPen Pro-abonnementet ditt blir kansellert umiddelbart, og du blir ikke belastet igjen.",
   "deleteDialogExportPoint": "Vil du ha en kopi først?",
   "deleteDialogConfirmWord": "SLETT",

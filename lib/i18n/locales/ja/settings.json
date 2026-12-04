@@ -200,7 +200,7 @@
   "notifEconomicEventsDescription": "フォローしている米国経済指標が発表される日の朝に通知します。FRB、CPI、雇用統計、PCE、GDPは結果が出たらお知らせします。Market Calendarの「Economic」で通知する指標を選択できます。",
   "deleteDialogTitle": "アカウントを削除しますか？",
   "deleteDialogIntro": "BullPen アカウントが永久に削除されます。取り消すことはできません。",
-  "deleteDialogDataPoint": "保有銘柄、ウォッチリスト、アラート、メモ、設定がすべて削除されます。",
+  "deleteDialogDataPoint": "保有銘柄、ウォッチリスト、アラート、メモ、Bullとのチャット、設定がすべて削除されます。",
   "deleteDialogSubscriptionPoint": "BullPen Pro のサブスクリプションは直ちにキャンセルされ、今後請求されることはありません。",
   "deleteDialogExportPoint": "先にコピーが必要ですか？",
   "deleteDialogConfirmWord": "削除",

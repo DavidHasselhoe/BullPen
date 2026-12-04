@@ -200,7 +200,7 @@
   "notifEconomicEventsDescription": "Une notification le matin des jours avec un communiqué économique américain que vous suivez. La Fed, le CPI, le rapport sur l'emploi, le PCE et le PIB envoient aussi le résultat dès sa publication. Choisissez les communiqués à suivre sous Économie dans le Calendrier de marché.",
   "deleteDialogTitle": "Supprimer votre compte ?",
   "deleteDialogIntro": "Cela supprime définitivement votre compte BullPen. Cette action ne peut pas être annulée.",
-  "deleteDialogDataPoint": "Vos positions, listes de suivi, alertes, notes et paramètres sont supprimés définitivement.",
+  "deleteDialogDataPoint": "Vos positions, listes de suivi, alertes, notes, conversations avec Bull et paramètres sont supprimés définitivement.",
   "deleteDialogSubscriptionPoint": "Votre abonnement BullPen Pro est annulé immédiatement et vous ne serez plus facturé.",
   "deleteDialogExportPoint": "Vous voulez d'abord une copie ?",
   "deleteDialogConfirmWord": "SUPPRIMER",

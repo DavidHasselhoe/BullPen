@@ -265,6 +265,8 @@ const AssistantMessageContent = memo(function AssistantMessageContent({
 
 export interface BullpenChatHandle {
   focusInput: () => void;
+  /** Aborts a reply in progress; an aborted turn is not saved. */
+  stop: () => void;
 }
 
 export const BullpenChat = forwardRef<BullpenChatHandle, BullpenChatProps>(function BullpenChat(
@@ -320,6 +322,7 @@ export const BullpenChat = forwardRef<BullpenChatHandle, BullpenChatProps>(funct
 
   useImperativeHandle(ref, () => ({
     focusInput: () => textareaRef.current?.focus(),
+    stop: () => void stop(),
   }));
 
   // Fall back to the last company discussed in ANY AI surface (main chat or the

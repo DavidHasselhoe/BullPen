@@ -11,7 +11,8 @@ import { createBrowserClient } from '@/lib/supabase/client';
  */
 // 2026-10-08: the disclosure named OpenAI as processor; Bull runs on
 // Anthropic's Claude. Bumped so everyone sees and accepts the corrected text.
-export const AI_TERMS_VERSION = '2026-10-08';
+// 2026-12-04: chats are now deleted 12 months after their last message.
+export const AI_TERMS_VERSION = '2026-12-04';
 
 interface UseAiTermsReturn {
   /** True once the user has accepted the *current* version of the AI terms. */

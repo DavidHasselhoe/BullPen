@@ -95,6 +95,10 @@
       "schedule": "0 7 * * *"
     },
     {
+      "path": "/api/cron/purge-ai-conversations",
+      "schedule": "40 3 * * *"
+    },
+    {
       "path": "/api/cron/check-saved-screens",
       "schedule": "0 11 * * 1-5"
     },
