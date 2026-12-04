@@ -47,7 +47,8 @@ export function ChatHistoryMenu({ conversationId, onSelect, onClose, onBeforeDel
       const json = await res.json();
       return (json.conversations ?? []) as ConversationSummary[];
     },
-    staleTime: 5 * 60_000,
+    // Refreshed on every open, so the chat you just had is listed.
+    staleTime: 0,
     retry: false,
   });
 

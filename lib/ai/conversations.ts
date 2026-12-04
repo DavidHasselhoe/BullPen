@@ -5,6 +5,7 @@
  */
 
 import type { UIMessage } from 'ai';
+import { rget, rset, rdel } from '@/lib/cache/redis-cache';
 import { createServerClient } from '@/lib/supabase/client';
 
 const TITLE_MAX_LENGTH = 48;
@@ -23,6 +24,15 @@ export function deriveConversationTitle(messages: UIMessage[]): string {
 }
 
 /**
+ * Marks a chat as deleted for longer than a reply can run. Vercel doesn't tell the
+ * chat route that the client stopped, so a reply in flight would otherwise save
+ * the deleted chat again.
+ */
+const deletedKey = (userId: string, id: string) => `ai:deleted-chat:${userId}:${id.toLowerCase()}`;
+export const markConversationDeleted = (userId: string, id: string) => rset(deletedKey(userId, id), 1, 15 * 60);
+export const unmarkConversationDeleted = (userId: string, id: string) => rdel(deletedKey(userId, id));
+
+/**
  * Upserts the full message list for a conversation once a turn finishes streaming.
  * `conversationId` is client-generated, so before writing we confirm the row (if it
  * already exists) actually belongs to this user — otherwise a guessed/reused UUID
@@ -35,6 +45,8 @@ export async function saveConversation(
   messages: UIMessage[]
 ): Promise<void> {
   try {
+    if (await rget(deletedKey(userId, conversationId))) return;
+
     // `ai_conversations` predates the last generated Database type — cast, same as
     // other tables added ahead of a type regen (see screener-stats.ts's stampUniverse).
     // eslint-disable-next-line @typescript-eslint/no-explicit-any

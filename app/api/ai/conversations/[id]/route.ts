@@ -8,6 +8,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { withAuth } from '@/lib/security/api-security';
 import { validateUUID } from '@/lib/security/input-validation';
+import { markConversationDeleted, unmarkConversationDeleted } from '@/lib/ai/conversations';
 import { createServerClient } from '@/lib/supabase/client';
 
 type RouteContext = { params: Promise<{ id: string }> };
@@ -58,6 +59,7 @@ async function deleteHandler(
     );
   }
 
+  await markConversationDeleted(session.userId, id);
   const supabase = createServerClient();
   const { error } = await supabase
     .from('ai_conversations')
@@ -66,6 +68,7 @@ async function deleteHandler(
     .eq('user_id', session.userId);
 
   if (error) {
+    await unmarkConversationDeleted(session.userId, id);
     return (
       NextResponse.json({ success: false, error: 'Database error' }, { status: 500 })
     );
