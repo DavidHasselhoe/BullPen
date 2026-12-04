@@ -1,5 +1,33 @@
 [
   {
+    "date": "2026-12-04",
+    "entries": [
+      {
+        "type": "improved",
+        "text": "The market heatmap now marks the stocks you own and upcoming earnings with clear icons that also show up in light mode. New Highlight buttons make those stocks stand out",
+        "highlight": true
+      },
+      {
+        "type": "new",
+        "text": "You can now search and delete your chats with Bull from the chat history. Chats are deleted automatically 12 months after their last message",
+        "highlight": true
+      },
+      {
+        "type": "improved",
+        "text": "Headlines on Home now name the stock they are about"
+      },
+      {
+        "type": "fixed",
+        "text": "Live prices no longer freeze for some stocks on the market heatmap",
+        "highlight": true
+      },
+      {
+        "type": "fixed",
+        "text": "The Market Calendar lists each company once, even when it has several share classes like Alphabet, and shows market holidays on phones"
+      }
+    ]
+  },
+  {
     "date": "2026-12-03",
     "entries": [
       {
