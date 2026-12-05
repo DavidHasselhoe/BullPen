@@ -79,6 +79,10 @@ Never create feature branches. Work directly on `preview`.
 
 When the user says **"end session"**, read `docs/agent/end-session.md` and follow it exactly, in order: uncommitted work from any session, lint, preview ahead of main, code review (plus security review on billing/auth/admin/migration changes), changelog (dated by each commit's UTC day), merge preview → main, confirm the Vercel deployment.
 
+## Health Check Protocol
+
+When the user says **"health check"**, read `docs/agent/health-check.md` and follow it: free guardrail scripts, security (npm audit, Supabase advisors, RLS as the authenticated role, route guards, secrets, headers), performance (Vercel errors, slow queries, TwelveData credits, Lighthouse, cost), code health (ponytail audit and debt, outdated deps, scheduled work), then a dated report in `docs/research/` compared against the last one. Clear fixes go to `preview`. It never merges to `main`.
+
 ## Supabase Migrations
 
 Whenever you create a new `supabase/migrations/NNN_*.sql` file, **apply it immediately via the Supabase MCP** (`mcp__claude_ai_Supabase__apply_migration`). Do not wait for the user to run it manually.
@@ -126,7 +130,7 @@ Next.js 16 App Router, React 19, TypeScript strict, Tailwind 4, Radix/shadcn, Fr
 - **Auth:** `useAuth()` in components; `middleware.ts` refreshes the session and sets security headers.
 - **Times of day:** `fmtClockTime` / `fmtClockDate` (`lib/dates/clock.ts`), never a fresh `toLocaleTimeString`. Exchange logic pins `America/New_York`; date-only values never go through the clock.
 - **Path alias:** `@/*` is the repo root.
-- **API routes:** auth via `createServerClient()` + `getUser()`, rate limit from `lib/security/rate-limit.ts`, and catch `TwelveDataRateLimitError` to return `{ error: 'plan_restricted' }` with status 200 (a 500 triggers retries that amplify the rate limit).
+- **API routes:** auth via `createServerClient()` + `getUser()`, rate limit from `withRateLimit` (`lib/security/api-security.ts`, backed by `lib/security/rate-limiter.ts`), and catch `TwelveDataRateLimitError` to return `{ error: 'plan_restricted' }` with status 200 (a 500 triggers retries that amplify the rate limit).
 
 ## TwelveData: binding rules
 
