@@ -132,9 +132,19 @@ export default async function RootLayout({
   return (
     <html
       lang={locale}
+      // The consent script below adds data-consent before React hydrates.
+      suppressHydrationWarning
       className={`${isDarkTheme(initialUser?.settings) ? "dark " : ""}h-full ${geistSans.variable} ${geistMono.variable}`}
     >
       <body className="antialiased h-full min-h-screen overflow-x-hidden scrollbar-hide">
+        {/* Hides the server-rendered cookie banner before first paint for a
+            visitor who already chose (localStorage, see CookieConsentBanner). */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "try{var c=JSON.parse(localStorage.getItem('bullpen_cookie_consent')||'null');if(c&&(c.value==='accepted'||c.value==='rejected'))document.documentElement.setAttribute('data-consent','')}catch(e){}",
+          }}
+        />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(ORGANIZATION_JSON_LD) }}

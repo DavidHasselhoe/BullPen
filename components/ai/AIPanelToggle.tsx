@@ -146,7 +146,7 @@ export function AIPanelToggle() {
         // Phones: the cookie banner is full width and its "Accept all" sat
         // exactly on this pill (and showed through it while fading in), so the
         // pill steps out until a choice is made.
-        'max-md:[body:has([data-cookie-banner])_&]:pointer-events-none max-md:[body:has([data-cookie-banner])_&]:translate-y-[140%] max-md:[body:has([data-cookie-banner])_&]:opacity-0',
+        'max-md:[html:not([data-consent])_body:has([data-cookie-banner])_&]:pointer-events-none max-md:[html:not([data-consent])_body:has([data-cookie-banner])_&]:translate-y-[140%] max-md:[html:not([data-consent])_body:has([data-cookie-banner])_&]:opacity-0',
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background rounded-2xl'
       )}
     >

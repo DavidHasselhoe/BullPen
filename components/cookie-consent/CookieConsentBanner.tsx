@@ -1,40 +1,47 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
-import { getStoredConsent, setStoredConsent, type CookieConsentValue } from '@/lib/cookie-consent/storage';
+import {
+  COOKIE_CONSENT_CHANGE_EVENT,
+  getStoredConsent,
+  setStoredConsent,
+} from '@/lib/cookie-consent/storage';
 
-const SHOW_DELAY_MS = 500;
+const subscribeConsent = (cb: () => void) => {
+  window.addEventListener(COOKIE_CONSENT_CHANGE_EVENT, cb);
+  return () => window.removeEventListener(COOKIE_CONSENT_CHANGE_EVENT, cb);
+};
+const noSubscribe = () => () => {};
 
+/**
+ * Server-rendered for everyone so it paints with the page: drawn after
+ * hydration, it was the late LCP element on /stock pages. A returning visitor's
+ * choice lives in localStorage, which the server can't see, so the inline
+ * script in app/layout.tsx marks <html data-consent> before first paint (the
+ * CSS below hides it), and the client snapshot removes it at hydration.
+ */
 export function CookieConsentBanner() {
   const { t } = useTranslation('common');
-  const [visible, setVisible] = useState(false);
   const pathname = usePathname();
+  const consent = useSyncExternalStore(subscribeConsent, getStoredConsent, () => null);
   // The landing page sets its own theme on its root (light by default,
   // ?theme=dark flips it), independent of <html>'s app theme, which is what
   // this banner otherwise follows; it showed light on the dark landing.
-  const [landing, setLanding] = useState<'light' | 'dark' | null>(null);
-
-  useEffect(() => {
-    if (getStoredConsent()) return;
-    const timer = setTimeout(() => {
-      const root = pathname === '/' ? document.querySelector('.bullpen-landing-root') : null;
-      setLanding(root ? (root.classList.contains('dark') ? 'dark' : 'light') : null);
-      setVisible(true);
-    }, SHOW_DELAY_MS);
-    return () => clearTimeout(timer);
-  }, [pathname]);
-
-  const dismiss = (value: CookieConsentValue) => {
-    setStoredConsent(value);
-    setVisible(false);
-  };
+  const landing = useSyncExternalStore(
+    noSubscribe,
+    () =>
+      pathname === '/'
+        ? document.querySelector('.bullpen-landing-root.dark') ? 'dark' : 'light'
+        : null,
+    () => (pathname === '/' ? 'light' : null),
+  );
 
   return (
-    visible && (
+    !consent && (
         <div
           role="region"
           aria-label={t('cookieBannerLabel')}
@@ -60,7 +67,7 @@ export function CookieConsentBanner() {
           // The landing page (/) has no mobile tab bar, so there the banner sits
           // at the bottom edge: lifted for a tab bar that isn't there, it
           // covered the hero's stock chips (2026-11-24 critique).
-          className={`animate-in fade-in zoom-in-95 slide-in-from-bottom-5 duration-300 ease-out motion-reduce:zoom-in-100 motion-reduce:slide-in-from-bottom-0 fixed bottom-5 left-4 ${landing ? 'max-md:[bottom:calc(0.75rem+env(safe-area-inset-bottom))]' : 'max-md:[bottom:calc(3.5rem+0.5rem+env(safe-area-inset-bottom))]'} z-[51] w-[calc(100vw-2rem)] max-w-sm rounded-2xl border bg-background p-4 shadow-lg max-sm:p-3 [body[style*='pointer-events:_none']_&]:hidden max-sm:[body:has([data-slot=dropdown-menu-content])_&]:hidden ${landing === 'dark' ? 'dark text-foreground' : landing === 'light' ? 'landing-force-light text-foreground' : ''}`}
+          className={`animate-in fade-in zoom-in-95 slide-in-from-bottom-5 duration-300 ease-out motion-reduce:zoom-in-100 motion-reduce:slide-in-from-bottom-0 fixed bottom-5 left-4 ${landing ? 'max-md:[bottom:calc(0.75rem+env(safe-area-inset-bottom))]' : 'max-md:[bottom:calc(3.5rem+0.5rem+env(safe-area-inset-bottom))]'} z-[51] [html[data-consent]_&]:hidden w-[calc(100vw-2rem)] max-w-sm rounded-2xl border bg-background p-4 shadow-lg max-sm:p-3 [body[style*='pointer-events:_none']_&]:hidden max-sm:[body:has([data-slot=dropdown-menu-content])_&]:hidden ${landing === 'dark' ? 'dark text-foreground' : landing === 'light' ? 'landing-force-light text-foreground' : ''}`}
         >
           <p className="text-sm text-foreground max-sm:text-xs">
             {t('cookieBannerText')}{' '}
@@ -69,14 +76,14 @@ export function CookieConsentBanner() {
             </Link>
           </p>
           <div className="mt-3 flex justify-end gap-2 max-sm:mt-2">
-            <Button variant="outline" size="sm" onClick={() => dismiss('rejected')}>
+            <Button variant="outline" size="sm" onClick={() => setStoredConsent('rejected')}>
               {t('cookieBannerNecessaryOnly')}
             </Button>
             <Button
               size="sm"
               // Dark ink on emerald, like the landing CTA: white on emerald-500 was 2.5:1.
               className="bg-emerald-500 text-emerald-950 font-semibold hover:bg-emerald-400"
-              onClick={() => dismiss('accepted')}
+              onClick={() => setStoredConsent('accepted')}
             >
               {t('cookieBannerAcceptAll')}
             </Button>
