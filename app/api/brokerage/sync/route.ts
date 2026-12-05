@@ -5,6 +5,7 @@
 import { NextResponse } from 'next/server';
 import { createServerClient } from '@/lib/supabase/client';
 import { getCurrentUserId } from '@/lib/auth/server-session';
+import { withRateLimit } from '@/lib/security/api-security';
 import { getSnapTradeClient, isSnapTradeConfigured } from '@/lib/snaptrade/client';
 
 interface AggregatedPosition {
@@ -16,7 +17,7 @@ interface AggregatedPosition {
   primaryAccountId: string;
 }
 
-export async function POST() {
+async function handler() {
   const userId = await getCurrentUserId();
   if (!userId) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
@@ -153,3 +154,6 @@ export async function POST() {
     return NextResponse.json({ error: msg }, { status: 500 });
   }
 }
+
+// Each call reaches SnapTrade, which bills and limits per call.
+export const POST = withRateLimit(handler, { windowMs: 60_000, maxRequests: 6 });

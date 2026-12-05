@@ -5,10 +5,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createServerClient } from '@/lib/supabase/client';
 import { getCurrentUserId } from '@/lib/auth/server-session';
+import { withRateLimit } from '@/lib/security/api-security';
 import { getSnapTradeClient, isSnapTradeConfigured } from '@/lib/snaptrade/client';
 import { getTier, isPro } from '@/lib/billing/tier';
 
-export async function POST(request: NextRequest) {
+async function handler(request: NextRequest) {
   const userId = await getCurrentUserId();
   if (!userId) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
@@ -83,3 +84,6 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: msg }, { status: 500 });
   }
 }
+
+// Each call reaches SnapTrade, which bills and limits per call.
+export const POST = withRateLimit(handler, { windowMs: 60_000, maxRequests: 10 });
