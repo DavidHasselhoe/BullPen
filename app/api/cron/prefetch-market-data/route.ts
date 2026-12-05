@@ -395,27 +395,27 @@ async function handleStatsBatch(
     // Recompute the per-sector and per-industry benchmark medians (migrations
     // 087/088) off screener_stats. Pure SQL aggregation — no market-data credits.
     //
-    // Runs on EVERY batch, not just the last one. Gating this on the final batch
-    // meant a single transient failure anywhere in the ~107-batch sweep — which
-    // cron-prefetch-market-data.yml deliberately `break`s on — left the rollups
-    // untouched for the whole day. That's how sector_metric_stats ended up with
-    // 2 buckets instead of 11 and industry_metric_stats ended up empty, silently
-    // degrading every "typical for its sector" comparison in the app.
+    // Runs every 10th batch and on the last one. Gating this on the final batch
+    // alone meant a single transient failure anywhere in the ~121-batch sweep
+    // (which cron-prefetch-market-data.yml stops on after 3 misses in a row)
+    // left the rollups untouched for the whole day. That's how
+    // sector_metric_stats ended up with 2 buckets instead of 11 and
+    // industry_metric_stats ended up empty.
     //
-    // Running it per batch is safe: the sweep upserts into screener_stats rather
-    // than truncating it, so the table is always fully populated and a partial
-    // sweep still yields correct medians — just computed from slightly older
-    // rows for the symbols this run hasn't reached yet. Each call is one
-    // aggregate over ~3k rows, so the cost is noise next to the batch's own I/O.
+    // Every batch was safe too (the sweep upserts, so screener_stats is always
+    // fully populated) but made the rollup 8.7% of all DB time (health check
+    // 2026-12-05). Every 10th still refreshes a sweep that stops early.
     //
     // Fire-and-forget: a failure here must never fail the sweep.
-    const { error: refreshErr } = await supabase.rpc('refresh_sector_metric_stats');
-    if (refreshErr) {
-      console.error('[prefetch] refresh_sector_metric_stats failed:', refreshErr.message);
-    }
-    const { error: refreshIndustryErr } = await supabase.rpc('refresh_industry_metric_stats');
-    if (refreshIndustryErr) {
-      console.error('[prefetch] refresh_industry_metric_stats failed:', refreshIndustryErr.message);
+    if (nextBatch === null || batchIndex % 10 === 9) {
+      const { error: refreshErr } = await supabase.rpc('refresh_sector_metric_stats');
+      if (refreshErr) {
+        console.error('[prefetch] refresh_sector_metric_stats failed:', refreshErr.message);
+      }
+      const { error: refreshIndustryErr } = await supabase.rpc('refresh_industry_metric_stats');
+      if (refreshIndustryErr) {
+        console.error('[prefetch] refresh_industry_metric_stats failed:', refreshIndustryErr.message);
+      }
     }
 
     return NextResponse.json({
