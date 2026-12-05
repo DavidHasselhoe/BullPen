@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { withRateLimit } from '@/lib/security/api-security';
 import { TwelveDataRateLimitError } from '@/lib/twelvedata/twelvedata-client';
 import { fetchCompareCompany, type CompareCompany } from '@/lib/compare/fetch-compare-company';
 
@@ -6,7 +7,7 @@ export const dynamic = 'force-dynamic';
 
 export type { CompareCompany };
 
-export async function GET(request: NextRequest) {
+async function handler(request: NextRequest) {
   try {
     const sp = request.nextUrl.searchParams;
     const tickersParam = sp.get('tickers');
@@ -48,3 +49,6 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ success: false, error: msg }, { status: 500 });
   }
 }
+
+// Public and uncached for an unseen ticker: each call can reserve statement credits.
+export const GET = withRateLimit(handler, { windowMs: 60_000, maxRequests: 30 });

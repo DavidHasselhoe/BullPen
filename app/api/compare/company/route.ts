@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { withRateLimit } from '@/lib/security/api-security';
 import { TwelveDataRateLimitError } from '@/lib/twelvedata/twelvedata-client';
 import { fetchCompareCompany } from '@/lib/compare/fetch-compare-company';
 
@@ -10,7 +11,7 @@ export const dynamic = 'force-dynamic';
  * per-company loading progress instead of waiting on the slowest ticker in
  * one combined response. See CompareContent in app/tools/compare/page.tsx.
  */
-export async function GET(request: NextRequest) {
+async function handler(request: NextRequest) {
   try {
     const ticker = request.nextUrl.searchParams.get('ticker')?.trim().toUpperCase();
 
@@ -34,3 +35,6 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ success: false, error: msg }, { status: 500 });
   }
 }
+
+// Public and uncached for an unseen ticker: each call can reserve statement credits.
+export const GET = withRateLimit(handler, { windowMs: 60_000, maxRequests: 30 });
