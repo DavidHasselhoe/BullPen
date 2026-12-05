@@ -2,6 +2,10 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getCompanyProfile, TwelveDataRateLimitError } from '@/lib/twelvedata/twelvedata-client';
 import { withRateLimit } from '@/lib/security/api-security';
 import { slugToSymbol, inferAssetType, COMMODITIES } from '@/lib/assets/asset-type';
+import { tryReserveOrganicCredits } from '@/lib/twelvedata/credit-budget';
+
+/** TwelveData /profile, measured 2026-09-15. */
+const PROFILE_CREDITS = 10;
 
 async function handler(
   _req: NextRequest,
@@ -15,6 +19,9 @@ async function handler(
 
   try {
     if (commodity) throw new Error('no profile for spot commodities');
+    // Open to signed-out callers and uncached, so every unknown slug is a paid
+    // call: reserve it, and under load answer with the inferred fallback below.
+    if (!(await tryReserveOrganicCredits(PROFILE_CREDITS))) throw new Error('credit budget');
     const profile = await getCompanyProfile(symbol);
     const assetType = inferAssetType(symbol, profile.type ?? undefined);
 
