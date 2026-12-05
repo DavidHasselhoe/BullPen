@@ -87,22 +87,27 @@ export function parseMetaTime(ts: string): number {
 }
 
 /**
- * Meta processes a media container asynchronously after creation. Polls
- * every 2s up to maxWaitMs — a pacing/bound, not a promise it always
- * finishes; a slow/stuck container throws rather than hanging the caller
- * forever, same "wait bounded, then give up loudly" philosophy as
- * lib/twelvedata/credit-budget.ts's waitForCronCreditBudget.
+ * How long Meta gets to process one post's media. Was 30s per container, which
+ * failed the W49 2026 picks scoreboard on a slide we render in about a second:
+ * the wait was Meta's. Every caller runs with maxDuration 300, so this leaves
+ * room for the content generation before it and publishWhenAvailable after.
  */
-async function waitForContainerReady(containerId: string, accessToken: string, maxWaitMs = 30_000, pollMs = 2000): Promise<void> {
-  const start = Date.now();
+const PROCESSING_MS = 180_000;
+
+/**
+ * Meta processes a media container asynchronously after creation. Polls until
+ * `deadline` (epoch ms), then throws rather than hanging the caller forever.
+ * A deadline, not a duration, so a carousel's slides share one budget.
+ */
+async function waitForContainerReady(containerId: string, accessToken: string, deadline: number, pollMs = 3000): Promise<void> {
   for (;;) {
     const status = await graphGet(`/${containerId}?fields=status_code`, accessToken);
     if (status.status_code === 'FINISHED') return;
     if (status.status_code === 'ERROR') {
       throw new Error(`Instagram media container ${containerId} failed processing`);
     }
-    if (Date.now() - start > maxWaitMs) {
-      throw new Error(`Instagram media container ${containerId} did not finish processing within ${maxWaitMs}ms`);
+    if (Date.now() > deadline) {
+      throw new Error(`Instagram media container ${containerId} did not finish processing in time (still ${status.status_code})`);
     }
     await new Promise((resolve) => setTimeout(resolve, pollMs));
   }
@@ -166,9 +171,10 @@ export async function publishCarousel(params: PublishCarouselParams): Promise<Pu
   // every child is FINISHED fails with "Only photo or video can be accepted as
   // media type", which is what stopped the W42 2026 calendar post: its 24-logo
   // list slide renders slowly cold, where the 3-7 company weeks never noticed.
+  const deadline = Date.now() + PROCESSING_MS;
   for (let i = 0; i < childIds.length; i++) {
     try {
-      await waitForContainerReady(childIds[i], accessToken);
+      await waitForContainerReady(childIds[i], accessToken, deadline);
     } catch (err) {
       throw new Error(`Slide ${i + 1} (${params.imageUrls[i]}): ${err instanceof Error ? err.message : String(err)}`);
     }
@@ -181,7 +187,7 @@ export async function publishCarousel(params: PublishCarouselParams): Promise<Pu
   );
   const containerId = carousel.id as string;
 
-  await waitForContainerReady(containerId, accessToken);
+  await waitForContainerReady(containerId, accessToken, deadline);
 
   const published = await publishWhenAvailable(userId, containerId, accessToken);
   const mediaId = published.id as string;
@@ -221,7 +227,7 @@ export async function publishReel(params: PublishReelParams): Promise<PublishCar
     accessToken
   );
   const containerId = container.id as string;
-  await waitForContainerReady(containerId, accessToken, 180_000, 10_000);
+  await waitForContainerReady(containerId, accessToken, Date.now() + PROCESSING_MS, 10_000);
 
   const published = await publishWhenAvailable(userId, containerId, accessToken);
   const mediaId = published.id as string;

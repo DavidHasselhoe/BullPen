@@ -29,7 +29,7 @@ import { after } from 'next/server';
 import { verifyKey, InteractionType, InteractionResponseType } from 'discord-interactions';
 import { publishStagedPost, type PublishStagedPostResult } from '@/lib/instagram/publish';
 
-export const maxDuration = 60;
+export const maxDuration = 300;
 
 async function editOriginalMessage(applicationId: string, interactionToken: string, content: string): Promise<void> {
   const res = await fetch(
