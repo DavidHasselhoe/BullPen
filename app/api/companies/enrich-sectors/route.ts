@@ -2,6 +2,10 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createServerClient } from '@/lib/supabase/client';
 import { getCompanyProfile } from '@/lib/twelvedata/twelvedata-client';
 import { withAuth } from '@/lib/security/api-security';
+import { tryReserveOrganicCredits } from '@/lib/twelvedata/credit-budget';
+
+/** TwelveData /profile, measured 2026-09-15. */
+const PROFILE_CREDITS = 10;
 
 /**
  * Fetches sector data from TwelveData for tickers that have null sector in the DB,
@@ -58,6 +62,13 @@ async function handler(request: NextRequest, _ctx: unknown, _session: { userId: 
       } else {
         toFetch.push(ticker);
       }
+    }
+
+    // Any signed-in account can call this, 20 tickers at a time, 20 times a
+    // minute: unreserved, that is up to 4,000 /profile credits a minute against
+    // the 610 cap. Under load the caller shows "Other" and retries next visit.
+    if (toFetch.length > 0 && !(await tryReserveOrganicCredits(toFetch.length * PROFILE_CREDITS))) {
+      return NextResponse.json({ sectors });
     }
 
     await Promise.all(
