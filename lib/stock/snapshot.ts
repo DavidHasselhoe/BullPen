@@ -227,7 +227,6 @@ export async function buildSnapshot(tickerParam: string): Promise<StockSnapshot>
           quoteConfirmedInvalid = true;
         } else {
           const msg = fallbackErr instanceof Error ? fallbackErr.message : String(fallbackErr);
-          console.error(`[snapshot] ${sym} quote fallback failed:`, msg);
           // TwelveData's answer for an acquired company (KVUE) or a symbol now
           // used only abroad (EA). The message alone proves nothing, so the
           // listing decides; a failed lookup leaves it unconfirmed. Without this
@@ -235,6 +234,8 @@ export async function buildSnapshot(tickerParam: string): Promise<StockSnapshot>
           if (!lastQuote && /error in the query/i.test(msg)) {
             quoteConfirmedInvalid = !(await hasUsListing(sym).catch(() => true));
           }
+          // A confirmed delisting renders its own page: not an error worth logging.
+          if (!quoteConfirmedInvalid) console.error(`[snapshot] ${sym} quote fallback failed:`, msg);
         }
       }
     }
