@@ -7,6 +7,7 @@ import {
   type DividendItem,
 } from '@/lib/twelvedata/twelvedata-client';
 import { withRateLimit } from '@/lib/security/api-security';
+import { tryReserveOrganicCredits } from '@/lib/twelvedata/credit-budget';
 import { regularPayments } from '@/lib/dividends/dividend-income';
 
 const MAX_HOLDINGS = 15;
@@ -155,6 +156,10 @@ async function dividendHandler(request: NextRequest): Promise<NextResponse> {
     }
 
     // One batched quote request + one /dividends call per symbol (1 credit each).
+    // Open to signed-out callers: reserve both, or answer with the 429 below.
+    if (!(await tryReserveOrganicCredits(symbols.length * 2))) {
+      throw new TwelveDataRateLimitError('organic credit budget is full');
+    }
     const [quotes, dividendLists] = await Promise.all([
       getStockQuotes(symbols),
       Promise.all(symbols.map((s) => getDividends(s).catch(() => [] as DividendItem[]))),

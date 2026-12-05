@@ -11,6 +11,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { withRateLimit } from '@/lib/security/api-security';
 import { getStockCandles } from '@/lib/twelvedata/twelvedata-client';
+import { tryReserveOrganicCredits } from '@/lib/twelvedata/credit-budget';
 import { slugToSymbol, inferAssetType, has24hTrading } from '@/lib/assets/asset-type';
 
 const MAX_SYMBOLS = 15;
@@ -45,6 +46,12 @@ async function handler(request: NextRequest): Promise<NextResponse> {
 
   if (symbols.length === 0) {
     return NextResponse.json({ sparklines: {} });
+  }
+  // Open to signed-out callers, and the CDN key is the exact query string, so a
+  // reordered list is a fresh 1-credit-per-symbol fetch. Reserve it; under load
+  // send no lines, uncached, rather than push the account past its cap.
+  if (!(await tryReserveOrganicCredits(symbols.length))) {
+    return NextResponse.json({ sparklines: {} }, { headers: { 'Cache-Control': 'no-store' } });
   }
 
   const settled = await Promise.allSettled(
