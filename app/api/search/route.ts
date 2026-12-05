@@ -15,6 +15,7 @@ import { logger } from '@/lib/utils/logger';
 import { getCached, setCached } from '@/lib/cache/market-data-cache';
 import { createServerClient } from '@/lib/supabase/client';
 import { COMMODITY_TYPES } from '@/lib/assets/asset-type';
+import { tryReserveOrganicCredits } from '@/lib/twelvedata/credit-budget';
 
 const SEARCH_TTL_SECONDS = 60 * 60; // 1 hour
 
@@ -88,6 +89,12 @@ async function handler(request: NextRequest) {
     const cachedResults = await getCached<SearchResult[]>(searchCacheKey);
     if (cachedResults) {
       return NextResponse.json({ success: true, results: cachedResults.slice(0, limit) });
+    }
+
+    // Open to signed-out callers at 100/min per IP. Under load answer 429:
+    // useInstantSearch keeps the local catalogue's results and doesn't retry.
+    if (!(await tryReserveOrganicCredits(1))) {
+      throw new TwelveDataRateLimitError('organic credit budget is full');
     }
 
     // Fetch extra matches: TwelveData returns many cross-listings per company; we collapse to one primary per ticker.
