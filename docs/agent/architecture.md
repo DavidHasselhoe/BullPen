@@ -120,7 +120,7 @@ Never expose the service role key client-side.
 
 All API routes live under `app/api/`. They follow these patterns:
 - Auth check: `createServerClient()` → `supabase.auth.getUser()`
-- Rate limiting: `lib/security/rate-limit.ts` applied at the handler level
+- Rate limiting: `withRateLimit` (`lib/security/api-security.ts`) applied at the handler level
 - TwelveData errors: catch `TwelveDataRateLimitError` and return `{ error: 'plan_restricted' }` with status 200 so components render a plan-gated message rather than an error state
 - Streaming responses: `/api/market/prices` and `/api/ai/chat` use SSE / `streamText`
 
