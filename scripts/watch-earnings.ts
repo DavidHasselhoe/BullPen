@@ -43,6 +43,7 @@ import { handOffReel } from '../lib/instagram/reel-handoff';
 import { sleep } from '../lib/utils';
 
 import { SITE_URL } from '../lib/site';
+import { marketCloseMinutesET } from '../lib/market-data/trading-day';
 function parseArg(name: string): string | undefined {
   const arg = process.argv.find((a) => a.startsWith(`--${name}=`));
   return arg ? arg.slice(name.length + 3) : undefined;
@@ -54,15 +55,13 @@ function etMinutesNow(): number {
   return et.getHours() * 60 + et.getMinutes();
 }
 
-/** 4:00 PM ET, the earliest an AMC release can land. */
-const MARKET_CLOSE_ET_MINUTES = 16 * 60;
-
 /**
  * An AMC 8-K can't legally exist before the market closes, so hammering
  * EDGAR every --interval seconds for the hours before that is pure waste —
  * both on SEC's servers and on whoever's watching this terminal. Sleeps in
  * 5-minute chunks (so progress is still visible) until the ET clock passes
- * 4:00 PM, then returns and lets the real poll loop take over.
+ * close (4:00 PM, 1:00 PM on a half day), then returns and lets the real poll
+ * loop take over.
  *
  * Deliberately reads the ET clock rather than getMarketSession(). That helper
  * reports 'extended' for BOTH pre-market (4:00-9:30) and after-hours
@@ -71,15 +70,10 @@ const MARKET_CLOSE_ET_MINUTES = 16 * 60;
  * nothing: verified live on 2026-09-10, ORCL and ADBE watchers launched at
  * 7:20 AM ET polled straight through the morning and both gave up at 11:20 AM,
  * roughly five hours before either company could possibly have reported.
- *
- * ponytail: doesn't know about early-close days (day after Thanksgiving,
- * Dec 24). On one of those it starts polling ~3h later than it could have,
- * still well inside typical AMC filing windows. Fix if that ever actually
- * matters: teach getMarketSession() the NYSE holiday calendar.
  */
 async function waitForAmcWindow(): Promise<void> {
   const CHECK_INTERVAL_MS = 5 * 60_000;
-  while (etMinutesNow() < MARKET_CLOSE_ET_MINUTES) {
+  while (etMinutesNow() < marketCloseMinutesET()) {
     console.log('[watch-earnings] AMC report — market has not closed yet, waiting before polling...');
     await sleep(CHECK_INTERVAL_MS);
   }

@@ -42,7 +42,7 @@ import { InkReveal, InkBullets } from '@/components/ai/InkText';
 import { trackEvent } from '@/lib/analytics/track';
 import { useResumeAction, useSignupGate } from '@/components/auth/SignupGate';
 import { fmtClockTime, fmtTradingDate } from '@/lib/dates/clock';
-import { sessionDateET, tradingMinutesET } from '@/lib/market-data/trading-day';
+import { marketCloseMinutesET, sessionDateET, tradingMinutesET } from '@/lib/market-data/trading-day';
 import { isLivePriceCovered, DELAYED_QUOTE_MINUTES } from '@/lib/market-data/ws-coverage';
 import { has24hTrading, inferAssetType } from '@/lib/assets/asset-type';
 import type { ExtendedHoursQuote, IndicatorValue, CompanyEarnings } from '@/lib/twelvedata/twelvedata-client';
@@ -422,7 +422,7 @@ export function StockPricePanel({ ticker, minimal = false }: { ticker: string; m
     const etTimeStr = new Date().toLocaleTimeString('en-US', { timeZone: 'America/New_York', hour12: false });
     const [etHStr, etMStr] = etTimeStr.split(':');
     const etMins = parseInt(etHStr) * 60 + parseInt(etMStr);
-    const liveSession: 'pre' | 'regular' | 'post' = etMins < 570 ? 'pre' : etMins >= 960 ? 'post' : 'regular';
+    const liveSession: 'pre' | 'regular' | 'post' = etMins < 570 ? 'pre' : etMins >= marketCloseMinutesET() ? 'post' : 'regular';
     // Only a session-tagged line gets a session on its live point: gold has no
     // pre-market, and tagging its last point by the NY clock greyed it out.
     const session = chartData.some((d) => d.session) ? liveSession : undefined;
@@ -570,7 +570,7 @@ export function StockPricePanel({ ticker, minimal = false }: { ticker: string; m
   // When the price was fetched, shown while no live tick is: honest about how old it is.
   const quoteAsOf = !isLive && restQuote?.t ? fmtClockTime(new Date(restQuote.t * 1000), clock) : null;
   const etMinutes = tradingMinutesET();
-  const delayed = !isLive && !isLivePriceCovered(ticker) && !allDay && etMinutes != null && etMinutes >= 570 && etMinutes < 960;
+  const delayed = !isLive && !isLivePriceCovered(ticker) && !allDay && etMinutes != null && etMinutes >= 570 && etMinutes < marketCloseMinutesET();
   const openSignupGate = useSignupGate();
 
   // Held at least 350ms once visible (useLoadingHold), so a fast range switch never blinks.

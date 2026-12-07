@@ -12,6 +12,7 @@ import { WsManager } from '@/lib/market-data/ws-manager';
 import type { PriceTick } from '@/lib/market-data/ws-manager';
 import { seedPrices } from '@/lib/market-data/seed-prices';
 import { SP500_TICKERS } from '@/lib/market-data/sp500';
+import { marketCloseMinutesET } from '@/lib/market-data/trading-day';
 
 export type Session = 'pre' | 'regular' | 'post' | 'closed';
 
@@ -36,8 +37,9 @@ function getCurrentSession(): Session {
 
   if (day === 0 || day === 6) return 'closed';
   if (etMins >= 240 && etMins < 570) return 'pre';   // 04:00–09:30
-  if (etMins >= 570 && etMins < 960) return 'regular'; // 09:30–16:00
-  if (etMins >= 960 && etMins < 1200) return 'post';  // 16:00–20:00
+  const close = marketCloseMinutesET(); // 13:00 on a half day
+  if (etMins >= 570 && etMins < close) return 'regular'; // 09:30–16:00
+  if (etMins >= close && etMins < close + 240) return 'post';  // 16:00–20:00
   return 'closed';
 }
 

@@ -7,7 +7,7 @@
 import { listingMic } from '@/lib/assets/asset-type';
 import { assertNoTickerCollision, NAME_FIXES } from '@/lib/market-data/ticker-overrides';
 import { fetchNasdaqEarningsDay } from '@/lib/market-data/nasdaq-earnings-calendar';
-import { sessionDateET, tradingMinutesET } from '@/lib/market-data/trading-day';
+import { marketCloseMinutesET, sessionDateET, tradingMinutesET } from '@/lib/market-data/trading-day';
 import { classifyTradingSession, strayExtendedPrints } from '@/lib/market-data/extended-hours-spikes';
 // Circular (latest-rates quotes FX through this file); both sides only call each other at runtime.
 import { fixForeignValuation } from '@/lib/currency/latest-rates';
@@ -773,7 +773,8 @@ export function isExtendedHoursET(): boolean {
   const etMins = h * 60 + m;
   const day = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/New_York' })).getDay();
   if (day === 0 || day === 6) return false;
-  return (etMins >= 240 && etMins < 570) || (etMins >= 960 && etMins < 1200);
+  const close = marketCloseMinutesET(); // 13:00 on a half day
+  return (etMins >= 240 && etMins < 570) || (etMins >= close && etMins < close + 240);
 }
 
 /**
@@ -796,7 +797,7 @@ export function isOutsideRegularSessionET(): boolean {
   const etMins = h * 60 + m;
   const day = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/New_York' })).getDay();
   if (day === 0 || day === 6) return true;
-  return !(etMins >= 570 && etMins < 960);
+  return !(etMins >= 570 && etMins < marketCloseMinutesET());
 }
 
 // -------- Earnings calendar --------

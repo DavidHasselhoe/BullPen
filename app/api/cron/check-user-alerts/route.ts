@@ -29,7 +29,7 @@ import { createServerClient } from '@/lib/supabase/client';
 import { getStockQuotes } from '@/lib/twelvedata/twelvedata-client';
 import { waitForCronCreditBudget } from '@/lib/twelvedata/credit-budget';
 import { getLastPrices, cacheLastPrice } from '@/lib/market-data/last-price-cache';
-import { tradingMinutesET } from '@/lib/market-data/trading-day';
+import { marketCloseMinutesET, tradingMinutesET } from '@/lib/market-data/trading-day';
 import { createUserAlertNotification } from '@/lib/notifications/notification-creators';
 import { pushNow } from '@/lib/notifications/push-dispatch';
 import { evaluateAlert, alertAction, isLevelAlert, type AlertQuote, type AlertRange } from '@/lib/alerts/evaluate-alert';
@@ -37,9 +37,9 @@ import type { AlertType, UserAlert } from '@/types/alerts';
 
 export const maxDuration = 120;
 
-/** 9:35 to 16:05 New York: skips the opening minutes, when a quote can still carry yesterday's change. */
+/** 9:35 to 16:05 New York (13:05 on a half day): skips the opening minutes, when a quote can still carry yesterday's change. */
 const SESSION_FROM = 9 * 60 + 35;
-const SESSION_TO = 16 * 60 + 5;
+const SESSION_TO_AFTER_CLOSE = 5;
 
 interface AlertRow {
   id: string;
@@ -65,7 +65,7 @@ async function handleGET(request: NextRequest): Promise<NextResponse> {
   const mins = tradingMinutesET();
   const force = request.nextUrl.searchParams.get('force') === '1';
   const dryRun = request.nextUrl.searchParams.get('dryRun') === '1';
-  if (!force && (mins === null || mins < SESSION_FROM || mins > SESSION_TO)) {
+  if (!force && (mins === null || mins < SESSION_FROM || mins > marketCloseMinutesET() + SESSION_TO_AFTER_CLOSE)) {
     return NextResponse.json({ success: true, skipped: true, evaluated: 0, fired: 0 });
   }
 

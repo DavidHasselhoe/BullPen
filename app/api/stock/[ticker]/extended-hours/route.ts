@@ -22,8 +22,7 @@ async function handler(
   }
 
   // During the regular session TwelveData reports is_market_open and this is
-  // always null, so the call is skipped. ponytail: a half-day close (1pm) shows
-  // no after-hours price until 4pm; key this on the exchange calendar if it matters.
+  // always null, so the call is skipped. On a half day that ends at 13:00.
   if (getMarketSession() === 'regular') {
     return NextResponse.json({ success: true, data: null, reason: 'regular_session' }, { headers: { 'Cache-Control': 'public, s-maxage=60' } });
   }

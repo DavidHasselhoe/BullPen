@@ -5,7 +5,7 @@
  *   npm run test-trading-day
  */
 import assert from 'node:assert/strict';
-import { usMarketHolidays, sessionDateET, isPreMarketET, secondsUntilNextOpenET, tradingMinutesET } from '../lib/market-data/trading-day';
+import { usMarketHolidays, usEarlyCloses, marketCloseMinutesET, sessionDateET, isPreMarketET, secondsUntilNextOpenET, tradingMinutesET } from '../lib/market-data/trading-day';
 import { getSessionState } from '../hooks/use-trading-session';
 import { calculateMarketStatus } from '../lib/market/market-status';
 import type { Exchange, ExchangeHoliday } from '../lib/types/database';
@@ -57,6 +57,25 @@ assert.equal(tradingMinutesET(at('2026-07-15T13:35:00Z')), 575);
 // Client session state: Thanksgiving at 11:00 EST is closed, not 'regular'.
 assert.equal(getSessionState(at('2026-11-26T16:00:00Z')), 'closed');
 assert.equal(getSessionState(at('2026-11-25T16:00:00Z')), 'regular');
+
+// Half days: SELECT date FROM exchange_holidays WHERE exchange_code='NYSE' AND type='early_close', 2026-12-07.
+const VERIFIED_EARLY = '2026-11-27,2026-12-24,2027-11-26,2028-07-03,2028-11-24';
+assert.deepEqual([2026, 2027, 2028].flatMap((y) => [...usEarlyCloses(y)]).sort(), VERIFIED_EARLY.split(','));
+// Older years by the same rules: 2025 July 3 (Thu) + Dec 24 (Wed); 2021 Dec 24 (Fri) is observed Christmas, closed.
+assert.deepEqual([...usEarlyCloses(2025)].sort(), ['2025-07-03', '2025-11-28', '2025-12-24']);
+assert.deepEqual([...usEarlyCloses(2021)].sort(), ['2021-11-26']);
+
+// Christmas Eve 2026 (EST, UTC-5): regular until 13:00, after-hours to 17:00, then closed.
+const dec24 = (hhmm: string) => at(`2026-12-24T${hhmm}:00-05:00`);
+assert.equal(marketCloseMinutesET(dec24('12:00')), 780);
+assert.equal(marketCloseMinutesET(at('2026-12-23T17:00:00Z')), 960);
+assert.equal(getSessionState(dec24('12:59')), 'regular');
+assert.equal(getSessionState(dec24('13:00')), 'after-hours');
+assert.equal(getSessionState(dec24('16:59')), 'after-hours');
+assert.equal(getSessionState(dec24('17:00')), 'closed');
+// An ordinary day still runs to 16:00 and 20:00.
+assert.equal(getSessionState(at('2026-12-23T20:30:00Z')), 'regular');
+assert.equal(getSessionState(at('2026-12-23T21:30:00Z')), 'after-hours');
 
 // Market-status next open skips holidays (the Home "opens in" line).
 const NYSE = { code: 'NYSE', name: 'NYSE', country: 'US', timezone: 'America/New_York', open_time: '09:30:00', close_time: '16:00:00', midday_close_time: null, midday_open_time: null } as unknown as Exchange;

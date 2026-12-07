@@ -56,6 +56,8 @@ assert.equal(ttl({ listSession: 'live' }), 300, 'open, today in: the usual 5 min
 assert.equal(ttl({ tradingDay: false }), 300, 'holiday: never the per-minute retry');
 assert.equal(ttl({ etHHMM: 1000 }), 300, 'after 10:00: back to 5 minutes, whatever the list');
 assert.equal(ttl({ session: 'extended', etHHMM: 1605, listSession: 'live' }), 300, 'closing print settling');
+assert.equal(ttl({ session: 'extended', etHHMM: 1305, listSession: 'live', closeHHMM: 1300 }), 300, 'half day: settling after 13:00');
+assert.equal(ttl({ session: 'extended', etHHMM: 1335, listSession: 'live', closeHHMM: 1300, untilOpen: 41000 }), 41000, 'half day: settled by 13:30');
 assert.equal(ttl({ session: 'closed', etHHMM: 2200, listSession: 'live', untilOpen: 41000 }), 41000, 'closed: until the next open');
 assert.equal(ttl({ session: 'closed', untilOpen: 9e6 }), 4 * 24 * 60 * 60, 'capped at four days');
 

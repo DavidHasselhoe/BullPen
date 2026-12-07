@@ -61,6 +61,36 @@ export function usMarketHolidays(year: number): Set<string> {
   return set;
 }
 
+const earlyCloseCache = new Map<number, Set<string>>();
+
+/**
+ * NYSE/Nasdaq half days (13:00 close) for a year: July 3 and Dec 24 when they
+ * fall Monday to Thursday, and the day after Thanksgiving. A Friday July 3 or
+ * Dec 24 is the observed holiday itself, closed all day. scripts/test-trading-day.ts
+ * checks these against the `early_close` rows in `exchange_holidays`.
+ */
+export function usEarlyCloses(year: number): Set<string> {
+  let set = earlyCloseCache.get(year);
+  if (set) return set;
+  const monToThu = (m: number, d: number) => {
+    const dow = new Date(Date.UTC(year, m - 1, d)).getUTCDay();
+    return dow >= 1 && dow <= 4;
+  };
+  set = new Set([
+    ...(monToThu(7, 3) ? [iso(year, 7, 3)] : []),
+    iso(year, 11, nthWeekday(year, 11, 4, 4) + 1),
+    ...(monToThu(12, 24) ? [iso(year, 12, 24)] : []),
+  ]);
+  earlyCloseCache.set(year, set);
+  return set;
+}
+
+/** The regular session's close in New York minutes on the ET date of `now`: 780 (13:00) on a half day, else 960 (16:00). After-hours runs 4 hours past it. */
+export function marketCloseMinutesET(now = new Date()): number {
+  const et = new Date(now.toLocaleString('en-US', { timeZone: 'America/New_York' }));
+  return usEarlyCloses(et.getFullYear()).has(iso(et.getFullYear(), et.getMonth() + 1, et.getDate())) ? 780 : 960;
+}
+
 /**
  * The ET date of the US stock session a day's change describes right now.
  * From 4:00 ET (pre-market) that is today; before then, and over a weekend or
@@ -102,7 +132,7 @@ export function isPreMarketET(now = new Date()): boolean {
  * New York minutes past midnight (9:30 = 570) when today is a US trading day,
  * or null on a weekend or full-day holiday. For crons that QStash fires every
  * weekday and that must stay quiet when the market is shut. Half days (13:00
- * close) count as trading days: their quotes just stop moving early.
+ * close) count as trading days; marketCloseMinutesET says when they end.
  */
 export function tradingMinutesET(now = new Date()): number | null {
   const et = new Date(now.toLocaleString('en-US', { timeZone: 'America/New_York' }));

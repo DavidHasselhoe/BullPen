@@ -9,6 +9,7 @@
  */
 
 import { Redis } from '@upstash/redis';
+import { marketCloseMinutesET, tradingMinutesET } from '@/lib/market-data/trading-day';
 
 let _client: Redis | null = null;
 
@@ -113,18 +114,13 @@ export async function rdel(key: string): Promise<void> {
 export type MarketSession = 'regular' | 'extended' | 'closed';
 
 export function getMarketSession(): MarketSession {
-  // toLocaleString gives us the ET wall-clock time without a tz library.
-  const etStr = new Date().toLocaleString('en-US', {
-    timeZone: 'America/New_York',
-    hour12: false,
-  });
-  const et = new Date(etStr);
-  const day = et.getDay(); // 0 = Sun, 6 = Sat
-  if (day === 0 || day === 6) return 'closed';
-
-  const mins = et.getHours() * 60 + et.getMinutes();
-  if (mins >= 570 && mins < 960) return 'regular';   // 9:30 AM – 4:00 PM ET
-  if (mins >= 240 && mins < 1200) return 'extended'; // 4:00 AM – 8:00 PM ET
+  // Weekends and full-day holidays are closed; half days close at 13:00 (after-hours to 17:00).
+  const now = new Date();
+  const mins = tradingMinutesET(now);
+  if (mins == null) return 'closed';
+  const close = marketCloseMinutesET(now);
+  if (mins >= 570 && mins < close) return 'regular';         // 9:30 AM – 4:00 PM ET
+  if (mins >= 240 && mins < close + 240) return 'extended'; // 4:00 AM – 8:00 PM ET
   return 'closed';
 }
 

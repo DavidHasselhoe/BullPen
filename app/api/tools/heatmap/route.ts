@@ -18,6 +18,7 @@ import { addDays, todayET } from '@/lib/dates/calendar-format';
 import { getClosesOn } from '@/lib/market-data/daily-closes';
 import { baseDate } from '@/lib/heatmap/layout';
 import type { EarningsCalendarItem } from '@/lib/twelvedata/twelvedata-client';
+import { marketCloseMinutesET } from '@/lib/market-data/trading-day';
 
 export const dynamic = 'force-dynamic';
 
@@ -86,8 +87,9 @@ function getCurrentSession(): Session {
 
   if (day === 0 || day === 6) return 'closed';
   if (etMins >= 240 && etMins < 570) return 'pre';
-  if (etMins >= 570 && etMins < 960) return 'regular';
-  if (etMins >= 960 && etMins < 1200) return 'post';
+  const close = marketCloseMinutesET(); // 13:00 on a half day
+  if (etMins >= 570 && etMins < close) return 'regular';
+  if (etMins >= close && etMins < close + 240) return 'post';
   return 'closed';
 }
 

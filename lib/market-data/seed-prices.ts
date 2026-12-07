@@ -23,7 +23,7 @@
 import { WsManager } from './ws-manager';
 import { getStockQuotes, isOutsideRegularSessionET, withRateLimitRetry } from '@/lib/twelvedata/twelvedata-client';
 import { rmget, rset } from '@/lib/cache/redis-cache';
-import { secondsUntilNextOpenET } from '@/lib/market-data/trading-day';
+import { marketCloseMinutesET, secondsUntilNextOpenET } from '@/lib/market-data/trading-day';
 import { chunk } from '@/lib/utils';
 import { tryReserveOrganicCredits } from '@/lib/twelvedata/credit-budget';
 
@@ -72,8 +72,9 @@ export function seedTtlSeconds(now = new Date()): number {
   const et = new Date(now.toLocaleString('en-US', { timeZone: 'America/New_York' }));
   const mins = et.getHours() * 60 + et.getMinutes();
   const weekday = et.getDay() >= 1 && et.getDay() <= 5;
-  if (weekday && mins >= 570 && mins < 960) return 15;
-  if (weekday && mins >= 240 && mins < 1215) return 60;
+  const close = marketCloseMinutesET(now); // 13:00 on a half day
+  if (weekday && mins >= 570 && mins < close) return 15;
+  if (weekday && mins >= 240 && mins < close + 255) return 60;
   return Math.max(60, secondsUntilNextOpenET(now, 4, 0));
 }
 // TwelveData /batch caps at ~120 requests per call. Larger chunks mean fewer

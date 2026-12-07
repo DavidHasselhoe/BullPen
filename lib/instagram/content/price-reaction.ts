@@ -14,6 +14,7 @@
 import { getStockCandles } from '@/lib/twelvedata/twelvedata-client';
 import { sleep } from '@/lib/utils';
 import type { PriceReaction } from './schema';
+import { marketCloseMinutesET } from '@/lib/market-data/trading-day';
 
 /** Fewer trades than this since the release is too thin to draw a move from. */
 const MIN_PRINTS = 3;
@@ -30,7 +31,7 @@ function sessionFor(releasedAt: number): 'pre' | 'post' | null {
     .toLocaleTimeString('en-GB', { timeZone: 'America/New_York', hour12: false, hour: '2-digit', minute: '2-digit' })
     .split(':').map(Number);
   const minute = (h % 24) * 60 + m;
-  if (minute >= 16 * 60) return 'post';
+  if (minute >= marketCloseMinutesET(new Date(releasedAt * 1000))) return 'post';
   return minute < 9 * 60 + 30 ? 'pre' : null;
 }
 

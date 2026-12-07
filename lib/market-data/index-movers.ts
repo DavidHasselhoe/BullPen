@@ -32,7 +32,7 @@ import { SIGNIFICANT_TICKERS } from '@/lib/market-data/significant-tickers';
 import { isDuplicateShareClass } from '@/lib/market-data/dual-class-shares';
 import { attachCalendarMeta } from '@/lib/market-data/calendar-market-cap';
 import { getCalendarDay } from '@/lib/market-data/calendar-days';
-import { isPreMarketET, secondsUntilNextOpenET, sessionDateET, usMarketHolidays } from '@/lib/market-data/trading-day';
+import { isPreMarketET, marketCloseMinutesET, secondsUntilNextOpenET, sessionDateET, usMarketHolidays } from '@/lib/market-data/trading-day';
 import type { EarningsCalendarItem } from '@/lib/twelvedata/twelvedata-client';
 
 export interface IndexMover {
@@ -159,8 +159,7 @@ async function computeMovers(): Promise<IndexMovers> {
     changePercent: r.changePercent,
   });
 
-  // getMarketSession() knows weekends but not exchange holidays; on a holiday
-  // the quotes are dated the previous session, which is what decides it.
+  // The quotes' own date decides it too: just after 9:30 they can still carry yesterday's.
   const live = getMarketSession() === 'regular' && asOf === nyDate(Date.now() / 1000);
 
   return {
@@ -179,11 +178,10 @@ async function computeMovers(): Promise<IndexMovers> {
  *   comes back as yesterday's list. Watched on 2026-10-14: the 9:30 refresh
  *   stored Oct 13 for 5 minutes and today's only arrived at 9:37. So until
  *   today's quotes are in, ask again every minute. Guarded twice, because each
- *   retry re-quotes ~515 names: only on a real trading day (getMarketSession()
- *   does not know holidays, and on one the list is yesterday's all day) and
- *   only in the open's first half hour.
+ *   retry re-quotes ~515 names: only on a real trading day and only in the
+ *   open's first half hour.
  * - While trading, 5 minutes: the list moves.
- * - 16:00-16:30: the closing auction print reaches TwelveData a few minutes
+ * - 16:00-16:30 (13:00-13:30 on a half day): the closing auction print reaches TwelveData a few minutes
  *   after the bell, so a list computed then carries pre-close prices (CEG
  *   253.59 vs its 253.97 close on 2026-09-30). Short TTL until it settles.
  * - Otherwise the list cannot change until the next open. It used to expire
@@ -195,6 +193,8 @@ interface ClockState {
   etHHMM: number;
   tradingDay: boolean;
   listSession: 'live' | 'last';
+  /** Today's close as HHMM: 1600, or 1300 on a half day. */
+  closeHHMM?: number;
 }
 
 /** The open's first half hour on a trading day, with yesterday's list still in hand. */
@@ -204,7 +204,8 @@ function isRollingOver(p: ClockState): boolean {
 
 export function moversTtlSeconds(p: ClockState & { untilOpen: number }): number {
   if (isRollingOver(p)) return 60;
-  const settling = p.session === 'extended' && p.etHHMM >= 1600 && p.etHHMM < 1630;
+  const close = p.closeHHMM ?? 1600;
+  const settling = p.session === 'extended' && p.etHHMM >= close && p.etHHMM < close + 30;
   if (p.session === 'regular' || settling) return 5 * 60;
   return Math.min(p.untilOpen, 4 * 24 * 60 * 60);
 }
@@ -215,6 +216,7 @@ function clockNow(listSession: 'live' | 'last'): ClockState {
     etHHMM: Number(new Date().toLocaleTimeString('en-GB', { timeZone: 'America/New_York', hour: '2-digit', minute: '2-digit' }).replace(':', '')),
     tradingDay: sessionDateET() === nyDate(Date.now() / 1000),
     listSession,
+    closeHHMM: marketCloseMinutesET() === 780 ? 1300 : 1600,
   };
 }
 

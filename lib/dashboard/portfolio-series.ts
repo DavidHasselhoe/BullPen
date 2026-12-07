@@ -1,4 +1,5 @@
 /** Client-safe: the portfolio line on Home, over a chosen period. */
+import { marketCloseMinutesET } from '@/lib/market-data/trading-day';
 
 export type SeriesRange = '1D' | '1W' | '1M' | '1Y';
 export const SERIES_RANGES: SeriesRange[] = ['1D', '1W', '1M', '1Y'];
@@ -34,7 +35,7 @@ const etClock = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York',
 export function sessionAt(unixSeconds: number): MarketSession {
   const [h, m] = etClock.format(new Date(unixSeconds * 1000)).split(':').map(Number);
   const mins = h * 60 + m;
-  return mins < 570 ? 'pre' : mins < 960 ? 'regular' : 'post';
+  return mins < 570 ? 'pre' : mins < marketCloseMinutesET(new Date(unixSeconds * 1000)) ? 'regular' : 'post';
 }
 
 /**
