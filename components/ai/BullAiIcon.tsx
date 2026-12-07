@@ -1,7 +1,9 @@
 import { cn } from '@/lib/utils';
 
 const AI_ICON_SRC = {
-  wave: '/illustrations/bull-ai-wave.webp',
+  // bull-welcome, not bull-ai-wave: the ai-wave redraw (2026-09-02) has ring
+  // pupils and heavier lines that match no other pose.
+  wave: '/illustrations/bull-welcome.webp',
   think: '/illustrations/bull-ai-think.webp',
   glass: '/illustrations/bull-ai-glass.webp',
   idle: '/illustrations/bull-ai-idle.webp',
