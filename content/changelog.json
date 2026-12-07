@@ -1,5 +1,28 @@
 [
   {
+    "date": "2026-12-07",
+    "entries": [
+      {
+        "type": "new",
+        "text": "Getting started now opens by asking how much investing experience you have, and sets up BullPen to match. You can change it any time in Settings",
+        "highlight": true
+      },
+      {
+        "type": "improved",
+        "text": "Portfolio notifications are shorter and clearer. They now read \"Your portfolio is up 1.2% today\"",
+        "highlight": true
+      },
+      {
+        "type": "fixed",
+        "text": "On half days like Christmas Eve, market status, live prices and alerts follow the early 1 PM close"
+      },
+      {
+        "type": "fixed",
+        "text": "Bull looks the same in the chat side panel as everywhere else in the app"
+      }
+    ]
+  },
+  {
     "date": "2026-12-04",
     "entries": [
       {
