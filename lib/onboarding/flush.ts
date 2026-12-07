@@ -1,7 +1,6 @@
 import { createBrowserClient } from '@/lib/supabase/client';
 import {
   clearPendingOnboarding,
-  experienceLevelFor,
   notificationOverrides,
   readPendingOnboarding,
 } from './pending-onboarding';
@@ -47,7 +46,7 @@ async function flush(userId: string): Promise<boolean> {
 
     const { error } = await usersTable
       .update({
-        experience_level: experienceLevelFor(pending.style),
+        experience_level: pending.level,
         settings: { ...settings, notifications, ...(pending.invests && { invests: pending.invests }) },
       })
       .eq('id', userId);

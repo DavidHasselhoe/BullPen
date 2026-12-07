@@ -12,7 +12,7 @@ import {
   savePendingOnboarding,
   type OnboardingDraft,
 } from '@/lib/onboarding/pending-onboarding';
-import { ExplainStyleStep } from './ExplainStyleStep';
+import { ExperienceStep } from './ExperienceStep';
 import { PickStocksStep } from './PickStocksStep';
 import { InvestStep } from './InvestStep';
 import { AlertsStep } from './AlertsStep';
@@ -31,7 +31,7 @@ export const TOTAL_STEPS = 6;
 export function onboardingRootClass(settings: unknown): string {
   return `bullpen-landing-root ${isDarkTheme(settings) ? 'dark' : 'landing-light-preview landing-force-light'}`;
 }
-const STEP_KEYS = ['explain_style', 'pick_stocks', 'invests', 'alerts', 'preview'] as const;
+const STEP_KEYS = ['experience', 'pick_stocks', 'invests', 'alerts', 'preview'] as const;
 
 const noopSubscribe = () => () => {};
 
@@ -64,14 +64,14 @@ function Flow({ signedIn = false }: { signedIn?: boolean }) {
   // Reaching the preview means every choice is made: stage it for the
   // post-signup flush and drop the draft.
   useEffect(() => {
-    if (step !== 4 || !draft.style) return;
-    savePendingOnboarding({ style: draft.style, picks: draft.picks, alerts: draft.alerts, invests: draft.invests });
+    if (step !== 4 || !draft.level) return;
+    savePendingOnboarding({ level: draft.level, picks: draft.picks, alerts: draft.alerts, invests: draft.invests });
     clearDraft();
   }, [step, draft]);
 
-  // A resumed draft can predate a required choice: no style can't render the
+  // A resumed draft can predate a required choice: no level can't render the
   // later screens, and no picks (once allowed) would preview an empty list.
-  const safeStep = step > 0 && !draft.style ? 0 : step > 1 && draft.picks.length === 0 ? 1 : step;
+  const safeStep = step > 0 && !draft.level ? 0 : step > 1 && draft.picks.length === 0 ? 1 : step;
 
   return (
     <div style={{ padding: '80px 0' }}>
@@ -89,14 +89,14 @@ function Flow({ signedIn = false }: { signedIn?: boolean }) {
           }}
         >
           {safeStep === 0 && (
-            <ExplainStyleStep
-              key="explain_style"
-              value={draft.style}
+            <ExperienceStep
+              key="experience"
+              value={draft.level}
               stepIndex={0}
               totalSteps={TOTAL_STEPS}
-              onSelect={(style) => {
-                trackEvent('get_started_step_answered', { step_key: 'explain_style', step_number: 1, value: style });
-                setDraft((d) => ({ ...d, style }));
+              onSelect={(level) => {
+                trackEvent('get_started_step_answered', { step_key: 'experience', step_number: 1, value: level });
+                setDraft((d) => ({ ...d, level }));
                 setStep(1);
               }}
             />
@@ -143,11 +143,12 @@ function Flow({ signedIn = false }: { signedIn?: boolean }) {
               }}
             />
           )}
-          {safeStep === 4 && draft.style && (
+          {safeStep === 4 && draft.level && (
             <PreviewStep
               key="preview"
               picks={draft.picks}
               alerts={draft.alerts}
+              invests={draft.invests}
               stepIndex={4}
               totalSteps={TOTAL_STEPS}
               onBack={() => setStep(3)}

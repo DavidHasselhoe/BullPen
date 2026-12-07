@@ -9,9 +9,11 @@ import { fetchHoldingQuotes } from '@/lib/holdings/holding-quotes';
 import { useTradingSession } from '@/hooks/use-trading-session';
 import { trackEvent } from '@/lib/analytics/track';
 import { motion, useReducedMotion } from 'framer-motion';
-import { Bell, BellOff } from 'lucide-react';
+import { Bell, BellOff, Briefcase, CalendarClock } from 'lucide-react';
 import { CompanyLogo } from '@/components/company/CompanyLogo';
-import type { AlertChoices, StockPick } from '@/lib/onboarding/pending-onboarding';
+import { getRows } from '@/components/dashboard/ComingUp';
+import { addDays, todayET } from '@/lib/dates/calendar-format';
+import type { AlertChoices, InvestAnswer, StockPick } from '@/lib/onboarding/pending-onboarding';
 import { GetStartedSignupForm } from './GetStartedSignupForm';
 import { StepHeadline, StepShell, StockLabel } from './StepShell';
 
@@ -31,13 +33,34 @@ function alertsSentence(alerts: AlertChoices): string {
   if (on.length === 0) return 'Alerts are off. You can turn them on anytime in Settings.';
   const list = on.length === 1 ? on[0] : `${on.slice(0, -1).join(', ')} and ${on[on.length - 1]}`;
   return alerts.email_alerts
-    ? `We'll email you in the morning about ${list} for these stocks.`
+    // The email only goes to verified addresses (AlertsStep's note): Google accounts already are,
+    // email signups (signed in here too, via setupOr) may not be. True for both.
+    ? `We'll email you in the morning about ${list} for these stocks, once your email address is confirmed.`
     : `You'll see ${list} for these stocks in your notifications.`;
+}
+
+const MAX_EVENTS = 3;
+
+type WeekEvent = { kind: 'earnings' | 'dividend'; date: string; ticker: string; estimated?: boolean };
+
+/** "today", "tomorrow" or "on Thursday": the window is 7 days, so a weekday is never ambiguous. */
+function whenWord(date: string, today: string): string {
+  if (date === today) return 'today';
+  if (date === addDays(today, 1)) return 'tomorrow';
+  // Date-only value: noon UTC so no time zone shifts the day (onboarding copy is English only).
+  return `on ${new Date(`${date}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'long', timeZone: 'UTC' })}`;
+}
+
+function eventSentence(e: WeekEvent, name: string, today: string): string {
+  const when = whenWord(e.date, today);
+  if (e.kind === 'dividend') return `${name}'s dividend cutoff is ${when}.`;
+  return e.estimated ? `${name} may report earnings ${when} (date not confirmed).` : `${name} reports earnings ${when}.`;
 }
 
 export function PreviewStep({
   picks,
   alerts,
+  invests,
   stepIndex,
   totalSteps,
   onBack,
@@ -45,6 +68,7 @@ export function PreviewStep({
 }: {
   picks: StockPick[];
   alerts: AlertChoices;
+  invests?: InvestAnswer;
   stepIndex: number;
   totalSteps: number;
   onBack: () => void;
@@ -78,6 +102,32 @@ export function PreviewStep({
     staleTime: 60 * 60 * 1000,
     refetchOnWindowFocus: false,
   });
+
+  // The week ahead for every pick, from the same public calendar feeds as
+  // Home's Coming up, so what this promises is what Home shows tomorrow. A
+  // failed feed shows no lines rather than claiming nothing is scheduled.
+  const today = todayET();
+  const allTickers = picks.map((p) => p.ticker);
+  const { data: events } = useQuery({
+    queryKey: ['onboarding-preview-week', today, allTickers],
+    queryFn: async (): Promise<WeekEvent[]> => {
+      const q = `from=${today}&to=${addDays(today, 6)}&symbols=${encodeURIComponent(allTickers.join(','))}`;
+      const [earnings, dividends] = await Promise.all([
+        getRows<{ symbol: string; date: string; date_estimated?: boolean }>(`/api/calendar/earnings?${q}`),
+        getRows<{ symbol: string; ex_dividend_date: string }>(`/api/calendar/dividends?${q}`),
+      ]);
+      return [
+        ...earnings.map((e): WeekEvent => ({ kind: 'earnings', date: e.date, ticker: e.symbol, estimated: e.date_estimated })),
+        ...dividends.map((d): WeekEvent => ({ kind: 'dividend', date: d.ex_dividend_date, ticker: d.symbol })),
+      ]
+        .filter((e) => allTickers.includes(e.ticker))
+        .sort((a, b) => a.date.localeCompare(b.date) || (a.kind === 'earnings' ? -1 : 1))
+        .slice(0, MAX_EVENTS);
+    },
+    staleTime: 60 * 60 * 1000,
+    refetchOnWindowFocus: false,
+  });
+  const nameOf = (ticker: string) => picks.find((p) => p.ticker === ticker)?.name ?? ticker;
 
   return (
     <StepShell stepIndex={stepIndex} totalSteps={totalSteps} onBack={onBack} maxWidth={480}>
@@ -136,12 +186,32 @@ export function PreviewStep({
         )}
       </ul>
 
-      {/* Icon inline with the text, not a flex sibling: when the sentence wraps
-          on a phone, a flex icon floats alone at the left edge. */}
-      <p style={{ margin: '16px 0 0', fontSize: 14, lineHeight: 1.5, color: 'var(--fg-muted)', textAlign: 'center', textWrap: 'balance' }}>
-        <AlertIcon size={15} aria-hidden style={{ display: 'inline', verticalAlign: '-2px', marginRight: 6 }} />
-        {alertsSentence(alerts)}
-      </p>
+      {/* What happens next, built from the answers: the alerts chosen, what
+          to do first if they invest, and their stocks' real dates this week.
+          Icons sit inline with the text so a wrapped line keeps its icon. */}
+      <ul style={{ listStyle: 'none', margin: '20px 0 0', padding: 0, display: 'grid', gap: 10, fontSize: 14, lineHeight: 1.5, color: 'var(--fg-muted)' }}>
+        <li>
+          <AlertIcon size={15} aria-hidden style={{ display: 'inline', verticalAlign: '-2px', marginRight: 8 }} />
+          {alertsSentence(alerts)}
+        </li>
+        {invests === 'yes' && (
+          <li>
+            <Briefcase size={15} aria-hidden style={{ display: 'inline', verticalAlign: '-2px', marginRight: 8 }} />
+            Next, add what you own, so Home follows your real portfolio.
+          </li>
+        )}
+        {events?.map((e) => (
+          <motion.li
+            key={`${e.kind}-${e.ticker}-${e.date}`}
+            initial={reduceMotion ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <CalendarClock size={15} aria-hidden style={{ display: 'inline', verticalAlign: '-2px', marginRight: 8 }} />
+            {eventSentence(e, nameOf(e.ticker), today)}
+          </motion.li>
+        ))}
+      </ul>
 
       {signedIn ? <SaveSetupButton /> : <GetStartedSignupForm />}
     </StepShell>

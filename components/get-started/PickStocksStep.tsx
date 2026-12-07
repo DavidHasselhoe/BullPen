@@ -48,7 +48,7 @@ export function PickStocksStep({
     <StepShell stepIndex={stepIndex} totalSteps={totalSteps} onBack={onBack}>
       <StepHeadline text="Pick stocks you own or follow" />
       <p style={{ margin: '0 0 24px', textAlign: 'center', fontSize: 15, color: 'var(--fg-muted)' }}>
-        We&apos;ll add them to your watchlist so BullPen is ready when you arrive.
+        We&apos;ll add them to your watchlist. Pick a few: the more you follow, the more Home and your alerts have to tell you.
       </p>
 
       <label style={{ position: 'relative', display: 'block' }}>

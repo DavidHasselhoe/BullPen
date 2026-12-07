@@ -13,8 +13,8 @@ interface ExperienceLevelToggleProps {
 
 /**
  * Simple | Full toggle for experience level, beside the data it changes.
- * - Simple = beginner (plain labels, key metrics, no technical indicators)
- * - Full = intermediate/advanced (full terminology, all metrics)
+ * - Simple = beginner or intermediate (plain labels, key metrics, no technical indicators)
+ * - Full = advanced (full terminology, all metrics)
  *
  * Called "Full", not "Pro": "Pro" is the paid plan, and a Free user saw it
  * selected here while the menu said Free. The three-level choice lives in
@@ -29,9 +29,9 @@ export function ExperienceLevelToggle({ className }: ExperienceLevelToggleProps)
     if (isSaving || toSimple === isSimplified) return;
     setIsSaving(true);
     try {
-      // Only ever moves between beginner and intermediate: an Advanced user is
-      // already "Full" and never reaches this, so they keep Advanced.
-      await setLevel(toSimple ? 'beginner' : 'intermediate');
+      // Full is advanced. Leaving it lands on intermediate, the Simple level
+      // whose Bull keeps standard terms, rather than the most basic one.
+      await setLevel(toSimple ? 'intermediate' : 'advanced');
     } finally {
       setIsSaving(false);
     }

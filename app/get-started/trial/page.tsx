@@ -69,6 +69,9 @@ export default function TrialOfferPage() {
   const yearlySaving = Math.round((1 - PRICING.proAnnualPerMonth / PRICING.proMonthly) * 100);
 
   const lead = watchlist?.[0]?.symbol;
+  // Answered "Yes, I own stocks or funds" in onboarding: the free path goes
+  // where they add them (type in, import a file, ask Bull, connect a broker).
+  const investor = (user?.settings as { invests?: unknown } | null | undefined)?.invests === 'yes';
   const terms = renewalTerms(cycle, { days: trialDays });
 
   async function start() {
@@ -206,8 +209,8 @@ export default function TrialOfferPage() {
 
             <p style={{ margin: '24px 0 0', textAlign: 'center' }}>
               <Link
-                href="/dashboard"
-                onClick={() => trackEvent('trial_offer_skipped', {})}
+                href={investor ? '/holdings' : '/dashboard'}
+                onClick={() => trackEvent('trial_offer_skipped', { to: investor ? 'holdings' : 'dashboard' })}
                 // A real tap target and readable: declining must be as easy to find as accepting.
                 style={{ display: 'inline-flex', alignItems: 'center', minHeight: 44, padding: '0 12px', fontSize: 15, color: 'var(--fg-muted)', textDecoration: 'underline', textUnderlineOffset: 4 }}
               >

@@ -3,7 +3,8 @@
 // user touch their own row). This module stages them; lib/onboarding/flush.ts
 // writes them once the account exists.
 
-export type ExplainStyle = 'plain' | 'market';
+/** Onboarding's first question. Beginner and intermediate get Simple mode, advanced gets the full view (useExperienceLevel). */
+export type OnboardingLevel = 'beginner' | 'intermediate' | 'advanced';
 
 export interface StockPick {
   ticker: string;
@@ -33,15 +34,15 @@ export type InvestAnswer = 'yes' | 'not_yet';
 
 /** Everything chosen before signup, ready to be written. */
 export interface PendingOnboarding {
-  style: ExplainStyle;
+  level: OnboardingLevel;
   picks: StockPick[];
   alerts: AlertChoices;
   invests?: InvestAnswer;
 }
 
-/** In-progress flow state (style is unset until screen 1 is answered). */
+/** In-progress flow state (level is unset until screen 1 is answered). */
 export interface OnboardingDraft {
-  style?: ExplainStyle;
+  level?: OnboardingLevel;
   picks: StockPick[];
   alerts: AlertChoices;
   invests?: InvestAnswer;
@@ -66,8 +67,16 @@ function isBrowser(): boolean {
   return typeof window !== 'undefined';
 }
 
-export function experienceLevelFor(style: ExplainStyle): 'beginner' | 'intermediate' {
-  return style === 'plain' ? 'beginner' : 'intermediate';
+/**
+ * The saved level, or the old explain-style answer from payloads staged before
+ * 2026-12-07: "Plain English" was beginner, "Market terms" now means the full
+ * view, which is advanced.
+ */
+export function levelFrom(level: unknown, legacyStyle?: unknown): OnboardingLevel | undefined {
+  if (level === 'beginner' || level === 'intermediate' || level === 'advanced') return level;
+  if (legacyStyle === 'plain') return 'beginner';
+  if (legacyStyle === 'market') return 'advanced';
+  return undefined;
 }
 
 /** Only the switches turned OFF are written: an unset notification key already means enabled. */
@@ -125,10 +134,11 @@ export function parsePendingOnboarding(raw: string | null, now: number): Pending
     if (parsed.version !== 2 || typeof parsed.savedAt !== 'string') return null;
     const age = now - new Date(parsed.savedAt).getTime();
     if (Number.isNaN(age) || age > PENDING_TTL_MS) return null;
-    if (parsed.style !== 'plain' && parsed.style !== 'market') return null;
+    const level = levelFrom(parsed.level, parsed.style);
+    if (!level) return null;
     const alerts = sanitizeAlerts(parsed.alerts);
     if (!alerts) return null;
-    return { style: parsed.style, picks: sanitizePicks(parsed.picks), alerts, ...investsField(parsed.invests) };
+    return { level, picks: sanitizePicks(parsed.picks), alerts, ...investsField(parsed.invests) };
   } catch {
     return null;
   }
@@ -189,11 +199,10 @@ export function readDraft(): { step: number; draft: OnboardingDraft } | null {
     if (!raw) return null;
     const parsed = JSON.parse(raw) as { version?: number; step?: unknown; draft?: Record<string, unknown> };
     if (parsed.version !== 2 || typeof parsed.step !== 'number' || !parsed.draft) return null;
-    const style = parsed.draft.style === 'plain' || parsed.draft.style === 'market' ? parsed.draft.style : undefined;
     return {
       step: parsed.step,
       draft: {
-        style,
+        level: levelFrom(parsed.draft.level, parsed.draft.style),
         picks: sanitizePicks(parsed.draft.picks),
         alerts: sanitizeAlerts(parsed.draft.alerts) ?? DEFAULT_ALERTS,
         ...investsField(parsed.draft.invests),

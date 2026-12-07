@@ -10,7 +10,7 @@ import { buildCancellationConfirmedEmailHtml, buildTrialEndingEmailHtml, buildTr
 import { checkoutReturnUrls, parseReturnTarget } from '../lib/billing/checkout-return';
 import {
   parsePendingOnboarding,
-  experienceLevelFor,
+  levelFrom,
   notificationOverrides,
   DEFAULT_ALERTS,
 } from '../lib/onboarding/pending-onboarding';
@@ -95,12 +95,12 @@ const now = Date.parse('2026-09-15T12:00:00Z');
 const good = JSON.stringify({
   version: 2,
   savedAt: '2026-09-15T11:00:00Z',
-  style: 'plain',
+  level: 'intermediate',
   picks: [{ ticker: 'NVDA', name: 'NVIDIA' }],
   alerts: { price_alerts: true, upcoming_earnings: false, dividend_reminder: true },
 });
 assert.deepEqual(parsePendingOnboarding(good, now), {
-  style: 'plain',
+  level: 'intermediate',
   picks: [{ ticker: 'NVDA', name: 'NVIDIA' }],
   alerts: { price_alerts: true, upcoming_earnings: false, dividend_reminder: true, learning: true, email_alerts: true },
 });
@@ -126,10 +126,17 @@ assert.equal(
   'older than 48h is expired'
 );
 assert.equal(
-  parsePendingOnboarding(JSON.stringify({ ...JSON.parse(good), style: 'expert' }), now),
+  parsePendingOnboarding(JSON.stringify({ ...JSON.parse(good), level: 'expert' }), now),
   null,
-  'unknown style rejected'
+  'unknown level rejected'
 );
+{
+  // Payloads staged before 2026-12-07 carry the old explain style instead of a level.
+  const { level: _drop, ...legacy } = JSON.parse(good);
+  void _drop;
+  assert.equal(parsePendingOnboarding(JSON.stringify({ ...legacy, style: 'market' }), now)?.level, 'advanced', 'old "Market terms" keeps the full view');
+  assert.equal(parsePendingOnboarding(JSON.stringify({ ...legacy, style: 'plain' }), now)?.level, 'beginner');
+}
 // Picks are capped and sanitized: bad entries dropped, at most 20 kept.
 const manyPicks = Array.from({ length: 25 }, (_, i) => ({ ticker: `T${i}`, name: `Co ${i}` }));
 const capped = parsePendingOnboarding(
@@ -138,8 +145,8 @@ const capped = parsePendingOnboarding(
 );
 assert.equal(capped?.picks.length, 20);
 
-assert.equal(experienceLevelFor('plain'), 'beginner');
-assert.equal(experienceLevelFor('market'), 'intermediate');
+assert.equal(levelFrom('advanced', 'plain'), 'advanced', 'a saved level wins over a legacy style');
+assert.equal(levelFrom(undefined, 'expert'), undefined);
 
 assert.deepEqual(notificationOverrides(DEFAULT_ALERTS), {}, 'all on writes nothing, since unset already means on');
 assert.deepEqual(

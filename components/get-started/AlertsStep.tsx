@@ -20,6 +20,10 @@ const EMAIL: Row = {
   label: 'Morning email',
   description: "One short email with the stock alerts above and how your watchlist did. Turn it off if you'd rather just check the app.",
 };
+// The morning email only goes to verified addresses (lib/email/alert-email.ts).
+// Google sign-ins arrive verified; email signups get a link (at the trial
+// offer, or the send-verify-reminder cron a day later).
+const EMAIL_NOTE = 'Needs a confirmed email address. Signing in with Google confirms it right away. With email, we send you a link.';
 
 const groupLabel: CSSProperties = {
   margin: '0 0 8px 4px', fontSize: 14, fontWeight: 600, color: 'var(--fg-muted)',
@@ -91,6 +95,7 @@ export function AlertsStep({
       <section aria-labelledby="alerts-email" style={{ marginTop: 24 }}>
         <h2 id="alerts-email" style={groupLabel}>By email</h2>
         {toggle(EMAIL)}
+        <p style={{ margin: '8px 0 0 4px', fontSize: 12, lineHeight: 1.5, color: 'var(--fg-dim)' }}>{EMAIL_NOTE}</p>
       </section>
       <button type="button" className="btn btn-primary" onClick={onContinue} style={{ width: '100%', justifyContent: 'center', marginTop: 24 }}>
         Continue

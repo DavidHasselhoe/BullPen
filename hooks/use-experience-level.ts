@@ -9,7 +9,7 @@ export type ExperienceLevel = 'beginner' | 'intermediate' | 'advanced';
 interface UseExperienceLevelReturn {
   /** The user's current experience level. Defaults to 'beginner' when not set. */
   level: ExperienceLevel;
-  /** True when level is 'beginner' — components should show simplified labels and hide advanced controls. */
+  /** True below 'advanced': components show simplified labels and hide advanced controls. */
   isSimplified: boolean;
   /** Update experience level in DB and refresh auth context. */
   setLevel: (level: ExperienceLevel) => Promise<void>;
@@ -25,7 +25,11 @@ export function useExperienceLevel(): UseExperienceLevelReturn {
   // that quiz existed or that skipped it. Either way the Simple/Pro toggle
   // flips it in one click.
   const level: ExperienceLevel = user?.experience_level ?? 'beginner';
-  const isSimplified = level === 'beginner';
+  // Simple for beginner AND intermediate (David, 2026-12-07): BullPen's users
+  // are beginner-to-intermediate, and people rate themselves generously, so
+  // only someone who says "advanced" gets the dense view. Intermediate still
+  // differs from beginner in Bull's tone (lib/ai/agent.ts).
+  const isSimplified = level !== 'advanced';
 
   const setLevel = useCallback(
     async (newLevel: ExperienceLevel) => {
