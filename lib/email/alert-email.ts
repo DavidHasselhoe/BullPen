@@ -299,7 +299,7 @@ async function cachedWhy(symbol: string, movePct: number): Promise<string | null
 }
 
 /**
- * "Your portfolio +1.23% today" / "8 holdings · NVDA +4.1% led", written at
+ * "Your portfolio is up 1.23% today" / "8 holdings · NVDA +4.1% led", written at
  * the close, as the email's headline for the next morning: `lead` is the h1,
  * `rest` the line under it. One decimal, like every other figure in the email.
  * Null when the row doesn't match, so a reworded recap drops out instead of
@@ -313,14 +313,17 @@ export interface RecapLine {
   top: { symbol: string; pct: number } | null;
 }
 export function recapLine(n: Pick<AlertRow, 'title' | 'message'>): RecapLine | null {
-  const day = n.title.match(/^Your portfolio ([+-]?)(\d+(?:\.\d+)?)% today$/);
+  // "is up 1.23% today" / "is flat today"; the older "+1.23% today" still sits in rows from before 12-07.
+  const day = n.title.match(/^Your portfolio (?:is (up|down) |([+-]?))(\d+(?:\.\d+)?)% today$/)
+    ?? (n.title === 'Your portfolio is flat today' ? [n.title, undefined, '', '0'] : null);
   if (!day) return null;
-  const pct = Number(day[2]).toFixed(1);
+  const pct = Number(day[3]).toFixed(1);
+  const down = day[1] === 'down' || day[2] === '-';
   const top = n.message.match(/· (\S+) ([+-]?)(\d+(?:\.\d+)?)% led(?:\. ([\s\S]+))?$/);
   return {
     lead: pct === '0.0'
       ? 'Your stocks were flat at the last close.'
-      : `Your stocks ${day[1] === '-' ? 'fell' : 'rose'} ${pct}% at the last close.`,
+      : `Your stocks ${down ? 'fell' : 'rose'} ${pct}% at the last close.`,
     rest: top ? `${top[1]} moved most, ${top[2] === '-' ? 'down' : 'up'} ${Number(top[3]).toFixed(1)}%.` : null,
     why: top?.[4]?.trim() || null,
     top: top ? { symbol: top[1], pct: Number(`${top[2]}${top[3]}`) } : null,
@@ -743,7 +746,7 @@ export async function sendMorningAlertEmails(opts: { dryRun?: boolean; userId?: 
   }
 
   // A row pushed alone was seen on the device (first channel wins); rows folded into a combined
-  // push ("Plus N more updates") share a pushed_at stamp and stay in the email.
+  // push (only the lead's text shows) share a pushed_at stamp and stay in the email.
   const stamps = [...new Set(rows.map((r) => r.pushed_at).filter((v): v is string => !!v))];
   const groupSize = new Map<string, number>();
   if (!(opts.dryRun && opts.userId)) {

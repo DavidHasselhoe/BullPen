@@ -8,7 +8,7 @@
  * `?force=1` runs on a closed day too (manual checks).
  *
  * The open run (`?at=open`) only sends the portfolio move so far
- * ("Your portfolio -0.8% at the open", toggle portfolio_open), from held symbols.
+ * ("Your portfolio is down 0.80% at the open", toggle portfolio_open), from held symbols.
  *
  * The close run drives two independently-toggleable notifications, price_alerts
  * (movers) and portfolio_recap (daily P/L), for every user who has at least one enabled:

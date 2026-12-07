@@ -24,4 +24,11 @@ const html = buildAlertEmailHtml([], { first: false, joinedBeforeLaunch: false, 
 assert(html.includes(why), 'why in email');
 const cueHtml = buildAlertEmailHtml([], { first: false, joinedBeforeLaunch: false, recap: free, proCue: recapProCue(free, false) });
 assert(cueHtml.includes('/upgrade?from=email_recap_why') && !cueHtml.includes(why), 'cue in free email');
+// Title wordings: new up/down/flat, and the old signed one still in older rows.
+const lead = (t: string) => recapLine({ title: t, message: '' })?.lead;
+assert(lead('Your portfolio is down 4.50% today') === 'Your stocks fell 4.5% at the last close.', 'new down');
+assert(lead('Your portfolio is up 1.20% today') === 'Your stocks rose 1.2% at the last close.', 'new up');
+assert(lead('Your portfolio is flat today') === 'Your stocks were flat at the last close.', 'new flat');
+assert(lead('Your portfolio -1.24% today') === 'Your stocks fell 1.2% at the last close.', 'old signed');
+assert(lead('Your portfolio is down 0.80% at the open') === undefined, 'open row stays out');
 console.log('recap why ok');

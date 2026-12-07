@@ -196,9 +196,9 @@ export interface PortfolioRecap {
 }
 
 /**
- * A pulse of the user's actual holdings, at the close ("Your portfolio +1.2% today",
- * 8 holdings · NVDA +4.1% led) and five minutes after the open ("Your portfolio -0.8% at
- * the open"). Rendered as a portfolio price_move so the existing logo/direction UI applies.
+ * A pulse of the user's actual holdings, at the close ("Your portfolio is up 1.20% today",
+ * 8 holdings · NVDA +4.1% led) and five minutes after the open ("Your portfolio is down 0.80%
+ * at the open"). Rendered as a portfolio price_move so the existing logo/direction UI applies.
  * The close title's wording is parsed by the morning email (recapLine in lib/email/alert-email.ts);
  * the open row's entity id (`portfolio:open:`) keeps it out of that email, where it would be stale.
  */
@@ -211,9 +211,10 @@ export async function createPortfolioRecapNotification(
   const dedupeId = at === 'open' ? `portfolio:open:${todayStr}` : `portfolio:daily_recap:${todayStr}`;
   if (await alreadyNotifiedToday(userId, 'price_move', dedupeId)) return false;
 
-  const sign = recap.dayPct >= 0 ? '+' : '';
   const topSign = recap.topPct >= 0 ? '+' : '';
-  const pct = `${sign}${recap.dayPct.toFixed(2)}%`;
+  const pct = `${Math.abs(recap.dayPct).toFixed(2)}%`;
+  const dir = pct === '0.00%' ? 'Flat' : recap.dayPct > 0 ? 'Up' : 'Down';
+  const when = at === 'open' ? 'at the open' : 'today';
   const topPct = `${topSign}${recap.topPct.toFixed(1)}%`;
   const why = at === 'close' ? recap.why?.trim() : null;
   const vars = { count: recap.holdingsCount, symbol: recap.topSymbol, pct: topPct };
@@ -221,7 +222,7 @@ export async function createPortfolioRecapNotification(
   const input: CreateNotificationInput = {
     user_id: userId,
     type: 'price_move',
-    title: at === 'open' ? `Your portfolio ${pct} at the open` : `Your portfolio ${pct} today`,
+    title: dir === 'Flat' ? `Your portfolio is flat ${when}` : `Your portfolio is ${dir.toLowerCase()} ${pct} ${when}`,
     // The why rides in the message, so the push body and the morning email (recapLine) carry it too.
     message: why ? `${led}. ${why}` : led,
     entity_type: 'portfolio',
@@ -229,7 +230,7 @@ export async function createPortfolioRecapNotification(
     push: at === 'open' ? 'portfolio_open' : 'portfolio_recap',
     severity: 'info',
     params: i18n(
-      msg(at === 'open' ? 'notifOpenTitle' : 'notifRecapTitle', { pct }),
+      msg(`${at === 'open' ? 'notifOpenTitle' : 'notifRecapTitle'}${dir}`, { pct }),
       why ? msg('notifRecapWhyMessage', { ...vars, why }) : msg('notifRecapMessage', vars),
     ),
   };

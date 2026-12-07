@@ -98,12 +98,12 @@ export function planUserPush(input: {
   if (rows.length === 1) {
     return { action: 'send', rowIds: [lead.id], title: lead.title, body: lead.message, url: withPushParams(lead.href ?? '/notifications', lead.id) };
   }
-  const more = rows.length - 1;
+  // One push for all of them, worded as the lead alone; the rest wait in /notifications.
   return {
     action: 'send',
     rowIds: rows.map((r) => r.id),
     title: lead.title,
-    body: `Plus ${more} more update${more === 1 ? '' : 's'}`,
+    body: lead.message,
     url: withPushParams('/notifications', lead.id),
   };
 }

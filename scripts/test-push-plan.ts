@@ -58,8 +58,7 @@ assert.deepEqual(plan([row('a', 'new_course')]), { action: 'send', rowIds: ['a']
 assert.equal((plan([row('a', 'new_course', { href: null })]) as { url: string }).url, '/notifications?src=push&n=a');
 
 const three = plan([row('c', 'new_course'), row('r', 'portfolio_recap'), row('e', 'upcoming_earnings')]);
-assert.deepEqual(three, { action: 'send', rowIds: ['r', 'e', 'c'], title: 't-r', body: 'Plus 2 more updates', url: withPushParams('/notifications', 'r') });
-assert.equal((plan([row('c', 'new_course'), row('r', 'portfolio_recap')]) as { body: string }).body, 'Plus 1 more update');
+assert.deepEqual(three, { action: 'send', rowIds: ['r', 'e', 'c'], title: 't-r', body: 'm-r', url: withPushParams('/notifications', 'r') });
 
 const capped = [p('2026-10-30T05:00:00Z', 'new_course'), p('2026-10-30T08:00:00Z', 'new_course'), p('2026-10-30T11:00:00Z', 'new_course')];
 const onlyAlert = plan([row('w', 'weekly_pick'), row('u', 'user_alert')], capped);
