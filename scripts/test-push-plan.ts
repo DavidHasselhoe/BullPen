@@ -4,7 +4,7 @@
  */
 import assert from 'node:assert/strict';
 import {
-  safeTimeZone, isQuietHour, isExpired, pushesTodayCount, withPushParams, planUserPush,
+  pushTitle, safeTimeZone, isQuietHour, isExpired, pushesTodayCount, withPushParams, planUserPush,
   type PendingPushRow, type PushKind,
 } from '../lib/notifications/push-plan';
 
@@ -72,3 +72,10 @@ const dropped = plan([row('w', 'weekly_pick', { created_at: ago(21, 0) }), row('
 assert.deepEqual((dropped as { rowIds: string[] }).rowIds, ['c']);
 
 console.log('test-push-plan: ok');
+
+// Portfolio pushes lead with the number so iOS's one-line title doesn't cut it off.
+assert.equal(pushTitle({ push_kind: 'portfolio_recap', title: 'Your portfolio is down 3.12% today' }), 'Portfolio down 3.12% today');
+assert.equal(pushTitle({ push_kind: 'portfolio_open', title: 'Your portfolio is up 0.80% at the open' }), 'Portfolio up 0.80% at the open');
+assert.equal(pushTitle({ push_kind: 'user_alert', title: 'Your portfolio is x' }), 'Your portfolio is x');
+assert.equal((plan([row('a', 'portfolio_recap', { title: 'Your portfolio is flat today' })]) as { title: string }).title, 'Portfolio flat today');
+console.log('pushTitle ok');

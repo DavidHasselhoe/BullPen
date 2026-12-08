@@ -80,6 +80,17 @@ export function withPushParams(href: string, id: string): string {
   return `${href}${href.includes('?') ? '&' : '?'}src=push&n=${id}`;
 }
 
+/**
+ * iOS shows a web push title on one line, about 25 characters beside the timestamp, so
+ * "Your portfolio is down 3.12% today" lost its number ("Your portfolio is down 3.…").
+ * The row title keeps its wording (the morning email parses it); only the push shortens it.
+ */
+export function pushTitle(row: Pick<PendingPushRow, 'push_kind' | 'title'>): string {
+  return row.push_kind === 'portfolio_recap' || row.push_kind === 'portfolio_open'
+    ? row.title.replace(/^Your portfolio is /, 'Portfolio ')
+    : row.title;
+}
+
 export function planUserPush(input: {
   pending: PendingPushRow[]; pushed: PushedRow[]; timeZone: string | null; now: Date;
 }): PushPlan {
@@ -96,13 +107,13 @@ export function planUserPush(input: {
   rows.sort((a, b) => PUSH_PRIORITY.indexOf(a.push_kind) - PUSH_PRIORITY.indexOf(b.push_kind));
   const [lead] = rows;
   if (rows.length === 1) {
-    return { action: 'send', rowIds: [lead.id], title: lead.title, body: lead.message, url: withPushParams(lead.href ?? '/notifications', lead.id) };
+    return { action: 'send', rowIds: [lead.id], title: pushTitle(lead), body: lead.message, url: withPushParams(lead.href ?? '/notifications', lead.id) };
   }
   // One push for all of them, worded as the lead alone; the rest wait in /notifications.
   return {
     action: 'send',
     rowIds: rows.map((r) => r.id),
-    title: lead.title,
+    title: pushTitle(lead),
     body: lead.message,
     url: withPushParams('/notifications', lead.id),
   };
