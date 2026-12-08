@@ -652,7 +652,8 @@ export function safeNext(raw: string | null | undefined): string | null {
   const base = 'https://same.invalid';
   try {
     const u = new URL(raw, base);
-    return u.origin === base ? u.pathname + u.search + u.hash : null;
+    // The raw string, not the normalised path: `/.//evil.com` normalises to `//evil.com`.
+    return u.origin === base ? raw : null;
   } catch {
     return null;
   }
