@@ -2,7 +2,7 @@
 
 Date: 2026-12-08. Plan only, nothing built. Builds on `onboarding-personalization-2026-12-07.md` (Direction B) and is meant to ship with it, after Uneed (~12-11) and before BetaList (late December).
 
-**The idea (David, 12-08, from a Gemini review):** position BullPen as the bridge from "I just heard about index funds" to "I can research a company myself". A journey over months and years, not a one-week curiosity. Onboarding's goal question picks a personal path; the path is a short list of real things to learn and do in BullPen, shown on Home as "what's next". Finishing a path changes the app (Simple view to Full view). Nothing is gated, and no step is ever an investing step.
+**The idea (David, 12-08, from a Gemini review):** position BullPen as the bridge from "I just heard about index funds" to "I can research a company myself". A journey over months and years, not a one-week curiosity. Onboarding's goal question picks a personal path; the path is a short list of real things to learn and do in BullPen, shown on Home as "what's next". Simple and Full view stay the person's own choice in Settings (David, 12-08). Nothing is gated, and no step is ever an investing step.
 
 ---
 
@@ -17,8 +17,10 @@ Date: 2026-12-08. Plan only, nothing built. Builds on `onboarding-personalizatio
 | No goal | Default from experience: beginner gets Learn, intermediate gets Keep up, advanced gets Research. No level either: Keep up. The card always has "Change path". |
 | Progress | Derived from tables that already exist for 10 of 13 step kinds. Three steps (compare, Health Score, dividend calculator) leave no trace today, so the action itself records a mark. Done steps are stamped once in `users.settings.path` so they stay done and can be counted. |
 | Migration | None. `settings` is jsonb; the user's own row is already writable (the onboarding flush writes it today). |
-| Graduation | Offered, never automatic. Finishing a path in Simple view shows the same before/after metric preview as the onboarding experience screen, with "Switch to Full view" / "Keep Simple". |
-| Size | About 1.5 days on top of B (B's own estimate was 2 to 3 days). Slightly over the 1 day guessed, because of the progress route and the three marks. |
+| View (Simple / Full) | No graduation prompt. People switch themselves with the existing Simple / Full toggle (David, 12-08). The path never changes the view. |
+| Who gets a card | Everyone, existing accounts included (David, 12-08), with the default path from their level. |
+| After the last path | Upsell: the finished Research card points to Academy's Pro "Research a Company" chapter (David, 12-08). |
+| Size | About 1.3 days on top of B (B's own estimate was 2 to 3 days). A little over the 1 day guessed, because of the progress route and the three marks. |
 
 ---
 
@@ -71,7 +73,7 @@ Each step: label (UI copy, final wording at polish), where the button goes, and 
 | 5 | Finish "Why Stocks Move" | `/academy/reading-a-stock-price` | course `completed_at` |
 | 6 | Check in on 3 different days | (no button; shows "2 of 3") | `user_active_days` count ≥ 3 |
 
-**Research companies** (`research`). The rung Gemini's pitch ends on: analysing an individual company. Finishing it is the natural graduation to Full view.
+**Research companies** (`research`). The rung Gemini's pitch ends on: analysing an individual company. 
 
 | # | Step | Goes to | Done when |
 |---|---|---|---|
@@ -96,7 +98,7 @@ Generic signals ("any Bull conversation", "any alert") tick a step even if the a
 
 ### The ladder
 
-`learn` → `keep_up` → `research`. `dividends` → `research`. After `research`: no next path; the card says the paths are done and offers Academy's Pro "Research a Company" chapter as the place to keep going (open question 4). The second goal picked in onboarding overrides the default "next".
+`learn` → `keep_up` → `research`. `dividends` → `research`. After `research`: no next path; the card says the paths are done and points to Academy's Pro "Research a Company" chapter (Valuation, Financial Statements, Earnings Reports, Research Routine) as the place to keep going, with the usual upgrade link for free accounts (decided 12-08: upsell). The second goal picked in onboarding overrides the default "next".
 
 ---
 
@@ -154,7 +156,7 @@ States:
 | New (0 done) | Path name, "6 steps, at your own pace", first step expanded with its button. |
 | In progress | Done rows ticked and muted, the next step expanded (label, one-line why, arrow), later steps muted. |
 | Step just done | A step stamped since the card last rendered gets the check drawn in (opacity/scale, 200 ms, off under reduced motion), then the next step expands. No toast, no confetti. |
-| Path finished | "Path done: Keep up with your stocks." Then, in Simple view, the graduation offer; then "Next: Research companies" (start) and "Hide". |
+| Path finished | "Path done: Keep up with your stocks." Then "Next: Research companies" (start) and "Hide". After Research, the Pro chapter link instead of a next path. |
 | Dismissed | Gone. Customize Home lists "Your path" to turn back on. |
 | No goal / skipped | Same card with the default path and the header "A path to start with". "Change" opens the four goals as a small menu. |
 
@@ -176,25 +178,17 @@ No time limit. A path is months, not a week. If the card annoys someone, it is o
 - `/academy` "Next up" (`findCurrentCourse`) prefers the path's course while it is incomplete.
 - `listCoursesWithProgress` passes the path's course as exempt to `isProgressionLocked`, so the map never shows a lock on the course the path just linked to. Nothing else about Academy's order changes.
 
-### Graduation
+### Simple and Full view
 
-On path finish, if `level !== 'advanced'`: a short block in the finished card, reusing the metric preview from `ExperienceStep.tsx`:
-
-> You've done the basics. Want the full view?
-> Today you see "Price vs Earnings". Full view shows "P/E (TTM)" and every row of the numbers.
-> **Switch to Full view** · Keep Simple
-
-The two labels come from the same glossary entry `ExperienceStep` uses (`getGlossaryEntry('P/E')`), and like that screen it shows no example figure (a number that belongs to no company would be a synthetic number).
-
-"Switch" calls `useExperienceLevel().setLevel('advanced')` (the same write as the Settings toggle). Either answer is stored as `settings.path.graduation` so it is asked once per path, and Settings keeps the toggle for later. Open question 1: whether a beginner finishing Learn should be offered intermediate (Bull stops defining every term, view stays Simple) before Full.
+No graduation prompt (David, 12-08: keep it simple, let them control it). The view stays whatever onboarding's experience answer set, and people switch with the existing Simple / Full toggle whenever they want. The path never reads or writes `experience_level`.
 
 ### Advanced users
 
-Same card with the Research path by default (or their goal). No graduation block. Many will hide it, which is fine and measurable (`path_hidden`).
+Same card with the Research path by default (or their goal). Many will hide it, which is fine and measurable (`path_hidden`).
 
 ### Existing accounts
 
-My call: accounts created before ship date get no card (they have no goal and are past onboarding). The 36 existing accounts include 2 that come back; a surprise to-do list on their Home is a change they didn't ask for. Open question 2.
+Everyone gets a card (David, 12-08). Existing accounts have no goal, so they get the default path from their level, the "A path to start with" header and "Change". Steps they already did tick on the first load (a watchlist, a Bull chat, a finished course), so most start a few steps in. `path_assigned` fires with `source: 'default'` the first time their card loads, so they can be told apart from new signups in the numbers.
 
 ---
 
@@ -211,7 +205,6 @@ path?: {
   done: Record<string, string>             // stepId → ISO, stamped once, never removed
   marks?: Record<'compare' | 'health_score' | 'dividend_calc', string>  // actions with no table of their own
   finished_at?: string
-  graduation?: 'accepted' | 'declined'
   history?: { id: string; finished_at: string }[]   // earlier paths, for "next path" and analytics
 }
 ```
@@ -232,7 +225,7 @@ path?: {
 - **Copy:** "Popular in…" and "Well-known…" only (B's interest lists). Never "for you", "recommended", "matches your goal", "good for beginners" next to a security. The path itself may say "your path" because it is a list of app actions.
 - **Bull prompts** ask about a stock the person chose, in general terms ("How well is {name}'s dividend covered by its earnings?"), never "Should I buy {name}?" or "Is {name} right for me?".
 - **No em or en dashes** in any UI string (CLAUDE.md). The copy in this doc follows that; recheck at polish.
-- **i18n:** the Home card, step labels, hints, Bull prompts and graduation block go in `discover` / `ai` like the checklist and get `npm run i18n:translate -- --ns=discover` and `--ns=ai` (review the diff). The onboarding screens, including the new goal screen, are hardcoded English today, all of them; the goal screen follows that unless David wants onboarding translated as a whole (open question 5).
+- **i18n:** the Home card, step labels, hints, Bull prompts and the finished-card text go in `discover` / `ai` like the checklist and get `npm run i18n:translate -- --ns=discover` and `--ns=ai` (review the diff). The onboarding screens, including the new goal screen, are hardcoded English today, all of them; the goal screen stays English like them (decided 12-08).
 - Age gate, email footers, renewal terms, session replay, chat retention: untouched.
 
 ---
@@ -251,7 +244,6 @@ path?: {
 | `path_step_clicked` | `path`, `step` |
 | `path_step_completed` | `path`, `step`, `index`, `days_since_signup` (fired from `newly_done`, so once) |
 | `path_finished` | `path`, `days_since_start` |
-| `path_graduation_answered` | `path`, `from_level`, `accepted` |
 | `path_changed` | `from`, `to` |
 | `path_hidden` | `path`, `done` |
 
@@ -277,10 +269,9 @@ Prerequisite: B's goal screen. This plan supplies its options (section 1) and st
 | 2 | Progress and mark routes. | `app/api/path/progress`, `app/api/path/mark` | 3 h |
 | 3 | Home card `YourPath.tsx` (states, Change menu, Hide), registered in `DASHBOARD_WIDGETS`; `FirstWeekChecklist.tsx` deleted; preview block on onboarding screen 7. | `components/dashboard/`, `lib/dashboard/widgets.ts`, `components/get-started/PreviewStep.tsx` | 4 h |
 | 4 | The three marks (Compare, Health Score breakdown, dividend calculator); Bull prompts by goal; Academy "next up" + lock exemption. | `app/tools/compare`, `components/stock/HealthScore*`, `app/tools/dividend`, `components/ai/BullpenChat.tsx`, `lib/academy/` | 2 h |
-| 5 | Graduation block (reuse the `ExperienceStep` preview). | `components/dashboard/YourPath.tsx` | 1 h |
-| 6 | Events, `i18n:translate` for `discover` + `ai`, then one `/impeccable polish` on Home + onboarding (with B's screens, one pass at the end). | | 2 h |
+| 5 | Events, `i18n:translate` for `discover` + `ai`, then one `/impeccable polish` on Home + onboarding (with B's screens, one pass at the end). | | 2 h |
 
-About 1.5 days. Steps 1 and 2 can run in parallel; 3 needs 1; 4 and 5 need 3.
+About 1.3 days. Steps 1 and 2 can run in parallel; 3 needs 1 and 2; 4 needs 3.
 
 ### Out of scope
 
@@ -288,21 +279,21 @@ About 1.5 days. Steps 1 and 2 can run in parallel; 3 needs 1; 4 and 5 need 3.
 - Gating anything behind the path, or locking path steps behind each other.
 - XP, badges, streak rewards or leaderboard entries for path steps.
 - Emails or push about the path (a "Next on your path" line in the morning email is a sensible later step once the card proves itself).
-- Paths for existing accounts (open question 2).
+- A graduation prompt or any automatic switch of Simple / Full view.
 - Model-written or per-person-generated paths; stock suggestions inside the path.
 - A/B testing (traffic too small).
 - New tables or migrations.
 
 ---
 
-## 8. Open questions for David
+## 8. Decisions (David, 12-08) and what is still open
 
-1. **Graduation:** straight to Full view at the end of any path (simple), or two rungs: a beginner finishing Learn is offered "Bull stops explaining every basic term" (intermediate, view stays Simple), and Full view comes at the end of the next path?
-2. **Existing accounts:** no path card for accounts made before ship (my call), or show it to everyone with the default path?
-3. **Research step 6 writes a public thesis.** Keep it (it is the most "I analysed this" step there is), or swap it for something private?
-4. **After Research:** may the finished card point to Academy's Pro chapter (Valuation onward)? It is an upsell inside a guide; the alternative is just "You've done the paths".
-5. **Onboarding language:** keep the new goal screen English like the rest of onboarding, or translate onboarding as a whole now (about half a day)?
-6. **Path card replaces the first-week checklist** for new accounts (my call, to avoid two to-do cards on Home). Agree?
+1. **Graduation:** none. Keep it simple; people switch Simple / Full themselves.
+2. **Existing accounts:** everyone gets a card.
+3. **Research step 6 (public thesis):** still open. A thesis is a 1 to 500 character note with bull / bear / neutral, readable by every signed-in user, shown in the thesis section of that stock's page and on the author's public profile. The question is whether a beginner-facing path should ask people to post something others can read. Alternative if not: "Save a screener search" stays step 5 and the path ends there (5 steps).
+4. **After Research:** upsell to the Pro "Research a Company" chapter.
+5. **Onboarding language:** the goal screen stays English like the rest of onboarding.
+6. **First-week checklist:** replaced by the path card.
 
 ## Sources in the repo
 
