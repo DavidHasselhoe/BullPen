@@ -216,6 +216,40 @@ Honest caveat: no portfolio showed exactly our combination (black line-art, frie
 
 Angga Motion (3D, game style), Anastasiia AsiOsi (colourful packaging), Petar Shalamanov (single-line logo marks).
 
+### Added 2026-12-08: Manu (Manuel Corsi), David's find
+
+David's Notion note: "very fun and simple mascot design and has also worked with Yazio... price doesn't seem too bad". Checked in a browser on 2026-12-08; nobody contacted.
+
+**Who:** Italian freelance illustrator (Tuscany, CET, same working hours as Norway), freelance since 2010. [Dribbble](https://dribbble.com/manuel-corsi-manu) Pro, 53k followers, 4.9 on 30 reviews, about 960 shots, nearly all mascots. [Fiverr](https://www.fiverr.com/manucorsi) Vetted Pro and Top Rated, 5.0 on 133 reviews, average response 2 hours, €83/hour. Clients he names: HugoSave (banking), Tiny Saints, EUSPA / European Commission, GAIN, LawLingual, Divly.
+
+**Evidence for:**
+- Mascot design is his whole business, and he ships **sets**, not single drawings. [Fox app mascot](https://dribbble.com/shots/27495282-Fox-App-Mascot-and-Logo-Design): one character in happy, sad, cheering and magnifier poses plus app icon, all clearly the same fox. [Unglue app mascot](https://dribbble.com/shots/27166880-Unglue-app-mascot-design): about ten expressions including sleeping, writing, crying, waving. [Floaty](https://dribbble.com/shots/18532661-Floaty-mascot-new-Poses): a mascot for a trading-assistant app, six poses. Staying on model is exactly what the current Bull fails at.
+- Closest subject match of anyone on the list: [Business Cat](https://dribbble.com/shots/16822804-Business-Cat-Mascot), a cartoon animal in a suit and tie.
+- His line is one uniform, heavy stroke with simple shapes. That is what reads at 120px and at a 32px head crop, which our thin 2 to 3px lines don't.
+- Reviews keep saying fast and quick with revisions; delivery times on Fiverr are 5 to 11 days.
+- Long hand-made vector history back to 2011; nothing suggests AI generation (still ask, as the brief does).
+
+**Evidence against:**
+- **Style.** Everything is flat colour, chunky kawaii proportions (big head, stub limbs, dot eyes). No black line-art-only character anywhere in his portfolio; the [outline icon set for count.co](https://dribbble.com/shots/15184650-Cartoon-Outline-Icons-Set-Design) is the nearest, and it is coloured. Our Bull would likely come back rounder, simpler and more toy-like, which pulls against PRODUCT.md ("closer to a well-designed fintech product than a friendly consumer toy"). Brief him explicitly to keep Bull's proportions, glasses and suit detail.
+- **"Worked with Yazio" is overstated.** His [Yazio shot](https://dribbble.com/shots/26193178-Yazio-Mascot) says "unused mascot for Yazio App". Yazio's 2026 rebrand and its yeti mascot are credited to the studio Koto. Fine as a pitch, not a client reference.
+- **He doesn't animate himself.** Every animation in his portfolio (Unglue, Genie Monkey, LawLingual, HugoSave) is credited to a partner, "Berg". So stage 2 (Rive) means Manu plus Berg, or a separate animator (Praneeth or Katy Sander). No Rive work seen; his animations look like video/GIF.
+- **The $150 test is below his floor.** His listed minimum is $550 on Dribbble and €663 on Fiverr for one character. He may decline a $150 test or quote his minimum.
+
+**Price fit:** good. His own Fiverr portfolio prices the Unglue app mascot (Dribbble shows its expression set and an animation by his partner; unclear whether the animation is inside the price) at **$2,500 to $5,000, 7 to 30 days**. Character sheet + 12 static poses should land inside the plan's $1,500 to $4,000. Not a quote.
+
+**Copyright:** not stated on Dribbble. Through Fiverr, the platform terms give the buyer the IP in delivered work on payment unless the gig says otherwise; the gig page itself was blocked by Fiverr's bot check, so check its "commercial use" and "source file" lines by hand. Either way, use the written assignment from section 4b.
+
+**Scores (1 to 5, same criteria as the shortlist; the others' scores are read off the evidence above, not re-checked today):**
+
+| | Style match (black line-art friendly bull) | Pose range / on-model sets | Animation | Price vs budget | Copyright clarity | Risk (low = 5) |
+|---|---|---|---|---|---|---|
+| Olena Kagor | 4 (closest line quality) | 2 (people, not mascots) | 3 (line animation for Rive) | ? (on request) | 3 (Dribbble, contract needed) | 3 |
+| Alan O | 2 (colour) | 3 | 5 (Rive state machines himself) | 5 ($1,200) | 3 | 3 (8 projects) |
+| Syed Azhaan Shah | 2 (coloured game/anime) | 4 (sells turnaround + sheet) | 1 | 5 ($1,500) | 3 | 3 (16 projects) |
+| **Manu** | 3 (colour, but bold monoline suits small sizes; suit-and-tie animal exists) | **5** (dozens of app mascot sets) | 2 (via partner, no Rive seen) | 4 ($2.5k to $5k comparable) | 4 (Fiverr IP default) | **5** (12+ years, 160+ reviews, EU, fast) |
+
+**Verdict: send Manu the paid test, in place of Syed Azhaan Shah.** Syed and Manu fill the same slot (colour mascot designer who sells a full pose set), and Manu is stronger on every count that matters for that slot: far more proof of keeping one character consistent across poses, a suit-wearing animal already in the book, a much longer track record, same timezone. Olena stays (best pure line quality) and Alan O stays (the only one who can also do Rive himself). If Manu declines $150, paying his ~€663 minimum for the waving pose is still reasonable, since that drawing becomes pose 1 of the real job if he wins; ask David first.
+
 ### Suggested next step
 
-Paid one-pose test (about $100 to $300 each) with Olena Kagor, Alan O and Syed Azhaan Shah, all from the same short brief and the current `bull-welcome.png` as reference. Pick on line quality and how well the bull stays the same bull. Keep Katy Sander or Praneeth for stage 2 if the winner doesn't animate.
+Paid one-pose test (about $100 to $300 each) with Olena Kagor, Alan O and Manu (replaced Syed Azhaan Shah on 2026-12-08, see above), all from the same short brief and the current `bull-welcome.png` as reference. For Manu, add one line to the brief: keep Bull's current proportions, glasses and suit detail; black line art only, no colour version needed. Pick on line quality and how well the bull stays the same bull. Keep Katy Sander or Praneeth for stage 2 if the winner doesn't animate (with Manu, ask about his animation partner Berg and whether Berg works in Rive).
