@@ -1,5 +1,28 @@
 [
   {
+    "date": "2026-12-08",
+    "entries": [
+      {
+        "type": "new",
+        "text": "Holdings has a new \"Today on your stocks\" card with one fact about your own stocks, like what they will pay you in dividends this year or your biggest gain so far. Pro gets a new one every day and can ask for more. Free accounts get one a week",
+        "highlight": true
+      },
+      {
+        "type": "new",
+        "text": "US stocks now also trade overnight, from 9 PM to 4 AM New York time. BullPen marks that session as Overnight and shows the last after-hours price, since overnight prices are not available yet",
+        "highlight": true
+      },
+      {
+        "type": "improved",
+        "text": "Portfolio notifications on iPhone now show the percentage in the title instead of cutting it off"
+      },
+      {
+        "type": "improved",
+        "text": "Signing up from a stock page, with Google or from a prompt now takes you through the quick setup first, then back to where you were"
+      }
+    ]
+  },
+  {
     "date": "2026-12-07",
     "entries": [
       {
