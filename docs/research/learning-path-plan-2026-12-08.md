@@ -15,7 +15,7 @@ Date: 2026-12-08. Plan only, nothing built. Builds on `onboarding-personalizatio
 | Paths | One per goal, 4 to 6 steps. They form a ladder (Learn, then Keep up, then Research) with Dividends as a side path. Finishing one offers the next. |
 | Two goals | The first pick is the path; the second becomes the "next path" offered at the end. |
 | No goal | Default from experience: beginner gets Learn, intermediate gets Keep up, advanced gets Research. No level either: Keep up. The card always has "Change path". |
-| Progress | Derived from tables that already exist for 10 of 13 step kinds. Three steps (compare, Health Score, dividend calculator) leave no trace today, so the action itself records a mark. Done steps are stamped once in `users.settings.path` so they stay done and can be counted. |
+| Progress | Derived from tables that already exist for 9 of 12 step kinds. Three steps (compare, Health Score, dividend calculator) leave no trace today, so the action itself records a mark. Done steps are stamped once in `users.settings.path` so they stay done and can be counted. |
 | Migration | None. `settings` is jsonb; the user's own row is already writable (the onboarding flush writes it today). |
 | View (Simple / Full) | No graduation prompt. People switch themselves with the existing Simple / Full toggle (David, 12-08). The path never changes the view. |
 | Who gets a card | Everyone, existing accounts included (David, 12-08), with the default path from their level. |
@@ -31,7 +31,7 @@ Date: 2026-12-08. Plan only, nothing built. Builds on `onboarding-personalizatio
 - **Academy** (live catalogue from `/api/academy/courses`): 26 courses. Free and beginner: What is a Stock? (5 lessons), Why Stocks Move (5), Reading a Stock Quote (7), Reading Charts (3), Company Fundamentals (8), Diversification & Risk (7), Dividends & Passive Income (7), ETFs & Crypto (6, optional), Investing Psychology (7), Taxes (7), Tax-Advantaged Accounts (6), Bonds (6), Macro Basics (6), Index Funds & Fees (9). Valuation and everything after it is Pro.
 - **Order lock is display-only.** `isProgressionLocked` chains courses inside a chapter, so on the /academy map a new account sees only "What is a Stock?" open. But `/api/academy/courses/[slug]` only enforces Pro, so a direct link to `/academy/dividends-income` works for a free user, and one finished lesson unlocks the course on the map (`lessonsDone > 0`). The path needs one small change so the map doesn't show a lock on the course the path just sent someone to (build step 4).
 - **Free vs Pro** (`lib/billing/entitlements.ts`, `quotas.ts`): Why Today and the Daily Brief are Pro. Bull chat is 5 a day free. Compare explain 5 a day. Deep Dive 1 a month free. Alerts on 5 stocks free. 1 saved screen free. Health Score, Compare, the dividend calculator and Academy free courses are free. **Every core step below works on the free plan.** Where the Pro feature is the natural one (Why Today), the step uses its free twin (ask Bull why a stock moved).
-- **Signals in Supabase** that already mark an action: `user_watchlist`, `watchlist_lists`, `user_holdings` (open positions only: `useHoldings()` / `OPEN_POSITION_FILTER`), `ai_conversations`, `user_alerts`, `academy_user_course_progress` (`completed_at`), `academy_user_lesson_progress`, `academy_user_daily_challenge`, `stock_deep_dives` (has `user_id`), `stock_theses`, `screener_filter_presets`, `user_active_days`.
+- **Signals in Supabase** that already mark an action: `user_watchlist`, `watchlist_lists`, `user_holdings` (open positions only: `useHoldings()` / `OPEN_POSITION_FILTER`), `ai_conversations`, `user_alerts`, `academy_user_course_progress` (`completed_at`), `academy_user_lesson_progress`, `academy_user_daily_challenge`, `stock_deep_dives` (has `user_id`), `screener_filter_presets`, `user_active_days`.
 - **No trace today:** opening a Compare, opening a Health Score breakdown, using the dividend calculator. Stock pages viewed live in localStorage only (`useRecentlyViewed`).
 
 ### The four goals
@@ -82,7 +82,6 @@ Each step: label (UI copy, final wording at polish), where the button goes, and 
 | 3 | Finish "Company Fundamentals" | `/academy/company-fundamentals` | course `completed_at` |
 | 4 | Run a Deep Dive on a stock you follow | stock page Deep Dive (1 free a month) | any `stock_deep_dives` row |
 | 5 | Save a screener search | `/tools/screener` | any `screener_filter_presets` row |
-| 6 | Write down why you follow a stock | thesis composer on a followed stock | any `stock_theses` row (open question 3: theses are public) |
 
 **Understand dividends** (`dividends`). Side path off the ladder; its "next" is Research.
 
@@ -280,17 +279,18 @@ About 1.3 days. Steps 1 and 2 can run in parallel; 3 needs 1 and 2; 4 needs 3.
 - XP, badges, streak rewards or leaderboard entries for path steps.
 - Emails or push about the path (a "Next on your path" line in the morning email is a sensible later step once the card proves itself).
 - A graduation prompt or any automatic switch of Simple / Full view.
+- Any step that posts something other people can read (theses, replies, profile).
 - Model-written or per-person-generated paths; stock suggestions inside the path.
 - A/B testing (traffic too small).
 - New tables or migrations.
 
 ---
 
-## 8. Decisions (David, 12-08) and what is still open
+## 8. Decisions (David, 12-08)
 
 1. **Graduation:** none. Keep it simple; people switch Simple / Full themselves.
 2. **Existing accounts:** everyone gets a card.
-3. **Research step 6 (public thesis):** still open. A thesis is a 1 to 500 character note with bull / bear / neutral, readable by every signed-in user, shown in the thesis section of that stock's page and on the author's public profile. The question is whether a beginner-facing path should ask people to post something others can read. Alternative if not: "Save a screener search" stays step 5 and the path ends there (5 steps).
+3. **Public thesis step:** dropped. A thesis is readable by every signed-in user (stock page and public profile), and the path should never ask someone to post publicly. Research ends at "Save a screener search" (5 steps).
 4. **After Research:** upsell to the Pro "Research a Company" chapter.
 5. **Onboarding language:** the goal screen stays English like the rest of onboarding.
 6. **First-week checklist:** replaced by the path card.
