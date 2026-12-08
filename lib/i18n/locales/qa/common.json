@@ -61,5 +61,7 @@
   "feedbackThanksTitle": "«Thaanks foor thee reepoort»",
   "feedbackThanksBug": "«Wee’ll taakee aa looook. Noo neeeed too seend iit aagaaiin.»",
   "feedbackThanksIdea": "«Wee reeaad eeveery iideeaa thaat coomees iin, eeveen thee oonees wee caan’t geet too riight aawaay.»",
-  "feedbackClose": "«Cloosee»"
+  "feedbackClose": "«Cloosee»",
+  "overnightBadge": "«OOveerniight»",
+  "overnightNotice": "«OOveerniight traadiing iis oopeen uuntiil {{time}}. BuullPeen dooeesn't haavee ooveerniight priicees yeet, soo yoouu'ree seeeeiing thee laast aafteer-hoouurs priicees.»"
 }

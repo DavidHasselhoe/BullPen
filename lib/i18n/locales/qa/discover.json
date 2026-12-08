@@ -69,6 +69,7 @@
   "homeMarketClosesIn": "«UUS maarkeet cloosees iin {{time}}»",
   "homeMarketOpensIn": "«UUS maarkeet oopeens iin {{time}}»",
   "homeMarketClosesEarlyIn": "«Shoort daay, UUS maarkeet cloosees iin {{time}}»",
+  "homeRegularOpensIn": "«Reeguulaar traadiing oopeens iin {{time}}»",
   "homeMarketOpensAt": "«UUS maarkeet oopeens {{at}}»",
   "homeMarketClosedForOpensIn": "«UUS maarkeet clooseed foor {{holiday}}, oopeens iin {{time}}»",
   "homeMarketClosedForOpensAt": "«UUS maarkeet clooseed foor {{holiday}}, oopeens {{at}}»",
