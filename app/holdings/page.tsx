@@ -407,7 +407,9 @@ export default function HoldingsPage() {
 
       {/* One true fact about these stocks, new each day. Waits for the quotes,
           which warm the price cache the server reads. */}
-      <TodayInsightCard enabled={holdings.length > 0 && quotesData.isFetched && (userCurrency === 'USD' || !!exchangeRates.data)}currency={userCurrency} fxRate={currentFxRate} />
+      {holdings.length > 0 && (
+        <TodayInsightCard enabled={quotesData.isFetched && (userCurrency === 'USD' || !!exchangeRates.data)} currency={userCurrency} fxRate={currentFxRate} />
+      )}
 
       {/* Stats row — 4 cards */}
       <PortfolioDashboard holdings={throttledHoldings} currency={userCurrency} isLoading={statsLoading} cashValue={cashValue} total={total} />

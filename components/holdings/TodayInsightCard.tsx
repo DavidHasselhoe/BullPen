@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { Lock, MessageCircle, RefreshCw, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ClampedText } from '@/components/ui/ClampedText';
 import { UpgradeCTA } from '@/components/billing/UpgradeCTA';
@@ -83,7 +84,12 @@ export function factSentence(card: Extract<InsightCard, { kind: 'fact' }>, t: TF
   }
 }
 
-/** "Today on your stocks": one true fact about the reader's own holdings, top of Holdings. */
+/**
+ * "Today on your stocks": one true fact about the reader's own holdings, top of
+ * Holdings. Mounted whenever there are holdings; `enabled` only starts the fetch
+ * (after the page's quotes), so the card holds its place as a skeleton meanwhile
+ * instead of pushing the stats down when it arrives.
+ */
 export function TodayInsightCard({ enabled, currency, fxRate }: { enabled: boolean; currency: CurrencyCode; fxRate: number }) {
   const { t } = useTranslation('holdings');
   const locale = useIntlLocale();
@@ -104,18 +110,18 @@ export function TodayInsightCard({ enabled, currency, fxRate }: { enabled: boole
     trackEvent('holdings_insight_viewed', { type: 'type' in card ? card.type : card.kind, locked: card.kind === 'locked', pro: data?.pro ?? false });
   }, [card, data?.shownToday, data?.pro]);
 
-  if (!enabled || card?.kind === 'empty') return null;
+  if (card?.kind === 'empty') return null;
 
   const header = (
-    <div className="flex items-center justify-between gap-3">
-      <h2 className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
-        <Sparkles className="h-4 w-4 text-primary" aria-hidden />
+    <CardHeader className="flex items-center justify-between gap-3">
+      <CardTitle id="today-insight-title" role="heading" aria-level={2} className="flex items-center gap-2 text-base font-semibold">
+        <Sparkles className="h-4 w-4 text-muted-foreground" aria-hidden />
         {t('insightTitle')}
-      </h2>
+      </CardTitle>
       {data?.pro && (data.shownToday ?? 0) > 1 && (
         <span className="font-mono text-xs tabular-nums text-muted-foreground">{t('insightCount', { n: data.shownToday, max: PRO_DAILY_INSIGHTS })}</span>
       )}
-    </div>
+    </CardHeader>
   );
 
   let body: React.ReactNode;
@@ -129,9 +135,10 @@ export function TodayInsightCard({ enabled, currency, fxRate }: { enabled: boole
         </Button>
       </div>
     ) : (
-      <div className="space-y-2" aria-hidden>
+      <div className="max-w-[70ch] space-y-2" aria-hidden>
         <Skeleton className="h-4 w-full" />
         <Skeleton className="h-4 w-2/3" />
+        <Skeleton className="mt-3 h-8 w-28" />
       </div>
     );
   } else if (card.kind === 'locked') {
@@ -141,20 +148,20 @@ export function TodayInsightCard({ enabled, currency, fxRate }: { enabled: boole
           <Lock className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />
           {t(`insightTeaser_${card.type}`)}
         </p>
-        <p className="text-sm text-muted-foreground">{t('insightLockedBody')}</p>
+        <p className="max-w-[70ch] text-sm text-muted-foreground">{t('insightLockedBody')}</p>
         <UpgradeCTA label={t('insightLockedCta')} variant="outline" />
       </div>
     );
   } else if (card.kind === 'quiet') {
     body = (
-      <p className="text-sm text-foreground">
+      <p className="max-w-[70ch] text-sm text-foreground">
         {card.next ? t('insightQuietNext', { symbol: card.next.symbol, date: f.weekday(card.next.date) }) : t('insightQuiet')}
       </p>
     );
   } else {
     body = (
       <div className="space-y-3">
-        <ClampedText lines={3} textClassName="text-sm leading-relaxed text-foreground">{sentence}</ClampedText>
+        <ClampedText lines={3} className="max-w-[70ch]" textClassName="text-sm leading-relaxed text-foreground">{sentence}</ClampedText>
         {data?.exhausted && <p className="text-xs text-muted-foreground">{t('insightExhausted')}</p>}
         <div className="flex flex-wrap items-center gap-2">
           <Button
@@ -189,10 +196,12 @@ export function TodayInsightCard({ enabled, currency, fxRate }: { enabled: boole
   }
 
   return (
-    <section aria-label={t('insightTitle')} className="space-y-3 rounded-xl border border-border/60 bg-card p-5">
+    <Card aria-labelledby="today-insight-title" aria-busy={!card && !query.isError} className="gap-3 py-5">
       {header}
-      <div aria-live="polite">{body}</div>
-      {card?.kind === 'fact' && <p className="text-xs text-muted-foreground">{t('insightNotAdvice')}</p>}
-    </section>
+      <CardContent className="space-y-3">
+        <div aria-live="polite">{body}</div>
+        {card?.kind === 'fact' && <p className="text-xs text-muted-foreground">{t('insightNotAdvice')}</p>}
+      </CardContent>
+    </Card>
   );
 }
