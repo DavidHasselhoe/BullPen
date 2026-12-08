@@ -6,7 +6,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useAuth } from '@/hooks/use-auth';
 import { createBrowserClient } from '@/lib/supabase/client';
 import { useQueryClient } from '@tanstack/react-query';
-import { keepPageStock, needsSetup } from '@/lib/auth/auth';
+import { setupOr } from '@/lib/auth/auth';
 import { maybeClaimShareAttribution } from '@/lib/auth/share-attribution';
 import { setLastUsedAuthMethod } from '@/lib/auth/last-used-method';
 import { COOKIE_CONSENT_CHANGE_EVENT, getStoredConsent } from '@/lib/cookie-consent/storage';
@@ -88,16 +88,15 @@ export function GoogleOneTap() {
           if (isNew) trackEvent('signup_form_succeeded', { source: 'one_tap', method: 'google' });
           setLastUsedAuthMethod('google');
           void maybeClaimShareAttribution();
-          // Same rule as /auth/callback: the landing page is a default
-          // destination and gives way to setup; any other page is where they
-          // were reading, so they stay on it.
-          if (path === '/') {
-            const setup = await needsSetup(data.user.id).catch(() => false);
-            router.replace(setup ? '/get-started?setup=1' : '/dashboard');
-          } else if (await keepPageStock(path, data.user)) {
-            // The page they're on may already have loaded the empty watchlist.
-            void queryClient.invalidateQueries({ queryKey: ['watchlist'] });
-          }
+          // Same rule as every sign-in (setupOr): the landing page is a
+          // default destination (Home); any other page is where they were
+          // reading, so they stay on it. A new account goes through setup
+          // first and comes back here after.
+          const here = path === '/' ? '/dashboard' : path + window.location.search;
+          const dest = await setupOr(here, data.user);
+          if (dest !== here || path === '/') router.replace(dest);
+          // The page they're on may already have loaded the empty watchlist.
+          else void queryClient.invalidateQueries({ queryKey: ['watchlist'] });
         },
       });
       id.prompt();

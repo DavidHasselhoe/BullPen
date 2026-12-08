@@ -18,6 +18,7 @@ import { TrialTimeline } from '@/components/billing/TrialTimeline';
 import { VerifyEmailNotice } from '@/components/billing/VerifyEmailNotice';
 import { trackEvent } from '@/lib/analytics/track';
 import { AWAITING_CONFIRMATION_KEY } from '@/lib/onboarding/pending-onboarding';
+import { safeNext } from '@/lib/auth/auth';
 import '@/components/landing/landing-styles.css';
 
 export default function TrialOfferPage() {
@@ -47,10 +48,22 @@ export default function TrialOfferPage() {
     try { sessionStorage.removeItem(AWAITING_CONFIRMATION_KEY); } catch { /* ignore */ }
   }, []);
 
+  // Where a new account was headed when setup took over (setupOr): the
+  // stock, the gated action, the lesson. A checkout destination is this
+  // offer already, so declining it goes to the usual place instead.
+  const [after] = useState(() => {
+    if (typeof window === 'undefined') return null;
+    const next = safeNext(new URLSearchParams(window.location.search).get('next'));
+    return next && !next.startsWith('/upgrade') ? next : null;
+  });
+  // A full load, so a gate's ?resume on it reaches SignupGateProvider.
+  const leaveTo = (fallback: string) => (after ? window.location.replace(after) : router.replace(fallback));
+
   useEffect(() => {
     if (isLoading) return;
     if (!isAuthenticated) router.replace('/get-started');
-    else if (isPro) router.replace('/dashboard');
+    else if (isPro) leaveTo('/dashboard');
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- leaveTo only reads `after` (fixed) and router
   }, [isLoading, isAuthenticated, isPro, router]);
 
   useEffect(() => {
@@ -88,7 +101,7 @@ export default function TrialOfferPage() {
       return;
     }
     if (result.alreadyPro) {
-      router.replace('/dashboard');
+      leaveTo('/dashboard');
       return;
     }
     if (result.emailUnverified) {
@@ -209,8 +222,11 @@ export default function TrialOfferPage() {
 
             <p style={{ margin: '24px 0 0', textAlign: 'center' }}>
               <Link
-                href={investor ? '/holdings' : '/dashboard'}
-                onClick={() => trackEvent('trial_offer_skipped', { to: investor ? 'holdings' : 'dashboard' })}
+                href={after ?? (investor ? '/holdings' : '/dashboard')}
+                onClick={(e) => {
+                  trackEvent('trial_offer_skipped', { to: after ? 'next' : investor ? 'holdings' : 'dashboard' }, { transport: 'sendBeacon' });
+                  if (after) { e.preventDefault(); leaveTo(after); }
+                }}
                 // A real tap target and readable: declining must be as easy to find as accepting.
                 style={{ display: 'inline-flex', alignItems: 'center', minHeight: 44, padding: '0 12px', fontSize: 15, color: 'var(--fg-muted)', textDecoration: 'underline', textUnderlineOffset: 4 }}
               >

@@ -8,7 +8,7 @@ import { Separator } from '@/components/ui/separator';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useQueryClient } from '@tanstack/react-query';
-import { keepPageStock, setupOr, signInWithGoogle } from '@/lib/auth/auth';
+import { setupOr, signInWithGoogle } from '@/lib/auth/auth';
 import { getLastUsedAuthMethod } from '@/lib/auth/last-used-method';
 import { AuthOAuthButtons } from './AuthOAuthButtons';
 import { AuthFormLogin } from './AuthFormLogin';
@@ -79,17 +79,15 @@ export function AuthModal({ open, onOpenChange, initialMode = 'login', redirectT
   };
 
   const handleSuccess = async () => {
-    if (onSuccess) {
-      // A gate on a stock page (Watch, Why?): the new account keeps that stock.
-      if (await keepPageStock(redirectTo || window.location.pathname)) {
-        void queryClient.invalidateQueries({ queryKey: ['watchlist'] });
-      }
-      return onSuccess();
-    }
-    onOpenChange(false);
-    const dest = await setupOr(redirectTo || '/');
+    // A gate (Watch, Why?) returns to its own page, ?resume included. A new
+    // account goes through setup first and comes back there after (setupOr),
+    // keeping the stock the gate was on.
+    const target = redirectTo || (onSuccess ? window.location.pathname + window.location.search : '/');
+    const dest = await setupOr(target);
     // Same page again when they signed up on a stock: its watchlist may predate the add.
     void queryClient.invalidateQueries({ queryKey: ['watchlist'] });
+    if (onSuccess && dest === target) return onSuccess();
+    onOpenChange(false);
     router.replace(dest);
   };
 

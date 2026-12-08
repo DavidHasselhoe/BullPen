@@ -642,22 +642,30 @@ export async function needsSetup(userId: string): Promise<boolean> {
 
 export const SETUP_PATH = '/get-started?setup=1';
 
+/** A same-site path from ?next, or null: never an absolute or protocol-relative URL. */
+export function safeNext(raw: string | null | undefined): string | null {
+  return raw && raw.startsWith('/') && !raw.startsWith('//') ? raw : null;
+}
+
 /**
- * Where to send someone who just signed in or up in place (no redirect):
- * a default landing (Home, /) gives way to setup for a brand-new account,
- * any real destination (checkout, the stock they were on) wins. Same rule as
- * /auth/callback. Needed since Confirm email went off (2026-10-09): email
- * signups no longer pass through the callback, so /register sent them
- * straight to Home past setup and the trial offer.
+ * Where to send someone who just signed in or up, by any route: the forms,
+ * the sign-up dialog and its gates, /auth/callback (Google, email links) and
+ * One Tap. A brand-new account goes through setup first, whatever page it was
+ * made on; where it was headed rides along as ?next and setup ends there (the
+ * stock it was on, a gated action's ?resume, checkout). Until 12-08 only a
+ * default landing (Home, /) gave way to setup, so a signup from a stock page,
+ * a gate or Google anywhere skipped onboarding and got an unpersonalised app.
+ * Everyone else (existing accounts) goes straight to `dest`.
  */
-export async function setupOr(dest: string): Promise<string> {
-  if (dest !== '/dashboard' && dest !== '/') {
-    await keepPageStock(dest);
-    return dest;
-  }
-  const { data } = await createBrowserClient().auth.getUser();
-  const setup = data.user ? await needsSetup(data.user.id).catch(() => false) : false;
-  return setup ? SETUP_PATH : dest;
+export async function setupOr(dest: string, user?: { id: string; created_at: string }): Promise<string> {
+  const u = user ?? (await createBrowserClient().auth.getUser()).data.user;
+  if (!u) return dest;
+  // Back to the stock they signed up on: a new account keeps it on its watchlist.
+  await keepPageStock(dest, u);
+  // Already in onboarding (its own signup form, the trial offer it ends on).
+  if (dest.startsWith('/get-started')) return dest;
+  if (!(await needsSetup(u.id).catch(() => false))) return dest;
+  return dest === '/dashboard' || dest === '/' ? SETUP_PATH : `${SETUP_PATH}&next=${encodeURIComponent(dest)}`;
 }
 
 const PAGE_STOCK = /^\/(?:stock|etf|asset)\/([^/?#]+)/;

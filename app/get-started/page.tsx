@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { Suspense, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '@/hooks/use-auth';
+import { safeNext } from '@/lib/auth/auth';
 import { Logo } from '@/components/landing/Atoms';
 import { GetStartedFlow, onboardingRootClass } from '@/components/get-started/GetStartedFlow';
 import '@/components/landing/landing-styles.css';
@@ -14,7 +15,10 @@ function GetStartedContent() {
   // Set by /auth/callback for a brand-new account that signed up some other
   // way: it runs the same steps, saving to the account instead of staging
   // for a signup that already happened.
-  const setup = useSearchParams().get('setup') === '1';
+  const params = useSearchParams();
+  const setup = params.get('setup') === '1';
+  // Where a new account was headed when setup took over (setupOr).
+  const next = safeNext(params.get('next'));
   const leave = isAuthenticated && !setup;
 
   useEffect(() => {
@@ -46,7 +50,12 @@ function GetStartedContent() {
               // Signed in means the account exists already (see /auth/callback),
               // so setup is optional. The stock page banner still asks the one
               // question that matters if they skip.
-              <Link href="/dashboard" style={{ fontSize: 13, color: 'var(--fg-dim)' }}>
+              <Link
+                href={next ?? '/dashboard'}
+                // A full load, so a gate's ?resume on `next` reaches SignupGateProvider.
+                onClick={(e) => { if (next) { e.preventDefault(); window.location.assign(next); } }}
+                style={{ fontSize: 13, color: 'var(--fg-dim)' }}
+              >
                 Skip for now
               </Link>
             ) : (

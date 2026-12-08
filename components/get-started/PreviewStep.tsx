@@ -239,7 +239,9 @@ function SaveSetupButton() {
       return;
     }
     await refresh();
-    router.replace('/get-started/trial');
+    // Setup for an account made elsewhere ends where it was headed (setupOr).
+    const next = new URLSearchParams(window.location.search).get('next');
+    router.replace(next ? `/get-started/trial?next=${encodeURIComponent(next)}` : '/get-started/trial');
   };
 
   return (

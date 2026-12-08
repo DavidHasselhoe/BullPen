@@ -14,7 +14,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { createBrowserClient } from '@/lib/supabase/client';
 import { maybeClaimShareAttribution } from '@/lib/auth/share-attribution';
 import { setLastUsedAuthMethod } from '@/lib/auth/last-used-method';
-import { keepPageStock, needsSetup, SETUP_PATH } from '@/lib/auth/auth';
+import { safeNext, setupOr } from '@/lib/auth/auth';
 import { trackEvent } from '@/lib/analytics/track';
 import { Loader2 } from 'lucide-react';
 
@@ -43,19 +43,13 @@ function AuthCallbackContent() {
     const DEBUG = false; // Set true to log callback flow
 
     // Honor ?next (relative paths only) so OAuth can resume checkout on /upgrade.
-    const next = searchParams.get('next');
-    const dest = next && next.startsWith('/') && !next.startsWith('//') ? next : '/dashboard';
-    // Only the default landing is swapped for setup. A real destination
-    // (checkout, the trial offer, the stock they were watching) still wins.
-    const isDefault = dest === '/dashboard' || dest === '/';
+    const dest = safeNext(searchParams.get('next')) ?? '/dashboard';
 
     const redirectHome = async (user: { id: string; created_at: string }) => {
       if (redirected) return;
       redirected = true;
-      const setup = isDefault && (await needsSetup(user.id).catch(() => false));
-      // Back to the stock they signed up on: a new account keeps it on its watchlist.
-      if (!isDefault) await keepPageStock(dest, user);
-      router.replace(setup ? SETUP_PATH : dest);
+      // A new account goes through setup first, then on to dest (setupOr).
+      router.replace(await setupOr(dest, user));
     };
 
     const runExchange = async () => {
