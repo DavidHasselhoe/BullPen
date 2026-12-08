@@ -288,7 +288,7 @@
   "heatmapLive": "实时",
   "heatmapMapLabel": "{{count}} 只股票的热力图。使用“查找代码”打开其中一只。",
   "heatmapMarkEarnings": "财报 {{date}}",
-  "heatmapMarketClosed": "市场已关闭",
+  "heatmapMarketClosed": "非实时",
   "heatmapMove1M": "过去一个月：{{pct}}",
   "heatmapMove1W": "过去一周：{{pct}}",
   "heatmapMoveYTD": "年初至今：{{pct}}",

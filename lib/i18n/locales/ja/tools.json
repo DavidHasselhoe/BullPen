@@ -326,7 +326,7 @@
   "heatmapLive": "ライブ",
   "heatmapMapLabel": "{{count}} 銘柄のヒートマップ。「ティッカー検索」で銘柄を開けます。",
   "heatmapMarkEarnings": "決算 {{date}}",
-  "heatmapMarketClosed": "マーケットクローズ",
+  "heatmapMarketClosed": "リアルタイム停止中",
   "heatmapMove1M": "過去1か月：{{pct}}",
   "heatmapMove1W": "過去1週間：{{pct}}",
   "heatmapMoveYTD": "年初来：{{pct}}",

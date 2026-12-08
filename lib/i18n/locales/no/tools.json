@@ -326,7 +326,7 @@
   "heatmapLive": "Direkte",
   "heatmapMapLabel": "Varmekart med {{count}} aksjer. Bruk Finn ticker for å åpne en.",
   "heatmapMarkEarnings": "Tall {{date}}",
-  "heatmapMarketClosed": "Markedet stengt",
+  "heatmapMarketClosed": "Ikke direkte",
   "heatmapMove1M": "Siste måned: {{pct}}",
   "heatmapMove1W": "Siste uke: {{pct}}",
   "heatmapMoveYTD": "Hittil i år: {{pct}}",

@@ -326,7 +326,7 @@
   "heatmapLive": "En directo",
   "heatmapMapLabel": "Mapa de calor de {{count}} acciones. Usa Buscar ticker para abrir una.",
   "heatmapMarkEarnings": "Resultados {{date}}",
-  "heatmapMarketClosed": "Mercado cerrado",
+  "heatmapMarketClosed": "Sin directo",
   "heatmapMove1M": "Último mes: {{pct}}",
   "heatmapMove1W": "Última semana: {{pct}}",
   "heatmapMoveYTD": "En lo que va de año: {{pct}}",

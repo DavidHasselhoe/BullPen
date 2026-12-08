@@ -1390,7 +1390,10 @@ const getLiveQuote = tool({
     'shows), or closed (the last regular close, no extended trade since). changePercent is measured from ' +
     'previousClose. Outside the regular session, open, high and low belong to the last regular session. Word ' +
     'the move to match the session: "up 0.3% in pre-market", or "closed down 1.5% on Friday", never "today" for ' +
-    'a session that has ended.',
+    'a session that has ended. Since 2026-12-06 Nasdaq and NYSE Arca also trade US stocks overnight (9 PM to 4 AM ' +
+    'New York, Sunday to Thursday nights), but this quote has no overnight prices: between 8 PM and 4 AM it is the ' +
+    'last after-hours trade. So on those nights never tell the user the market is closed or a stock cannot be ' +
+    'traded; say the price shown is the last after-hours trade and overnight moves are not included.',
   inputSchema: jsonSchema<{ ticker: string }>({
     type: 'object',
     properties: {
@@ -1511,7 +1514,7 @@ const getTechnicals = tool({
         // pre-market or after-hours price on the stock page.
         priceSource: live == null
           ? `last close ${etDate(bars.t[bars.t.length - 1])}`
-          : isOutsideRegularSessionET() ? 'last regular-session close (market closed now)' : 'live quote',
+          : isOutsideRegularSessionET() ? 'last regular-session close (outside regular hours now)' : 'live quote',
         historyFrom: etDate(bars.t[0]),
         volume: t.volume,
         crossover: t.crossover && {

@@ -193,7 +193,7 @@ function SessionBadge({ session, connected }: { session: Session; connected: boo
   return (
     <div className="flex items-center gap-1.5 rounded-full border border-border bg-background/80 px-2.5 py-1 text-xs font-medium text-muted-foreground">
       <span className="h-2 w-2 rounded-full bg-muted-foreground/40" />
-      {t('heatmapMarketClosed', 'Market Closed')}
+      {t('heatmapMarketClosed', 'Not live')}
     </div>
   );
 }

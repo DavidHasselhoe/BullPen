@@ -324,7 +324,7 @@
   "heatmapLegendNotRated": "Nicht bewertet",
   "heatmapMapLabel": "Heatmap mit {{count}} Aktien. Mit „Ticker suchen“ öffnest du eine.",
   "heatmapMarkEarnings": "Zahlen {{date}}",
-  "heatmapMarketClosed": "Markt geschlossen",
+  "heatmapMarketClosed": "Nicht live",
   "heatmapMove1M": "Letzter Monat: {{pct}}",
   "heatmapMove1W": "Letzte Woche: {{pct}}",
   "heatmapMoveYTD": "Seit Jahresbeginn: {{pct}}",

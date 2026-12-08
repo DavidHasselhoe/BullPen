@@ -326,7 +326,7 @@
   "heatmapLive": "Live",
   "heatmapMapLabel": "Heatmap of {{count}} stocks. Use Find ticker to open one.",
   "heatmapMarkEarnings": "Earnings {{date}}",
-  "heatmapMarketClosed": "Market Closed",
+  "heatmapMarketClosed": "Not live",
   "heatmapMove1M": "Past month: {{pct}}",
   "heatmapMove1W": "Past week: {{pct}}",
   "heatmapMoveYTD": "Year to date: {{pct}}",

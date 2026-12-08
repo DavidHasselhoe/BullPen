@@ -326,7 +326,7 @@
   "heatmapLive": "En direct",
   "heatmapMapLabel": "Carte de {{count}} actions. Utilisez Chercher un ticker pour en ouvrir une.",
   "heatmapMarkEarnings": "Résultats {{date}}",
-  "heatmapMarketClosed": "Marché fermé",
+  "heatmapMarketClosed": "Pas en direct",
   "heatmapMove1M": "Sur un mois : {{pct}}",
   "heatmapMove1W": "Sur une semaine : {{pct}}",
   "heatmapMoveYTD": "Depuis le début de l’année : {{pct}}",
