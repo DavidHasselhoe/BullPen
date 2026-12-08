@@ -125,6 +125,8 @@ What 23/5 adds is a story about the **gap**: the change from the 4 PM close to t
    > [Your name]
    > BullPen
 
+   **TwelveData's answer (2026-12-08):** overnight data will be a **separate paid add-on**. It is still in development, with no details or date yet, and it will **not** be included in the regular plans (so not in Venture). They will tell us when it is available. Until then the overnight label and the "no overnight prices yet" disclosure stay as they are. When the add-on launches, weigh its price against the value: overnight is about 1% of daily volume, so for beginners it is mostly a gap explainer, not a trading feed. Buying it would also bring the trade-date fix from section 2 (`sessionDateET` and the `HH:MM` classifiers).
+
 3. **Screener tooltips: reworded** in all 7 languages, so they are true at any hour: "Last known price. No live price right now" instead of "until the market reopens".
 4. **Landing FAQ: added** "Overnight trading (9 p.m. to 4 a.m. New York time) is labeled in the app, but its prices are not shown yet." (`components/landing/faq-data.ts`, English only like the rest of the FAQ).
 5. **Evening `/quote` check: scheduled.** `scripts/check-overnight-quote.ts` makes one 1-credit call. A one-time scheduled task (`bullpen-overnight-quote-check`, tonight 21:45 New York / 03:45 Oslo) runs it during the overnight session and appends the result to this report as section 7. It runs only if the Claude app is open and the computer is awake.
