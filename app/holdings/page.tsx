@@ -16,6 +16,7 @@ import { PortfolioRiskAnalysis } from '@/components/holdings/PortfolioRiskAnalys
 import { PortfolioPerformanceChart } from '@/components/holdings/PortfolioPerformanceChart';
 import { PerformanceCalendarCard } from '@/components/holdings/performance-calendar/PerformanceCalendarCard';
 import { DividendIncomeCard } from '@/components/holdings/DividendIncomeCard';
+import { TodayInsightCard } from '@/components/holdings/TodayInsightCard';
 import { liveDay } from '@/lib/holdings/daily-performance';
 import { todayET } from '@/lib/dates/calendar-format';
 import { useHoldings, useHoldingSales } from '@/hooks/use-holdings';
@@ -403,6 +404,10 @@ export default function HoldingsPage() {
 
       {/* Connected brokerage — manage, sync, or disconnect (only shown once connected) */}
       {brokerageConfigured && isBrokerageConnected && <BrokerageConnect />}
+
+      {/* One true fact about these stocks, new each day. Waits for the quotes,
+          which warm the price cache the server reads. */}
+      <TodayInsightCard enabled={holdings.length > 0 && quotesData.isFetched && (userCurrency === 'USD' || !!exchangeRates.data)}currency={userCurrency} fxRate={currentFxRate} />
 
       {/* Stats row — 4 cards */}
       <PortfolioDashboard holdings={throttledHoldings} currency={userCurrency} isLoading={statsLoading} cashValue={cashValue} total={total} />
