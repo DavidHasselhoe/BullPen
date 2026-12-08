@@ -642,9 +642,20 @@ export async function needsSetup(userId: string): Promise<boolean> {
 
 export const SETUP_PATH = '/get-started?setup=1';
 
-/** A same-site path from ?next, or null: never an absolute or protocol-relative URL. */
+/**
+ * A same-site path from ?next, or null. Parsed the way the browser will: a
+ * prefix check alone let `/\evil.com` and `/%09/evil.com` through, which the
+ * browser reads as `//evil.com` (the trial page redirects Pro users without a click).
+ */
 export function safeNext(raw: string | null | undefined): string | null {
-  return raw && raw.startsWith('/') && !raw.startsWith('//') ? raw : null;
+  if (!raw || !raw.startsWith('/')) return null;
+  const base = 'https://same.invalid';
+  try {
+    const u = new URL(raw, base);
+    return u.origin === base ? u.pathname + u.search + u.hash : null;
+  } catch {
+    return null;
+  }
 }
 
 /**

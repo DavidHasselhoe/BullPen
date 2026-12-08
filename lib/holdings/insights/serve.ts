@@ -85,12 +85,15 @@ export async function respondInsight(userId: string, pro: boolean, another: bool
     if (!freeOpensToday(await freeLooksThisWeek(userId, today), TYPE_WEIGHT[pick.fact.type], weekday)) {
       return body({ cards: [{ kind: 'locked', type: pick.fact.type, symbolCount: pick.fact.symbols.length }], shownToday: 0 });
     }
-    // ponytail: two first-visit tabs can each log a look; the second only marks the same week twice.
-    const id = await logAiCall({ userId, feature: PEEK_FEATURE, model: 'none' });
-    if (!id) throw new Error('could not record the free look');
   }
 
+  // Stored before the free look is logged, so a failed store never spends the week's look.
   await store(userId, pick.fact);
+  if (!pro) {
+    // ponytail: two first-visit tabs can each log a look; the second only marks the same week twice.
+    const id = await logAiCall({ userId, feature: PEEK_FEATURE, model: 'none' });
+    if (!id) console.error('[holdings/insight] could not record the free look for', userId);
+  }
   const shown = [...cards, { kind: 'fact' as const, type: pick.fact.type, symbols: pick.fact.symbols, numbers: pick.fact.numbers }];
   return body({ cards: shown, shownToday: shown.length });
 }
