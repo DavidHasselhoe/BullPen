@@ -88,9 +88,42 @@ What 23/5 adds is a story about the **gap**: the change from the 4 PM close to t
    - Where it shows, as a blue "Overnight" status pill plus the disclosure "Overnight trading is open until {time}. BullPen doesn't have overnight prices yet, so you're seeing the last after-hours prices." `{time}` is 4:00 AM New York in the reader's own clock. Home header (the market line reads "Regular trading opens in 5h"), My Holdings header, Watchlist header, Heatmap badge, Screener session indicator, and the stock page price panel (US stocks and ETFs only; crypto, commodities and forex trade around the clock). Component: `components/market/OvernightNotice.tsx`, strings `overnightBadge` / `overnightNotice` in `common.json` (7 languages).
    - Found and fixed on the way: `StockPricePanel` read the asset page's slug (`BTC-USD`) as a stock, so `allDay` was false for crypto and commodities. That affected the "last session" date check and the delayed-quote check, as well as the new notice. It now uses `slugToSymbol` first.
    - Verified in a browser with the clock faked to 22:30 New York: all six surfaces show the pill and notice, Bitcoin's page does not, and the new code causes no hydration errors.
-2. **Overnight data source.** I did not sign up for a paid feed. To ask TwelveData whether overnight data is planned, send this from your account (support@twelvedata.com or the in-app chat):
+2. **Overnight data source.** I did not sign up for a paid feed. Message for David to send to TwelveData (support@twelvedata.com or the in-app chat):
 
-   > Hi, we're on the Venture plan. Since 2026-12-06 Nasdaq and NYSE Arca run a 21:00 to 04:00 ET overnight session, and the SIPs disseminate it. `/time_series` and `/quote` with `prepost=true` currently stop at 20:00 ET. Do you plan to carry overnight prints (REST and WebSocket), and if so when and on which plans? Thanks.
+   > Subject: Overnight (23/5) US equities session: coverage plans and API behaviour
+   >
+   > Hi Twelve Data team,
+   >
+   > We run BullPen (bullpeninvest.com), an investing app for retail investors built on your API (Venture plan). We use `/quote` and `/time_series` with `prepost=true`, `/batch` for quotes, `/eod`, and the WebSocket stream for live prices.
+   >
+   > Since Sunday 2026-12-06, Nasdaq, NYSE Arca, Cboe EDGX, MEMX and 24X run an overnight session from 21:00 to 04:00 ET (with a 20:00 to 21:00 pause), and the SIPs disseminate it. On our side the API stops at 20:00 ET today. For example, `/time_series?symbol=NVDA&interval=15min&prepost=true` for the night of 2026-12-07 returns a 19:45 bar and then the 04:00 bar, so the whole overnight move lands on the first pre-market bar. We now label the overnight session in our app and tell users we do not have its prices yet, and we would like to know what to plan for.
+   >
+   > Coverage
+   > 1. Do you plan to carry overnight (21:00 to 04:00 ET) prints, and if so roughly when?
+   > 2. Which endpoints would include them: `/quote`, `/price`, `/time_series`, `/eod`, `/batch`, the WebSocket stream?
+   > 3. Will it be on the Venture plan, and will it cost more credits per call than today?
+   > 4. Will the data come from the consolidated tape (SIP) or from particular venues, such as Nasdaq, NYSE Arca or Blue Ocean?
+   >
+   > How it will be exposed
+   > 5. Will overnight data be opt-in (a new parameter or session value) or included automatically in `prepost=true`? We would much prefer opt-in, or at least advance notice with a date, because our parsing assumes extended hours means 04:00 to 20:00 ET.
+   > 6. Will bars and quotes say which session they belong to (pre, regular, post, overnight)?
+   > 7. Your docs say real-time extended hours cover 07:00 to 20:00 ET and historical data 04:00 to 20:00 ET. Is 04:00 to 07:00 real-time available on Venture today?
+   > 8. With `prepost=true` volume is not returned. Will overnight bars have volume?
+   >
+   > Dates, closes and daily bars
+   > 9. The exchanges give trades from 21:00 to midnight ET the next trading day's trade date. How will `datetime` on `/quote` and on intraday bars handle those prints: calendar date or trade date?
+   > 10. Will `close` on `/quote` and `/eod`, and the daily bar's close, stay the official 16:00 closing auction price? Will daily (1day) bars include overnight trading in their open, high, low and volume, or only the regular session?
+   > 11. On `/quote` during the overnight session, will `extended_price`, `extended_change`, `extended_percent_change` and `extended_timestamp` reflect overnight prints? Which close is `extended_change` measured from: the session that just closed, or the previous one? What will `is_market_open` return?
+   > 12. Will `/market_state` and the exchange schedule data show the overnight session, including the nights before and after market holidays?
+   >
+   > Data quality
+   > 13. Overnight volume is thin (about 1% of the day's volume, limit orders only). Will you filter outlier or odd-lot prints in overnight bars the way you do for the other sessions?
+   >
+   > If any of this is already on a roadmap or changelog page, a link is plenty. Thanks a lot for your help.
+   >
+   > Best regards,
+   > [Your name]
+   > BullPen
 
 3. **Screener tooltips: reworded** in all 7 languages, so they are true at any hour: "Last known price. No live price right now" instead of "until the market reopens".
 4. **Landing FAQ: added** "Overnight trading (9 p.m. to 4 a.m. New York time) is labeled in the app, but its prices are not shown yet." (`components/landing/faq-data.ts`, English only like the rest of the FAQ).
