@@ -163,6 +163,21 @@ export function secondsUntilNextOpenET(now = new Date(), hh = 9, mm = 30): numbe
   return 30 * 60;
 }
 
+/**
+ * True during the US overnight session, 21:00 to 04:00 New York, which Nasdaq
+ * and NYSE Arca run since 2026-12-06 ahead of each trading day: Sunday night
+ * into Monday, never into a weekend or a full-day holiday. 20:00 to 21:00 is a
+ * pause. BullPen has no overnight prices (TwelveData stops at 20:00), so this
+ * only names the session; prices stay the last after-hours trade.
+ */
+export function isOvernightSessionET(now = new Date()): boolean {
+  const et = new Date(now.toLocaleString('en-US', { timeZone: 'America/New_York' }));
+  const h = et.getHours();
+  if (h >= 21) et.setDate(et.getDate() + 1); // trades before midnight belong to tomorrow
+  else if (h >= 4) return false;
+  return isTradingDay(iso(et.getFullYear(), et.getMonth() + 1, et.getDate()));
+}
+
 /** Whether NYSE/Nasdaq hold a session on this YYYY-MM-DD (weekday, not a full-day holiday). */
 export function isTradingDay(date: string): boolean {
   const day = new Date(`${date}T12:00:00Z`).getUTCDay();

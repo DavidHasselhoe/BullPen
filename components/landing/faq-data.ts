@@ -15,7 +15,7 @@ export const FAQ_ITEMS = [
   },
   {
     q: 'How fresh is the market data?',
-    a: 'S&P 500 stocks update in real time. Other stocks and ETFs can be up to 15 minutes behind. Crypto and commodity prices update every few seconds, and pre-market and after-hours prices are included.',
+    a: 'S&P 500 stocks update in real time. Other stocks and ETFs can be up to 15 minutes behind. Crypto and commodity prices update every few seconds, and pre-market and after-hours prices are included. Overnight trading (9 p.m. to 4 a.m. New York time) is labeled in the app, but its prices are not shown yet.',
   },
   {
     // Deliberately no tool count: the previous "15-tool agent" was accurate when

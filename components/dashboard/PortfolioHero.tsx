@@ -1,5 +1,6 @@
 'use client';
 
+import { isLastSession } from '@/hooks/use-trading-session';
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -151,7 +152,7 @@ export function PortfolioHero() {
     );
   }
 
-  const last = home.session === 'closed';
+  const last = isLastSession(home.session);
   const moversList = home.movers.length > 0 && (
     <div className="min-w-0">
       <h3 className="px-4 pt-4 text-sm font-medium text-foreground sm:px-5">

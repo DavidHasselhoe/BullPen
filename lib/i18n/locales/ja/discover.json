@@ -69,6 +69,7 @@
   "homeMarketClosesIn": "米国市場は{{time}}で終了します",
   "homeMarketOpensIn": "米国市場は{{time}}で開始します",
   "homeMarketClosesEarlyIn": "短縮取引日。米国市場は{{time}}で終了します",
+  "homeRegularOpensIn": "通常取引の開始まで{{time}}",
   "homeMarketOpensAt": "米国市場は{{at}}に開始します",
   "homeMarketClosedForOpensIn": "米国市場は休場（{{holiday}}）。{{time}}で開始します",
   "homeMarketClosedForOpensAt": "米国市場は休場（{{holiday}}）。{{at}}に開始します",

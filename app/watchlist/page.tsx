@@ -27,7 +27,8 @@ import { WatchlistPreview } from '@/components/billing/GatePreviews';
 import Link from 'next/link';
 import { Bookmark, Search, Plus, Radio, TrendingUp, LayoutGrid, List, Sparkles, Check } from 'lucide-react';
 import { chunk, cn } from '@/lib/utils';
-import { useTradingSession } from '@/hooks/use-trading-session';
+import { useIsOvernight, useTradingSession } from '@/hooks/use-trading-session';
+import { OvernightBadge, OvernightNotice } from '@/components/market/OvernightNotice';
 
 type ViewMode = 'grid' | 'table';
 
@@ -63,6 +64,7 @@ export default function WatchlistPage() {
   // selectedListId is the user's explicit choice; activeListId derives the first list
   // as the default once loaded, avoiding a useEffect-driven setState.
   const session = useTradingSession();
+  const overnight = useIsOvernight();
   const isLive = session === 'regular';
   const isPreMarket = session === 'pre-market';
   const [selectedListId, setSelectedListId] = useState<string | null>(null);
@@ -260,12 +262,12 @@ export default function WatchlistPage() {
                     <span className="h-1.5 w-1.5 rounded-full bg-amber-500 animate-pulse" />
                     {t('watchlistBadgePreMarket')}
                   </span>
-                ) : isLive && livePrices.size > 0 && (
+                ) : isLive && livePrices.size > 0 ? (
                   <span className="flex items-center gap-1.5 text-xs font-semibold text-emerald-500 bg-emerald-500/10 border border-emerald-500/20 rounded-full px-2.5 py-1">
                     <Radio className="h-3 w-3 animate-pulse" />
                     {t('watchlistLiveLabel')}
                   </span>
-                )}
+                ) : overnight && <OvernightBadge />}
               </div>
               <p className="text-sm text-muted-foreground">
                 {(displayItems.length) > 0
@@ -273,6 +275,7 @@ export default function WatchlistPage() {
                   : t('watchlistEmptyHint')}
                 {isPreMarket && displayItems.length > 0 && <> · {t('watchlistSubtitlePreMarket')}</>}
               </p>
+              {overnight && displayItems.length > 0 && <OvernightNotice className="mt-1 max-w-[60ch]" />}
             </div>
           </div>
 

@@ -7,7 +7,7 @@ import { AiPaywallDialog } from '@/components/billing/AiPaywallDialog';
 import { useAIPanel } from '@/components/ai/AIPanelProvider';
 import { useWhyTodayGate } from '@/hooks/use-why-today-gate';
 import { useEntitlements } from '@/hooks/use-entitlements';
-import { useTradingSession } from '@/hooks/use-trading-session';
+import { isLastSession, useTradingSession } from '@/hooks/use-trading-session';
 import { useOwnedSymbols } from '@/hooks/use-owned-symbols';
 import { trackEvent } from '@/lib/analytics/track';
 import { WHY_TODAY_MIN_MOVE } from '@/lib/ai/why-today-shared';
@@ -87,7 +87,7 @@ export function ListMovers({ listName, items, quotes, seed }: ListMoversProps) {
       {/* Nothing moved enough to explain: just the questions for Bull. */}
       {movers.length > 0 && (
         <h2 className="text-sm font-semibold text-foreground">
-          {session === 'closed' ? tHome('homeMoversTitleLast') : tHome('homeMoversTitle')}
+          {isLastSession(session) ? tHome('homeMoversTitleLast') : tHome('homeMoversTitle')}
         </h2>
       )}
       {movers.length > 0 && (

@@ -61,5 +61,7 @@
   "feedbackThanksIdea": "Nous lisons chaque idée reçue, même celles que nous ne pouvons pas traiter tout de suite.",
   "feedbackClose": "Fermer",
   "feedbackTypeLabel": "Type",
-  "feedbackTypeBug": "Bug"
+  "feedbackTypeBug": "Bug",
+  "overnightBadge": "Séance de nuit",
+  "overnightNotice": "La séance de nuit est ouverte jusqu'à {{time}}. BullPen n'a pas encore les cours de nuit, vous voyez donc les derniers cours après la clôture."
 }

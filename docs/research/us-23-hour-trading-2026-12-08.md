@@ -7,7 +7,7 @@ _2026-12-08. From David's Notion to-do (Bugs): "US Markets now trade 23 hours a 
 - **It is live.** Nasdaq and NYSE Arca (plus Cboe EDGX, MEMX and 24X) opened their first overnight session on **Sunday 2026-12-06 at 9:00 PM ET**.
 - **The end of the day stays at the 4:00 PM ET close.** The regular session and the closing auction did not change, and the official close is still the closing cross. Notifications, the daily % change, `daily_closes` and the Daily Brief should all keep using that close. Details in section 3.
 - **Our data has no overnight prices.** TwelveData serves pre-market and after-hours only, so in our data 8 PM to 4 AM ET looks the same as before. Nothing breaks. The overnight move shows up as a jump at the 4:00 AM bar.
-- **Changes made today:** small copy fixes only (section 5). Anything new (an "Overnight" label, a new data source, schedule changes) is left for David to decide (section 6).
+- **Changes made today:** first some copy fixes (section 5). Then, on David's go-ahead, an "Overnight" session label with a visible "no overnight prices yet" disclosure on every page that names the session (section 6).
 
 ## 1. Findings
 
@@ -76,17 +76,27 @@ What 23/5 adds is a story about the **gap**: the change from the 4 PM close to t
 
 ## 5. What changed today (on `preview`)
 
-- **Heatmap badge**: "Market Closed" became "Not live" in en, de, es, fr, ja, no and zh (`heatmapMarketClosed`, `tools.json`). Weeknight overnight is no longer closed, but we have no live prices then. "Not live" is true overnight and at weekends. The qa pseudo-locale is generated, so it is left for the next `i18n:pseudo` run.
+- **Heatmap badge**: "Market Closed" became "Not live" in en, de, es, fr, ja, no and zh (`heatmapMarketClosed`, `tools.json`). Weeknight overnight is no longer closed, but we have no live prices then. "Not live" is true at weekends and during the 8 to 9 PM pause. On weeknights it is now replaced by the Overnight pill (section 6). The qa pseudo-locale is generated, so it is left for the next `i18n:pseudo` run.
 - **Bull, `get_live_quote` description** (`lib/ai/tools.ts`): it now says Nasdaq and NYSE Arca trade overnight from 9 PM to 4 AM ET on Sunday to Thursday nights, that the quote has no overnight prices, and that on those nights Bull must not say the market is closed or that a stock cannot be traded. It should say the price is the last after-hours trade.
 - **Bull, `get_technicals` `priceSource`**: "market closed now" became "outside regular hours now".
 - **Academy topic for `when-price-jumps`** (`lib/academy/academy-roadmap.ts`): it now mentions the overnight session, so the lesson will be right when it is generated.
 - **`docs/agent/twelvedata.md`**: notes that TwelveData has no overnight session (measured), so the "closed" TTL rule still holds.
 
-## 6. For David to decide
+## 6. Decisions (David, 2026-12-08: "always display what the current trading session actually is", plus a visible disclosure while we have no overnight data; "perform all other decisions")
 
-1. **An "Overnight" session in the UI.** The cheap version needs no new data: from 20:00 to 04:00 on weeknights, label the last after-hours price "Overnight trading is happening, BullPen shows the last after-hours price". It would touch `use-trading-session`, the heatmap SSE, the stock price panel and the Holdings/Watchlist badges. It is a design change, so I did not build it.
-2. **An overnight data source.** TwelveData does not have it. Options: ask TwelveData whether overnight is on their roadmap (free), or add a second feed (Blue Ocean, Nasdaq Basic overnight, or a broker API). That is a new paid dependency, and it brings the trade-date fix from section 2.
-3. **Screener tooltips** (`tools.json:518,539`): "until the market reopens" could become "until pre-market trading starts at 4:00 a.m. New York time". This is low value, and it would need 6 translations.
-4. **Landing FAQ**: add "Overnight trading (9 p.m. to 4 a.m. New York time) is not shown yet"? It is honest, but it reads as a promise.
-5. **One evening `/quote?prepost=true` check** (1 credit) between 21:00 and 04:00 ET, to confirm what `extended_price` holds during the overnight session.
-6. **No schedule changes recommended.** Every cron and QStash job stays anchored to the 16:00 close.
+1. **Overnight label: built.** `isOvernightSessionET()` (`lib/market-data/trading-day.ts`) is the single rule: 21:00 to 04:00 New York, only leading into a trading day. That means Sunday night to Thursday night, never the night before a full-day holiday, and the 20:00 to 21:00 pause stays closed. `npm run test-overnight-session` checks 17 cases (DST, Thanksgiving, Christmas Eve, Friday night). `getSessionState()` now returns `'overnight'`. Data code treats it like `'closed'`: every data check compares against `'regular'` or `'pre-market'`. "Last session" wording goes through `isLastSession()`. Labels use `useIsOvernight()`, which is false on the server and during hydration, so the server HTML (rendered on the server's clock, or cached) never disagrees with the client's first render.
+   - Where it shows, as a blue "Overnight" status pill plus the disclosure "Overnight trading is open until {time}. BullPen doesn't have overnight prices yet, so you're seeing the last after-hours prices." `{time}` is 4:00 AM New York in the reader's own clock. Home header (the market line reads "Regular trading opens in 5h"), My Holdings header, Watchlist header, Heatmap badge, Screener session indicator, and the stock page price panel (US stocks and ETFs only; crypto, commodities and forex trade around the clock). Component: `components/market/OvernightNotice.tsx`, strings `overnightBadge` / `overnightNotice` in `common.json` (7 languages).
+   - Found and fixed on the way: `StockPricePanel` read the asset page's slug (`BTC-USD`) as a stock, so `allDay` was false for crypto and commodities. That affected the "last session" date check and the delayed-quote check, as well as the new notice. It now uses `slugToSymbol` first.
+   - Verified in a browser with the clock faked to 22:30 New York: all six surfaces show the pill and notice, Bitcoin's page does not, and the new code causes no hydration errors.
+2. **Overnight data source.** I did not sign up for a paid feed. To ask TwelveData whether overnight data is planned, send this from your account (support@twelvedata.com or the in-app chat):
+
+   > Hi, we're on the Venture plan. Since 2026-12-06 Nasdaq and NYSE Arca run a 21:00 to 04:00 ET overnight session, and the SIPs disseminate it. `/time_series` and `/quote` with `prepost=true` currently stop at 20:00 ET. Do you plan to carry overnight prints (REST and WebSocket), and if so when and on which plans? Thanks.
+
+3. **Screener tooltips: reworded** in all 7 languages, so they are true at any hour: "Last known price. No live price right now" instead of "until the market reopens".
+4. **Landing FAQ: added** "Overnight trading (9 p.m. to 4 a.m. New York time) is labeled in the app, but its prices are not shown yet." (`components/landing/faq-data.ts`, English only like the rest of the FAQ).
+5. **Evening `/quote` check: scheduled.** `scripts/check-overnight-quote.ts` makes one 1-credit call. A one-time scheduled task (`bullpen-overnight-quote-check`, tonight 21:45 New York / 03:45 Oslo) runs it during the overnight session and appends the result to this report as section 7. It runs only if the Claude app is open and the computer is awake.
+6. **No schedule changes.** Every cron and QStash job stays anchored to the 16:00 close.
+
+### Follow-ups noticed, not done
+- `useTradingSession()` seeds its state from the clock on both server and client, so the existing pre-market and Live pills on Holdings and Watchlist can cause a hydration mismatch when the server HTML is from another minute or session. It is rare in practice (it showed up only with a faked browser clock). The fix is the `useIsOvernight()` pattern, but that hook also feeds query keys (`prepost`), so changing it needs care to avoid a double fetch on load.
+- The qa pseudo-locale needs `npm run i18n:pseudo` for the new keys. Another session had uncommitted qa files, so I left it alone.

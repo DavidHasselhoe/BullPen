@@ -61,5 +61,7 @@
   "feedbackThanksTitle": "ご報告ありがとうございます",
   "feedbackThanksBug": "内容を確認します。同じ内容を再送する必要はありません。",
   "feedbackThanksIdea": "届いたアイデアはすべて目を通しています。すぐに対応できないものも含めて、大切に検討しています。",
-  "feedbackClose": "閉じる"
+  "feedbackClose": "閉じる",
+  "overnightBadge": "夜間取引",
+  "overnightNotice": "夜間取引は{{time}}まで行われています。BullPenはまだ夜間の価格を取得していないため、最後の時間外取引の価格を表示しています。"
 }

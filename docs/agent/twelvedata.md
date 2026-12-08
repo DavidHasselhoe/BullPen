@@ -64,7 +64,7 @@ Write to both caches fire-and-forget (`void rset(...)`, `void setCached(...)`) s
 
 Always call this function instead of hardcoding a TTL for 1D data.
 
-**No overnight session from TwelveData.** Nasdaq and NYSE Arca trade 23/5 since 2026-12-06 (overnight 21:00 to 04:00 ET), but `/time_series?prepost=true` has no bars between 20:00 and 04:00 (measured 2026-12-08, NVDA 15min: 19:45 then 04:00), so "closed" above is still right for our data. The overnight move shows up as a jump at the 04:00 bar. See `docs/research/us-23-hour-trading-2026-12-08.md`.
+**No overnight session from TwelveData.** Nasdaq and NYSE Arca trade 23/5 since 2026-12-06 (overnight 21:00 to 04:00 ET), but `/time_series?prepost=true` has no bars between 20:00 and 04:00 (measured 2026-12-08, NVDA 15min: 19:45 then 04:00), so "closed" above is still right for our data. The overnight move shows up as a jump at the 04:00 bar. The UI names the session with `isOvernightSessionET()` / `useIsOvernight()` and says it has no overnight prices. See `docs/research/us-23-hour-trading-2026-12-08.md`.
 
 **4. Check WsManager before fetching seed prices.**
 `WsManager.hasPrevClose(symbol)` is a zero-cost in-process check. The SSE stream already seeds WsManager on first delivery and writes each symbol to Redis for 15 s. The three-level dedup in `seedInitialPrices()` is the model to follow for any new real-time data path:

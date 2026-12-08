@@ -1,5 +1,6 @@
 'use client';
 
+import { isLastSession } from '@/hooks/use-trading-session';
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 import { ArrowRight } from 'lucide-react';
@@ -78,7 +79,7 @@ export function YourPositionCard({ ticker }: { ticker: string }) {
           )}
         </div>
         <div>
-          <dt className="text-xs text-muted-foreground">{home.session === 'closed' ? t('positionLastSession') : t('positionToday')}</dt>
+          <dt className="text-xs text-muted-foreground">{isLastSession(home.session) ? t('positionLastSession') : t('positionToday')}</dt>
           <dd className={cn('mt-1 font-mono text-lg font-semibold tabular-nums', tone(todayPct))}>{fmt(todayUSD, true)}</dd>
           <dd className={cn('mt-0.5 font-mono text-xs tabular-nums', tone(todayPct))}>{pct(todayPct)}</dd>
         </div>

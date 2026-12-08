@@ -61,5 +61,7 @@
   "feedbackThanksIdea": "Leemos todas las ideas que llegan, incluso las que no podemos abordar de inmediato.",
   "feedbackClose": "Cerrar",
   "error": "Error",
-  "feedbackTypeIdea": "Idea"
+  "feedbackTypeIdea": "Idea",
+  "overnightBadge": "Sesión nocturna",
+  "overnightNotice": "La sesión nocturna está abierta hasta las {{time}}. BullPen aún no tiene precios nocturnos, así que ves los últimos precios después del cierre."
 }

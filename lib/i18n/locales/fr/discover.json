@@ -66,6 +66,7 @@
   "homeMarketClosesIn": "Le marché américain ferme dans {{time}}",
   "homeMarketOpensIn": "Le marché américain ouvre dans {{time}}",
   "homeMarketClosesEarlyIn": "Séance écourtée, le marché américain ferme dans {{time}}",
+  "homeRegularOpensIn": "La séance régulière ouvre dans {{time}}",
   "homeMarketOpensAt": "Le marché américain ouvre {{at}}",
   "homeMarketClosedForOpensIn": "Marché américain fermé ({{holiday}}), ouvre dans {{time}}",
   "homeMarketClosedForOpensAt": "Marché américain fermé ({{holiday}}), ouvre {{at}}",

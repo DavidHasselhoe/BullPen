@@ -6,7 +6,8 @@ import { ArrowDown, ArrowUp, Minus } from 'lucide-react';
 import { WelcomeMessage } from '@/components/ui/WelcomeMessage';
 import { useMarketStatus } from '@/hooks/use-market-status';
 import { useHomePortfolio } from '@/hooks/use-home-portfolio';
-import { useTradingSession } from '@/hooks/use-trading-session';
+import { isLastSession, useIsOvernight, useTradingSession } from '@/hooks/use-trading-session';
+import { OvernightBadge, OvernightNotice } from '@/components/market/OvernightNotice';
 import { useAuth } from '@/hooks/use-auth';
 import { formatTimeUntilShort } from '@/lib/market/market-status';
 import { useClock } from '@/hooks/use-clock';
@@ -33,7 +34,7 @@ function useStatusSentence(spyPct: number | null): string | null {
 
   if (hasHoldings && portfolio) {
     const p = portfolio.todayPct;
-    const last = session === 'closed';
+    const last = isLastSession(session);
     const dir = Math.abs(p) < 0.01 ? 'Flat' : p > 0 ? 'Up' : 'Down';
     const first = t(`homeStatus${last ? 'Last' : 'Today'}${dir}`, { pct: pct(p) });
     // Only compare like with like: outside the regular session the portfolio
@@ -59,7 +60,7 @@ function useStatusSentence(spyPct: number | null): string | null {
  * holiday, or a short day. Past a day away the countdown turns into a weekday
  * and time ("opens Mon 3:30 PM"), since "opens in 62h 30m" makes you do maths.
  */
-function marketStatusLine(nyse: MarketStatus, open: boolean, clock: Clock, t: TFunction): string {
+function marketStatusLine(nyse: MarketStatus, open: boolean, overnight: boolean, clock: Clock, t: TFunction): string {
   if (open) {
     const time = formatTimeUntilShort(nyse.timeUntilClose ?? 0);
     return nyse.isEarlyClose ? t('homeMarketClosesEarlyIn', { time }) : t('homeMarketClosesIn', { time });
@@ -69,6 +70,8 @@ function marketStatusLine(nyse: MarketStatus, open: boolean, clock: Clock, t: TF
     ? fmtClockDate(nyse.nextOpenTime, { weekday: 'short', hour: 'numeric', minute: '2-digit' }, clock)
     : null;
   const time = formatTimeUntilShort(ms);
+  // Overnight the market is trading, so "opens" alone would contradict the badge.
+  if (overnight) return t('homeRegularOpensIn', { time });
   if (nyse.holidayName) {
     return at
       ? t('homeMarketClosedForOpensAt', { holiday: nyse.holidayName, at })
@@ -100,10 +103,11 @@ export function HomeHeader({
   // Index quotes are regular-session numbers. Outside it they are the last
   // session's move, and sat unlabelled under "up 0.72% today" before the open.
   const lastClose = useTradingSession() !== 'regular';
+  const overnight = useIsOvernight();
 
   const clock = useClock();
   const marketOpen = !!nyse && !nyse.isHoliday && nyse.isOpen;
-  const marketLine = nyse ? marketStatusLine(nyse, marketOpen, clock, t) : null;
+  const marketLine = nyse ? marketStatusLine(nyse, marketOpen, overnight, clock, t) : null;
 
   return (
     <header className="space-y-3">
@@ -146,15 +150,20 @@ export function HomeHeader({
           })}
           {marketLine && (
             <span className="inline-flex items-center gap-2 text-muted-foreground sm:ml-auto">
-              <span
-                aria-hidden
-                className={cn('h-1.5 w-1.5 shrink-0 rounded-full', marketOpen ? 'bg-emerald-500' : 'bg-muted-foreground/60')}
-              />
+              {overnight ? (
+                <OvernightBadge className="px-2 py-0.5" />
+              ) : (
+                <span
+                  aria-hidden
+                  className={cn('h-1.5 w-1.5 shrink-0 rounded-full', marketOpen ? 'bg-emerald-500' : 'bg-muted-foreground/60')}
+                />
+              )}
               {marketLine}
             </span>
           )}
         </div>
       )}
+      {overnight && <OvernightNotice className="max-w-[65ch]" />}
     </header>
   );
 }

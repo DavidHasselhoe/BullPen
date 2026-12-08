@@ -54,6 +54,7 @@
     "test-search-ranking": "tsx scripts/test-search-ranking.ts",
     "test-intraday-axis": "tsx scripts/test-intraday-axis.ts",
     "test-extended-quote": "tsx scripts/test-extended-quote.ts",
+    "test-overnight-session": "tsx scripts/test-overnight-session.ts",
     "test-fiscal-calendar": "tsx scripts/test-fiscal-calendar.ts",
     "test-statement-fx": "tsx scripts/test-statement-fx.ts",
     "test-why-today-staleness": "tsx scripts/test-why-today-staleness.ts",

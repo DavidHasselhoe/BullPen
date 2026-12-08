@@ -69,6 +69,7 @@
   "homeMarketClosesIn": "美国市场将在 {{time}} 后收盘",
   "homeMarketOpensIn": "美国市场将在 {{time}} 后开盘",
   "homeMarketClosesEarlyIn": "今日提前收盘，美国市场将在 {{time}} 后收盘",
+  "homeRegularOpensIn": "常规交易将在{{time}}后开盘",
   "homeMarketOpensAt": "美国市场将于{{at}}开盘",
   "homeMarketClosedForOpensIn": "美国市场休市（{{holiday}}），将在 {{time}} 后开盘",
   "homeMarketClosedForOpensAt": "美国市场休市（{{holiday}}），将于{{at}}开盘",

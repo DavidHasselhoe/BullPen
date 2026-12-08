@@ -69,6 +69,7 @@
   "homeMarketClosesIn": "Der US-Markt schließt in {{time}}",
   "homeMarketOpensIn": "Der US-Markt öffnet in {{time}}",
   "homeMarketClosesEarlyIn": "Verkürzter Handelstag, der US-Markt schließt in {{time}}",
+  "homeRegularOpensIn": "Regulärer Handel beginnt in {{time}}",
   "homeMarketOpensAt": "Der US-Markt öffnet {{at}}",
   "homeMarketClosedForOpensIn": "US-Markt geschlossen ({{holiday}}), öffnet in {{time}}",
   "homeMarketClosedForOpensAt": "US-Markt geschlossen ({{holiday}}), öffnet {{at}}",

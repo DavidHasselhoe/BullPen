@@ -61,5 +61,7 @@
   "feedbackThanksTitle": "Danke für die Meldung",
   "feedbackThanksBug": "Wir schauen uns das an. Du musst es nicht noch einmal senden.",
   "feedbackThanksIdea": "Wir lesen jede Idee, die eingeht, auch wenn wir nicht sofort dazu kommen.",
-  "feedbackClose": "Schließen"
+  "feedbackClose": "Schließen",
+  "overnightBadge": "Nachthandel",
+  "overnightNotice": "Der Nachthandel läuft bis {{time}}. BullPen hat noch keine Kurse aus dem Nachthandel, daher siehst du die letzten nachbörslichen Kurse."
 }

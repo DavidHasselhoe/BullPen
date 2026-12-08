@@ -39,6 +39,8 @@ import type { Session } from '@/app/api/market/heatmap/stream/route';
 
 import { fmtClockTime } from '@/lib/dates/clock';
 import { useClock } from '@/hooks/use-clock';
+import { useIsOvernight } from '@/hooks/use-trading-session';
+import { OvernightBadge, OvernightNotice } from '@/components/market/OvernightNotice';
 
 type HeatmapMode = 'sp500' | 'my-stocks';
 
@@ -162,7 +164,7 @@ function sessionLabel(session: Session, t: TFunction): string | null {
   return null;
 }
 
-function SessionBadge({ session, connected }: { session: Session; connected: boolean }) {
+function SessionBadge({ session, connected, overnight }: { session: Session; connected: boolean; overnight: boolean }) {
   const { t } = useTranslation('tools');
 
   if (!connected) {
@@ -190,6 +192,8 @@ function SessionBadge({ session, connected }: { session: Session; connected: boo
       </div>
     );
   }
+  // The stream has no overnight prices and calls it closed; the clock knows better.
+  if (overnight) return <OvernightBadge />;
   return (
     <div className="flex items-center gap-1.5 rounded-full border border-border bg-background/80 px-2.5 py-1 text-xs font-medium text-muted-foreground">
       <span className="h-2 w-2 rounded-full bg-muted-foreground/40" />
@@ -1230,6 +1234,7 @@ export default function HeatmapClientPage() {
   }, []);
 
   const session: Session = liveSession !== 'closed' ? liveSession : (data?.session ?? 'closed');
+  const overnight = useIsOvernight();
 
   // Snapshot merged with live prices, grouped by sector, sector move weighted by cap.
   const allSectors = useMemo<SectorView[]>(
@@ -1339,7 +1344,7 @@ export default function HeatmapClientPage() {
                 </TabsList>
               </Tabs>
             )}
-            <SessionBadge session={session} connected={connected} />
+            <SessionBadge session={session} connected={connected} overnight={overnight} />
             {!connected && lastUpdated && (
               <span className="text-xs text-muted-foreground tabular-nums">
                 {t('heatmapAsOf', 'As of {{time}}', { time: lastUpdated })}
@@ -1350,6 +1355,7 @@ export default function HeatmapClientPage() {
       />
 
       <div className="mb-4 space-y-3">
+        {overnight && <OvernightNotice />}
         <div className="flex flex-wrap items-center gap-3">
           <ControlSelect
             id="heatmap-color-by"

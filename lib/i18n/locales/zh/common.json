@@ -61,5 +61,7 @@
   "feedbackThanksTitle": "感谢你的反馈",
   "feedbackThanksBug": "我们会去看看，无需重复发送。",
   "feedbackThanksIdea": "我们会阅读每一条收到的建议，即使暂时无法实现也一样。",
-  "feedbackClose": "关闭"
+  "feedbackClose": "关闭",
+  "overnightBadge": "夜盘",
+  "overnightNotice": "夜盘交易开放至{{time}}。BullPen 暂无夜盘价格，因此显示的是最近的盘后价格。"
 }

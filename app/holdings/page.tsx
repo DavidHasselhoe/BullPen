@@ -21,7 +21,8 @@ import { todayET } from '@/lib/dates/calendar-format';
 import { useHoldings, useHoldingSales } from '@/hooks/use-holdings';
 import { isOpenPosition } from '@/lib/holdings/open-position';
 import { totalReturn } from '@/lib/holdings/total-return';
-import { useTradingSession } from '@/hooks/use-trading-session';
+import { useIsOvernight, useTradingSession } from '@/hooks/use-trading-session';
+import { OvernightBadge, OvernightNotice } from '@/components/market/OvernightNotice';
 import { fetchHoldingQuotes } from '@/lib/holdings/holding-quotes';
 import { useCashValue } from '@/hooks/use-cash-value';
 import { useAuth } from '@/hooks/use-auth';
@@ -58,6 +59,7 @@ export default function HoldingsPage() {
   const [isImportModalOpen, setIsImportModalOpen] = useState(false);
   const [hoveredSector, setHoveredSector] = useState<string | null>(null);
   const session = useTradingSession();
+  const overnight = useIsOvernight();
   const isPreMarket = session === 'pre-market';
   // Broader than isPreMarket: covers pre-market, after-hours, AND the fully-closed
   // overnight/weekend gap. TwelveData only returns the extended-hours print (the
@@ -361,11 +363,17 @@ export default function HoldingsPage() {
                   <Radio className="h-3 w-3 animate-pulse" />
                   {t('holdingsBadgeLive')}
                 </span>
+              ) : overnight ? (
+                <OvernightBadge />
               ) : null}
             </div>
-            <p className="text-sm text-muted-foreground">
-              {isPreMarket ? t('holdingsSubtitlePreMarket') : t('holdingsSubtitle')}
-            </p>
+            {overnight ? (
+              <OvernightNotice className="max-w-[60ch]" />
+            ) : (
+              <p className="text-sm text-muted-foreground">
+                {isPreMarket ? t('holdingsSubtitlePreMarket') : t('holdingsSubtitle')}
+              </p>
+            )}
           </div>
         </div>
 

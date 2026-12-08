@@ -61,5 +61,7 @@
   "feedbackClose": "Lukk",
   "filter": "Filtrer",
   "feedbackTypeLabel": "Type",
-  "feedbackSend": "Send"
+  "feedbackSend": "Send",
+  "overnightBadge": "Natthandel",
+  "overnightNotice": "Natthandelen er åpen til {{time}}. BullPen har ikke priser fra natthandelen ennå, så du ser de siste prisene etter stengetid."
 }

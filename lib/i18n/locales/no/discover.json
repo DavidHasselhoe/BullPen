@@ -69,6 +69,7 @@
   "homeMarketClosesIn": "US-markedet stenger om {{time}}",
   "homeMarketOpensIn": "US-markedet åpner om {{time}}",
   "homeMarketClosesEarlyIn": "Kort handelsdag, US-markedet stenger om {{time}}",
+  "homeRegularOpensIn": "Ordinær handel åpner om {{time}}",
   "homeMarketOpensAt": "US-markedet åpner {{at}}",
   "homeMarketClosedForOpensIn": "US-markedet er stengt ({{holiday}}), åpner om {{time}}",
   "homeMarketClosedForOpensAt": "US-markedet er stengt ({{holiday}}), åpner {{at}}",

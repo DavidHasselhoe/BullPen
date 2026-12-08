@@ -27,6 +27,8 @@ import { ColumnChooser } from '@/components/screener/ColumnChooser';
 import { getColumnTabs } from '@/components/screener/screener-columns';
 import { useScreenerColumns } from '@/hooks/use-screener-columns';
 import { useHeatmapStream } from '@/hooks/use-heatmap-stream';
+import { useIsOvernight } from '@/hooks/use-trading-session';
+import { OvernightBadge, OvernightNotice } from '@/components/market/OvernightNotice';
 import { useWatchlist, useWatchlistItems } from '@/hooks/use-watchlist';
 import { useHoldings } from '@/hooks/use-holdings';
 import { isOpenPosition } from '@/lib/holdings/open-position';
@@ -454,6 +456,8 @@ function ScreenerContent() {
   const [chooserHeldWidth, setChooserHeldWidth] = useState<number | null>(null);
   const pageMaxWidth = (chooserHeldWidth ?? liveMaxWidth) || undefined;
   const { prices: livePrices, session: marketSession, connected } = useHeatmapStream();
+  // The stream says 'closed' overnight (it has no overnight prices); the clock names the session.
+  const overnight = useIsOvernight();
 
   const isCustomView = activeView.type === 'custom';
   // A screen saved on a ticker-list view (holdings, watchlist, custom) is alerted on the S&P 500.
@@ -496,6 +500,8 @@ function ScreenerContent() {
                 <span className="h-2 w-2 rounded-full bg-amber-400" />
                 <span className="text-amber-400">{t('screenerSessionAfterHours', 'After-hours')}</span>
               </>
+            ) : overnight ? (
+              <OvernightBadge />
             ) : (
               <>
                 <span className="h-2 w-2 rounded-full bg-muted-foreground/40" />
@@ -541,6 +547,7 @@ function ScreenerContent() {
                     ? t('screenerDescriptionWatchlist', 'Screening your watchlist.')
                     : t('screenerDescriptionCustomView', 'Screening {{name}}', { name: activeView.view.name })}
         </p>
+        {overnight && <OvernightNotice className="mt-1" />}
       </div>
 
       {/* Cherry-pick search */}

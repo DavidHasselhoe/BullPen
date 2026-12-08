@@ -13,6 +13,8 @@ import { Area } from '@/components/charts/area';
 import { SessionLine, SessionDividers, SessionLegend, SESSION_MUTED_STROKE, type SessionKind, type SessionRegion } from '@/components/charts/session-line';
 import { intradayAxis, lastTradingDays } from '@/lib/charts/intraday-axis';
 import { useClock } from '@/hooks/use-clock';
+import { useIsOvernight } from '@/hooks/use-trading-session';
+import { OvernightNotice } from '@/components/market/OvernightNotice';
 import { BarChart } from '@/components/charts/bar-chart';
 import { Bar } from '@/components/charts/bar';
 import { ReferenceLine } from '@/components/charts/reference-line';
@@ -44,7 +46,7 @@ import { useResumeAction, useSignupGate } from '@/components/auth/SignupGate';
 import { fmtClockTime, fmtTradingDate } from '@/lib/dates/clock';
 import { marketCloseMinutesET, sessionDateET, tradingMinutesET } from '@/lib/market-data/trading-day';
 import { isLivePriceCovered, DELAYED_QUOTE_MINUTES } from '@/lib/market-data/ws-coverage';
-import { has24hTrading, inferAssetType } from '@/lib/assets/asset-type';
+import { has24hTrading, inferAssetType, slugToSymbol } from '@/lib/assets/asset-type';
 import type { ExtendedHoursQuote, IndicatorValue, CompanyEarnings } from '@/lib/twelvedata/twelvedata-client';
 import { decodeLevels, type ChartLevel } from './advanced-chart/chart-context';
 
@@ -477,6 +479,7 @@ export function StockPricePanel({ ticker, minimal = false }: { ticker: string; m
 
   // 1D: a label and faint rule where each session starts. 5D: one per day.
   const clock = useClock();
+  const overnight = useIsOvernight();
   const intraday = useMemo(
     () => (range === '1D' || range === '1W' ? intradayAxis(chartDisplayData, range, clock) : null),
     [chartDisplayData, range, clock],
@@ -562,7 +565,8 @@ export function StockPricePanel({ ticker, minimal = false }: { ticker: string; m
   // A 1D chart behind the current session (a signed-out visitor's refused call,
   // or a rate-limited minute serves the last copy kept): say which day it is.
   const lastCandleT = range === '1D' ? candleData?.candles?.t.at(-1) : undefined;
-  const allDay = has24hTrading(inferAssetType(ticker));
+  // The asset page passes its slug (BTC-USD), which inferAssetType reads as a stock.
+  const allDay = has24hTrading(inferAssetType(slugToSymbol(ticker)));
   const staleSession = lastCandleT != null
     && new Date(lastCandleT * 1000).toLocaleDateString('en-CA', { timeZone: 'America/New_York' }) !== sessionDateET(new Date(), allDay)
     ? fmtTradingDate(new Date(lastCandleT * 1000), { month: 'short', day: 'numeric' }, clock)
@@ -846,6 +850,9 @@ export function StockPricePanel({ ticker, minimal = false }: { ticker: string; m
             )}
           </div>
         </div>
+
+        {/* US stocks trade overnight on Nasdaq and NYSE Arca; we only have the last after-hours price. */}
+        {overnight && !allDay && <OvernightNotice className="pt-3" />}
 
         {cachedWhy?.why && (
           <InkReveal>

@@ -61,5 +61,7 @@
   "feedbackThanksTitle": "Thanks for the report",
   "feedbackThanksBug": "We’ll take a look. No need to send it again.",
   "feedbackThanksIdea": "We read every idea that comes in, even the ones we can’t get to right away.",
-  "feedbackClose": "Close"
+  "feedbackClose": "Close",
+  "overnightBadge": "Overnight",
+  "overnightNotice": "Overnight trading is open until {{time}}. BullPen doesn't have overnight prices yet, so you're seeing the last after-hours prices."
 }
