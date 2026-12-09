@@ -29,6 +29,8 @@ export interface Position {
   ticker: string;
   company: string;
   weightPct: number;
+  /** Today's price, when the book is weighted by market value. */
+  price: number | null;
   /** Best effort, from the ticker_sectors cache. Null when not cached yet. */
   sector: string | null;
 }
@@ -95,6 +97,7 @@ export async function loadPositions(
       ticker: r.ticker,
       company: r.company,
       weightPct: Number(((valueOf(r) / total) * 100).toFixed(1)),
+      price: prices?.get(r.ticker) ?? null,
       sector: null as string | null,
     }))
     .sort((a, b) => b.weightPct - a.weightPct);
@@ -124,6 +127,16 @@ export async function loadPositions(
  * positions most likely to go missing.
  */
 async function priceEveryPosition(tickers: string[]): Promise<Map<string, number> | null> {
+  const prices = await getLivePrices(tickers);
+  return tickers.every((t) => prices.has(t)) ? prices : null;
+}
+
+/**
+ * Today's price for as many tickers as can be had: the shared last-price
+ * cache, then one batched `/quote` (1 credit per symbol, reserved against the
+ * credit budget) for the rest. Tickers it could not price are absent.
+ */
+export async function getLivePrices(tickers: string[]): Promise<Map<string, number>> {
   const prices = new Map<string, number>();
 
   for (const [ticker, seed] of await getLastPrices(tickers)) {
@@ -131,28 +144,21 @@ async function priceEveryPosition(tickers: string[]): Promise<Map<string, number
   }
 
   const missing = tickers.filter((t) => !prices.has(t));
-  if (missing.length > 0) {
-    // Up to MAX_POSITIONS credits, so it reserves against the shared
-    // per-minute budget like any other fan-out. Denied = cost basis, which is
-    // a complete answer, rather than tipping the account over its cap.
-    if (!(await tryReserveOrganicCredits(missing.length))) return null;
-    try {
-      const quotes = await withRateLimitRetry(() => getStockQuotes(missing));
-      for (const [symbol, quote] of quotes) {
-        if (!quote || !Number.isFinite(quote.c) || quote.c <= 0) continue;
-        const upper = symbol.toUpperCase();
-        prices.set(upper, quote.c);
-        cacheLastPrice(upper, { price: quote.c, changePercent: Number.isFinite(quote.dp) ? quote.dp : null, volume: quote.volume });
-      }
-    } catch (err) {
-      // Cost basis is a complete, honest answer. Today's prices for two thirds
-      // of a book is not, so a failed fetch falls all the way back.
-      console.error('[portfolio-positions] quote fetch failed, falling back to cost basis:', err);
-      return null;
+  // Up to MAX_POSITIONS credits, so it reserves against the shared per-minute
+  // budget like any other fan-out. Denied = those tickers stay unpriced.
+  if (missing.length === 0 || !(await tryReserveOrganicCredits(missing.length))) return prices;
+  try {
+    const quotes = await withRateLimitRetry(() => getStockQuotes(missing));
+    for (const [symbol, quote] of quotes) {
+      if (!quote || !Number.isFinite(quote.c) || quote.c <= 0) continue;
+      const upper = symbol.toUpperCase();
+      prices.set(upper, quote.c);
+      cacheLastPrice(upper, { price: quote.c, changePercent: Number.isFinite(quote.dp) ? quote.dp : null, volume: quote.volume });
     }
+  } catch (err) {
+    console.error('[portfolio-positions] quote fetch failed:', err);
   }
-
-  return tickers.every((t) => prices.has(t)) ? prices : null;
+  return prices;
 }
 
 /**

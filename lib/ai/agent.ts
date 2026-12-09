@@ -11,7 +11,7 @@ import { anthropic } from '@ai-sdk/anthropic';
 import type { UIMessage } from 'ai';
 import { SYSTEM_PROMPT } from './systemPrompt';
 import { CHART_TOOLS } from './chart-tools';
-import { BULLPEN_TOOLS, createAlertTool, getMyAlertsTool, getPortfolioContextTool, getInsiderActivityTool, getWhyTodayTool, appContentTools } from './tools';
+import { BULLPEN_TOOLS, createAlertTool, getMyAlertsTool, getPortfolioContextTool, getPortfolioReturnTool, getInsiderActivityTool, getWhyTodayTool, appContentTools } from './tools';
 import { languageName } from '@/lib/i18n/language-names';
 import { assertNoMutatingToolsWithExternalContent } from './tool-boundary';
 import { deepDiveContextPrefix, portfolioContextPrefix } from './report-context';
@@ -159,7 +159,10 @@ export async function runAgent(
     // tier gate as its page, so a logged-out caller just gets the free layer.
     ...appContentTools(userId ?? null, allowHoldingsContext === true),
     ...(userId ? { createAlert: createAlertTool(userId), getMyAlerts: getMyAlertsTool(userId) } : {}),
-    ...(userId ? { getPortfolioContext: getPortfolioContextTool(userId, allowHoldingsContext === true) } : {}),
+    ...(userId ? {
+      getPortfolioContext: getPortfolioContextTool(userId, allowHoldingsContext === true),
+      getPortfolioReturn: getPortfolioReturnTool(userId, allowHoldingsContext === true),
+    } : {}),
     // Pro-gated (see /api/stock/[ticker]/insider-transactions) — needs userId
     // to check tier server-side, so it can't live in the static tool map.
     ...(userId ? { getInsiderActivity: getInsiderActivityTool(userId) } : {}),

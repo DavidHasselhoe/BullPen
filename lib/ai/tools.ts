@@ -48,7 +48,8 @@ import { getTier, isPro } from '@/lib/billing/tier';
 import { WHY_TODAY_DAILY_GENERATIONS, WHY_TODAY_MIN_MOVE, resolveWhyToday, whyTodayLanguage, whyTodayTeaser } from '@/lib/ai/why-today';
 import { AlertTypeSchema, alertTypeLabel, describeAlert, FREE_ACTIVE_ALERT_LIMIT, type AlertType } from '@/types/alerts';
 import { DIVIDEND_QUICK_PICKS } from '@/lib/finance/dividend-quick-picks';
-import { getHoldings } from '@/lib/holdings/holdings-db';
+import { getHoldings, getHoldingPurchases, getHoldingSales } from '@/lib/holdings/holdings-db';
+import { loadPeriodReturn } from '@/lib/holdings/period-return';
 import { loadPositions } from '@/lib/holdings/portfolio-positions';
 import { APP_DESTINATION_IDS, resolveDestination, type AppDestinationId } from '@/lib/ai/app-destinations';
 import { loadScreenerUniverse, matchesScreenerFilters, type ScreenerFilterParams } from '@/lib/screener/screener-query';
@@ -1311,9 +1312,13 @@ export function getPortfolioContextTool(userId: string, allowed: boolean) {
     description:
       'Read the user\'s actual holdings and watchlist. Use when the user asks about their own portfolio in a way ' +
       'that needs the real data — "what do I own", "how much of my portfolio is in tech", "am I overweight NVDA", ' +
-      '"what\'s on my watchlist", "do any of my holdings report earnings soon". `weightPct` is each position\'s share ' +
+      '"what\'s on my watchlist", "do any of my holdings report earnings soon", "when did I buy AAPL". `weightPct` is each position\'s share ' +
       'of the portfolio by today\'s market value when `weightBasis` is "market"; when it is "cost" a price was missing, ' +
-      'so the weights are by what was paid and you should say so. If the user wants a precise, ' +
+      'so the weights are by what was paid and you should say so. `price` is today\'s price (null when weighted by cost), ' +
+      'so do not call getLiveQuote for holdings just to value them. `buys` and `sells` are the recorded transactions ' +
+      '(date, quantity, price; the latest 30 each); `firstBought` is the purchase date typed in when the holding was added. ' +
+      'A holding with neither has no recorded purchase date. For how much the portfolio or a holding made since a date ' +
+      '(this year, since January, since a month) call getPortfolioReturn instead of working it out. If the user wants a precise, ' +
       'scored risk assessment (diversification score, stress-test scenarios), do NOT attempt that ' +
       'yourself — tell them to run Portfolio Risk Analysis on the Holdings page instead; that feature is built for ' +
       'exactly that and keeps a history to compare over time. If the result says holdings access is off, tell the ' +
@@ -1334,7 +1339,7 @@ export function getPortfolioContextTool(userId: string, allowed: boolean) {
             'Point to that button in one short sentence. It also lives in Settings > Ask Bull.',
         };
       }
-      const [holdingsResult, book, watchlistRes] = await Promise.all([
+      const [holdingsResult, book, watchlistRes, purchasesRes, salesRes] = await Promise.all([
         getHoldings(userId),
         loadPositions(userId),
         supabase()
@@ -1342,6 +1347,8 @@ export function getPortfolioContextTool(userId: string, allowed: boolean) {
           .select('symbol, company_name')
           .eq('user_id', userId)
           .order('added_at', { ascending: false }),
+        getHoldingPurchases(userId),
+        getHoldingSales(userId),
       ]);
 
       if (!holdingsResult.success) {
@@ -1351,6 +1358,8 @@ export function getPortfolioContextTool(userId: string, allowed: boolean) {
       // Weights come from the shared position book: today's value when every
       // position has a price, cost basis otherwise (book.basis says which).
       const weighted = new Map(book.positions.map((p) => [p.ticker, p]));
+      // ponytail: latest 30 trades per holding; a long import history would crowd the context.
+      const latest = <T,>(rows: T[]) => rows.slice(-30);
       const positions = (holdingsResult.holdings ?? []).map((h) => {
         const w = weighted.get(h.symbol.toUpperCase());
         return {
@@ -1358,9 +1367,15 @@ export function getPortfolioContextTool(userId: string, allowed: boolean) {
           companyName: h.company_name,
           quantity: h.quantity,
           avgPrice: h.avg_price,
+          price: w?.price ?? null,
           assetType: h.asset_type,
           sector: w?.sector ?? null,
           weightPct: w?.weightPct ?? null,
+          firstBought: h.date_purchased ? h.date_purchased.slice(0, 10) : null,
+          buys: latest((purchasesRes.purchases ?? []).filter((p) => p.holding_id === h.id)
+            .map((p) => ({ date: p.purchase_date, quantity: p.quantity, price: p.price }))),
+          sells: latest((salesRes.sales ?? []).filter((s) => s.original_holding_id === h.id).reverse()
+            .map((s) => ({ date: s.sale_date, quantity: s.quantity_sold, price: s.sale_price }))),
         };
       });
 
@@ -1372,6 +1387,41 @@ export function getPortfolioContextTool(userId: string, allowed: boolean) {
         watchlist: [...new Map(((watchlistRes.data ?? []) as Array<{ symbol: string; company_name: string }>)
           .map((w) => [w.symbol, { ticker: w.symbol, companyName: w.company_name }])).values()],
       };
+    },
+  });
+}
+
+/** Same opt-in as getPortfolioContext: it reads the user's holdings and transactions. */
+export function getPortfolioReturnTool(userId: string, allowed: boolean) {
+  return tool({
+    description:
+      'How much the user\'s own holdings made or lost since a date, worked out from their recorded buys and sells: ' +
+      '"how much has my portfolio grown this year", "my return since January", "how did NVDA do for me since June". ' +
+      'Year to date means since January 1 of this year, the default. Each holding counts from the last close before the ' +
+      'start date, or from its own buy price if bought later; sales in the period count at their sale price. ' +
+      'total.returnPct = gain / (valueAtStart + boughtInPeriod), the same basis as the Holdings page chart. Quote ' +
+      'total.returnPct and gain as given, do not recompute them, and say in a few words how it was measured when buys ' +
+      'or sales happened in the period. Prices now are included, so do not call getLiveQuote for these holdings. ' +
+      '`notIncluded` lists holdings left out of the figures, each with its reason: always name them and say the total ' +
+      'covers the rest, never estimate them. If the result says holdings access is off, say so as getPortfolioContext describes.',
+    inputSchema: jsonSchema<{ startDate?: string }>({
+      type: 'object',
+      properties: {
+        startDate: { type: 'string', description: 'YYYY-MM-DD. Omit for year to date (January 1 of this year).' },
+      },
+      additionalProperties: false,
+    }),
+    execute: async ({ startDate }) => {
+      if (!allowed) {
+        return {
+          holdingsAccess: 'off' as const,
+          howToTurnOn: 'A "Let Bull see my holdings" button appears under your reply. Point to it in one short sentence.',
+        };
+      }
+      const today = todayET();
+      const start = startDate && /^\d{4}-\d{2}-\d{2}$/.test(startDate) ? startDate : `${today.slice(0, 4)}-01-01`;
+      if (start >= today) return { error: 'The start date must be in the past.' };
+      return loadPeriodReturn(userId, start);
     },
   });
 }

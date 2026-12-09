@@ -1,5 +1,5 @@
 {
-  "aiHoldingsContextDescription": "Bull peut utiliser ce que vous possédez et suivez quand vous lui posez des questions sur votre portefeuille. Désactivé jusqu'à ce que vous l'activiez.",
+  "aiHoldingsContextDescription": "Bull peut utiliser vos positions, votre liste de suivi, vos dates d'achat et vos transactions quand vous lui posez des questions sur votre portefeuille. Désactivé jusqu'à ce que vous l'activiez.",
   "aiHoldingsContextLabel": "Laisser Bull voir mes avoirs et ma liste de suivi",
   "aiHorizonHint": "Combien de temps vous prévoyez généralement de conserver. Bull s'appuie sur l'actualité à court terme ou les fondamentaux à long terme pour s'adapter.",
   "aiHorizonLabel": "Horizon temporel",

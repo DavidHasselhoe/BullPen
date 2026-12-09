@@ -31,6 +31,8 @@ interface SiblingCall {
   output: unknown;
 }
 
+const PORTFOLIO_TOOLS = new Set(['getPortfolioContext', 'getPortfolioReturn']);
+
 /** Finds a live price for `ticker` from a sibling getLiveQuote call in the same message, if any. */
 function resolveLivePrice(siblingCalls: SiblingCall[] | undefined, ticker: string | undefined): number | null {
   if (!siblingCalls || !ticker) return null;
@@ -105,17 +107,23 @@ export function ToolResultCard({
   if (!output || typeof output !== 'object') return null;
   if ('error' in (output as Record<string, unknown>)) return null;
 
+  // Either portfolio tool can say access is off; one button per reply is enough.
+  if ((output as { holdingsAccess?: string }).holdingsAccess === 'off') {
+    const first = siblingCalls?.find((c) => (c.output as { holdingsAccess?: string } | null)?.holdingsAccess === 'off');
+    if (first && first.output !== output) return null;
+    return <HoldingsAccessCard isHistorical={!!isHistorical} onEnabled={onHoldingsAccessEnabled} />;
+  }
+
   switch (toolName) {
-    case 'getPortfolioContext': {
-      if ((output as { holdingsAccess?: string }).holdingsAccess !== 'off') return null;
-      return <HoldingsAccessCard isHistorical={!!isHistorical} onEnabled={onHoldingsAccessEnabled} />;
-    }
     case 'getHealthScore': {
       const o = output as Partial<HealthScoreOutput>;
       if (!o.categories || typeof o.score !== 'number') return null;
       return <HealthScoreResultCard output={o as HealthScoreOutput} />;
     }
     case 'getLiveQuote': {
+      // Prices fetched to value the user's holdings are inputs to that answer,
+      // not something asked about: a card per holding buried the reply (2026-12-09).
+      if (siblingCalls?.some((c) => PORTFOLIO_TOOLS.has(c.toolName))) return null;
       const o = output as Partial<LiveQuoteOutput>;
       if (!o.price || !o.changePercent) return null;
       return <LiveQuoteResultCard output={o as LiveQuoteOutput} />;

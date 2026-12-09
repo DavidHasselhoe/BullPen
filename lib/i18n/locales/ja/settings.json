@@ -1,5 +1,5 @@
 {
-  "aiHoldingsContextDescription": "あなたが保有している銘柄とウォッチリストについて質問するとき、Bullはそれらの情報を使うことができます。有効にするまではオフです。",
+  "aiHoldingsContextDescription": "ポートフォリオについて質問するとき、Bullはあなたの保有銘柄、ウォッチリスト、購入日、取引履歴を使うことができます。有効にするまではオフです。",
   "aiHoldingsContextLabel": "Bullにポートフォリオとウォッチリストを見させる",
   "aiHorizonHint": "通常、どのくらいの期間保有する予定かを指定します。Bullは近期のニュースまたは長期の基礎情報に基づいて対応します。",
   "aiHorizonLabel": "投資期間",

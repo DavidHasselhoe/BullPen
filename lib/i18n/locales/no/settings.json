@@ -1,5 +1,5 @@
 {
-  "aiHoldingsContextDescription": "Bull kan bruke det du eier og følger når du spørsmål om porteføljen din. Av til du skrur det på.",
+  "aiHoldingsContextDescription": "Bull kan bruke beholdningene dine, watchlisten, kjøpsdatoer og transaksjoner når du spør om porteføljen din. Av til du skrur det på.",
   "aiHoldingsContextLabel": "La Bull se beholdningen og favorittlisten min",
   "aiHorizonHint": "Hvor lenge du vanligvis planlegger å holde. Bull fokuserer på nyheter på kort sikt eller grunnleggende verdier på lang sikt.",
   "aiHorizonLabel": "Investeringshorisont",

@@ -1,5 +1,5 @@
 {
-  "aiHoldingsContextDescription": "当你问到你的投资组合时，Bull 可以使用你拥有和关注的股票。关闭状态，需要你手动开启。",
+  "aiHoldingsContextDescription": "当你问到你的投资组合时，Bull 可以使用你的持仓、关注列表、买入日期和交易记录。关闭状态，需要你手动开启。",
   "aiHoldingsContextLabel": "让 Bull 查看我的持仓和关注列表",
   "aiHorizonHint": "你通常计划持有的时间。Bull 会根据这个调整关注近期新闻或长期基本面。",
   "aiHorizonLabel": "投资周期",

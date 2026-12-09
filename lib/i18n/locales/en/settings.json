@@ -1,5 +1,5 @@
 {
-  "aiHoldingsContextDescription": "Bull can use what you own and watch when you ask about your portfolio. Off until you turn it on.",
+  "aiHoldingsContextDescription": "Bull can use your holdings, watchlist, purchase dates and transactions when you ask about your portfolio. Off until you turn it on.",
   "aiHoldingsContextLabel": "Let Bull see my holdings and watchlist",
   "aiHorizonHint": "How long you usually plan to hold. Bull leans on near-term news or long-term fundamentals to match.",
   "aiHorizonLabel": "Time horizon",

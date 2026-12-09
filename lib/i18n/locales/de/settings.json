@@ -1,5 +1,5 @@
 {
-  "aiHoldingsContextDescription": "Bull kann deine Bestände und Watchlist nutzen, wenn du nach deinem Portfolio fragst. Aus, bis du es einschaltest.",
+  "aiHoldingsContextDescription": "Bull kann deine Bestände, Watchlist, Kaufdaten und Transaktionen nutzen, wenn du nach deinem Portfolio fragst. Aus, bis du es einschaltest.",
   "aiHoldingsContextLabel": "Bull darf meine Bestände und Watchlist sehen",
   "aiHorizonHint": "Wie lange du normalerweise hältst. Bull berücksichtigt kurzfristige Nachrichten oder langfristige Fundamentaldaten entsprechend.",
   "aiHorizonLabel": "Zeithorizont",
