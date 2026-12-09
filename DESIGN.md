@@ -205,6 +205,15 @@ Three widths, chosen by what the page is, so the header does not jump as people 
 - **Reading, `max-w-3xl` (768px):** single-column lists and prose: Feed, Notifications, Price Alerts, Market Mood, profiles, AI chat, Deep Dive.
 Form-first tools (Dividend calculator, Buy Here, Portfolio Builder at `max-w-4xl`) and Academy lessons (`max-w-2xl`, a lesson's reading measure) are deliberate exceptions. So is the Screener: it starts at Wide and grows past it only as far as the columns a person has turned on need (`ToolPage maxWidth`), so 30 columns on a 1920px monitor are not squeezed into 964px behind a scrollbar while 7 columns never stretch across the screen. A new page picks one of the three unless it is one of those.
 
+### Numbers, Stat Cards and Charts
+Adapted from [unslop](https://github.com/heydamir/unslop) by Damir Sokolovsky (CC BY 4.0), reworded for BullPen.
+
+**The Compared-To Rule.** A change always says what it is measured against: `+12% vs last month`, `+4.1% since you bought`, `-0.8% today`. A bare `+12%` makes a beginner guess the period. The label can live next to the number or in what frames it (a column header like `1D`, a card title like "Today"), but somewhere on the screen the reader can see the period without asking.
+
+**The Plain Stat Rule.** A stat card is a label, one figure, and its change with what it compares to. No sparkline, mini bar, tally or decorative icon added to fill the card: they read as decoration and compete with the number. When a trend matters, it gets a real chart of its own.
+
+**The Lead Chart Rule.** A screen has one main chart, and it is clearly the biggest data visual on it. Anything else that shows data is smaller and different in kind (a ranked list with thin bars, a short table), never a second chart of the same size beside it. Inside a chart, the series the reader came for carries the color (Signal Emerald or Red by direction, per the One Signal Rule), and comparison series such as a benchmark or last period sit in neutral steps of the gray ramp, so one line leads and the rest are context.
+
 ### Signature Component: The Topic Chip Headline
 The landing hero (`components/landing/Hero.tsx`): "Finally understand" in bold Geist Sans, then one chip on its own line holding what BullPen explains ("the market", "your stocks", "earnings day"...). The chip is a soft emerald pill with an emerald dot, the word in ink Geist Sans at a lighter weight, notion.com's shape in the brand's one accent. It rotates once and rests on the first word, and nothing else on the line moves.
 
@@ -230,6 +239,8 @@ Everything else that moves is a response to something the user did (hover lift, 
 - **Do** keep cards and containers flat at rest; let `shadow-md` + hover lift be the only depth cue.
 - **Do** use `rounded-full` pills only for the landing CTA and status pills — `rounded-md`/`rounded-xl` everywhere else.
 - **Do** put explanatory/methodology copy (how a number is calculated, disclaimers, "how this works") behind an `Accordion` (`components/ui/accordion.tsx`), collapsed by default. A reader who wants the detail opens the row that answers their actual question; everyone else sees one line, not a paragraph.
+
+- **Do** run the template check before calling a screen done: swap "BullPen" for another app's name in your head. If the screen would still fit that app, the copy and the moment that carries the color are not specific enough yet, so push them toward what only BullPen shows (your stocks, the plain-English explanation, the number that moved). From [unslop](https://github.com/heydamir/unslop) by Damir Sokolovsky, CC BY 4.0.
 
 ### Don't:
 - **Don't** build Bloomberg-terminal density — dense, cryptic, jargon-heavy screens that assume professional training. This is BullPen's named anti-reference from PRODUCT.md; every screen should favor a small number of clearly hierarchized things over showing everything at once.
