@@ -1,5 +1,28 @@
 [
   {
+    "date": "2026-12-09",
+    "entries": [
+      {
+        "type": "new",
+        "text": "Ask Bull how much your portfolio has grown since January, or since any date. It works it out from the buys and sells you recorded, and tells you which holdings it could not measure",
+        "highlight": true
+      },
+      {
+        "type": "new",
+        "text": "Bull can now do more for you in chat: record a sale, add or remove a stock on your watchlist, and pause, resume or delete a price alert. Nothing changes until you press Confirm",
+        "highlight": true
+      },
+      {
+        "type": "new",
+        "text": "Bull can also answer questions about your dividend income, how your portfolio is doing today, your watchlist against the S&P 500, your latest risk analysis, your plan, your Academy progress, the biggest movers this week, month or year, sector moves, the Market Mood, and what an amount invested on a past date would be worth now"
+      },
+      {
+        "type": "fixed",
+        "text": "Bull no longer shows a price card for every holding when you ask about your portfolio"
+      }
+    ]
+  },
+  {
     "date": "2026-12-08",
     "entries": [
       {
