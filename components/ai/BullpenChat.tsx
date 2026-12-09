@@ -285,7 +285,7 @@ export const BullpenChat = forwardRef<BullpenChatHandle, BullpenChatProps>(funct
   const sellHoldingMutation = useSellHolding();
   const addToWatchlistMutation = useAddToWatchlist();
   const removeFromWatchlistMutation = useRemoveFromWatchlist();
-  const { create: createAlert } = useAlerts();
+  const { create: createAlert, toggle: toggleAlert, remove: removeAlert } = useAlerts();
   const invalidateQuota = useInvalidateQuota();
   const { lastTicker, noteTicker } = useAIPanel();
   const { scrollRef, contentRef, isAtBottom, scrollToBottom } = useStickToBottom();
@@ -421,6 +421,10 @@ export const BullpenChat = forwardRef<BullpenChatHandle, BullpenChatProps>(funct
         } else if (action.type === 'removeHolding') {
           await removeHoldingMutation.mutateAsync(action.ticker);
           setActionOutcomes((prev) => ({ ...prev, [key]: { status: 'success' } }));
+        } else if (action.type === 'manageAlert') {
+          if (action.op === 'delete') await removeAlert(action.alertId);
+          else await toggleAlert(action.alertId, action.op === 'resume');
+          setActionOutcomes((prev) => ({ ...prev, [key]: { status: 'success' } }));
         } else if (action.type === 'createAlert') {
           const result = await createAlert({
             symbol: action.ticker,
@@ -441,7 +445,7 @@ export const BullpenChat = forwardRef<BullpenChatHandle, BullpenChatProps>(funct
         }));
       }
     },
-    [router, addHoldingMutation, updateHoldingMutation, sellHoldingMutation, removeHoldingMutation, addToWatchlistMutation, removeFromWatchlistMutation, createAlert, t]
+    [router, addHoldingMutation, updateHoldingMutation, sellHoldingMutation, removeHoldingMutation, addToWatchlistMutation, removeFromWatchlistMutation, createAlert, toggleAlert, removeAlert, t]
   );
 
   const {

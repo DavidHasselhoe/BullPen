@@ -43,7 +43,8 @@ export type ClientAction =
   | { type: 'removeHolding'; ticker: string }
   | { type: 'addToWatchlist'; ticker: string; company_name: string; listId: string | null; listName: string | null }
   | { type: 'removeFromWatchlist'; ticker: string; listId: string | null; listName: string | null }
-  | { type: 'createAlert'; ticker: string; companyName: string; alertType: AlertType; threshold: number };
+  | { type: 'createAlert'; ticker: string; companyName: string; alertType: AlertType; threshold: number }
+  | { type: 'manageAlert'; alertId: string; op: 'pause' | 'resume' | 'delete'; ticker: string; alertType: AlertType; threshold: number };
 
 /** The real-time outcome of a client action, tracked client-side once its mutation actually runs. */
 export interface ActionOutcome {
@@ -82,6 +83,13 @@ const STATUS_LABELS: Record<string, string> = {
   removeFromWatchlist: 'Updating your watchlist…',
   getWatchlistPerformance: 'Scoring your watchlist…',
   getWhatIfReturn: 'Working out that return…',
+  manageAlert: 'Updating your alert…',
+  getLastRiskAnalysis: 'Reading your risk analysis…',
+  getMyAccount: 'Checking your account…',
+  getAcademyProgress: 'Checking your Academy progress…',
+  getEarningsRecap: 'Reading the results recap…',
+  getMarketMood: 'Checking the Market Mood…',
+  getSectorMoves: 'Checking the sectors…',
   removeHolding: 'Removing holding…',
   createAlert: 'Setting up your alert…',
   getMyAlerts: 'Checking your alerts…',

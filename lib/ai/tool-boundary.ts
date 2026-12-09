@@ -23,7 +23,7 @@
  * into an enforced invariant instead of a convention that silently breaks
  * the next time someone adds a tool to either side.
  */
-const MUTATING_TOOL_NAMES = ['createAlert', 'addHolding', 'updateHolding', 'sellHolding', 'removeHolding', 'addToWatchlist', 'removeFromWatchlist'] as const;
+const MUTATING_TOOL_NAMES = ['createAlert', 'addHolding', 'updateHolding', 'sellHolding', 'removeHolding', 'addToWatchlist', 'removeFromWatchlist', 'manageAlert'] as const;
 const EXTERNAL_CONTENT_TOOL_NAMES = ['webSearch', 'web_search', 'fetchNews', 'fetchUrl', 'browsePage'] as const;
 
 export function assertNoMutatingToolsWithExternalContent(toolNames: string[]): void {

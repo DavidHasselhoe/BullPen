@@ -44,7 +44,12 @@ import { getHealthScoreForSymbol } from '@/lib/finance/get-health-score';
 import type { CategoryScore } from '@/lib/finance/health-score';
 import { computeTechnicals, etDate } from '@/lib/finance/technicals';
 import { sma } from '@/lib/finance/indicators';
-import { getTier, isPro } from '@/lib/billing/tier';
+import { getTier, isPro, tierFromUser } from '@/lib/billing/tier';
+import { renewalTerms } from '@/lib/billing/trial-copy';
+import { getStripe } from '@/lib/billing/stripe';
+import { listCoursesWithProgress } from '@/lib/academy/course-list';
+import { yesterdayInET } from '@/lib/academy/streak';
+import { readRecap } from '@/lib/ai/earnings-recap';
 import { WHY_TODAY_DAILY_GENERATIONS, WHY_TODAY_MIN_MOVE, resolveWhyToday, whyTodayLanguage, whyTodayTeaser } from '@/lib/ai/why-today';
 import { AlertTypeSchema, alertTypeLabel, describeAlert, FREE_ACTIVE_ALERT_LIMIT, type AlertType } from '@/types/alerts';
 import { DIVIDEND_QUICK_PICKS } from '@/lib/finance/dividend-quick-picks';
@@ -53,8 +58,9 @@ import { loadPeriodReturn, closesBefore } from '@/lib/holdings/period-return';
 import { loadHoldingsDividends } from '@/lib/dividends/holdings-dividends';
 import { getIndexMovers, getPremarketMovers, getPeriodMovers, type IndexMover } from '@/lib/market-data/index-movers';
 import { getDisplayNames } from '@/lib/market-data/display-names';
-import { getMarketSession } from '@/lib/cache/redis-cache';
-import { loadPositions, getLivePrices } from '@/lib/holdings/portfolio-positions';
+import { getMarketSession, rget, rset } from '@/lib/cache/redis-cache';
+import { computeMarketMood, type MarketMoodData } from '@/lib/market/mood';
+import { loadPositions, getLivePrices, getLiveQuotes } from '@/lib/holdings/portfolio-positions';
 import { getSinceAddedEntries, BENCHMARK } from '@/lib/watchlist/since-added';
 import { listScore, pickReturn, etDate as isoEtDate } from '@/lib/watchlist/scorecard';
 import { APP_DESTINATION_IDS, resolveDestination, type AppDestinationId } from '@/lib/ai/app-destinations';
@@ -1328,6 +1334,232 @@ export function getMyAlertsTool(userId: string) {
       };
     },
   });
+}
+
+/**
+ * Per-user reads and the alert edit Bull was missing (gaps 7-9, 2026-12-09):
+ * the saved risk analysis, the account and plan, pause/resume/delete an
+ * alert, Academy progress, and a stock's results recap.
+ */
+export function accountTools(userId: string, holdingsAllowed: boolean) {
+  const getLastRiskAnalysis = tool({
+    description:
+      "The user's most recent saved Portfolio Risk Analysis (the Pro report on the Holdings page): score 0-100 " +
+      '(higher = riskier), level, summary, top risks, recommendations, and the scores of earlier runs. Use when they ' +
+      'ask about their risk score, what the analysis said, or how risk changed. It reflects the holdings on its date: ' +
+      'say the date, and that running it again on the Holdings page picks up later changes. With none saved, say how ' +
+      'to run one instead of guessing a score.',
+    inputSchema: jsonSchema<Record<string, never>>({ type: 'object', properties: {}, additionalProperties: false }),
+    execute: async () => {
+      if (!holdingsAllowed) {
+        return {
+          holdingsAccess: 'off' as const,
+          howToTurnOn: 'A "Let Bull see my holdings" button appears under your reply. Point to it in one short sentence.',
+        };
+      }
+      const { data, error } = await supabase()
+        .from('risk_analyses')
+        .select('created_at, holdings_count, currency, analysis')
+        .eq('user_id', userId)
+        .eq('status', 'done')
+        .is('scenario_note', null) // what-ifs are not the real portfolio
+        .order('created_at', { ascending: false })
+        .limit(10);
+      if (error) return { error: 'Could not load the risk analysis.' };
+      type A = {
+        overallRiskScore?: number; riskLevel?: string; portfolioSummary?: string; scoreChangeReason?: string;
+        topRisks?: unknown[]; recommendations?: unknown[]; stressScenarios?: unknown[];
+        metrics?: Record<string, { label?: string; score?: number }>;
+      };
+      const rows = (data ?? []) as Array<{ created_at: string; holdings_count: number | null; currency: string; analysis: A | null }>;
+      if (rows.length === 0) {
+        return { none: true, howToRun: 'Holdings page, Portfolio Risk Analysis (a Pro feature).' };
+      }
+      const [last, ...earlier] = rows;
+      const a = last.analysis ?? {};
+      return {
+        date: isoEtDate(last.created_at),
+        holdingsCount: last.holdings_count,
+        currency: last.currency,
+        score: a.overallRiskScore ?? null,
+        level: a.riskLevel ?? null,
+        summary: a.portfolioSummary ?? null,
+        changeSinceLast: a.scoreChangeReason ?? null,
+        metrics: Object.fromEntries(Object.entries(a.metrics ?? {}).map(([k, m]) => [k, { label: m?.label, score: m?.score }])),
+        topRisks: a.topRisks ?? [],
+        recommendations: a.recommendations ?? [],
+        stressScenarios: a.stressScenarios ?? [],
+        earlierScores: earlier.map((r) => ({ date: isoEtDate(r.created_at), score: r.analysis?.overallRiskScore ?? null })),
+      };
+    },
+  });
+
+  const getMyAccount = tool({
+    description:
+      "The user's own account: plan (Free or Pro), when they joined, and for Pro how it is paid (subscription or " +
+      'trial with its dates, or bonus Pro from a referral with its end date). Use for "when did I sign up", "am I on ' +
+      'Pro", "when does my trial end", "when do I get charged", "how do I cancel". Billing wording: quote `terms` ' +
+      'as given and never state a price or date that is not in the result.',
+    inputSchema: jsonSchema<Record<string, never>>({ type: 'object', properties: {}, additionalProperties: false }),
+    execute: async () => {
+      const { data: u } = await supabase()
+        .from('users')
+        .select('created_at, account_tier, role, pro_bonus_until, stripe_subscription_id, experience_level')
+        .eq('id', userId)
+        .maybeSingle();
+      if (!u) return { error: 'Could not load the account.' };
+      const row = u as {
+        created_at: string; account_tier: number | null; role: string | null; pro_bonus_until: string | null;
+        stripe_subscription_id: string | null; experience_level: string | null;
+      };
+      const tier = tierFromUser(row.account_tier, row.role, row.pro_bonus_until);
+      const day = (unix: number | null | undefined) => (unix ? isoEtDate(new Date(unix * 1000).toISOString()) : null);
+      let subscription: Record<string, unknown> | null = null;
+      const stripe = row.stripe_subscription_id ? getStripe() : null;
+      if (stripe && row.stripe_subscription_id) {
+        try {
+          const sub = await stripe.subscriptions.retrieve(row.stripe_subscription_id);
+          const item = sub.items.data[0];
+          const cycle = item?.price?.recurring?.interval === 'year' ? 'annual' : 'monthly';
+          const ends = sub.cancel_at ?? (sub.cancel_at_period_end ? item?.current_period_end : null);
+          subscription = {
+            status: sub.status,
+            cycle,
+            ...(sub.status === 'trialing' ? { trialEndsOn: day(sub.trial_end) } : {}),
+            ...(sub.status === 'canceled'
+              ? { endedOn: day(sub.ended_at), renews: false }
+              : ends ? { endsOn: day(ends), renews: false } : { renewsOn: day(item?.current_period_end), renews: true }),
+            terms: renewalTerms(cycle, { trial: false }).cancelLine,
+          };
+        } catch {
+          subscription = { error: 'Could not reach billing just now.' };
+        }
+      }
+      const bonusActive = !!row.pro_bonus_until && Date.parse(row.pro_bonus_until) > Date.now();
+      return {
+        plan: isPro(tier) ? 'Pro' : 'Free',
+        memberSince: isoEtDate(row.created_at),
+        experienceLevel: row.experience_level,
+        subscription,
+        ...(bonusActive ? { bonusProUntil: isoEtDate(row.pro_bonus_until!) } : {}),
+        ...(isPro(tier) ? {} : { upgradePage: '/pricing' }),
+      };
+    },
+  });
+
+  const manageAlert = tool({
+    description:
+      'Pause, resume or delete one of the user\'s price alerts. Nothing changes until they press Confirm on the card. ' +
+      'Alerts can\'t be edited in place: to change a level, delete the old one here and create the new one with ' +
+      'createAlert. If a stock has several alerts and the request doesn\'t say which, the result lists them: ask. ' +
+      `Resuming on a Free plan counts toward the ${FREE_ACTIVE_ALERT_LIMIT}-stock limit.`,
+    inputSchema: jsonSchema<{ ticker: string; action: 'pause' | 'resume' | 'delete'; alertType?: AlertType; threshold?: number }>({
+      type: 'object',
+      properties: {
+        ticker: { type: 'string' },
+        action: { type: 'string', enum: ['pause', 'resume', 'delete'] },
+        alertType: { type: 'string', enum: [...ALERT_TYPE_VALUES], description: 'Which alert, when the stock has more than one.' },
+        threshold: { type: 'number', description: 'Its level, when two alerts share a type.' },
+      },
+      required: ['ticker', 'action'],
+      additionalProperties: false,
+    }),
+    execute: async ({ ticker, action, alertType, threshold }) => {
+      const symbol = ticker.toUpperCase().trim();
+      const { data } = await supabase()
+        .from('user_alerts')
+        .select('id, alert_type, threshold, is_active')
+        .eq('user_id', userId)
+        .eq('symbol', symbol);
+      type Row = { id: string; alert_type: AlertType; threshold: number; is_active: boolean };
+      const all = (data ?? []) as Row[];
+      const hits = all.filter((r) => (!alertType || r.alert_type === alertType) && (threshold == null || Number(r.threshold) === threshold));
+      const describe = (r: Row) => ({ type: r.alert_type, condition: describeAlert({ alertType: r.alert_type, threshold: r.threshold }), status: r.is_active ? 'active' : 'paused' });
+      if (hits.length === 0) {
+        return { error: all.length ? `No ${symbol} alert matches that. Their ${symbol} alerts:` : `They have no alerts on ${symbol}.`, alerts: all.map(describe) };
+      }
+      if (hits.length > 1) return { ambiguous: true, note: 'Ask which one, then call again with alertType (and threshold).', alerts: hits.map(describe) };
+      const hit = hits[0];
+      if (action === 'resume' && !hit.is_active && !isPro(await getTier(userId))) {
+        const { data: active } = await supabase().from('user_alerts').select('symbol').eq('user_id', userId).eq('is_active', true);
+        const symbols = new Set(((active ?? []) as { symbol: string }[]).map((r) => r.symbol));
+        if (!symbols.has(symbol) && symbols.size >= FREE_ACTIVE_ALERT_LIMIT) {
+          return { limitReached: true, error: `Free plans can have active alerts on ${FREE_ACTIVE_ALERT_LIMIT} stocks and they are at that limit. Do NOT say it was resumed.` };
+        }
+      }
+      return {
+        ...clientAction({ type: 'manageAlert', alertId: hit.id, op: action, ticker: symbol, alertType: hit.alert_type, threshold: Number(hit.threshold) }),
+        alert: describe(hit),
+        confirmation: AWAITING_CONFIRMATION,
+      };
+    },
+  });
+
+  const getAcademyProgress = tool({
+    description:
+      "The user's Academy progress: XP, level, streak, courses done, the course in progress and the next lesson with " +
+      'its link. Use for "what should I learn next", "how far am I in the Academy", "what is my streak". Offer the ' +
+      'next lesson with navigate only if they want to go.',
+    inputSchema: jsonSchema<Record<string, never>>({ type: 'object', properties: {}, additionalProperties: false }),
+    execute: async () => {
+      const db = supabase();
+      const [courses, stats] = await Promise.all([
+        listCoursesWithProgress({ userId }),
+        db.from('academy_user_stats').select('total_xp, level, current_streak, longest_streak, last_activity_date').eq('user_id', userId).maybeSingle(),
+      ]);
+      const open = courses.filter((c) => !c.isCompleted && !c.isLocked && !c.isOptional);
+      const course = open.find((c) => c.completedLessons > 0) ?? open[0] ?? null;
+      let next: { title: string; path: string } | null = null;
+      if (course) {
+        const [{ data: lessons }, { data: done }] = await Promise.all([
+          db.from('academy_lessons').select('id, slug, title').eq('course_id', course.id).order('order_index'),
+          db.from('academy_user_lesson_progress').select('lesson_id').eq('user_id', userId),
+        ]);
+        const doneIds = new Set(((done ?? []) as { lesson_id: string }[]).map((r) => r.lesson_id));
+        const lesson = ((lessons ?? []) as { id: string; slug: string; title: string }[]).find((l) => !doneIds.has(l.id));
+        next = lesson
+          ? { title: lesson.title, path: `/academy/${course.slug}/${lesson.slug}` }
+          : course.hasFinalQuiz ? { title: `${course.title} final quiz`, path: `/academy/${course.slug}/quiz` } : null;
+      }
+      const s = stats.data as { total_xp: number; level: number; current_streak: number; longest_streak: number; last_activity_date: string | null } | null;
+      return {
+        xp: s?.total_xp ?? 0,
+        level: s?.level ?? 1,
+        // The stored streak is only reset on the next lesson; a gap of more than a day has already broken it.
+        streakDays: s?.last_activity_date && s.last_activity_date >= yesterdayInET() ? s.current_streak : 0,
+        longestStreak: s?.longest_streak ?? 0,
+        lastActive: s?.last_activity_date ?? null,
+        coursesCompleted: courses.filter((c) => c.isCompleted).length,
+        coursesTotal: courses.length,
+        current: course ? { course: course.title, lessonsDone: course.completedLessons, lessons: course.totalLessons } : null,
+        nextLesson: next,
+        proLockedCourses: courses.filter((c) => c.lockedReason === 'pro').length,
+      };
+    },
+  });
+
+  const getEarningsRecap = tool({
+    description:
+      "BullPen's recap of a company's latest quarterly results, written from its own earnings press release: key " +
+      'points, EPS (adjusted and GAAP), revenue and outlook as the release states them, and a link to the release. ' +
+      'Use for "how did NVDA\'s earnings go", "what did Apple report". Quote figures as given. Pro only: for Free ' +
+      'users the result says a recap exists and its date, nothing more; say it is part of Pro.',
+    inputSchema: jsonSchema<{ ticker: string }>({
+      type: 'object',
+      properties: { ticker: { type: 'string' } },
+      required: ['ticker'],
+      additionalProperties: false,
+    }),
+    execute: async ({ ticker }) => {
+      const symbol = ticker.toUpperCase().trim();
+      const recap = await readRecap(symbol);
+      if (!recap?.bullets) return { none: true, note: `No results recap for ${symbol}. Recaps exist only for companies BullPen tracks, after a release.` };
+      if (!isPro(await getTier(userId))) return { locked: true, reportDate: recap.reportDate };
+      return { reportDate: recap.reportDate, points: recap.bullets, eps: recap.eps ?? null, figures: recap.figures ?? null, source: recap.sourceUrl };
+    },
+  });
+
+  return { getLastRiskAnalysis, getMyAccount, manageAlert, getAcademyProgress, getEarningsRecap };
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -2914,6 +3146,61 @@ const getWhatIfReturn = tool({
   },
 });
 
+const getMarketMood = tool({
+  description:
+    "BullPen's Market Mood: a 0-100 score (0 = fearful, 100 = greedy) from volatility, momentum, credit and safe-haven " +
+    'signals, with each signal\'s score and plain reading. The same number as the Market Mood tool page. Use for ' +
+    '"how is the market feeling", "is the market fearful", "what\'s the mood today". Quote the numbers as given.',
+  inputSchema: jsonSchema<Record<string, never>>({ type: 'object', properties: {}, additionalProperties: false }),
+  execute: async () => {
+    // The page's route is CDN-cached 15 minutes; this keeps Bull on the same clock and off TwelveData.
+    const key = 'bull:market-mood:v1';
+    let mood = await rget<MarketMoodData>(key);
+    if (!mood) {
+      mood = await computeMarketMood().catch(() => null);
+      if (!mood) return { error: 'Market Mood is not available right now.' };
+      void rset(key, mood, 15 * 60);
+    }
+    return {
+      score: mood.composite,
+      label: mood.label,
+      asOf: mood.generatedAt,
+      signals: mood.signals.map((s) => ({ name: s.name, score: s.score, label: s.label, detail: s.detail })),
+    };
+  },
+});
+
+/** One SPDR fund per S&P 500 sector: the plain way to read "how did tech do today". */
+const SECTOR_ETFS: Record<string, string> = {
+  XLK: 'Technology', XLC: 'Communication Services', XLY: 'Consumer Discretionary', XLP: 'Consumer Staples',
+  XLE: 'Energy', XLF: 'Financials', XLV: 'Health Care', XLI: 'Industrials', XLB: 'Materials',
+  XLRE: 'Real Estate', XLU: 'Utilities',
+};
+
+const getSectorMoves = tool({
+  description:
+    "Today's move for each of the 11 S&P 500 sectors, read from each sector's SPDR fund (XLK for technology and so " +
+    'on), best to worst, with SPY for the whole market. Use for "which sectors are up today", "how is tech doing ' +
+    'today". Say the figures come from the sector funds. For a longer period use getMarketMovers.',
+  inputSchema: jsonSchema<Record<string, never>>({ type: 'object', properties: {}, additionalProperties: false }),
+  execute: async () => {
+    const quotes = await getLiveQuotes([...Object.keys(SECTOR_ETFS), BENCHMARK]);
+    const sectors = Object.entries(SECTOR_ETFS)
+      .map(([fund, sector]) => ({ sector, fund, changePct: quotes.get(fund)?.changePercent ?? null }))
+      .filter((s): s is { sector: string; fund: string; changePct: number } => s.changePct != null)
+      .sort((a, b) => b.changePct - a.changePct)
+      .map((s) => ({ ...s, changePct: Number(s.changePct.toFixed(2)) }));
+    if (sectors.length === 0) return { error: 'Sector prices are not available right now.' };
+    const spy = quotes.get(BENCHMARK)?.changePercent;
+    return {
+      session: getMarketSession(),
+      sectors,
+      sp500ChangePct: spy == null ? null : Number(spy.toFixed(2)),
+      ...(sectors.length < 11 ? { missing: Object.values(SECTOR_ETFS).filter((n) => !sectors.some((s) => s.sector === n)) } : {}),
+    };
+  },
+});
+
 export const BULLPEN_TOOLS = {
   // Supabase tools — fast, no API credits, limited to ingested companies
   getCompanyProfile,
@@ -2929,6 +3216,8 @@ export const BULLPEN_TOOLS = {
   screenStocks,
   getMarketMovers,
   getWhatIfReturn,
+  getMarketMood,
+  getSectorMoves,
   // Portfolio management
   addHolding,
   updateHolding,

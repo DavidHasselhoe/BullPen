@@ -46,6 +46,11 @@ function describeAction(action: ActionableClientAction, t: TFunction, tAlerts: T
         ticker: action.ticker,
         details: describeAlert({ alertType: action.alertType, threshold: action.threshold }, tAlerts),
       });
+    case 'manageAlert':
+      return t(action.op === 'pause' ? 'receiptPauseAlert' : action.op === 'resume' ? 'receiptResumeAlert' : 'receiptDeleteAlert', {
+        ticker: action.ticker,
+        details: describeAlert({ alertType: action.alertType, threshold: action.threshold }, tAlerts),
+      });
   }
 }
 
@@ -65,6 +70,8 @@ function successMessage(action: ActionableClientAction, t: TFunction): string {
       return t('receiptRemovedWatchlist', { ticker: action.ticker });
     case 'createAlert':
       return t('receiptAlertSet', { ticker: action.ticker });
+    case 'manageAlert':
+      return t(action.op === 'pause' ? 'receiptPausedAlert' : action.op === 'resume' ? 'receiptResumedAlert' : 'receiptDeletedAlert', { ticker: action.ticker });
   }
 }
 

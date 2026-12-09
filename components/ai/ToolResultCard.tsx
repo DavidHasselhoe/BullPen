@@ -31,7 +31,7 @@ interface SiblingCall {
   output: unknown;
 }
 
-const PORTFOLIO_TOOLS = new Set(['getPortfolioContext', 'getPortfolioReturn', 'getDividendIncome']);
+const PORTFOLIO_TOOLS = new Set(['getPortfolioContext', 'getPortfolioReturn', 'getDividendIncome', 'getWatchlistPerformance', 'getLastRiskAnalysis']);
 
 /** Finds a live price for `ticker` from a sibling getLiveQuote call in the same message, if any. */
 function resolveLivePrice(siblingCalls: SiblingCall[] | undefined, ticker: string | undefined): number | null {
