@@ -25,6 +25,7 @@ import { useBrushReveal } from '@/hooks/use-brush-reveal';
 import { quotaDecision, type QuotaState } from '@/lib/billing/quotas';
 import { useAddOrUpdateHolding, useUpdateHoldingBySymbol, useRemoveHoldingBySymbol, useSellHolding } from '@/hooks/use-holdings';
 import { getMyHoldings } from '@/app/actions/holdings';
+import { isOpenPosition } from '@/lib/holdings/open-position';
 import { useAddToWatchlist, useRemoveFromWatchlist } from '@/hooks/use-watchlist';
 import { useMyStockNames } from '@/hooks/use-my-stock-names';
 import { markAskedBull } from '@/lib/ai/asked-bull';
@@ -404,8 +405,11 @@ export const BullpenChat = forwardRef<BullpenChatHandle, BullpenChatProps>(funct
         } else if (action.type === 'sellHolding') {
           // Looked up at confirm time: the chat may hold a stale list, and the id is what sellHolding needs.
           const owned = await getMyHoldings();
-          const holding = owned.holdings?.find((h) => h.symbol.toUpperCase() === action.ticker);
-          if (!holding) throw new Error(t('receiptSellNotHeld', { ticker: action.ticker }));
+          // Open rows only: a sold-out lot stays at quantity 0 and must not take the sale.
+          const open = (owned.holdings ?? []).filter((h) => isOpenPosition(h) && h.symbol.toUpperCase() === action.ticker);
+          if (open.length === 0) throw new Error(t('receiptSellNotHeld', { ticker: action.ticker }));
+          // ponytail: two open rows (US and foreign listing) take the larger; ask which when this comes up.
+          const holding = open.reduce((a, b) => ((b.quantity ?? 0) > (a.quantity ?? 0) ? b : a));
           // ponytail: cash balance is not moved; the Holdings sell dialog has that opt-in.
           await sellHoldingMutation.mutateAsync({
             holdingId: holding.id,

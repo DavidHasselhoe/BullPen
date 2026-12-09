@@ -148,9 +148,10 @@ export async function closesBefore(date: string, tickers: string[]): Promise<Map
     .in('ticker', tickers)
     .gte('date', from)
     .lt('date', date)
-    .order('date')
+    // Newest first, so a 1000-row cap drops old days, never the close we want.
+    .order('date', { ascending: false })
     .returns<Array<{ ticker: string; date: string; close: number }>>();
-  for (const r of data ?? []) out.set(r.ticker, { date: r.date, close: Number(r.close) });
+  for (const r of data ?? []) if (!out.has(r.ticker)) out.set(r.ticker, { date: r.date, close: Number(r.close) });
 
   // v2: v1 entries for stocks could be a session early (see the fetch below).
   const key = (t: string) => `close-before:v2:${t}:${date}`;
