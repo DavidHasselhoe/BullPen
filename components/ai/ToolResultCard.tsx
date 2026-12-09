@@ -31,7 +31,27 @@ interface SiblingCall {
   output: unknown;
 }
 
-const PORTFOLIO_TOOLS = new Set(['getPortfolioContext', 'getPortfolioReturn', 'getDividendIncome', 'getWatchlistPerformance', 'getLastRiskAnalysis']);
+type Named = { ticker?: string; symbol?: string } | null;
+
+/** Tickers a sibling portfolio tool already priced or listed in this reply. */
+function portfolioTickers(siblingCalls: SiblingCall[] | undefined): Set<string> {
+  const out = new Set<string>();
+  const add = (rows: unknown) => {
+    if (!Array.isArray(rows)) return;
+    for (const r of rows as Named[]) {
+      const t = r?.ticker ?? r?.symbol;
+      if (typeof t === 'string') out.add(t.toUpperCase());
+    }
+  };
+  for (const c of siblingCalls ?? []) {
+    const o = c.output as { positions?: unknown; holdings?: unknown; lists?: Array<{ picks?: unknown } | null> } | null;
+    if (!o) continue;
+    if (c.toolName === 'getPortfolioContext') add(o.positions);
+    else if (c.toolName === 'getPortfolioReturn' || c.toolName === 'getDividendIncome') add(o.holdings);
+    else if (c.toolName === 'getWatchlistPerformance') for (const l of o.lists ?? []) add(l?.picks);
+  }
+  return out;
+}
 
 /** Finds a live price for `ticker` from a sibling getLiveQuote call in the same message, if any. */
 function resolveLivePrice(siblingCalls: SiblingCall[] | undefined, ticker: string | undefined): number | null {
@@ -123,8 +143,9 @@ export function ToolResultCard({
     case 'getLiveQuote': {
       // Prices fetched to value the user's holdings are inputs to that answer,
       // not something asked about: a card per holding buried the reply (2026-12-09).
-      if (siblingCalls?.some((c) => PORTFOLIO_TOOLS.has(c.toolName))) return null;
+      // Only those: a quote the user asked for next to a portfolio answer still shows.
       const o = output as Partial<LiveQuoteOutput>;
+      if (o.ticker && portfolioTickers(siblingCalls).has(o.ticker.toUpperCase())) return null;
       if (!o.price || !o.changePercent) return null;
       return <LiveQuoteResultCard output={o as LiveQuoteOutput} />;
     }

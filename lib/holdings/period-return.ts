@@ -197,6 +197,14 @@ export async function loadPeriodReturn(userId: string, start: string) {
 
   const trade = (date: string, quantity: unknown, price: unknown): Trade => ({ date, quantity: Number(quantity), price: Number(price) });
   const holdingIds = new Set((holdingsRes.holdings ?? []).map((h) => h.id));
+  // Older sales carry no holding id: they belong to the one holding with that symbol, if there is exactly one.
+  const idBySymbol = new Map<string, string | null>();
+  for (const h of holdingsRes.holdings ?? []) {
+    const sym = h.symbol.toUpperCase();
+    idBySymbol.set(sym, idBySymbol.has(sym) ? null : h.id);
+  }
+  const holdingOf = (s: { original_holding_id: string | null; symbol: string }) =>
+    s.original_holding_id ? (holdingIds.has(s.original_holding_id) ? s.original_holding_id : null) : idBySymbol.get(s.symbol.toUpperCase()) ?? null;
   const histories: HoldingHistory[] = (holdingsRes.holdings ?? []).map((h) => ({
     ticker: h.symbol.toUpperCase(),
     quantity: h.quantity == null ? null : Number(h.quantity),
@@ -204,14 +212,17 @@ export async function loadPeriodReturn(userId: string, start: string) {
     datePurchased: h.date_purchased ? h.date_purchased.slice(0, 10) : null,
     foreign: (h.trading_currency ?? 'USD') !== 'USD' || listingMic(h.mic_code) != null,
     lots: (purchasesRes.purchases ?? []).filter((p) => p.holding_id === h.id).map((p) => trade(p.purchase_date, p.quantity, p.price)),
-    sales: (salesRes.sales ?? []).filter((s) => s.original_holding_id === h.id).map((s) => trade(s.sale_date, s.quantity_sold, s.sale_price)),
+    sales: (salesRes.sales ?? []).filter((s) => holdingOf(s) === h.id).map((s) => trade(s.sale_date, s.quantity_sold, s.sale_price)),
   }));
 
   const skipped: Skip[] = [];
-  // Sales whose holding was removed afterwards: their buys went with it.
+  // Sales whose holding was removed afterwards: their buys went with it. One line per stock.
+  const removed = new Set<string>();
   for (const s of salesRes.sales ?? []) {
-    if (s.sale_date >= start && !(s.original_holding_id && holdingIds.has(s.original_holding_id))) {
-      skipped.push({ ticker: s.symbol, reason: 'it was sold and then removed from holdings, so its buys are no longer recorded' });
+    const sym = s.symbol.toUpperCase();
+    if (s.sale_date >= start && !holdingOf(s) && !removed.has(sym)) {
+      removed.add(sym);
+      skipped.push({ ticker: sym, reason: 'it was sold and then removed from holdings, so its buys are no longer recorded' });
     }
   }
 
