@@ -39,6 +39,7 @@ export type ClientAction =
   | { type: 'navigate'; path: string; label: string; requiresConfirmation: boolean; confirmLabel?: string }
   | { type: 'addHolding'; ticker: string; company_name: string; quantity?: number | null; avg_price?: number | null; date_purchased?: string | null }
   | { type: 'updateHolding'; ticker: string; quantity?: number | null; avg_price?: number | null }
+  | { type: 'sellHolding'; ticker: string; quantity: number; price: number; date: string }
   | { type: 'removeHolding'; ticker: string }
   | { type: 'createAlert'; ticker: string; companyName: string; alertType: AlertType; threshold: number };
 
@@ -72,6 +73,8 @@ const STATUS_LABELS: Record<string, string> = {
   openDividendCalculator: 'Opening dividend calculator…',
   addHolding: 'Adding to your holdings…',
   updateHolding: 'Updating your holding…',
+  sellHolding: 'Recording your sale…',
+  getDividendIncome: 'Checking your dividends…',
   removeHolding: 'Removing holding…',
   createAlert: 'Setting up your alert…',
   getMyAlerts: 'Checking your alerts…',

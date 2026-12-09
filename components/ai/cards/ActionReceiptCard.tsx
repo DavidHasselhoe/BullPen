@@ -9,7 +9,7 @@ import type { ClientAction, ActionOutcome } from '@/lib/ai/tool-ux';
 
 export type ActionableClientAction = Exclude<ClientAction, { type: 'navigate' }>;
 
-function describeAction(action: ActionableClientAction, t: TFunction, tAlerts: TFunction): string {
+function describeAction(action: ActionableClientAction, t: TFunction, tAlerts: TFunction, lang: string): string {
   switch (action.type) {
     case 'addHolding': {
       const qty = action.quantity != null ? t('receiptQtySharesOf', { count: action.quantity }) : '';
@@ -23,6 +23,13 @@ function describeAction(action: ActionableClientAction, t: TFunction, tAlerts: T
         ? t('receiptUpdateHoldingWithDetails', { ticker: action.ticker, details: parts.join(', ') })
         : t('receiptUpdateHolding', { ticker: action.ticker });
     }
+    case 'sellHolding':
+      return t('receiptSellHolding', {
+        count: action.quantity,
+        ticker: action.ticker,
+        price: action.price,
+        date: new Date(`${action.date}T00:00:00Z`).toLocaleDateString(lang, { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }),
+      });
     case 'removeHolding':
       return t('receiptRemoveHolding', { ticker: action.ticker });
     case 'createAlert':
@@ -40,6 +47,8 @@ function successMessage(action: ActionableClientAction, t: TFunction): string {
       return t('receiptAddedHolding', { ticker: action.ticker });
     case 'updateHolding':
       return t('receiptUpdatedHolding', { ticker: action.ticker });
+    case 'sellHolding':
+      return t('receiptSoldHolding', { ticker: action.ticker });
     case 'removeHolding':
       return t('receiptRemovedHolding', { ticker: action.ticker });
     case 'createAlert':
@@ -66,9 +75,9 @@ interface ActionReceiptCardProps {
  * shares of AAPL" quietly put a position in a beginner's real portfolio.
  */
 export function ActionReceiptCard({ action, outcome, isHistorical, onRetry, onConfirm, onCancel }: ActionReceiptCardProps) {
-  const { t } = useTranslation('ai');
+  const { t, i18n } = useTranslation('ai');
   const { t: tAlerts } = useTranslation('alerts');
-  const description = describeAction(action, t, tAlerts);
+  const description = describeAction(action, t, tAlerts, i18n.language);
 
   // Historical messages never had their outcome recorded in this session —
   // show a neutral "requested" view instead of a fake or stuck-forever status,

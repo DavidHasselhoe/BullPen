@@ -50,6 +50,7 @@ import { AlertTypeSchema, alertTypeLabel, describeAlert, FREE_ACTIVE_ALERT_LIMIT
 import { DIVIDEND_QUICK_PICKS } from '@/lib/finance/dividend-quick-picks';
 import { getHoldings, getHoldingPurchases, getHoldingSales } from '@/lib/holdings/holdings-db';
 import { loadPeriodReturn } from '@/lib/holdings/period-return';
+import { loadHoldingsDividends } from '@/lib/dividends/holdings-dividends';
 import { loadPositions } from '@/lib/holdings/portfolio-positions';
 import { APP_DESTINATION_IDS, resolveDestination, type AppDestinationId } from '@/lib/ai/app-destinations';
 import { loadScreenerUniverse, matchesScreenerFilters, type ScreenerFilterParams } from '@/lib/screener/screener-query';
@@ -1083,7 +1084,8 @@ export const addHolding = tool({
 
 export const updateHolding = tool({
   description:
-    'Update an existing holding in the user\'s portfolio. Use when the user asks to change, modify, or update a position. ' +
+    'Correct an existing holding in the user\'s portfolio. Use when the user asks to change, modify, or fix a position. ' +
+    'Not for sales: when the user sold shares, use sellHolding, because lowering the share count here records no sale. ' +
     'Examples: "update my NVDA position to 20 shares", "change my Apple avg price to $185", ' +
     '"set MSFT quantity to 30 shares at $420". ' +
     'Requires ticker; supply only the fields to change (quantity and/or avg_price).',
@@ -1125,11 +1127,43 @@ export const updateHolding = tool({
 // Tool: Remove Holding (client action)
 // ─────────────────────────────────────────────────────────────────────────────
 
+export const sellHolding = tool({
+  description:
+    'Record that the user sold shares of a stock they hold: "I sold 5 NVDA at $140 yesterday", "I sold all my Tesla". ' +
+    'Keeps the sale and its gain or loss on record, which updateHolding and removeHolding do not. Needs the number ' +
+    'of shares, the price per share and the date. If they did not give the price, ask for it; only when they say ' +
+    'they sold today at the market price, use getLiveQuote\'s price and say so. "All" means their whole share count ' +
+    '(getPortfolioContext has it). The date defaults to today. Works for holdings they entered by hand, not ones ' +
+    'synced from a brokerage. The user confirms before anything is saved.',
+  inputSchema: jsonSchema<{ ticker: string; quantity: number; price: number; date?: string }>({
+    type: 'object',
+    properties: {
+      ticker: { type: 'string', description: 'Ticker of the holding sold, e.g. NVDA' },
+      quantity: { type: 'number', exclusiveMinimum: 0, description: 'Number of shares sold' },
+      price: { type: 'number', exclusiveMinimum: 0, description: 'Sale price per share, in the listing\'s currency' },
+      date: { type: 'string', description: 'Sale date, YYYY-MM-DD. Omit for today.' },
+    },
+    required: ['ticker', 'quantity', 'price'],
+    additionalProperties: false,
+  }),
+  execute: async ({ ticker, quantity, price, date }) => {
+    const today = todayET();
+    const saleDate = date && /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : today;
+    if (saleDate > today) return { error: 'The sale date cannot be in the future.' };
+    if (!(quantity > 0) || !(price > 0)) return { error: 'Quantity and price must be greater than zero.' };
+    return {
+      ...clientAction({ type: 'sellHolding', ticker: ticker.toUpperCase(), quantity, price, date: saleDate }),
+      selling: { ticker: ticker.toUpperCase(), quantity, price, date: saleDate },
+      confirmation: AWAITING_CONFIRMATION,
+    };
+  },
+});
+
 export const removeHolding = tool({
   description:
-    'Remove a stock from the user\'s holdings entirely. Use when the user asks to delete, remove, or sell out of a position. ' +
-    'Examples: "remove NVDA from my portfolio", "delete my Apple holding", "I sold all my Tesla, remove it". ' +
-    'This removes the full position — to reduce shares use updateHolding instead.',
+    'Delete a stock from the user\'s holdings entirely, with its buy and sell history. Use only when the user asks to ' +
+    'delete or remove a holding: "remove NVDA from my portfolio", "delete my Apple holding". When they say they SOLD ' +
+    'shares, even all of them, use sellHolding instead, which keeps the gain or loss on record.',
   inputSchema: jsonSchema<{ ticker: string }>({
     type: 'object',
     properties: {
@@ -1315,7 +1349,12 @@ export function getPortfolioContextTool(userId: string, allowed: boolean) {
       '"what\'s on my watchlist", "do any of my holdings report earnings soon", "when did I buy AAPL". `weightPct` is each position\'s share ' +
       'of the portfolio by today\'s market value when `weightBasis` is "market"; when it is "cost" a price was missing, ' +
       'so the weights are by what was paid and you should say so. `price` is today\'s price (null when weighted by cost), ' +
-      'so do not call getLiveQuote for holdings just to value them. `buys` and `sells` are the recorded transactions ' +
+      'so do not call getLiveQuote for holdings just to value them. `dayChangePct` is each holding\'s move in the latest ' +
+      'session and `today` is the whole portfolio\'s (changePct, gain in money, and `notIncluded` tickers with no ' +
+      'price or move, which you name): use these for "how is my portfolio doing today" and quote them as given. ' +
+      '`today.valueNow` is holdings only; `cash` is the cash balance the user entered, which the app adds to the ' +
+      'total it shows, so for what the whole portfolio is worth add it and say so. ' +
+      'Amounts mix currencies when the user holds non-US listings. `buys` and `sells` are the recorded transactions ' +
       '(date, quantity, price; the latest 30 each); `firstBought` is the purchase date typed in when the holding was added. ' +
       'A holding with neither has no recorded purchase date. For how much the portfolio or a holding made since a date ' +
       '(this year, since January, since a month) call getPortfolioReturn instead of working it out. If the user wants a precise, ' +
@@ -1339,7 +1378,7 @@ export function getPortfolioContextTool(userId: string, allowed: boolean) {
             'Point to that button in one short sentence. It also lives in Settings > Ask Bull.',
         };
       }
-      const [holdingsResult, book, watchlistRes, purchasesRes, salesRes] = await Promise.all([
+      const [holdingsResult, book, watchlistRes, purchasesRes, salesRes, settingsRes] = await Promise.all([
         getHoldings(userId),
         loadPositions(userId),
         supabase()
@@ -1349,7 +1388,9 @@ export function getPortfolioContextTool(userId: string, allowed: boolean) {
           .order('added_at', { ascending: false }),
         getHoldingPurchases(userId),
         getHoldingSales(userId),
+        supabase().from('users').select('settings').eq('id', userId).maybeSingle(),
       ]);
+      const cash = (settingsRes.data as { settings?: { cash_balance?: { amount: number; currency: string } } } | null)?.settings?.cash_balance ?? null;
 
       if (!holdingsResult.success) {
         return { error: 'Could not load holdings.' };
@@ -1368,6 +1409,7 @@ export function getPortfolioContextTool(userId: string, allowed: boolean) {
           quantity: h.quantity,
           avgPrice: h.avg_price,
           price: w?.price ?? null,
+          dayChangePct: w?.changePercent ?? null,
           assetType: h.asset_type,
           sector: w?.sector ?? null,
           weightPct: w?.weightPct ?? null,
@@ -1379,9 +1421,32 @@ export function getPortfolioContextTool(userId: string, allowed: boolean) {
         };
       });
 
+      // Today's move in money: each priced holding's value now minus its value at the previous close.
+      let valueNow = 0;
+      let dayGain = 0;
+      const noDayChange: string[] = [];
+      for (const p of positions) {
+        if (p.price == null || p.dayChangePct == null || !(p.quantity && p.quantity > 0)) {
+          if ((p.quantity ?? 0) > 0) noDayChange.push(p.ticker);
+          continue;
+        }
+        const now = p.quantity * p.price;
+        valueNow += now;
+        dayGain += now - now / (1 + p.dayChangePct / 100);
+      }
+      const today = valueNow > 0 ? {
+        changePct: Number(((dayGain / (valueNow - dayGain)) * 100).toFixed(2)),
+        gain: Number(dayGain.toFixed(2)),
+        valueNow: Number(valueNow.toFixed(2)),
+        notIncluded: noDayChange,
+      } : null;
+
       return {
         holdingsCount: positions.length,
         positions,
+        today,
+        // Cash the user typed in. The Holdings page and Home add it to the total; it has no day move.
+        cash,
         weightBasis: book.basis,
         // One row per stock per list, so a stock in two lists comes back twice.
         watchlist: [...new Map(((watchlistRes.data ?? []) as Array<{ symbol: string; company_name: string }>)
@@ -1422,6 +1487,39 @@ export function getPortfolioReturnTool(userId: string, allowed: boolean) {
       const start = startDate && /^\d{4}-\d{2}-\d{2}$/.test(startDate) ? startDate : `${today.slice(0, 4)}-01-01`;
       if (start >= today) return { error: 'The start date must be in the past.' };
       return loadPeriodReturn(userId, start);
+    },
+  });
+}
+
+export function getDividendIncomeTool(userId: string, allowed: boolean) {
+  return tool({
+    description:
+      'Dividends the user\'s own holdings will pay: "how much will I get in dividends", "when is my next dividend", ' +
+      '"my dividend income next year". The same numbers as the Dividends card on the Holdings page, from real payment ' +
+      'records, never from yield. `holdings` gives each payer\'s next payment (exDate, payDate, per share, nextTotal ' +
+      'for their shares). `year` is the next 12 months by month: `announced` entries are declared, `projected` ones ' +
+      'repeat last year\'s dates at the latest amount; say which when it matters. `year` is null for free accounts: ' +
+      'then give only the next payments and say the 12-month view is part of Pro, on the Holdings page; never ' +
+      'estimate a yearly total yourself. Name the holdings in `excluded` (foreign listings, not counted) and ' +
+      '`missing` (no data right now). Holdings not listed in `holdings` pay no dividend. Amounts are USD. If the ' +
+      'result says holdings access is off, say so as getPortfolioContext describes.',
+    inputSchema: jsonSchema<Record<string, never>>({ type: 'object', properties: {}, additionalProperties: false }),
+    execute: async () => {
+      if (!allowed) {
+        return {
+          holdingsAccess: 'off' as const,
+          howToTurnOn: 'A "Let Bull see my holdings" button appears under your reply. Point to it in one short sentence.',
+        };
+      }
+      const result = await loadHoldingsDividends(userId);
+      if (!result) return { error: 'Holdings could not be loaded right now.' };
+      // Months without a payment are noise to the model; the client card is not involved.
+      const { pro, yearPaymentCount, year, ...rest } = result;
+      return {
+        ...rest,
+        year: year ? { ...year, months: year.months.filter((m) => m.entries.length > 0) } : null,
+        ...(pro ? {} : { proNote: `${yearPaymentCount} payments are expected in the next 12 months. ${PRO_LOCKED_NOTE}` }),
+      };
     },
   });
 }
@@ -2613,6 +2711,7 @@ export const BULLPEN_TOOLS = {
   // Portfolio management
   addHolding,
   updateHolding,
+  sellHolding,
   removeHolding,
   // TwelveData live tools — real-time data for any ticker globally
   getCompanyMetrics,

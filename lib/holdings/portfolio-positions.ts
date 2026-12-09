@@ -31,6 +31,8 @@ export interface Position {
   weightPct: number;
   /** Today's price, when the book is weighted by market value. */
   price: number | null;
+  /** Today's move in percent, when priced and the source had one. */
+  changePercent: number | null;
   /** Best effort, from the ticker_sectors cache. Null when not cached yet. */
   sector: string | null;
 }
@@ -87,7 +89,7 @@ export async function loadPositions(
 
   const prices = await priceEveryPosition(ranked.map((r) => r.ticker));
   const basis: WeightBasis = prices ? 'market' : 'cost';
-  const valueOf = (r: PricedRow) => (prices ? r.quantity * prices.get(r.ticker)! : r.costValue);
+  const valueOf = (r: PricedRow) => (prices ? r.quantity * prices.get(r.ticker)!.price : r.costValue);
 
   const total = ranked.reduce((sum, r) => sum + valueOf(r), 0);
   if (total <= 0) return empty;
@@ -97,7 +99,8 @@ export async function loadPositions(
       ticker: r.ticker,
       company: r.company,
       weightPct: Number(((valueOf(r) / total) * 100).toFixed(1)),
-      price: prices?.get(r.ticker) ?? null,
+      price: prices?.get(r.ticker)?.price ?? null,
+      changePercent: prices?.get(r.ticker)?.changePercent ?? null,
       sector: null as string | null,
     }))
     .sort((a, b) => b.weightPct - a.weightPct);
@@ -126,8 +129,8 @@ export async function loadPositions(
  * truth, and crypto, delisted tickers and foreign listings are exactly the
  * positions most likely to go missing.
  */
-async function priceEveryPosition(tickers: string[]): Promise<Map<string, number> | null> {
-  const prices = await getLivePrices(tickers);
+async function priceEveryPosition(tickers: string[]): Promise<Map<string, LiveQuote> | null> {
+  const prices = await getLiveQuotes(tickers);
   return tickers.every((t) => prices.has(t)) ? prices : null;
 }
 
@@ -137,10 +140,24 @@ async function priceEveryPosition(tickers: string[]): Promise<Map<string, number
  * credit budget) for the rest. Tickers it could not price are absent.
  */
 export async function getLivePrices(tickers: string[]): Promise<Map<string, number>> {
-  const prices = new Map<string, number>();
+  const quotes = await getLiveQuotes(tickers);
+  return new Map([...quotes].map(([t, q]) => [t, q.price]));
+}
+
+export interface LiveQuote {
+  price: number;
+  /** Today's move in percent; null when the cached seed had none. */
+  changePercent: number | null;
+}
+
+/** getLivePrices with today's move kept, from the same cache and quote call. */
+export async function getLiveQuotes(tickers: string[]): Promise<Map<string, LiveQuote>> {
+  const prices = new Map<string, LiveQuote>();
 
   for (const [ticker, seed] of await getLastPrices(tickers)) {
-    if (Number.isFinite(seed.price) && seed.price > 0) prices.set(ticker, seed.price);
+    if (Number.isFinite(seed.price) && seed.price > 0) {
+      prices.set(ticker, { price: seed.price, changePercent: Number.isFinite(seed.changePercent) ? seed.changePercent : null });
+    }
   }
 
   const missing = tickers.filter((t) => !prices.has(t));
@@ -152,8 +169,9 @@ export async function getLivePrices(tickers: string[]): Promise<Map<string, numb
     for (const [symbol, quote] of quotes) {
       if (!quote || !Number.isFinite(quote.c) || quote.c <= 0) continue;
       const upper = symbol.toUpperCase();
-      prices.set(upper, quote.c);
-      cacheLastPrice(upper, { price: quote.c, changePercent: Number.isFinite(quote.dp) ? quote.dp : null, volume: quote.volume });
+      const changePercent = Number.isFinite(quote.dp) ? quote.dp : null;
+      prices.set(upper, { price: quote.c, changePercent });
+      cacheLastPrice(upper, { price: quote.c, changePercent, volume: quote.volume });
     }
   } catch (err) {
     console.error('[portfolio-positions] quote fetch failed:', err);

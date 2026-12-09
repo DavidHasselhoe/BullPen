@@ -23,7 +23,8 @@ import type { AuthUser } from '@/lib/auth/auth';
 import { useStickToBottom } from '@/hooks/use-stick-to-bottom';
 import { useBrushReveal } from '@/hooks/use-brush-reveal';
 import { quotaDecision, type QuotaState } from '@/lib/billing/quotas';
-import { useAddOrUpdateHolding, useUpdateHoldingBySymbol, useRemoveHoldingBySymbol } from '@/hooks/use-holdings';
+import { useAddOrUpdateHolding, useUpdateHoldingBySymbol, useRemoveHoldingBySymbol, useSellHolding } from '@/hooks/use-holdings';
+import { getMyHoldings } from '@/app/actions/holdings';
 import { useMyStockNames } from '@/hooks/use-my-stock-names';
 import { markAskedBull } from '@/lib/ai/asked-bull';
 import { useAlerts } from '@/hooks/use-alerts';
@@ -280,6 +281,7 @@ export const BullpenChat = forwardRef<BullpenChatHandle, BullpenChatProps>(funct
   const addHoldingMutation = useAddOrUpdateHolding();
   const updateHoldingMutation = useUpdateHoldingBySymbol();
   const removeHoldingMutation = useRemoveHoldingBySymbol();
+  const sellHoldingMutation = useSellHolding();
   const { create: createAlert } = useAlerts();
   const invalidateQuota = useInvalidateQuota();
   const { lastTicker, noteTicker } = useAIPanel();
@@ -396,6 +398,17 @@ export const BullpenChat = forwardRef<BullpenChatHandle, BullpenChatProps>(funct
             avg_price: action.avg_price ?? undefined,
           });
           setActionOutcomes((prev) => ({ ...prev, [key]: { status: 'success' } }));
+        } else if (action.type === 'sellHolding') {
+          // Looked up at confirm time: the chat may hold a stale list, and the id is what sellHolding needs.
+          const owned = await getMyHoldings();
+          const holding = owned.holdings?.find((h) => h.symbol.toUpperCase() === action.ticker);
+          if (!holding) throw new Error(t('receiptSellNotHeld', { ticker: action.ticker }));
+          // ponytail: cash balance is not moved; the Holdings sell dialog has that opt-in.
+          await sellHoldingMutation.mutateAsync({
+            holdingId: holding.id,
+            input: { quantitySold: action.quantity, salePrice: action.price, saleDate: action.date },
+          });
+          setActionOutcomes((prev) => ({ ...prev, [key]: { status: 'success' } }));
         } else if (action.type === 'removeHolding') {
           await removeHoldingMutation.mutateAsync(action.ticker);
           setActionOutcomes((prev) => ({ ...prev, [key]: { status: 'success' } }));
@@ -419,7 +432,7 @@ export const BullpenChat = forwardRef<BullpenChatHandle, BullpenChatProps>(funct
         }));
       }
     },
-    [router, addHoldingMutation, updateHoldingMutation, removeHoldingMutation, createAlert, t]
+    [router, addHoldingMutation, updateHoldingMutation, sellHoldingMutation, removeHoldingMutation, createAlert, t]
   );
 
   const {
