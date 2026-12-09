@@ -32,6 +32,14 @@ function describeAction(action: ActionableClientAction, t: TFunction, tAlerts: T
       });
     case 'removeHolding':
       return t('receiptRemoveHolding', { ticker: action.ticker });
+    case 'addToWatchlist':
+      return action.listName
+        ? t('receiptAddWatchlistNamed', { ticker: action.ticker, list: action.listName })
+        : t('receiptAddWatchlist', { ticker: action.ticker });
+    case 'removeFromWatchlist':
+      return action.listName
+        ? t('receiptRemoveWatchlistNamed', { ticker: action.ticker, list: action.listName })
+        : t('receiptRemoveWatchlist', { ticker: action.ticker });
     case 'createAlert':
       return t('receiptCreateAlert', {
         alertType: alertTypeLabel(action.alertType, tAlerts),
@@ -51,6 +59,10 @@ function successMessage(action: ActionableClientAction, t: TFunction): string {
       return t('receiptSoldHolding', { ticker: action.ticker });
     case 'removeHolding':
       return t('receiptRemovedHolding', { ticker: action.ticker });
+    case 'addToWatchlist':
+      return t('receiptAddedWatchlist', { ticker: action.ticker });
+    case 'removeFromWatchlist':
+      return t('receiptRemovedWatchlist', { ticker: action.ticker });
     case 'createAlert':
       return t('receiptAlertSet', { ticker: action.ticker });
   }

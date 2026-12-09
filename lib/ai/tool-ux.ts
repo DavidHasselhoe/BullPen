@@ -41,6 +41,8 @@ export type ClientAction =
   | { type: 'updateHolding'; ticker: string; quantity?: number | null; avg_price?: number | null }
   | { type: 'sellHolding'; ticker: string; quantity: number; price: number; date: string }
   | { type: 'removeHolding'; ticker: string }
+  | { type: 'addToWatchlist'; ticker: string; company_name: string; listId: string | null; listName: string | null }
+  | { type: 'removeFromWatchlist'; ticker: string; listId: string | null; listName: string | null }
   | { type: 'createAlert'; ticker: string; companyName: string; alertType: AlertType; threshold: number };
 
 /** The real-time outcome of a client action, tracked client-side once its mutation actually runs. */
@@ -75,6 +77,11 @@ const STATUS_LABELS: Record<string, string> = {
   updateHolding: 'Updating your holding…',
   sellHolding: 'Recording your sale…',
   getDividendIncome: 'Checking your dividends…',
+  getMarketMovers: 'Checking the biggest movers…',
+  addToWatchlist: 'Adding to your watchlist…',
+  removeFromWatchlist: 'Updating your watchlist…',
+  getWatchlistPerformance: 'Scoring your watchlist…',
+  getWhatIfReturn: 'Working out that return…',
   removeHolding: 'Removing holding…',
   createAlert: 'Setting up your alert…',
   getMyAlerts: 'Checking your alerts…',
@@ -245,7 +252,8 @@ export function cardResponses(
       : "The user pressed Not now and nothing changed. This offer is closed: don't offer it again or remind them of it unless they ask.";
   }
   for (const [key, outcome] of Object.entries(actionOutcomes)) {
-    if (outcome.status === 'success') out[key] = 'The user pressed Confirm and it was saved. It is done.';
+    // Without the second sentence Bull "corrected" its own correct reply ("you didn't need to confirm anything").
+    if (outcome.status === 'success') out[key] = 'After that reply the user pressed Confirm and it was saved. It is done. Your reply asking them to confirm was right, so never correct it.';
     else if (outcome.status === 'error') out[key] = `The user pressed Confirm but saving failed (${outcome.message ?? 'unknown error'}). Nothing changed.`;
     else if (outcome.status === 'cancelled') out[key] = "The user pressed Cancel. Nothing was changed. Don't bring it up again unless they ask.";
   }

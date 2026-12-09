@@ -34,6 +34,11 @@ import { attachCalendarMeta } from '@/lib/market-data/calendar-market-cap';
 import { getCalendarDay } from '@/lib/market-data/calendar-days';
 import { isPreMarketET, marketCloseMinutesET, secondsUntilNextOpenET, sessionDateET, usMarketHolidays } from '@/lib/market-data/trading-day';
 import type { EarningsCalendarItem } from '@/lib/twelvedata/twelvedata-client';
+import { createServerClient } from '@/lib/supabase/client';
+import { getClosesOn } from '@/lib/market-data/daily-closes';
+import { getDisplayNames } from '@/lib/market-data/display-names';
+import { baseDate } from '@/lib/heatmap/layout';
+import { isImplausibleMove } from '@/lib/instagram/movers-period';
 
 export interface IndexMover {
   symbol: string;
@@ -371,4 +376,50 @@ export async function getPremarketMovers(): Promise<PremarketMovers | null> {
   const stale = await rget<PremarketMovers>(PRE_STALE_KEY);
   // A list from an earlier morning (a key that outlived its day) is not today's pre-market.
   return stale?.asOf === sessionDateET() ? stale : null;
+}
+
+// ── Longer periods (week, month, year to date) ──────────────────────────────
+
+export interface PeriodMovers {
+  period: '1W' | '1M' | 'YTD';
+  /** Close the move is measured from (YYYY-MM-DD). */
+  from: string;
+  /** Latest stored close (YYYY-MM-DD); the move runs to it, not to a live price. */
+  through: string;
+  ranked: number;
+  gainers: { symbol: string; name: string; changePercent: number; close: number }[];
+  losers: { symbol: string; name: string; changePercent: number; close: number }[];
+  /** Too big to trust (usually a split in the window): not ranked, named for the reader. */
+  leftOut: { symbol: string; changePercent: number }[];
+}
+
+/**
+ * The same universe's biggest moves over a week, a month or the year, from
+ * the stored daily closes (`daily_closes`): no API call. Measured close to
+ * close, from the session the heatmap uses for that timeframe to the latest
+ * stored close.
+ */
+export async function getPeriodMovers(period: PeriodMovers['period'], topN = TOP_N): Promise<PeriodMovers | null> {
+  const { data: last } = await createServerClient()
+    .from('daily_closes').select('date').order('date', { ascending: false }).limit(1).maybeSingle<{ date: string }>();
+  if (!last?.date) return null;
+  const through = last.date;
+  const from = baseDate(period, through);
+  const [start, end] = await Promise.all([getClosesOn(from, UNIVERSE), getClosesOn(through, UNIVERSE)]);
+
+  const moves: { symbol: string; changePercent: number; close: number }[] = [];
+  const leftOut: PeriodMovers['leftOut'] = [];
+  for (const [symbol, close] of end) {
+    const base = start.get(symbol);
+    if (!base || base <= 0 || !(close > 0)) continue;
+    const changePercent = Number(((close / base - 1) * 100).toFixed(2));
+    if (isImplausibleMove(changePercent)) leftOut.push({ symbol, changePercent });
+    else moves.push({ symbol, changePercent, close });
+  }
+  moves.sort((a, b) => b.changePercent - a.changePercent);
+  const gainers = moves.filter((m) => m.changePercent > 0).slice(0, topN);
+  const losers = moves.filter((m) => m.changePercent < 0).reverse().slice(0, topN);
+  const names = await getDisplayNames([...gainers, ...losers].map((m) => m.symbol)).catch(() => new Map<string, string>());
+  const named = (m: (typeof moves)[number]) => ({ ...m, name: names.get(m.symbol) ?? m.symbol });
+  return { period, from, through, ranked: moves.length, gainers: gainers.map(named), losers: losers.map(named), leftOut };
 }

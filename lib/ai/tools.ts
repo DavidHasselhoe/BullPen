@@ -49,9 +49,14 @@ import { WHY_TODAY_DAILY_GENERATIONS, WHY_TODAY_MIN_MOVE, resolveWhyToday, whyTo
 import { AlertTypeSchema, alertTypeLabel, describeAlert, FREE_ACTIVE_ALERT_LIMIT, type AlertType } from '@/types/alerts';
 import { DIVIDEND_QUICK_PICKS } from '@/lib/finance/dividend-quick-picks';
 import { getHoldings, getHoldingPurchases, getHoldingSales } from '@/lib/holdings/holdings-db';
-import { loadPeriodReturn } from '@/lib/holdings/period-return';
+import { loadPeriodReturn, closesBefore } from '@/lib/holdings/period-return';
 import { loadHoldingsDividends } from '@/lib/dividends/holdings-dividends';
-import { loadPositions } from '@/lib/holdings/portfolio-positions';
+import { getIndexMovers, getPremarketMovers, getPeriodMovers, type IndexMover } from '@/lib/market-data/index-movers';
+import { getDisplayNames } from '@/lib/market-data/display-names';
+import { getMarketSession } from '@/lib/cache/redis-cache';
+import { loadPositions, getLivePrices } from '@/lib/holdings/portfolio-positions';
+import { getSinceAddedEntries, BENCHMARK } from '@/lib/watchlist/since-added';
+import { listScore, pickReturn, etDate as isoEtDate } from '@/lib/watchlist/scorecard';
 import { APP_DESTINATION_IDS, resolveDestination, type AppDestinationId } from '@/lib/ai/app-destinations';
 import { loadScreenerUniverse, matchesScreenerFilters, type ScreenerFilterParams } from '@/lib/screener/screener-query';
 import type { ScreenerRow } from '@/app/api/screener/route';
@@ -1491,6 +1496,133 @@ export function getPortfolioReturnTool(userId: string, allowed: boolean) {
   });
 }
 
+/** The user's watchlists, and the one `name` picks (case-insensitive), or an error naming the real ones. */
+async function resolveWatchlist(userId: string, name: string | undefined) {
+  const { data } = await supabase().from('watchlist_lists').select('id, name').eq('user_id', userId).order('position');
+  const lists = (data ?? []) as Array<{ id: string; name: string }>;
+  if (!name) return { lists, list: null };
+  const list = lists.find((l) => l.name.toLowerCase() === name.trim().toLowerCase());
+  if (!list) return { lists, list: null, error: `No watchlist is called "${name}". Their lists: ${lists.map((l) => l.name).join(', ') || 'none yet'}.` };
+  return { lists, list };
+}
+
+export function watchlistTools(userId: string, allowed: boolean) {
+  return {
+    addToWatchlist: tool({
+      description:
+        'Add a stock to the user\'s watchlist: "add TSLA to my watchlist", "watch AMD", "put NVDA on my AI list". ' +
+        'Without listName it goes on their first list. The user confirms before anything is saved.',
+      inputSchema: jsonSchema<{ ticker: string; listName?: string }>({
+        type: 'object',
+        properties: {
+          ticker: { type: 'string', description: 'Ticker, e.g. TSLA' },
+          listName: { type: 'string', description: 'Name of one of their watchlists, only when they named one' },
+        },
+        required: ['ticker'],
+        additionalProperties: false,
+      }),
+      execute: async ({ ticker, listName }) => {
+        const r = await resolveWatchlist(userId, listName);
+        if (r.error) return { error: r.error };
+        const symbol = ticker.toUpperCase();
+        // The name the watchlist shows everywhere else (not the SEC filing name).
+        const companyName = (await getDisplayNames([symbol]).catch(() => null))?.get(symbol) ?? (await resolveCompanyName(symbol));
+        return {
+          ...clientAction({ type: 'addToWatchlist', ticker: symbol, company_name: companyName, listId: r.list?.id ?? null, listName: r.list?.name ?? null }),
+          adding: { ticker: symbol, list: r.list?.name ?? r.lists[0]?.name ?? 'a new watchlist' },
+          confirmation: AWAITING_CONFIRMATION,
+        };
+      },
+    }),
+    removeFromWatchlist: tool({
+      description:
+        'Take a stock off the user\'s watchlist: "remove TSLA from my watchlist", "stop watching AMD". Without listName ' +
+        'it comes off every list, and then its price alerts are deleted too: say so before they confirm. The user ' +
+        'confirms before anything changes.',
+      inputSchema: jsonSchema<{ ticker: string; listName?: string }>({
+        type: 'object',
+        properties: {
+          ticker: { type: 'string', description: 'Ticker, e.g. TSLA' },
+          listName: { type: 'string', description: 'Name of one of their watchlists, only when they named one' },
+        },
+        required: ['ticker'],
+        additionalProperties: false,
+      }),
+      execute: async ({ ticker, listName }) => {
+        const r = await resolveWatchlist(userId, listName);
+        if (r.error) return { error: r.error };
+        const symbol = ticker.toUpperCase();
+        let q = supabase().from('user_watchlist').select('list_id').eq('user_id', userId).eq('symbol', symbol);
+        if (r.list) q = q.eq('list_id', r.list.id);
+        const { data } = await q;
+        if (!data?.length) return { error: `${symbol} is not on ${r.list ? `the "${r.list.name}" list` : 'any of their watchlists'}.` };
+        return {
+          ...clientAction({ type: 'removeFromWatchlist', ticker: symbol, listId: r.list?.id ?? null, listName: r.list?.name ?? null }),
+          removing: { ticker: symbol, from: r.list?.name ?? `every list (${data.length})`, alertsDeletedToo: !r.list },
+          confirmation: AWAITING_CONFIRMATION,
+        };
+      },
+    }),
+    getWatchlistPerformance: tool({
+      description:
+        'How the stocks on the user\'s watchlists did since each was added, against the S&P 500 (SPY) over the same ' +
+        'days: "how is my watchlist doing", "which of my watched stocks did best since I added them". The same ' +
+        'scorecard as the Watchlist page. Per list, `score.pct` is the average of every pick\'s return since it was ' +
+        'added (removed picks count up to the day they left, so dropping losers does not flatter it) and ' +
+        '`score.benchPct` is SPY over the same days. Quote them as given. Picks added today have no start close yet. ' +
+        'If the result says holdings access is off, say so as getPortfolioContext describes.',
+      inputSchema: jsonSchema<{ listName?: string }>({
+        type: 'object',
+        properties: { listName: { type: 'string', description: 'One list by name; omit for all of them' } },
+        additionalProperties: false,
+      }),
+      execute: async ({ listName }) => {
+        if (!allowed) {
+          return {
+            holdingsAccess: 'off' as const,
+            howToTurnOn: 'A "Let Bull see my holdings" button appears under your reply. Point to it in one short sentence.',
+          };
+        }
+        const r = await resolveWatchlist(userId, listName);
+        if (r.error) return { error: r.error };
+        // ponytail: first 5 lists; each cold list costs ~1 credit per (symbol, month) of history.
+        const lists = (r.list ? [r.list] : r.lists).slice(0, 5);
+        try {
+          const entriesByList = await Promise.all(lists.map((l) => getSinceAddedEntries(userId, l.id)));
+          const current = [...new Set(entriesByList.flat().filter((e) => !e.removedAt).map((e) => e.symbol))];
+          const prices = await getLivePrices([...current, BENCHMARK]);
+          const bench = prices.get(BENCHMARK);
+          const pctOf = (n: number) => Number(n.toFixed(2));
+          return {
+            benchmark: BENCHMARK,
+            lists: lists.map((l, i) => {
+              const entries = entriesByList[i];
+              const score = listScore(entries, (s) => prices.get(s), bench);
+              return {
+                name: l.name,
+                score: score && { pct: pctOf(score.pct), benchPct: pctOf(score.benchPct), counted: score.counted, removed: score.removed },
+                picks: entries.map((e) => {
+                  const ret = pickReturn(e, prices.get(e.symbol), bench);
+                  return {
+                    ticker: e.symbol,
+                    added: isoEtDate(e.addedAt),
+                    ...(e.removedAt ? { removed: isoEtDate(e.removedAt) } : {}),
+                    ...(ret ? { pct: pctOf(ret.pct), benchPct: pctOf(ret.benchPct) } : { notMeasured: 'no start close or price yet' }),
+                  };
+                }),
+              };
+            }),
+            ...(r.lists.length > lists.length ? { moreLists: r.lists.slice(lists.length).map((l) => l.name) } : {}),
+          };
+        } catch (err) {
+          if (err instanceof TwelveDataRateLimitError) return { error: 'Price history is busy right now. Try again in a minute.' };
+          throw err;
+        }
+      },
+    }),
+  };
+}
+
 export function getDividendIncomeTool(userId: string, allowed: boolean) {
   return tool({
     description:
@@ -2695,6 +2827,93 @@ export function appContentTools(userId: string | null, listsAllowed = false) {
 // Exported tool map (passed directly to streamText)
 // ─────────────────────────────────────────────────────────────────────────────
 
+const getMarketMovers = tool({
+  description:
+    'The biggest gainers and losers among S&P 500 and Nasdaq-100 stocks: "what are today\'s biggest movers", "top ' +
+    'losers this week", "best performing stocks this month", "biggest winners this year". The same list as Discover. ' +
+    'period "today" is the current session, or the last completed one when the market is closed (`session` says ' +
+    'which, `asOf` the day); before the open it also returns `premarket` moves so far. "week", "month" and "ytd" run ' +
+    'close to close from `from` to `through` (the latest stored close, so not today\'s live move). Quote changePercent ' +
+    'as given. `leftOut` are moves too big to trust, usually a stock split: name them only if asked, never as real ' +
+    'moves. For why one stock moved today use getWhyToday.',
+  inputSchema: jsonSchema<{ period?: 'today' | 'week' | 'month' | 'ytd' }>({
+    type: 'object',
+    properties: {
+      period: { type: 'string', enum: ['today', 'week', 'month', 'ytd'], description: 'Defaults to today.' },
+    },
+    additionalProperties: false,
+  }),
+  execute: async ({ period = 'today' }) => {
+    if (period === 'today') {
+      const [movers, premarket] = await Promise.all([getIndexMovers(), getPremarketMovers()]);
+      if (!movers && !premarket) return { error: 'The movers list is not ready yet. Try again in a minute.' };
+      const slim = (m: IndexMover) => ({ symbol: m.symbol, name: m.name, price: m.price, changePercent: Number(m.changePercent.toFixed(2)) });
+      return {
+        ...(movers ? { session: movers.session, asOf: movers.asOf, gainers: movers.gainers.map(slim), losers: movers.losers.map(slim) } : {}),
+        ...(movers?.session === 'last' && getMarketSession() === 'regular'
+          ? { note: "The market is open but today's list is still being worked out, so these are the last session's moves. Say so, and that asking again in a few minutes gets today's." }
+          : {}),
+        ...(premarket ? { premarket: { asOf: premarket.asOf, gainers: premarket.gainers.map(slim), losers: premarket.losers.map(slim) } } : {}),
+      };
+    }
+    const result = await getPeriodMovers(period === 'week' ? '1W' : period === 'month' ? '1M' : 'YTD');
+    return result ?? { error: 'Stored closes are not available right now.' };
+  },
+});
+
+const getWhatIfReturn = tool({
+  description:
+    'What an amount put into one stock, ETF or crypto on a past date would be worth now, against the same amount in ' +
+    'the S&P 500 (SPY): "if I had invested $1,000 in NVIDIA in 2020", "what if I bought Apple 5 years ago". Bought at ' +
+    'the close on that date (or the last trading day before it), valued at today\'s price. Price change only: ' +
+    'dividends are not included, so say that for dividend payers and funds. Quote the figures as given. For a vague ' +
+    'date ("in 2020", "5 years ago") pick a concrete one and say which. Crypto tickers look like BTC/USD.',
+  inputSchema: jsonSchema<{ ticker: string; date: string; amount?: number }>({
+    type: 'object',
+    properties: {
+      ticker: { type: 'string', description: 'e.g. NVDA, VOO, BTC/USD' },
+      date: { type: 'string', description: 'Purchase date, YYYY-MM-DD' },
+      amount: { type: 'number', exclusiveMinimum: 0, description: 'Amount invested in USD. Defaults to 1000.' },
+    },
+    required: ['ticker', 'date'],
+    additionalProperties: false,
+  }),
+  execute: async ({ ticker, date, amount = 1000 }) => {
+    const symbol = ticker.toUpperCase().trim();
+    if (!DATE_RE.test(date)) return { error: 'The date must be YYYY-MM-DD.' };
+    if (date >= todayET()) return { error: 'The date must be in the past.' };
+    const tickers = symbol === BENCHMARK ? [symbol] : [symbol, BENCHMARK];
+    const [closes, prices] = await Promise.all([closesBefore(addDays(date, 1), tickers), getLivePrices(tickers)]);
+    const leg = (s: string) => {
+      const start = closes.get(s);
+      const now = prices.get(s);
+      if (!start || !now) return null;
+      const valueNow = (amount / start.close) * now;
+      return {
+        boughtOn: start.date,
+        priceThen: Number(start.close.toFixed(4)),
+        priceNow: now,
+        valueNow: Number(valueNow.toFixed(2)),
+        returnPct: Number(((valueNow / amount - 1) * 100).toFixed(2)),
+      };
+    };
+    const stock = leg(symbol);
+    if (!stock) {
+      return { error: `No ${closes.has(symbol) ? 'current price' : 'price on or just before that date'} for ${symbol}. It may not have been listed yet, or the ticker may be wrong.` };
+    }
+    const years = (Date.parse(todayET()) - Date.parse(stock.boughtOn)) / (365.25 * 86_400_000);
+    const annualized = (pct: number) => (years >= 1 ? Number(((Math.pow(1 + pct / 100, 1 / years) - 1) * 100).toFixed(2)) : null);
+    const spy = symbol === BENCHMARK ? null : leg(BENCHMARK);
+    return {
+      amount,
+      years: Number(years.toFixed(1)),
+      stock: { ticker: symbol, ...stock, annualizedPct: annualized(stock.returnPct) },
+      ...(spy ? { sp500: { ticker: BENCHMARK, ...spy, annualizedPct: annualized(spy.returnPct) } } : {}),
+      note: 'Price change only; dividends not included.',
+    };
+  },
+});
+
 export const BULLPEN_TOOLS = {
   // Supabase tools — fast, no API credits, limited to ingested companies
   getCompanyProfile,
@@ -2708,6 +2927,8 @@ export const BULLPEN_TOOLS = {
   openDividendCalculator,
   // Answers ranking questions from screener_stats (free)
   screenStocks,
+  getMarketMovers,
+  getWhatIfReturn,
   // Portfolio management
   addHolding,
   updateHolding,

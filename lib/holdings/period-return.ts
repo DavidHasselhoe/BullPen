@@ -138,7 +138,7 @@ const MAX_FETCHED_CLOSES = 20;
  * (1 credit each, reserved). A close in the past never changes, so it is
  * cached for 30 days.
  */
-async function closesBefore(date: string, tickers: string[]): Promise<Map<string, { date: string; close: number }>> {
+export async function closesBefore(date: string, tickers: string[]): Promise<Map<string, { date: string; close: number }>> {
   const out = new Map<string, { date: string; close: number }>();
   if (tickers.length === 0) return out;
   const from = addDays(date, -10);
@@ -152,7 +152,8 @@ async function closesBefore(date: string, tickers: string[]): Promise<Map<string
     .returns<Array<{ ticker: string; date: string; close: number }>>();
   for (const r of data ?? []) out.set(r.ticker, { date: r.date, close: Number(r.close) });
 
-  const key = (t: string) => `close-before:${t}:${date}`;
+  // v2: v1 entries for stocks could be a session early (see the fetch below).
+  const key = (t: string) => `close-before:v2:${t}:${date}`;
   let missing = tickers.filter((t) => !out.has(t));
   if (missing.length === 0) return out;
   const cached = await rmget<{ date: string; close: number }>(missing.map(key));
@@ -165,10 +166,15 @@ async function closesBefore(date: string, tickers: string[]): Promise<Map<string
   if (missing.length === 0 || !(await tryReserveOrganicCredits(missing.length))) return out;
   await Promise.all(missing.map(async (t) => {
     try {
-      const c = await withRateLimitRetry(() => getStockCandles(t, 0, 0, 'D', { startDate: `${from} 00:00:00`, endDate: `${addDays(date, -1)} 00:00:00` }));
-      const i = c.t.length - 1;
+      // TwelveData's end_date leaves that day out for stocks but keeps it for crypto, so ask up to `date`
+      // and keep only bars before it: asking for the day before lost a stock's last session (2021-01-04
+      // came back as Dec 31).
+      const c = await withRateLimitRetry(() => getStockCandles(t, 0, 0, 'D', { startDate: `${from} 00:00:00`, endDate: `${date} 00:00:00` }));
+      const dayOf = (s: number) => new Date(s * 1000).toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
+      let i = c.t.length - 1;
+      while (i >= 0 && dayOf(c.t[i]) >= date) i--;
       if (i < 0 || !(c.c[i] > 0)) return;
-      const hit = { date: new Date(c.t[i] * 1000).toLocaleDateString('en-CA', { timeZone: 'America/New_York' }), close: c.c[i] };
+      const hit = { date: dayOf(c.t[i]), close: c.c[i] };
       out.set(t, hit);
       void rset(key(t), hit, 30 * 86400);
     } catch {

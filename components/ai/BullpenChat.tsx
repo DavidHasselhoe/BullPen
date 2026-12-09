@@ -25,6 +25,7 @@ import { useBrushReveal } from '@/hooks/use-brush-reveal';
 import { quotaDecision, type QuotaState } from '@/lib/billing/quotas';
 import { useAddOrUpdateHolding, useUpdateHoldingBySymbol, useRemoveHoldingBySymbol, useSellHolding } from '@/hooks/use-holdings';
 import { getMyHoldings } from '@/app/actions/holdings';
+import { useAddToWatchlist, useRemoveFromWatchlist } from '@/hooks/use-watchlist';
 import { useMyStockNames } from '@/hooks/use-my-stock-names';
 import { markAskedBull } from '@/lib/ai/asked-bull';
 import { useAlerts } from '@/hooks/use-alerts';
@@ -282,6 +283,8 @@ export const BullpenChat = forwardRef<BullpenChatHandle, BullpenChatProps>(funct
   const updateHoldingMutation = useUpdateHoldingBySymbol();
   const removeHoldingMutation = useRemoveHoldingBySymbol();
   const sellHoldingMutation = useSellHolding();
+  const addToWatchlistMutation = useAddToWatchlist();
+  const removeFromWatchlistMutation = useRemoveFromWatchlist();
   const { create: createAlert } = useAlerts();
   const invalidateQuota = useInvalidateQuota();
   const { lastTicker, noteTicker } = useAIPanel();
@@ -409,6 +412,12 @@ export const BullpenChat = forwardRef<BullpenChatHandle, BullpenChatProps>(funct
             input: { quantitySold: action.quantity, salePrice: action.price, saleDate: action.date },
           });
           setActionOutcomes((prev) => ({ ...prev, [key]: { status: 'success' } }));
+        } else if (action.type === 'addToWatchlist') {
+          await addToWatchlistMutation.mutateAsync({ symbol: action.ticker, company_name: action.company_name, listId: action.listId ?? undefined });
+          setActionOutcomes((prev) => ({ ...prev, [key]: { status: 'success' } }));
+        } else if (action.type === 'removeFromWatchlist') {
+          await removeFromWatchlistMutation.mutateAsync({ symbol: action.ticker, listId: action.listId });
+          setActionOutcomes((prev) => ({ ...prev, [key]: { status: 'success' } }));
         } else if (action.type === 'removeHolding') {
           await removeHoldingMutation.mutateAsync(action.ticker);
           setActionOutcomes((prev) => ({ ...prev, [key]: { status: 'success' } }));
@@ -432,7 +441,7 @@ export const BullpenChat = forwardRef<BullpenChatHandle, BullpenChatProps>(funct
         }));
       }
     },
-    [router, addHoldingMutation, updateHoldingMutation, sellHoldingMutation, removeHoldingMutation, createAlert, t]
+    [router, addHoldingMutation, updateHoldingMutation, sellHoldingMutation, removeHoldingMutation, addToWatchlistMutation, removeFromWatchlistMutation, createAlert, t]
   );
 
   const {

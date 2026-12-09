@@ -11,7 +11,7 @@ import { anthropic } from '@ai-sdk/anthropic';
 import type { UIMessage } from 'ai';
 import { SYSTEM_PROMPT } from './systemPrompt';
 import { CHART_TOOLS } from './chart-tools';
-import { BULLPEN_TOOLS, createAlertTool, getMyAlertsTool, getPortfolioContextTool, getPortfolioReturnTool, getDividendIncomeTool, getInsiderActivityTool, getWhyTodayTool, appContentTools } from './tools';
+import { BULLPEN_TOOLS, createAlertTool, getMyAlertsTool, getPortfolioContextTool, getPortfolioReturnTool, getDividendIncomeTool, watchlistTools, getInsiderActivityTool, getWhyTodayTool, appContentTools } from './tools';
 import { languageName } from '@/lib/i18n/language-names';
 import { assertNoMutatingToolsWithExternalContent } from './tool-boundary';
 import { deepDiveContextPrefix, portfolioContextPrefix } from './report-context';
@@ -163,6 +163,7 @@ export async function runAgent(
       getPortfolioContext: getPortfolioContextTool(userId, allowHoldingsContext === true),
       getPortfolioReturn: getPortfolioReturnTool(userId, allowHoldingsContext === true),
       getDividendIncome: getDividendIncomeTool(userId, allowHoldingsContext === true),
+      ...watchlistTools(userId, allowHoldingsContext === true),
     } : {}),
     // Pro-gated (see /api/stock/[ticker]/insider-transactions) — needs userId
     // to check tier server-side, so it can't live in the static tool map.
