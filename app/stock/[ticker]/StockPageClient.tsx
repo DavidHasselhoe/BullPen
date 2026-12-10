@@ -395,7 +395,7 @@ export default function StockPageClient({ initialName, delisted = false, indices
             <div id="nav-overview" className="scroll-mt-20">
               {(company || initialName || (!companyLoading && ticker)) && (
                 <Card className="mb-8">
-                  <CardHeader>
+                  <CardHeader className="relative">
                     {/* Stacks when the card is narrow, measured on the card itself:
                         side by side, the action row was clipped on phones (x 449-924
                         at 390px), and with the Why panel open a wide screen left a
@@ -411,7 +411,7 @@ export default function StockPageClient({ initialName, delisted = false, indices
                             loading="eager"
                           />
                           <div>
-                            <h1 className="text-3xl font-semibold text-foreground" title={legalName !== displayName ? legalName : undefined}>{displayName}</h1>
+                            <h1 className="text-3xl font-semibold text-foreground @max-2xl:pr-12" title={legalName !== displayName ? legalName : undefined}>{displayName}</h1>
                             <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
                               <Badge variant="outline" className="font-mono text-sm">
                                 {ticker}
@@ -435,7 +435,9 @@ export default function StockPageClient({ initialName, delisted = false, indices
                       </div>
                       {/* Watch leads: it is the everyday action. Ask Bull lives in the
                           floating button on every page, so it is not repeated here. */}
-                      <div className="flex flex-wrap items-center gap-2 @2xl:shrink-0 @2xl:justify-end [&_button]:max-sm:h-10 [&_a]:max-sm:h-10">
+                      {/* Stacked, the More button sits in the card's top corner beside the
+                          name: left in the row, it wrapped onto a line of its own at 390px. */}
+                      <div className="flex flex-wrap items-center gap-2 @max-2xl:gap-1.5 @2xl:shrink-0 @2xl:justify-end [&_button]:max-sm:h-10 [&_a]:max-sm:h-10 [&_button]:max-sm:gap-1.5 [&_a]:max-sm:gap-1.5 [&_button]:max-sm:px-2 [&_a]:max-sm:px-2">
                         <AddToListPicker symbol={ticker} companyName={displayName} />
                         <AlertDialog symbol={ticker} companyName={displayName} />
                         <EarningsEmailLanding symbol={ticker} name={displayName} />
@@ -451,7 +453,7 @@ export default function StockPageClient({ initialName, delisted = false, indices
                         )}
                         <Popover>
                           <PopoverTrigger asChild>
-                            <Button variant="outline" size="sm" className="px-2 max-sm:w-10" aria-label={t('stockMoreActions')}>
+                            <Button variant="outline" size="sm" className="px-2 max-sm:w-10 @max-2xl:absolute @max-2xl:right-6 @max-2xl:top-0" aria-label={t('stockMoreActions')}>
                               <MoreIcon className="h-4 w-4" />
                             </Button>
                           </PopoverTrigger>
