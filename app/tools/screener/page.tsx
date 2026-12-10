@@ -12,6 +12,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';
 import { PanelIcon } from '@/components/icons/panel';
 import { FilterIcon } from '@/components/icons/filter';
+import { ScreenerIcon } from '@/components/icons/screener';
 import { CloseIcon } from '@/components/icons/close';
 import { Button } from '@/components/ui/button';
 import {
@@ -473,7 +474,7 @@ function ScreenerContent() {
       <div className="mb-4">
         <div className="flex items-center gap-3 mb-1 flex-wrap">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10">
-            <FilterIcon className="h-5 w-5 text-primary" />
+            <ScreenerIcon className="h-5 w-5 text-primary" />
           </div>
           <h1 className="text-2xl font-bold tracking-tight text-foreground">{t('screenerTitle', 'Stock Screener')}</h1>
           {!resultsLoading && !customViewEmpty && (
