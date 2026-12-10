@@ -20,6 +20,13 @@ on:
     - cron: '0 22 * * *'
   workflow_dispatch:
 
+# The gate reads this workflow's own runs; without actions: read, gh run list gets
+# HTTP 403 ("Resource not accessible by integration"), counts 0 and lets a
+# late backup run go ahead (2026-12-10: Extended at 17:13, Calendar at 18:59).
+permissions:
+  actions: read
+  contents: read
+
 jobs:
   # Vercel starts this workflow on time (app/api/cron/dispatch-workflow).
   # GitHub's own schedule fires 4-23h late and is only the fallback for a
