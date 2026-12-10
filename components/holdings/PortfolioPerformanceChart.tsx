@@ -5,7 +5,8 @@ import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
-import { TrendingUp, TrendingDown } from 'lucide-react';
+import { PriceUpIcon } from '@/components/icons/price-up';
+import { PriceDownIcon } from '@/components/icons/price-down';
 import { cn } from '@/lib/utils';
 import { useHoldingSales } from '@/hooks/use-holdings';
 import { LineChart, Line } from '@/components/charts/line-chart';
@@ -72,11 +73,13 @@ interface Props {
   /** The stat card's total return. The all-time line ends on it, at live prices,
    *  instead of on the last daily close, so the two figures always match. */
   liveTotal?: TotalReturn;
+  /** Range the chart opens on. The live page opens on all time. */
+  defaultRange?: Range;
 }
 
-export function PortfolioPerformanceChart({ holdings, currency = 'USD', fxRate = 1, rates = null, isLoading: holdingsLoading, liveTotal }: Props) {
+export function PortfolioPerformanceChart({ holdings, currency = 'USD', fxRate = 1, rates = null, isLoading: holdingsLoading, liveTotal, defaultRange = 'MAX' }: Props) {
   const { t } = useTranslation('holdings');
-  const [range, setRange]           = useState<Range>('MAX');
+  const [range, setRange]           = useState<Range>(defaultRange);
   const [showBenchmark, setShowBenchmark] = useState(false);
   // When the page opened: the all-time line's live end point sits here.
   const [openedAt] = useState(() => Math.floor(Date.now() / 1000));
@@ -370,8 +373,8 @@ export function PortfolioPerformanceChart({ holdings, currency = 'USD', fxRate =
         <div className="flex items-center justify-between flex-wrap gap-3">
           <CardTitle role="heading" aria-level={2} className="flex items-center gap-2 text-base font-semibold">
             {isPositive
-              ? <TrendingUp  className="h-4 w-4 text-emerald-500" />
-              : <TrendingDown className="h-4 w-4 text-red-500" />}
+              ? <PriceUpIcon  className="h-4 w-4 text-emerald-500" />
+              : <PriceDownIcon className="h-4 w-4 text-red-500" />}
             {t('portfolioChartTitle')}
           </CardTitle>
 

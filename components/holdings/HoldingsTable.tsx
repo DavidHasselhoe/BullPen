@@ -14,7 +14,20 @@ import { CompanyLogo } from '@/components/company/CompanyLogo';
 import { useHoldings, useRemoveHolding } from '@/hooks/use-holdings';
 import { SoldPositionsModal } from '@/components/holdings/SoldPositionsModal';
 import { useAuth } from '@/hooks/use-auth';
-import { Trash2, Edit2, DollarSign, PlusCircle, ArrowUpRight, ArrowDownRight, Plus, Search, X, Loader2, Upload, Banknote, MoreHorizontal, List } from 'lucide-react';
+import { PriceUpIcon } from '@/components/icons/price-up';
+import { PriceDownIcon } from '@/components/icons/price-down';
+import { PlusIcon } from '@/components/icons/plus';
+import { UploadIcon } from '@/components/icons/upload';
+import { ListViewIcon } from '@/components/icons/list-view';
+import { CashIcon as BpCashIcon } from '@/components/icons/cash';
+import { SearchIcon } from '@/components/icons/search';
+import { CloseIcon } from '@/components/icons/close';
+import { EditIcon } from '@/components/icons/edit';
+import { SpinnerIcon } from '@/components/icons/spinner';
+import { MoreIcon } from '@/components/icons/more';
+import { BoughtIcon } from '@/components/icons/bought';
+import { SoldIcon } from '@/components/icons/sold';
+import { TrashIcon } from '@/components/icons/trash';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { logger } from '@/lib/utils/logger';
 import { slugToAssetPath } from '@/lib/assets/asset-type';
@@ -112,7 +125,7 @@ function formatListingPrice(value: number, tradingCurrency: string | null, round
  * numbers with no symbol or thousands separator so a spreadsheet reads them as
  * numbers rather than text.
  */
-function buildHoldingsTable(rows: HoldingWithPrice[], currency: string) {
+export function buildHoldingsTable(rows: HoldingWithPrice[], currency: string) {
   const headers = [
     'Symbol', 'Company', 'Asset Type', 'Shares', 'Avg Cost', 'Current Price',
     'Cost Basis', 'Market Value', 'Unrealized P/L', 'Unrealized P/L %',
@@ -248,7 +261,7 @@ function DayChangeCell({
   const { t } = useTranslation('holdings');
   const trigger = (
     <div className={cn('flex items-center gap-1 animate-in fade-in duration-300', colorClass)}>
-      {isPositive ? <ArrowUpRight className="h-3 w-3" /> : <ArrowDownRight className="h-3 w-3" />}
+      {isPositive ? <PriceUpIcon className="h-3 w-3" /> : <PriceDownIcon className="h-3 w-3" />}
       <span className="text-xs font-medium">
         {formatPercentUtil(dayChangePercent, roundNumbers)}
       </span>
@@ -727,7 +740,7 @@ export function HoldingsTable({ onAddClick, onImportClick, holdingsWithPrices, h
                   className="flex-1 flex items-center justify-center gap-2 py-5 rounded-lg border-2 border-dashed border-border/60 hover:border-primary/50 hover:bg-primary/5 text-muted-foreground hover:text-primary transition-colors group"
                 >
                   <span className="flex items-center justify-center h-8 w-8 rounded-full border-2 border-dashed border-border/60 group-hover:border-primary/50 transition-colors">
-                    <Plus className="h-4 w-4" />
+                    <PlusIcon className="h-4 w-4" />
                   </span>
                   <span className="text-sm font-medium">{t('holdingsTableAddFirstHolding')}</span>
                 </button>
@@ -738,7 +751,7 @@ export function HoldingsTable({ onAddClick, onImportClick, holdingsWithPrices, h
                   className="flex-1 flex items-center justify-center gap-2 py-5 rounded-lg border-2 border-dashed border-border/60 hover:border-emerald-500/40 hover:bg-emerald-500/5 text-muted-foreground hover:text-emerald-500 transition-colors group"
                 >
                   <span className="flex items-center justify-center h-8 w-8 rounded-full border-2 border-dashed border-border/60 group-hover:border-emerald-500/40 transition-colors">
-                    <Upload className="h-4 w-4" />
+                    <UploadIcon className="h-4 w-4" />
                   </span>
                   <span className="text-sm font-medium">{t('holdingsTableImportFromCsv')}</span>
                 </button>
@@ -765,7 +778,7 @@ export function HoldingsTable({ onAddClick, onImportClick, holdingsWithPrices, h
       <CardHeader>
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <CardTitle role="heading" aria-level={2} className="flex items-center gap-2 text-base font-semibold">
-            <List className="h-4 w-4 text-muted-foreground" />
+            <ListViewIcon className="h-4 w-4 text-muted-foreground" />
             {t('holdingsTablePositionsTitle')}
           </CardTitle>
           {/* Wraps: in one row the full-width search box ran off phone screens.
@@ -777,7 +790,7 @@ export function HoldingsTable({ onAddClick, onImportClick, holdingsWithPrices, h
                 onClick={onAddClick}
                 className="flex items-center gap-1.5 h-8 rounded-lg bg-primary px-3 text-xs font-medium text-primary-foreground hover:bg-primary/90 active:scale-[0.97] transition-[background-color,transform] duration-150"
               >
-                <Plus className="h-3.5 w-3.5" />
+                <PlusIcon className="h-3.5 w-3.5" />
                 {t('holdingsTableAddHolding')}
               </button>
             )}
@@ -787,7 +800,7 @@ export function HoldingsTable({ onAddClick, onImportClick, holdingsWithPrices, h
                 onClick={onImportClick}
                 className="flex items-center gap-1.5 h-8 rounded-lg border border-border/60 bg-muted/30 px-3 text-xs font-medium text-muted-foreground hover:text-foreground hover:border-border hover:bg-muted/60 transition-colors"
               >
-                <Upload className="h-3.5 w-3.5" />
+                <UploadIcon className="h-3.5 w-3.5" />
                 {t('holdingsTableImportCsv')}
               </button>
             )}
@@ -809,7 +822,7 @@ export function HoldingsTable({ onAddClick, onImportClick, holdingsWithPrices, h
                 onClick={onCashClick}
                 className="flex items-center gap-1.5 h-8 rounded-lg border border-border/60 bg-muted/30 px-3 text-xs font-medium text-muted-foreground hover:text-foreground hover:border-border hover:bg-muted/60 transition-colors"
               >
-                <Banknote className="h-3.5 w-3.5" />
+                <BpCashIcon className="h-3.5 w-3.5" />
                 {t('holdingsTableAddCash')}
               </button>
             )}
@@ -817,7 +830,7 @@ export function HoldingsTable({ onAddClick, onImportClick, holdingsWithPrices, h
             </div>
           {/* Search */}
           <div className="relative min-w-[9rem] flex-1 sm:w-56 sm:flex-none">
-            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
+            <SearchIcon className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
             <input
               type="text"
               placeholder={t('holdingsTableSearchPlaceholder')}
@@ -830,7 +843,7 @@ export function HoldingsTable({ onAddClick, onImportClick, holdingsWithPrices, h
                 onClick={() => setSearch('')}
                 className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
               >
-                <X className="h-3.5 w-3.5" />
+                <CloseIcon className="h-3.5 w-3.5" />
               </button>
             )}
           </div>
@@ -913,7 +926,7 @@ export function HoldingsTable({ onAddClick, onImportClick, holdingsWithPrices, h
                   <span className="text-sm font-semibold text-foreground">{t('holdingsCash')}</span>
                 </div>
                 <button onClick={onCashClick} title={t('holdingsTableEditCash')} aria-label={t('holdingsTableEditCash')} className="flex h-9 w-9 items-center justify-center rounded-md text-muted-foreground hover:bg-muted/60 hover:text-foreground">
-                  <Edit2 className="h-4 w-4" />
+                  <EditIcon className="h-4 w-4" />
                 </button>
               </div>
               <div className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-xs">
@@ -924,7 +937,7 @@ export function HoldingsTable({ onAddClick, onImportClick, holdingsWithPrices, h
           )}
           {onAddClick && (
             <button onClick={onAddClick} className="flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-border/60 py-3 text-sm font-medium text-muted-foreground transition-colors hover:border-primary/50 hover:text-primary">
-              <Plus className="h-4 w-4" /> {t('holdingsTableAddHolding')}
+              <PlusIcon className="h-4 w-4" /> {t('holdingsTableAddHolding')}
             </button>
           )}
         </div>
@@ -1033,7 +1046,7 @@ export function HoldingsTable({ onAddClick, onImportClick, holdingsWithPrices, h
                   <td className="py-4 px-2 xl:px-3">
                     <div className="flex items-center justify-end gap-0.5">
                       <Button variant="ghost" size="icon-sm" onClick={onCashClick} title={t('holdingsTableEditCash')} aria-label={t('holdingsTableEditCash')}>
-                        <Edit2 className="h-4 w-4" />
+                        <EditIcon className="h-4 w-4" />
                       </Button>
                     </div>
                   </td>
@@ -1047,7 +1060,7 @@ export function HoldingsTable({ onAddClick, onImportClick, holdingsWithPrices, h
                       className="w-full flex items-center justify-center gap-2 py-5 text-muted-foreground hover:text-primary hover:bg-muted/20 transition-colors group"
                     >
                       <span className="flex items-center justify-center h-8 w-8 rounded-full border border-dashed border-border/60 group-hover:border-primary/50 group-hover:bg-primary/5 transition-colors">
-                        <Plus className="h-4 w-4" />
+                        <PlusIcon className="h-4 w-4" />
                       </span>
                       <span className="text-sm font-medium">{t('holdingsTableAddHolding')}</span>
                     </button>
@@ -1131,29 +1144,29 @@ function HoldingActionsMenu({
           className={triggerClassName}
           aria-label={busy ? t('holdingsTableRemoving') : t('holdingsTableActionsFor', { symbol: holding.symbol })}
         >
-          {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <MoreHorizontal className="h-4 w-4" />}
+          {busy ? <SpinnerIcon className="h-4 w-4 animate-spin" /> : <MoreIcon className="h-4 w-4" />}
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-48">
         {manual && (
           <DropdownMenuItem onSelect={onAddPurchase}>
-            <PlusCircle />
+            <BoughtIcon />
             {t('holdingsTableAddPurchase')}
           </DropdownMenuItem>
         )}
         {manual && (
           <DropdownMenuItem onSelect={onSell}>
-            <DollarSign />
+            <SoldIcon />
             {t('holdingsTableSellShares')}
           </DropdownMenuItem>
         )}
         <DropdownMenuItem onSelect={onEdit} disabled={editDisabled}>
-          <Edit2 />
+          <EditIcon />
           {t('holdingsTableEditHolding')}
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem variant="destructive" onSelect={onRemove}>
-          <Trash2 />
+          <TrashIcon />
           {t('holdingsTableRemoveHolding')}
         </DropdownMenuItem>
       </DropdownMenuContent>

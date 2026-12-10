@@ -3,7 +3,10 @@
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
-import { Lock, MessageCircle, RefreshCw, Sparkles } from 'lucide-react';
+import { WhyTodayIcon } from '@/components/icons/why-today';
+import { RefreshIcon } from '@/components/icons/refresh';
+import { LockIcon } from '@/components/icons/lock';
+import { AskBullIcon } from '@/components/icons/ask-bull';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -19,7 +22,7 @@ import type { CurrencyCode } from '@/lib/currency/currency-conversion';
 
 type Fmt = ReturnType<typeof formatters>;
 
-function formatters(locale: string, currency: CurrencyCode, fxRate: number) {
+export function formatters(locale: string, currency: CurrencyCode, fxRate: number) {
   const pct = new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 1, signDisplay: 'exceptZero' });
   const pctPlain = new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 1 });
   const money = (usd: number, dp: 0 | 2) =>
@@ -115,7 +118,7 @@ export function TodayInsightCard({ enabled, currency, fxRate }: { enabled: boole
   const header = (
     <CardHeader className="flex items-center justify-between gap-3">
       <CardTitle id="today-insight-title" role="heading" aria-level={2} className="flex items-center gap-2 text-base font-semibold">
-        <Sparkles className="h-4 w-4 text-muted-foreground" aria-hidden />
+        <WhyTodayIcon className="h-4 w-4 text-muted-foreground" aria-hidden />
         {t('insightTitle')}
       </CardTitle>
       {data?.pro && (data.shownToday ?? 0) > 1 && (
@@ -130,7 +133,7 @@ export function TodayInsightCard({ enabled, currency, fxRate }: { enabled: boole
       <div role="alert" className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
         {t('insightError')}
         <Button variant="outline" size="sm" onClick={() => query.refetch()}>
-          <RefreshCw className="h-3.5 w-3.5" aria-hidden />
+          <RefreshIcon className="h-3.5 w-3.5" aria-hidden />
           {t('insightRetry')}
         </Button>
       </div>
@@ -145,7 +148,7 @@ export function TodayInsightCard({ enabled, currency, fxRate }: { enabled: boole
     body = (
       <div className="space-y-3">
         <p className="flex items-center gap-2 text-sm font-medium text-foreground">
-          <Lock className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />
+          <LockIcon className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />
           {t(`insightTeaser_${card.type}`)}
         </p>
         <p className="max-w-[70ch] text-sm text-muted-foreground">{t('insightLockedBody')}</p>
@@ -172,7 +175,7 @@ export function TodayInsightCard({ enabled, currency, fxRate }: { enabled: boole
               open({ query: t('insightAskBullQuery', { fact: sentence }) });
             }}
           >
-            <MessageCircle className="h-3.5 w-3.5" aria-hidden />
+            <AskBullIcon className="h-3.5 w-3.5" aria-hidden />
             {t('insightAskBull')}
           </Button>
           {canAnother && (
@@ -185,7 +188,7 @@ export function TodayInsightCard({ enabled, currency, fxRate }: { enabled: boole
                 another.mutate();
               }}
             >
-              <RefreshCw className={another.isPending ? 'h-3.5 w-3.5 animate-spin motion-reduce:animate-none' : 'h-3.5 w-3.5'} aria-hidden />
+              <RefreshIcon className={another.isPending ? 'h-3.5 w-3.5 animate-spin motion-reduce:animate-none' : 'h-3.5 w-3.5'} aria-hidden />
               {t('insightAnother')}
             </Button>
           )}
