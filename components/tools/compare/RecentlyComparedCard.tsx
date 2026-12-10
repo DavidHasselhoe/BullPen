@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
-import { HistoryIcon } from '@/components/icons/history';
+import { ClockIcon } from '@/components/icons/clock';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { CompanyLogo } from '@/components/company/CompanyLogo';
 import { useRecentlyCompared } from '@/hooks/use-recently-compared';
@@ -17,7 +17,7 @@ export function RecentlyComparedCard() {
     <Card className="mb-8 border-border/50">
       <CardHeader className="pb-2">
         <CardTitle className="flex items-center gap-2 text-base">
-          <HistoryIcon className="h-4 w-4 text-muted-foreground" />
+          <ClockIcon className="h-4 w-4 text-muted-foreground" />
           {t('compareRecentlyCompared')}
         </CardTitle>
       </CardHeader>

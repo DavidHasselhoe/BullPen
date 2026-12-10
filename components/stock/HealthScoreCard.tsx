@@ -13,7 +13,7 @@ import { PriceDownIcon } from '@/components/icons/price-down';
 import { WhyTodayIcon } from '@/components/icons/why-today';
 import { HelpIcon } from '@/components/icons/help';
 import { CloseIcon } from '@/components/icons/close';
-import { HistoryIcon } from '@/components/icons/history';
+import { ClockIcon } from '@/components/icons/clock';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { useAIPanel } from '@/components/ai/AIPanelProvider';
@@ -367,7 +367,7 @@ export function HealthScoreCard({ ticker, onSignalsReady }: HealthScoreCardProps
                 aria-label={t('healthHistoryAriaLabel')}
                 title={t('healthHistoryTitleTooltip')}
               >
-                <HistoryIcon className="h-3 w-3" aria-hidden />
+                <ClockIcon className="h-3 w-3" aria-hidden />
                 {/* Was "− 0" for no change, which read as a minus sign. */}
                 {trend === 0 ? (
                   t('healthNoChange')

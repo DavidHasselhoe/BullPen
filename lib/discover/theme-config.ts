@@ -41,7 +41,7 @@ export const THEME_DISPLAY_ORDER: ThemeEntry[] = [
     tagline: 'Chips, data centers, and the power behind AI',
     description:
       'AI doesn’t run on software alone. These companies build the physical layer it depends on: GPUs, data centers, cooling, memory, and the networking gear tying it together.',
-    icon: SectorTechnologyIcon,
+    icon: ThemeAiIcon,
     tickers: ['NVDA', 'AVGO', 'VRT', 'EQIX', 'DLR', 'AMD', 'MU', 'ANET', 'SMCI', 'DELL'],
   },
   {
@@ -68,7 +68,7 @@ export const THEME_DISPLAY_ORDER: ThemeEntry[] = [
     tagline: 'Software and platforms betting big on AI',
     description:
       'Cloud, data, and security platforms weaving AI directly into their products — the layer above the infrastructure, where AI turns into something businesses actually buy.',
-    icon: ThemeAiIcon,
+    icon: SectorTechnologyIcon,
     tickers: ['PLTR', 'CRWD', 'NET', 'DDOG', 'SNOW', 'MDB', 'PANW', 'NOW'],
   },
   {

@@ -7,7 +7,7 @@ import { ChartAreaIcon } from '@/components/icons/chart-area';
 import { MeasureIcon } from '@/components/icons/measure';
 import { PriceAlertIcon } from '@/components/icons/price-alert';
 import { FinancialsIcon } from '@/components/icons/financials';
-import { HistoryIcon } from '@/components/icons/history';
+import { ClockIcon } from '@/components/icons/clock';
 import { CalendarIcon } from '@/components/icons/calendar';
 import { CloseIcon } from '@/components/icons/close';
 import { useTranslation } from 'react-i18next';
@@ -227,7 +227,7 @@ export function ChartToolbar({
             showTransactions ? 'bg-accent text-foreground' : 'text-muted-foreground hover:bg-accent hover:text-foreground'
           )}
         >
-          <HistoryIcon className="h-4 w-4" />
+          <ClockIcon className="h-4 w-4" />
         </button>
         <button
           type="button"

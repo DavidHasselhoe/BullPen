@@ -26,7 +26,7 @@ import { SoldIcon } from '@/components/icons/sold';
 import { PriceFlatIcon } from '@/components/icons/price-flat';
 import { BullishIcon } from '@/components/icons/bullish';
 import { BearishIcon } from '@/components/icons/bearish';
-import { MembersIcon } from '@/components/icons/members';
+import { InsidersIcon } from '@/components/icons/insiders';
 import { cn } from '@/lib/utils';
 import { FlowBar } from '@/components/viz/FlowBar';
 import type { InsiderTransaction } from '@/lib/twelvedata/twelvedata-client';
@@ -180,7 +180,7 @@ export function InsiderTransactionsCard({ ticker }: { ticker: string }) {
       <Card className="mb-8">
         <CardContent className="flex items-center justify-between gap-4 py-4">
           <div className="flex items-center gap-2.5 min-w-0">
-            <MembersIcon className="h-4 w-4 text-muted-foreground shrink-0" />
+            <InsidersIcon className="h-4 w-4 text-muted-foreground shrink-0" />
             <div className="min-w-0">
               <p role="heading" aria-level={2} className="flex items-center gap-1.5 text-sm font-medium text-foreground">
                 {t('insiderCardTitle')}
@@ -233,7 +233,7 @@ export function InsiderTransactionsCard({ ticker }: { ticker: string }) {
       <Card className="mb-8">
         <CardHeader className="pb-2">
           <CardTitle role="heading" aria-level={2} className="text-base font-semibold flex items-center gap-2">
-            <MembersIcon className="h-4 w-4" />
+            <InsidersIcon className="h-4 w-4" />
             {t('insiderCardTitle')}
           </CardTitle>
         </CardHeader>
@@ -299,7 +299,7 @@ export function InsiderTransactionsCard({ ticker }: { ticker: string }) {
         <div className="flex items-start justify-between gap-2 flex-wrap">
           <div>
             <CardTitle role="heading" aria-level={2} className="text-base font-semibold flex items-center gap-2">
-              <MembersIcon className="h-4 w-4 text-muted-foreground" />
+              <InsidersIcon className="h-4 w-4 text-muted-foreground" />
               {t('insiderCardTitle')}
             </CardTitle>
             {isSimplified ? (

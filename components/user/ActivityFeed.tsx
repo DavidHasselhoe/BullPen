@@ -6,7 +6,7 @@ import { Trans, useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { BoughtIcon } from '@/components/icons/bought';
 import { SoldIcon } from '@/components/icons/sold';
-import { CommunityIcon } from '@/components/icons/community';
+import { ReportIcon } from '@/components/icons/report';
 import { CornerArrowIcon } from '@/components/icons/corner-arrow';
 import { ErrorIcon } from '@/components/icons/error';
 import { SpinnerIcon } from '@/components/icons/spinner';
@@ -85,7 +85,7 @@ function ActivityRow({ item }: { item: ActivityItem }) {
   if (item.type === 'thesis') {
     return (
       <div className="flex items-start gap-2.5 py-3 border-b border-border/50 last:border-0">
-        <CommunityIcon className="h-4 w-4 text-muted-foreground mt-0.5 shrink-0" />
+        <ReportIcon className="h-4 w-4 text-muted-foreground mt-0.5 shrink-0" />
         <div className="flex-1 min-w-0">
           <ClampedText lines={2} className="text-sm text-foreground">
             <Trans

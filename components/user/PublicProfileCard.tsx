@@ -4,7 +4,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
-import { CommunityIcon } from '@/components/icons/community';
+import { ReportIcon } from '@/components/icons/report';
 import { AcademyIcon } from '@/components/icons/academy';
 import { GlobeIcon } from '@/components/icons/globe';
 import { HoldingsIcon } from '@/components/icons/holdings';
@@ -100,7 +100,7 @@ export function PublicProfileCard({ user, className }: PublicProfileCardProps) {
       <div className="flex flex-wrap gap-1.5 mt-auto">
         {(user.thesis_count ?? 0) > 0 && (
           <span className={CHIP}>
-            <CommunityIcon className="h-2.5 w-2.5" aria-hidden />
+            <ReportIcon className="h-2.5 w-2.5" aria-hidden />
             {t('publicProfileThesisCount', { count: user.thesis_count ?? 0 })}
           </span>
         )}

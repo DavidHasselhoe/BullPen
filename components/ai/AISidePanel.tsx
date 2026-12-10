@@ -4,7 +4,7 @@ import { lazy, Suspense, useEffect, useRef, useState, useCallback } from 'react'
 import { PanelIcon } from '@/components/icons/panel';
 import { CloseIcon } from '@/components/icons/close';
 import { SettingsIcon } from '@/components/icons/settings';
-import { HistoryIcon } from '@/components/icons/history';
+import { ClockIcon } from '@/components/icons/clock';
 import { EditIcon } from '@/components/icons/edit';
 import { ArrowLeftIcon } from '@/components/icons/arrow';
 import { motion } from 'framer-motion';
@@ -212,7 +212,7 @@ export function AISidePanel({ open, onClose, initialQuery, aiContext, onConsumed
                           : 'text-muted-foreground hover:bg-muted hover:text-foreground'
                       )}
                     >
-                      <HistoryIcon className="h-4 w-4" />
+                      <ClockIcon className="h-4 w-4" />
                     </button>
                   </TooltipTrigger>
                   <TooltipContent side="bottom">{t('sidePanelChatHistory')}</TooltipContent>

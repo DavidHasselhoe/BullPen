@@ -17,7 +17,7 @@ import { BullishIcon } from '@/components/icons/bullish';
 import { PriceFlatIcon } from '@/components/icons/price-flat';
 import { BearishIcon } from '@/components/icons/bearish';
 import { CornerArrowIcon } from '@/components/icons/corner-arrow';
-import { CommunityIcon } from '@/components/icons/community';
+import { ReportIcon } from '@/components/icons/report';
 import { TrashIcon } from '@/components/icons/trash';
 import { EditIcon } from '@/components/icons/edit';
 import { SpinnerIcon } from '@/components/icons/spinner';
@@ -471,7 +471,7 @@ export function ThesisSection({ symbol }: { symbol: string }) {
     return (
       <div className="space-y-3">
         <div className="flex items-center gap-2">
-          <CommunityIcon className="h-4 w-4 text-muted-foreground" />
+          <ReportIcon className="h-4 w-4 text-muted-foreground" />
           <h2 className="text-base font-semibold text-foreground">{t('thesisSectionTitle')}</h2>
         </div>
         <p className="text-sm text-muted-foreground">{t('thesisGuestBody', { ticker: symbol.toUpperCase() })}</p>
@@ -492,7 +492,7 @@ export function ThesisSection({ symbol }: { symbol: string }) {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
         <div className="flex items-center gap-2">
-          <CommunityIcon className="h-4 w-4 text-muted-foreground" />
+          <ReportIcon className="h-4 w-4 text-muted-foreground" />
           <h2 className="text-base font-semibold text-foreground">
             {t('thesisSectionTitle')}
             {(theses?.length ?? 0) > 0 && (

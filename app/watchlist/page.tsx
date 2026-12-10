@@ -26,13 +26,13 @@ import { AuthGate } from '@/components/ui/AuthGate';
 import { WatchlistPreview } from '@/components/billing/GatePreviews';
 import Link from 'next/link';
 import { LiveIcon } from '@/components/icons/live';
-import { PresetIcon } from '@/components/icons/preset';
 import { GridViewIcon } from '@/components/icons/grid-view';
 import { DiscoverIcon } from '@/components/icons/discover';
 import { WatchlistIcon } from '@/components/icons/watchlist';
 import { SearchIcon } from '@/components/icons/search';
 import { PlusIcon } from '@/components/icons/plus';
 import { ListViewIcon } from '@/components/icons/list-view';
+import { AddToListIcon } from '@/components/icons/add-to-list';
 import { CheckIcon } from '@/components/icons/check';
 import { chunk, cn } from '@/lib/utils';
 import { useIsOvernight, useTradingSession } from '@/hooks/use-trading-session';
@@ -296,7 +296,7 @@ export default function WatchlistPage() {
               title={t('watchlistTemplatesButtonTitle')}
               aria-label={t('watchlistTemplatesButtonTitle')}
             >
-              <PresetIcon className="h-4 w-4" />
+              <AddToListIcon className="h-4 w-4" />
               <span className="sr-only sm:not-sr-only">{t('watchlistTemplatesButtonLabel')}</span>
             </button>
             {/* Share the selected list */}
@@ -498,7 +498,7 @@ export default function WatchlistPage() {
                 onClick={() => setTemplatesOpen(true)}
                 className="flex items-center gap-1.5 rounded-lg border border-border bg-muted/40 px-3.5 py-2 text-sm font-medium text-foreground hover:border-primary/50 hover:bg-primary/5 hover:text-primary transition-colors"
               >
-                <PresetIcon className="h-4 w-4" />
+                <AddToListIcon className="h-4 w-4" />
                 {t('watchlistStartFromTemplate')}
               </button>
               <Link

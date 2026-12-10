@@ -19,7 +19,7 @@ import { FedIcon } from '@/components/icons/fed';
 import { FinancialsIcon } from '@/components/icons/financials';
 import { FundsIcon } from '@/components/icons/funds';
 import { GlobeIcon } from '@/components/icons/globe';
-import { LiveIcon } from '@/components/icons/live';
+import { WhyTodayIcon } from '@/components/icons/why-today';
 import { PriceDownIcon } from '@/components/icons/price-down';
 import { PriceUpIcon } from '@/components/icons/price-up';
 import { ReportIcon } from '@/components/icons/report';
@@ -28,7 +28,7 @@ import { ValuationIcon } from '@/components/icons/valuation';
 
 /** The `academy_courses.icon` column still holds the old lucide names; this maps each one to its BullPen drawing. */
 const BY_NAME: Record<string, IconComponent> = {
-  Activity: LiveIcon,
+  Activity: WhyTodayIcon,
   BarChart3: FinancialsIcon,
   Brain: CourseMindIcon,
   CandlestickChart: ChartCandlesIcon,

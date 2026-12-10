@@ -12,7 +12,7 @@ import { CloseIcon } from '@/components/icons/close';
 import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon } from '@/components/icons/chevron';
 import { LinkOutIcon } from '@/components/icons/link-out';
 import { GlobeIcon } from '@/components/icons/globe';
-import { HistoryIcon } from '@/components/icons/history';
+import { ClockIcon } from '@/components/icons/clock';
 import { cn } from '@/lib/utils';
 import { Sparkline } from '@/components/viz/Sparkline';
 import { TickerPreview } from '@/components/company/TickerPreview';
@@ -659,7 +659,7 @@ function BriefReader({
                           : 'text-muted-foreground hover:text-foreground hover:bg-muted/40'
                       )}
                     >
-                      <HistoryIcon className="h-4 w-4" />
+                      <ClockIcon className="h-4 w-4" />
                     </button>
                   </>
                 )}

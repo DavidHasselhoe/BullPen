@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CheckIcon } from '@/components/icons/check';
-import { HistoryIcon } from '@/components/icons/history';
+import { ClockIcon } from '@/components/icons/clock';
 import { SpinnerIcon } from '@/components/icons/spinner';
 import { EditIcon } from '@/components/icons/edit';
 import { TrashIcon } from '@/components/icons/trash';
@@ -251,7 +251,7 @@ export function SoldPositionsModal() {
         onClick={() => setOpen(true)}
         className="flex items-center gap-1.5 h-8 rounded-lg border border-border/60 bg-muted/30 px-3 text-xs font-medium text-muted-foreground hover:text-foreground hover:border-border hover:bg-muted/60 transition-colors"
       >
-        <HistoryIcon className="h-3.5 w-3.5" />
+        <ClockIcon className="h-3.5 w-3.5" />
         {t('soldPositionsHistoryButton')}
       </button>
       <Dialog open={open} onOpenChange={setOpen}>
