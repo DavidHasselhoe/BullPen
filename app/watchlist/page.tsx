@@ -25,7 +25,10 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { AuthGate } from '@/components/ui/AuthGate';
 import { WatchlistPreview } from '@/components/billing/GatePreviews';
 import Link from 'next/link';
-import { Radio, TrendingUp, LayoutGrid, Sparkles } from 'lucide-react';
+import { LiveIcon } from '@/components/icons/live';
+import { PresetIcon } from '@/components/icons/preset';
+import { GridViewIcon } from '@/components/icons/grid-view';
+import { DiscoverIcon } from '@/components/icons/discover';
 import { WatchlistIcon } from '@/components/icons/watchlist';
 import { SearchIcon } from '@/components/icons/search';
 import { PlusIcon } from '@/components/icons/plus';
@@ -269,7 +272,7 @@ export default function WatchlistPage() {
                   </span>
                 ) : isLive && livePrices.size > 0 ? (
                   <span className="flex items-center gap-1.5 text-xs font-semibold text-emerald-500 bg-emerald-500/10 border border-emerald-500/20 rounded-full px-2.5 py-1">
-                    <Radio className="h-3 w-3 animate-pulse" />
+                    <LiveIcon className="h-3 w-3 animate-pulse" />
                     {t('watchlistLiveLabel')}
                   </span>
                 ) : overnight && <OvernightBadge />}
@@ -293,7 +296,7 @@ export default function WatchlistPage() {
               title={t('watchlistTemplatesButtonTitle')}
               aria-label={t('watchlistTemplatesButtonTitle')}
             >
-              <Sparkles className="h-4 w-4" />
+              <PresetIcon className="h-4 w-4" />
               <span className="sr-only sm:not-sr-only">{t('watchlistTemplatesButtonLabel')}</span>
             </button>
             {/* Share the selected list */}
@@ -311,7 +314,7 @@ export default function WatchlistPage() {
                 )}
                 aria-label={t('watchlistGridViewAriaLabel')}
               >
-                <LayoutGrid className="h-4 w-4" />
+                <GridViewIcon className="h-4 w-4" />
               </button>
               <button
                 onClick={() => switchView('table')}
@@ -495,14 +498,14 @@ export default function WatchlistPage() {
                 onClick={() => setTemplatesOpen(true)}
                 className="flex items-center gap-1.5 rounded-lg border border-border bg-muted/40 px-3.5 py-2 text-sm font-medium text-foreground hover:border-primary/50 hover:bg-primary/5 hover:text-primary transition-colors"
               >
-                <Sparkles className="h-4 w-4" />
+                <PresetIcon className="h-4 w-4" />
                 {t('watchlistStartFromTemplate')}
               </button>
               <Link
                 href="/discover"
                 className="flex items-center gap-1 text-xs text-muted-foreground hover:text-primary transition-colors"
               >
-                <TrendingUp className="h-3.5 w-3.5" />
+                <DiscoverIcon className="h-3.5 w-3.5" />
                 {t('watchlistBrowseHotPicks')}
               </Link>
             </div>

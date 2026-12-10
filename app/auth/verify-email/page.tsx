@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
-import { MailWarning } from 'lucide-react';
+import { WarningIcon } from '@/components/icons/warning';
 import { SuccessIcon } from '@/components/icons/success';
 import { Button } from '@/components/ui/button';
 import { markVerified } from '@/lib/auth/email-verification';
@@ -33,7 +33,7 @@ export default async function VerifyEmailPage({ searchParams }: { searchParams: 
           </>
         ) : (
           <>
-            <MailWarning className="mx-auto h-10 w-10 text-muted-foreground" aria-hidden />
+            <WarningIcon className="mx-auto h-10 w-10 text-muted-foreground" aria-hidden />
             <h1 className="mt-4 text-xl font-semibold text-foreground">This link has expired</h1>
             <p className="mt-2 text-sm text-muted-foreground">
               Sign in and start your trial again. We&apos;ll send you a fresh link.

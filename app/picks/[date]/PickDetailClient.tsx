@@ -3,8 +3,11 @@
 import Link from 'next/link';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { AlertCircle, ArrowDown, ArrowUp, ArrowUpRight, Minus } from 'lucide-react';
 import { WarningIcon } from '@/components/icons/warning';
+import { ArrowUpRightIcon } from '@/components/icons/arrow';
+import { PriceUpIcon } from '@/components/icons/price-up';
+import { PriceDownIcon } from '@/components/icons/price-down';
+import { PriceFlatIcon } from '@/components/icons/price-flat';
 import { ArrowLeftIcon } from '@/components/icons/arrow';
 import { SpinnerIcon } from '@/components/icons/spinner';
 import { LockIcon } from '@/components/icons/lock';
@@ -81,7 +84,7 @@ export default function PickDetailClient({ date }: { date: string }) {
 
         {!isLoading && (error || data?.error === 'not_found' || !pick) && (
           <div className="flex items-start gap-3 rounded-xl border border-border/50 bg-card/40 p-6">
-            <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-muted-foreground" aria-hidden />
+            <WarningIcon className="mt-0.5 h-5 w-5 shrink-0 text-muted-foreground" aria-hidden />
             <div>
               <h1 className="text-sm font-semibold text-foreground">
                 {data?.error === 'not_found' ? t('pickNotFoundTitle') : t('pickLoadErrorTitle')}
@@ -93,7 +96,7 @@ export default function PickDetailClient({ date }: { date: string }) {
                 href="/picks"
                 className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
               >
-                {t('pickGoToTrackRecord')} <ArrowUpRight className="h-3 w-3" aria-hidden />
+                {t('pickGoToTrackRecord')} <ArrowUpRightIcon className="h-3 w-3" aria-hidden />
               </Link>
             </div>
           </div>
@@ -111,7 +114,7 @@ function PickBody({
   const { t, i18n } = useTranslation('discover');
   const locale = intlLocale(i18n.language);
   const dir = directionOf(pick.returnPct);
-  const DirIcon = dir === 'up' ? ArrowUp : dir === 'down' ? ArrowDown : Minus;
+  const DirIcon = dir === 'up' ? PriceUpIcon : dir === 'down' ? PriceDownIcon : PriceFlatIcon;
   const vsBenchmark =
     pick.returnPct != null && pick.benchmarkReturnPct != null
       ? pick.returnPct - pick.benchmarkReturnPct
@@ -392,7 +395,7 @@ function LockedThesis({ pickDate, reason }: { pickDate: string; reason?: LockRea
             {copy.href ? (
               <Link href={copy.href} className={ctaClass}>
                 {copy.cta}
-                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
+                <ArrowUpRightIcon className="h-3.5 w-3.5" aria-hidden />
               </Link>
             ) : (
               <button type="button" onClick={() => read.mutate()} disabled={read.isPending} className={ctaClass}>

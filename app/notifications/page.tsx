@@ -3,7 +3,7 @@
 import { use, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
-import { Bell } from 'lucide-react';
+import { NotificationsIcon } from '@/components/icons/notifications';
 import { ArrowLeftIcon } from '@/components/icons/arrow';
 import { CheckIcon } from '@/components/icons/check';
 import { SettingsIcon } from '@/components/icons/settings';
@@ -71,7 +71,7 @@ export default function NotificationsPage({ searchParams }: { searchParams: Prom
       <AuthGate
         source="notifications"
         preview={<NotificationsPreview />}
-        icon={<Bell className="h-7 w-7" />}
+        icon={<NotificationsIcon className="h-7 w-7" />}
         title={t('notifGateTitle')}
         description={t('notifGateDescription')}
       />

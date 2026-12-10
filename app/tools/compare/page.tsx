@@ -13,7 +13,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { CompanyLogo } from '@/components/company/CompanyLogo';
-import { Scale } from 'lucide-react';
+import { CompareIcon } from '@/components/icons/compare';
 import { PlusIcon } from '@/components/icons/plus';
 import { CloseIcon } from '@/components/icons/close';
 import type { CompareCompany } from '@/lib/compare/fetch-compare-company';
@@ -187,7 +187,7 @@ function CompareContent() {
 
     return (
       <ToolPage width="wide">
-        <ToolHeader icon={<Scale />} title={t('compareTitle')} description={t('compareSubtitle')} />
+        <ToolHeader icon={<CompareIcon />} title={t('compareTitle')} description={t('compareSubtitle')} />
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-4 md:grid-cols-5">
           {Array.from({ length: slots }).map((_, i) => (
             <div key={i}>

@@ -4,7 +4,8 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { AlertCircle, Target } from 'lucide-react';
+import { WeeklyPickIcon } from '@/components/icons/weekly-pick';
+import { ErrorIcon } from '@/components/icons/error';
 import { ArrowLeftIcon } from '@/components/icons/arrow';
 import { useBackground } from '@/hooks/use-background';
 import { humanizeError } from '@/lib/errors/humanize';
@@ -54,7 +55,7 @@ export default function PicksClientPage() {
         <header className="mb-8">
           <div className="mb-2 flex items-center gap-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10">
-              <Target className="h-5 w-5 text-primary" aria-hidden />
+              <WeeklyPickIcon className="h-5 w-5 text-primary" aria-hidden />
             </div>
             <h1 className="text-2xl font-bold tracking-tight text-foreground">
               {t('pickTrackRecordTitle')}
@@ -69,7 +70,7 @@ export default function PicksClientPage() {
 
         {!isLoading && error && (
           <div className="flex items-start gap-3 rounded-xl border border-red-500/30 bg-red-500/5 p-6">
-            <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-red-400" aria-hidden />
+            <ErrorIcon className="mt-0.5 h-5 w-5 shrink-0 text-red-400" aria-hidden />
             <div>
               <h2 className="text-sm font-semibold text-foreground">
                 {t('pickTrackRecordLoadError')}

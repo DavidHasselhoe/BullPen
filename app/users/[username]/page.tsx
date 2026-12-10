@@ -9,7 +9,9 @@ import { FollowButton } from '@/components/user/FollowButton';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { ActivityFeed } from '@/components/user/ActivityFeed';
-import { Briefcase, BarChart2, Shield } from 'lucide-react';
+import { AcademyIcon } from '@/components/icons/academy';
+import { RiskCheckIcon } from '@/components/icons/risk-check';
+import { HoldingsIcon } from '@/components/icons/holdings';
 import { ProfileIcon } from '@/components/icons/profile';
 import { CalendarIcon } from '@/components/icons/calendar';
 import { GlobeIcon } from '@/components/icons/globe';
@@ -174,7 +176,7 @@ export default function UserProfilePage() {
               {profile.experience_level && (
                 <div className="flex items-center gap-2 text-sm">
                   <dt className="flex items-center gap-1.5 text-muted-foreground min-w-[130px]">
-                    <BarChart2 className="h-3.5 w-3.5" /> Experience
+                    <AcademyIcon className="h-3.5 w-3.5" /> Experience
                   </dt>
                   <dd className="text-foreground font-medium">
                     {EXPERIENCE_LABELS[profile.experience_level]}
@@ -194,7 +196,7 @@ export default function UserProfilePage() {
               {profile.risk_profile && (
                 <div className="flex items-center gap-2 text-sm">
                   <dt className="flex items-center gap-1.5 text-muted-foreground min-w-[130px]">
-                    <Shield className="h-3.5 w-3.5" /> Risk Profile
+                    <RiskCheckIcon className="h-3.5 w-3.5" /> Risk Profile
                   </dt>
                   <dd className="text-foreground font-medium">
                     {RISK_LABELS[profile.risk_profile] ?? profile.risk_profile}
@@ -215,7 +217,7 @@ export default function UserProfilePage() {
           <TabsContent value="portfolio">
             <div className="rounded-xl border border-border bg-card p-4 space-y-3">
               <div className="flex items-center gap-2">
-                <Briefcase className="h-4 w-4 text-muted-foreground" />
+                <HoldingsIcon className="h-4 w-4 text-muted-foreground" />
                 <h2 className="text-sm font-semibold text-foreground">
                   Portfolio
                   {(holdings?.length ?? 0) > 0 && (

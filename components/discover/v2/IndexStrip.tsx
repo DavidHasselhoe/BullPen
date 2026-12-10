@@ -3,7 +3,9 @@
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { ArrowDown, ArrowUp, Minus } from 'lucide-react';
+import { PriceUpIcon } from '@/components/icons/price-up';
+import { PriceDownIcon } from '@/components/icons/price-down';
+import { PriceFlatIcon } from '@/components/icons/price-flat';
 import { Sparkline } from '@/components/viz/Sparkline';
 import { cn } from '@/lib/utils';
 import { slugToAssetPath } from '@/lib/assets/asset-type';
@@ -69,7 +71,7 @@ function IndexTile({ index, series }: { index: IndexQuote; series?: number[] }) 
   const pct = index.changePct;
   const up = pct != null && pct > 0.005;
   const down = pct != null && pct < -0.005;
-  const DirIcon = up ? ArrowUp : down ? ArrowDown : Minus;
+  const DirIcon = up ? PriceUpIcon : down ? PriceDownIcon : PriceFlatIcon;
 
   const tone = up ? 'text-emerald-700 dark:text-emerald-400' : down ? 'text-red-600 dark:text-red-400' : 'text-muted-foreground';
 

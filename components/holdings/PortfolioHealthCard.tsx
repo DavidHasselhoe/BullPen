@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { HeartPulse } from 'lucide-react';
+import { HealthScoreIcon } from '@/components/icons/health-score';
 import { HelpIcon } from '@/components/icons/help';
 import { cn } from '@/lib/utils';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -91,7 +91,7 @@ export function PortfolioHealthCard({ holdings, isLoading }: PortfolioHealthCard
     <div id="portfolio-health" className="scroll-mt-24 rounded-xl border border-border/50 bg-card p-6">
       <div className="mb-4 flex items-center gap-2">
         <span role="heading" aria-level={2} className="flex items-center gap-2 text-base font-semibold leading-none">
-          <HeartPulse className="h-4 w-4 text-muted-foreground" />
+          <HealthScoreIcon className="h-4 w-4 text-muted-foreground" />
           {t('portfolioHealthCardTitle')}
         </span>
         <button

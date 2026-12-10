@@ -2,7 +2,7 @@
 
 import { Reorder, useDragControls } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
-import { SlidersHorizontal } from 'lucide-react';
+import { CustomizeIcon } from '@/components/icons/customize';
 import { DragIcon } from '@/components/icons/drag';
 import { EyeIcon } from '@/components/icons/eye';
 import { EyeOffIcon } from '@/components/icons/eye-off';
@@ -72,7 +72,7 @@ export function ColumnChooser({ columns, onOpenChange }: Props) {
     <Popover onOpenChange={onOpenChange}>
       <PopoverTrigger asChild>
         <Button variant="outline" size="sm" className="gap-1.5 h-8 text-xs">
-          <SlidersHorizontal className="h-3.5 w-3.5" />
+          <CustomizeIcon className="h-3.5 w-3.5" />
           {t('screenerColumnsButton')}
           <span className="text-muted-foreground">{shown.length}</span>
         </Button>

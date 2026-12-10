@@ -6,8 +6,9 @@ import { useTranslation } from 'react-i18next';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';
-import { MapPin, Building2, Briefcase } from 'lucide-react';
+import { ProfileIcon } from '@/components/icons/profile';
 import { GlobeIcon } from '@/components/icons/globe';
+import { BuildingIcon } from '@/components/icons/building';
 import { MembersIcon } from '@/components/icons/members';
 import { CalendarIcon } from '@/components/icons/calendar';
 import type { CompanyProfile } from '@/lib/twelvedata/twelvedata-client';
@@ -114,19 +115,19 @@ export function CompanyProfileCard({ ticker }: { ticker: string }) {
         {/* Key facts grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {profile.ceo && (
-            <InfoRow icon={Briefcase} label={t('ceoLabel')} value={profile.ceo} />
+            <InfoRow icon={ProfileIcon} label={t('ceoLabel')} value={profile.ceo} />
           )}
           {profile.employees && (
             <InfoRow icon={MembersIcon} label={t('employeesLabel')} value={fmtEmployees(profile.employees)} />
           )}
           {location && (
-            <InfoRow icon={MapPin} label={t('headquartersLabel')} value={location} />
+            <InfoRow icon={GlobeIcon} label={t('headquartersLabel')} value={location} />
           )}
           {profile.ipo_date && (
             <InfoRow icon={CalendarIcon} label={t('ipoDateLabel')} value={fmtDate(profile.ipo_date)} />
           )}
           {profile.exchange && (
-            <InfoRow icon={Building2} label={t('exchangeLabel')} value={profile.exchange} />
+            <InfoRow icon={BuildingIcon} label={t('exchangeLabel')} value={profile.exchange} />
           )}
           {profile.website && (
             <InfoRow

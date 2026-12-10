@@ -7,7 +7,7 @@ import type { TFunction } from 'i18next';
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRightIcon } from '@/components/icons/arrow';
 import { CloseIcon } from '@/components/icons/close';
 import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon } from '@/components/icons/chevron';
 import { LinkOutIcon } from '@/components/icons/link-out';
@@ -832,7 +832,7 @@ export function DailyBriefWidget() {
               className="inline-flex items-center gap-1 text-sm font-medium text-foreground underline-offset-4 hover:underline"
             >
               {t('briefReadFullPro')}
-              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
+              <ArrowUpRightIcon className="h-3.5 w-3.5" aria-hidden />
             </Link>
           ) : (
             <>
@@ -845,7 +845,7 @@ export function DailyBriefWidget() {
                 className="inline-flex items-center gap-1 text-sm font-medium text-foreground underline-offset-4 hover:underline"
               >
                 {t('briefReadFull')}
-                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
+                <ArrowUpRightIcon className="h-3.5 w-3.5" aria-hidden />
               </button>
               <span className="text-xs text-muted-foreground">
                 {t('briefMinRead', { minutes: estimateReadingTime(brief.content) })}

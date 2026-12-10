@@ -3,7 +3,14 @@
 import type { ElementType } from 'react';
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
-import { Briefcase, ShoppingCart, Factory, ClipboardList, Landmark, BarChart3, Wallet, ArrowUpRight, ChartLine } from 'lucide-react';
+import { EventJobsIcon } from '@/components/icons/event-jobs';
+import { EventInflationIcon } from '@/components/icons/event-inflation';
+import { SectorIndustrialsIcon } from '@/components/icons/sector-industrials';
+import { FedIcon } from '@/components/icons/fed';
+import { EconomyIcon } from '@/components/icons/economy';
+import { CashIcon } from '@/components/icons/cash';
+import { LinkOutIcon } from '@/components/icons/link-out';
+import { ChartLineIcon } from '@/components/icons/chart-line';
 import { MembersIcon } from '@/components/icons/members';
 import { AcademyIcon } from '@/components/icons/academy';
 import { PlayIcon } from '@/components/icons/play';
@@ -22,14 +29,14 @@ import {
 } from '@/lib/market-data/economic-kinds';
 
 export const ECONOMIC_ICONS: Record<EconomicKind, ElementType> = {
-  jobs: Briefcase,
-  cpi: ShoppingCart,
-  ppi: Factory,
-  jolts: ClipboardList,
+  jobs: EventJobsIcon,
+  cpi: EventInflationIcon,
+  ppi: SectorIndustrialsIcon,
+  jolts: EventJobsIcon,
   claims: MembersIcon,
-  fomc: Landmark,
-  gdp: BarChart3,
-  pce: Wallet,
+  fomc: FedIcon,
+  gdp: EconomyIcon,
+  pce: CashIcon,
 };
 
 /**
@@ -106,7 +113,7 @@ export function EconomicDetailRow({ event }: { event: EconomicEvent }) {
             className="inline-flex items-center gap-0.5 text-foreground/85 hover:text-primary focus-visible:rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             {t('economicReadRelease', { source: meta.sourceName })}
-            <ArrowUpRight className="h-3 w-3" aria-hidden />
+            <LinkOutIcon className="h-3 w-3" aria-hidden />
           </a>
           {meta.watchUrl && (
             <a
@@ -124,7 +131,7 @@ export function EconomicDetailRow({ event }: { event: EconomicEvent }) {
               href={economyHref(event.kind)!}
               className="inline-flex items-center gap-1 text-foreground/85 hover:text-primary focus-visible:rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <ChartLine className="h-3 w-3" aria-hidden />
+              <ChartLineIcon className="h-3 w-3" aria-hidden />
               {tEconomy('calendarSeeHistory')}
             </Link>
           )}

@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
-import type { LucideIcon } from 'lucide-react';
+import type { IconComponent } from '@/components/icons/create-icon';
 import { CompanyLogo } from '@/components/company/CompanyLogo';
 import { HealthRing } from '@/components/finance/HealthRing';
 import { cn } from '@/lib/utils';
@@ -10,7 +10,7 @@ import type { ThemeCardData } from '@/app/api/discover/themes/route';
 
 interface Props {
   theme: ThemeCardData;
-  icon: LucideIcon;
+  icon: IconComponent;
   companiesLabel: string;
 }
 

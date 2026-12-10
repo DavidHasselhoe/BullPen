@@ -2,7 +2,9 @@
 
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
-import { ArrowDown, ArrowUp, Minus } from 'lucide-react';
+import { PriceUpIcon } from '@/components/icons/price-up';
+import { PriceDownIcon } from '@/components/icons/price-down';
+import { PriceFlatIcon } from '@/components/icons/price-flat';
 import { WelcomeMessage } from '@/components/ui/WelcomeMessage';
 import { useMarketStatus } from '@/hooks/use-market-status';
 import { useHomePortfolio } from '@/hooks/use-home-portfolio';
@@ -131,7 +133,7 @@ export function HomeHeader({
           {shown.map((i) => {
             const up = i.changePct! > 0.005;
             const down = i.changePct! < -0.005;
-            const Icon = up ? ArrowUp : down ? ArrowDown : Minus;
+            const Icon = up ? PriceUpIcon : down ? PriceDownIcon : PriceFlatIcon;
             return (
               <span key={i.symbol} className="inline-flex items-center gap-1.5">
                 <span className="text-muted-foreground">{i.label}</span>

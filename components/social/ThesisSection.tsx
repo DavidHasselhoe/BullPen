@@ -13,7 +13,11 @@ import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
-import { TrendingUp, TrendingDown, Minus, MessageCircle, CornerDownRight } from 'lucide-react';
+import { BullishIcon } from '@/components/icons/bullish';
+import { PriceFlatIcon } from '@/components/icons/price-flat';
+import { BearishIcon } from '@/components/icons/bearish';
+import { CornerArrowIcon } from '@/components/icons/corner-arrow';
+import { CommunityIcon } from '@/components/icons/community';
 import { TrashIcon } from '@/components/icons/trash';
 import { EditIcon } from '@/components/icons/edit';
 import { SpinnerIcon } from '@/components/icons/spinner';
@@ -22,9 +26,9 @@ import type { Thesis } from '@/app/api/social/thesis/[symbol]/route';
 import type { ThesisReply } from '@/app/api/social/thesis/[symbol]/replies/route';
 
 const SENTIMENTS = [
-  { key: 'bull' as const, labelKey: 'thesisSentimentBull', icon: TrendingUp, color: 'text-emerald-500', bg: 'bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-400' },
-  { key: 'neutral' as const, labelKey: 'thesisSentimentNeutral', icon: Minus, color: 'text-muted-foreground', bg: 'bg-muted text-muted-foreground border-muted' },
-  { key: 'bear' as const, labelKey: 'thesisSentimentBear', icon: TrendingDown, color: 'text-red-500', bg: 'bg-red-500/10 border-red-500/30 text-red-600 dark:text-red-400' },
+  { key: 'bull' as const, labelKey: 'thesisSentimentBull', icon: BullishIcon, color: 'text-emerald-500', bg: 'bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-400' },
+  { key: 'neutral' as const, labelKey: 'thesisSentimentNeutral', icon: PriceFlatIcon, color: 'text-muted-foreground', bg: 'bg-muted text-muted-foreground border-muted' },
+  { key: 'bear' as const, labelKey: 'thesisSentimentBear', icon: BearishIcon, color: 'text-red-500', bg: 'bg-red-500/10 border-red-500/30 text-red-600 dark:text-red-400' },
 ];
 
 function SentimentPill({ sentiment }: { sentiment: Thesis['sentiment'] }) {
@@ -176,7 +180,7 @@ function ThesisReplies({ thesisId, replyCount, defaultOpen = false }: ThesisRepl
           onClick={() => { setShowForm((v) => !v); if (!open) setOpen(true); }}
           className="text-xs text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1"
         >
-          <CornerDownRight className="h-3 w-3" />
+          <CornerArrowIcon className="h-3 w-3 -scale-x-100" />
           {t('thesisReplyButton')}
         </button>
         {liveCount > 0 && (
@@ -467,7 +471,7 @@ export function ThesisSection({ symbol }: { symbol: string }) {
     return (
       <div className="space-y-3">
         <div className="flex items-center gap-2">
-          <MessageCircle className="h-4 w-4 text-muted-foreground" />
+          <CommunityIcon className="h-4 w-4 text-muted-foreground" />
           <h2 className="text-base font-semibold text-foreground">{t('thesisSectionTitle')}</h2>
         </div>
         <p className="text-sm text-muted-foreground">{t('thesisGuestBody', { ticker: symbol.toUpperCase() })}</p>
@@ -488,7 +492,7 @@ export function ThesisSection({ symbol }: { symbol: string }) {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
         <div className="flex items-center gap-2">
-          <MessageCircle className="h-4 w-4 text-muted-foreground" />
+          <CommunityIcon className="h-4 w-4 text-muted-foreground" />
           <h2 className="text-base font-semibold text-foreground">
             {t('thesisSectionTitle')}
             {(theses?.length ?? 0) > 0 && (

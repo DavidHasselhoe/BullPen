@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode } from 'react';
 import Link from 'next/link';
-import type { LucideIcon } from 'lucide-react';
+import type { IconComponent } from '@/components/icons/create-icon';
 import { ProIcon } from '@/components/icons/pro';
 import { useTranslation } from 'react-i18next';
 import { useIntlLocale } from '@/hooks/use-intl-locale';
@@ -13,7 +13,7 @@ import { PRICING, PLAN_COMPARISON_UPGRADE_COUNT } from '@/lib/billing/entitlemen
 import type { QuotaState } from '@/lib/billing/quotas';
 
 export interface PaywallBenefit {
-  icon: LucideIcon;
+  icon: IconComponent;
   text: string;
 }
 

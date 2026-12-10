@@ -10,8 +10,16 @@
  * design, not as a placeholder for something more automated.
  */
 
-import type { LucideIcon } from 'lucide-react';
-import { Server, Gem, Rocket, Sparkles, Stethoscope, TrendingUp, Fuel, Brain, Bot } from 'lucide-react';
+import type { IconComponent } from '@/components/icons/create-icon';
+import { SectorTechnologyIcon } from '@/components/icons/sector-technology';
+import { ThemeGemsIcon } from '@/components/icons/theme-gems';
+import { IpoIcon } from '@/components/icons/ipo';
+import { ThemeAiIcon } from '@/components/icons/theme-ai';
+import { SectorHealthcareIcon } from '@/components/icons/sector-healthcare';
+import { InsidersIcon } from '@/components/icons/insiders';
+import { SectorEnergyIcon } from '@/components/icons/sector-energy';
+import { CourseMindIcon } from '@/components/icons/course-mind';
+import { ThemeRoboticsIcon } from '@/components/icons/theme-robotics';
 
 export interface ThemeEntry {
   /** Stable key used in the route and as the React key. */
@@ -21,7 +29,7 @@ export interface ThemeEntry {
   tagline: string;
   /** Longer prose shown on the drill-down page. */
   description: string;
-  icon: LucideIcon;
+  icon: IconComponent;
   /** Curated constituents, ordered by prominence. */
   tickers: string[];
 }
@@ -33,7 +41,7 @@ export const THEME_DISPLAY_ORDER: ThemeEntry[] = [
     tagline: 'Chips, data centers, and the power behind AI',
     description:
       'AI doesn’t run on software alone. These companies build the physical layer it depends on: GPUs, data centers, cooling, memory, and the networking gear tying it together.',
-    icon: Server,
+    icon: SectorTechnologyIcon,
     tickers: ['NVDA', 'AVGO', 'VRT', 'EQIX', 'DLR', 'AMD', 'MU', 'ANET', 'SMCI', 'DELL'],
   },
   {
@@ -42,7 +50,7 @@ export const THEME_DISPLAY_ORDER: ThemeEntry[] = [
     tagline: 'Solid businesses that fly under the radar',
     description:
       'Not every strong balance sheet belongs to a household name. These companies post the kind of profitability and financial health metrics larger names get credit for, without the same attention.',
-    icon: Gem,
+    icon: ThemeGemsIcon,
     tickers: ['CPRT', 'FICO', 'MPWR', 'POOL', 'ROL', 'WST', 'TDY', 'SAIA'],
   },
   {
@@ -51,7 +59,7 @@ export const THEME_DISPLAY_ORDER: ThemeEntry[] = [
     tagline: 'Newly public companies still finding their footing',
     description:
       'Companies that have listed in the last few years, still building their public track record. Higher uncertainty, but a chance to research a business before the market has fully made up its mind.',
-    icon: Rocket,
+    icon: IpoIcon,
     tickers: ['RDDT', 'ARM', 'CART', 'BIRK', 'KVYO', 'CAVA', 'ALAB', 'RBRK'],
   },
   {
@@ -60,7 +68,7 @@ export const THEME_DISPLAY_ORDER: ThemeEntry[] = [
     tagline: 'Software and platforms betting big on AI',
     description:
       'Cloud, data, and security platforms weaving AI directly into their products — the layer above the infrastructure, where AI turns into something businesses actually buy.',
-    icon: Sparkles,
+    icon: ThemeAiIcon,
     tickers: ['PLTR', 'CRWD', 'NET', 'DDOG', 'SNOW', 'MDB', 'PANW', 'NOW'],
   },
   {
@@ -69,7 +77,7 @@ export const THEME_DISPLAY_ORDER: ThemeEntry[] = [
     tagline: 'Pharma and health names priced below their history',
     description:
       'Healthcare companies trading at valuations that look cheap next to their own recent history — worth a look for a sector that doesn’t move in lockstep with the rest of the market.',
-    icon: Stethoscope,
+    icon: SectorHealthcareIcon,
     tickers: ['PFE', 'BMY', 'GILD', 'CVS', 'VTRS', 'CI', 'HUM', 'MOH'],
   },
   {
@@ -78,7 +86,7 @@ export const THEME_DISPLAY_ORDER: ThemeEntry[] = [
     tagline: 'Growth companies where founders still hold real stakes',
     description:
       'When the people running the company still own a meaningful chunk of it, their incentives line up with shareholders’ in a way a typical management team’s don’t.',
-    icon: TrendingUp,
+    icon: InsidersIcon,
     tickers: ['PLTR', 'TTD', 'MELI', 'AXON', 'CELH', 'DUOL'],
   },
   {
@@ -87,7 +95,7 @@ export const THEME_DISPLAY_ORDER: ThemeEntry[] = [
     tagline: 'The pipelines and terminals that move US energy',
     description:
       'Midstream companies earn fees moving oil and gas rather than betting on commodity prices directly — a different risk profile than the drillers and refiners that dominate most energy portfolios.',
-    icon: Fuel,
+    icon: SectorEnergyIcon,
     tickers: ['KMI', 'WMB', 'OKE', 'ET', 'EPD', 'MPLX', 'TRGP', 'PAA'],
   },
   {
@@ -96,7 +104,7 @@ export const THEME_DISPLAY_ORDER: ThemeEntry[] = [
     tagline: 'The platforms putting AI in front of billions of users',
     description:
       'The largest technology platforms are reshaping their core products around AI — these are the companies with the scale and distribution to put it in front of the most people.',
-    icon: Brain,
+    icon: CourseMindIcon,
     tickers: ['MSFT', 'GOOGL', 'META', 'AMZN', 'NVDA', 'AAPL'],
   },
   {
@@ -105,7 +113,7 @@ export const THEME_DISPLAY_ORDER: ThemeEntry[] = [
     tagline: 'Automation, machine vision, and robotic arms',
     description:
       'From humanoid robots to surgical arms and warehouse automation, these companies build the hardware, vision systems, and control software turning physical work over to machines.',
-    icon: Bot,
+    icon: ThemeRoboticsIcon,
     tickers: ['TSLA', 'ISRG', 'ROK', 'TER', 'CGNX', 'ZBRA', 'SYM', 'AVAV', 'PATH'],
   },
 ];

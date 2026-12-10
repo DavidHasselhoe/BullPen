@@ -22,7 +22,7 @@
  */
 
 import { useTranslation } from 'react-i18next';
-import { TrendingUp } from 'lucide-react';
+import { PriceUpIcon } from '@/components/icons/price-up';
 import type { IconComponent } from '@/components/icons/create-icon';
 import { WarningIcon } from '@/components/icons/warning';
 import { EyeIcon } from '@/components/icons/eye';
@@ -45,7 +45,7 @@ interface CardSpec {
 const SPECS: Record<'growth' | 'risk' | 'watch', CardSpec> = {
   growth: {
     label: 'deepDiveThingGrowth',
-    icon: TrendingUp,
+    icon: PriceUpIcon,
     tint: 'border-border/60 bg-muted/25',
     iconColor: 'text-muted-foreground',
   },

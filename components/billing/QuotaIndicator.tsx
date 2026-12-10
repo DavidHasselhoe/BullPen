@@ -1,6 +1,6 @@
 'use client';
 
-import { Sparkles } from 'lucide-react';
+import { AskBullIcon } from '@/components/icons/ask-bull';
 import { useTranslation } from 'react-i18next';
 import { useQuota } from '@/hooks/use-quota';
 import { cn } from '@/lib/utils';
@@ -59,7 +59,7 @@ export function QuotaIndicator({ feature, unit, className }: Props) {
       role="status"
       aria-live="polite"
     >
-      <Sparkles className="h-3 w-3 shrink-0 opacity-70" aria-hidden />
+      <AskBullIcon className="h-3 w-3 shrink-0 opacity-70" aria-hidden />
       <span className="font-semibold tabular-nums">
         {t('quotaUsedOfLimit', { used, limit })}
       </span>

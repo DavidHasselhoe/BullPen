@@ -6,7 +6,8 @@ import { getAvailableSubpages, getCongressTrades, getTickerCoverage, MIN_CONGRES
 import { positionLine } from '@/lib/congress/member-list';
 import { getCurrentUserId } from '@/lib/auth/server-session';
 import { getRequestLocale, getServerT } from '@/lib/i18n/server';
-import { ArrowDownRight, ArrowUpRight } from 'lucide-react';
+import { BoughtIcon } from '@/components/icons/bought';
+import { SoldIcon } from '@/components/icons/sold';
 import { NotReported, StockSubpageShell, SubpageLoadError, subpageFormat } from '@/components/stock/StockSubpageShell';
 import { ExpandableTable } from '@/components/stock/SubpageIslands';
 
@@ -175,8 +176,8 @@ export default async function StockCongressTradesPage({ params, requireData = fa
                     {/* Words plus a neutral arrow, not colour: a trade is not a gain or a loss. */}
                     <td className="py-2.5 pr-3 text-foreground">
                       <span className="inline-flex items-center gap-1 whitespace-nowrap">
-                        {isBuy(tr.tradeType) && <ArrowUpRight className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />}
-                        {isSell(tr.tradeType) && <ArrowDownRight className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />}
+                        {isBuy(tr.tradeType) && <BoughtIcon className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />}
+                        {isSell(tr.tradeType) && <SoldIcon className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />}
                         {typeLabel(tr.tradeType)}
                       </span>
                     </td>

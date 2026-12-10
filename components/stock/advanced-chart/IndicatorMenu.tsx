@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslation } from 'react-i18next';
-import { LineChart as LineChartIcon } from 'lucide-react';
+import { ChartIndicatorsIcon } from '@/components/icons/chart-indicators';
 import { PlusIcon } from '@/components/icons/plus';
 import { CloseIcon } from '@/components/icons/close';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -41,7 +41,7 @@ export function IndicatorMenu({ indicators, onAdd, onRemove, onUpdate, onApplyPr
           data-tour="add-indicator-button"
           className="flex items-center gap-1.5 rounded-md border border-border bg-background px-2.5 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
         >
-          <LineChartIcon className="h-3.5 w-3.5" />
+          <ChartIndicatorsIcon className="h-3.5 w-3.5" />
           {t('indicatorsButton')}
           {indicators.length > 0 && (
             <span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[11px] font-semibold text-primary-foreground">

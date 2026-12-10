@@ -7,7 +7,11 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { Button } from '@/components/ui/button';
 import { ProcessingScreen } from '@/components/ui/ProcessingScreen';
 import { cn } from '@/lib/utils';
-import { FileText, AlertCircle, Sparkles, Wallet, GitBranch } from 'lucide-react';
+import { AskBullIcon } from '@/components/icons/ask-bull';
+import { FileIcon } from '@/components/icons/file';
+import { WarningIcon } from '@/components/icons/warning';
+import { DividendsIcon } from '@/components/icons/dividends';
+import { SplitIcon } from '@/components/icons/split';
 import { UploadIcon } from '@/components/icons/upload';
 import { SuccessIcon } from '@/components/icons/success';
 import { ErrorIcon } from '@/components/icons/error';
@@ -165,7 +169,7 @@ export function CSVImportModal({ open, onOpenChange }: Props) {
                 <div>
                   <DialogTitle className="flex items-center gap-1.5 text-base font-semibold">
                     {t('csvImportTitle')}
-                    <Sparkles className="h-3.5 w-3.5 text-primary" />
+                    <AskBullIcon className="h-3.5 w-3.5 text-primary" />
                   </DialogTitle>
                   <DialogDescription className="text-xs mt-0.5">
                     {t('csvImportSubtitle')}
@@ -185,7 +189,7 @@ export function CSVImportModal({ open, onOpenChange }: Props) {
                   dragOver ? 'border-primary bg-primary/5' : 'border-border hover:border-border/80 hover:bg-muted/30'
                 )}
               >
-                <FileText className="h-8 w-8 mx-auto mb-3 text-muted-foreground" />
+                <FileIcon className="h-8 w-8 mx-auto mb-3 text-muted-foreground" />
                 <p className="text-sm font-medium text-foreground">{t('csvImportDropHere')}</p>
                 <p className="text-xs text-muted-foreground mt-1">{t('csvImportBrowseHint')}</p>
                 <input
@@ -240,7 +244,7 @@ export function CSVImportModal({ open, onOpenChange }: Props) {
                 <p className="text-3xl font-bold tabular-nums mt-0.5">{summary.totalTransactions}</p>
                 {summary.needsAttention > 0 && (
                   <p className="mt-2 flex items-center gap-1.5 text-xs text-amber-600 dark:text-amber-400">
-                    <AlertCircle className="h-3.5 w-3.5" />
+                    <WarningIcon className="h-3.5 w-3.5" />
                     {t('csvImportNeedsAttention', { count: summary.needsAttention })}
                   </p>
                 )}
@@ -250,12 +254,12 @@ export function CSVImportModal({ open, onOpenChange }: Props) {
                 <p className="text-xs font-medium text-foreground/80 mb-2">{t('csvImportRemindersTitle')}</p>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                   <div className="rounded-lg border border-border/40 p-3">
-                    <Wallet className="h-4 w-4 text-muted-foreground mb-1.5" />
+                    <DividendsIcon className="h-4 w-4 text-muted-foreground mb-1.5" />
                     <p className="text-xs font-medium text-foreground">{t('csvImportReminderDividendsTitle')}</p>
                     <p className="text-[11px] text-muted-foreground mt-0.5">{t('csvImportReminderDividendsBody')}</p>
                   </div>
                   <div className="rounded-lg border border-border/40 p-3">
-                    <GitBranch className="h-4 w-4 text-muted-foreground mb-1.5" />
+                    <SplitIcon className="h-4 w-4 text-muted-foreground mb-1.5" />
                     <p className="text-xs font-medium text-foreground">{t('csvImportReminderSplitsTitle')}</p>
                     <p className="text-[11px] text-muted-foreground mt-0.5">{t('csvImportReminderSplitsBody')}</p>
                   </div>

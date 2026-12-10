@@ -2,7 +2,7 @@
 
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
-import { Flame } from 'lucide-react';
+import { StreakIcon } from '@/components/icons/streak';
 import { cn } from '@/lib/utils';
 
 interface Props {
@@ -41,8 +41,8 @@ export function StreakBadge({ streak, lastActivityDate }: Props) {
       )}
       title={t('streakBadgeTitle', { count: streak })}
     >
-      <Flame
-        className={cn('h-3 w-3', isActiveToday && !isDim && 'fill-orange-400/40')}
+      <StreakIcon
+        className={cn('h-3 w-3', isActiveToday && !isDim && 'text-orange-400')}
       />
       {streak}
     </motion.div>

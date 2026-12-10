@@ -3,7 +3,7 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
-import { AlertCircle } from 'lucide-react';
+import { ErrorIcon } from '@/components/icons/error';
 import { useLivePrices } from '@/hooks/use-live-prices';
 import { humanizeError } from '@/lib/errors/humanize';
 import { LivePriceContext } from './LivePriceContext';
@@ -81,7 +81,7 @@ export function DiscoverClient() {
       {feed ? <MarketPulse indices={feed.indices} /> : isLoading && <PulseSkeleton />}
       {feedError && (
         <div className="mb-10 flex items-start gap-3 rounded-xl border border-red-500/30 bg-red-500/5 p-6">
-          <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-red-400" aria-hidden />
+          <ErrorIcon className="mt-0.5 h-5 w-5 shrink-0 text-red-400" aria-hidden />
           <div>
             <h2 className="text-sm font-semibold text-foreground">{t('discoverClientLoadError')}</h2>
             <p className="mt-1 text-sm text-muted-foreground">{humanizeError(error)}</p>

@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRightIcon } from '@/components/icons/arrow';
 import { cn } from '@/lib/utils';
 import type { MarketMoodData } from '@/app/api/market/mood/route';
 
@@ -70,7 +70,7 @@ export function MoodCompact() {
     >
       <div className="flex items-center justify-between gap-3">
         <span className="text-xs font-medium text-muted-foreground">{t('moodCompactLabel')}</span>
-        <ArrowUpRight
+        <ArrowUpRightIcon
           className="h-3.5 w-3.5 shrink-0 text-muted-foreground transition-colors group-hover:text-muted-foreground/85"
           aria-hidden
         />

@@ -3,7 +3,8 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import Link from 'next/link';
-import { AlertCircle, Sparkles } from 'lucide-react';
+import { WhyTodayIcon } from '@/components/icons/why-today';
+import { ErrorIcon } from '@/components/icons/error';
 import { CloseIcon } from '@/components/icons/close';
 import { WarningIcon } from '@/components/icons/warning';
 import { ProIcon } from '@/components/icons/pro';
@@ -80,7 +81,7 @@ export function NotificationToast({ notification, onDismiss }: NotificationToast
   const linkUrl = getLinkUrl();
   const isAiInsight = notification.type === 'ai_insight';
   const isReferral = notification.type === 'referral';
-  const Icon = isAiInsight ? Sparkles : isReferral ? ProIcon : notification.severity === 'critical' ? AlertCircle : WarningIcon;
+  const Icon = isAiInsight ? WhyTodayIcon : isReferral ? ProIcon : notification.severity === 'critical' ? ErrorIcon : WarningIcon;
   const iconColor = isAiInsight ? 'text-violet-400' : isReferral ? 'text-amber-400' : notification.severity === 'critical' ? 'text-red-500' : 'text-amber-500';
 
   if (!isVisible) return null;

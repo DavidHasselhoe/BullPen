@@ -1,5 +1,5 @@
 import { Suspense } from 'react';
-import { Sparkles } from 'lucide-react';
+import { BuilderIcon } from '@/components/icons/builder';
 import { ToolPage, ToolHeader } from '@/components/tools/ToolHeader';
 import { PortfolioBuilderClient } from '@/components/tools/portfolio-builder/PortfolioBuilderClient';
 import { getRequestLocale, getRequestPathname, getServerT } from '@/lib/i18n/server';
@@ -16,7 +16,7 @@ export default async function PortfolioBuilderPage() {
   return (
     <ToolPage>
       <ToolHeader
-        icon={<Sparkles />}
+        icon={<BuilderIcon />}
         title={t('tools:portfolioBuilderTitle', 'Portfolio Builder')}
         description={t('tools:portfolioBuilderDescription', 'Type an investment thesis. Get a high-conviction thematic portfolio.')}
       />

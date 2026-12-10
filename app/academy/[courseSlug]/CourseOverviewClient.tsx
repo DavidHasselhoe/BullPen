@@ -6,7 +6,11 @@ import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import Link from 'next/link';
 import { useQueryClient } from '@tanstack/react-query';
-import { BookOpen, Shuffle, GitFork, CandlestickChart, Zap } from 'lucide-react';
+import { ReadIcon } from '@/components/icons/read';
+import { MatchIcon } from '@/components/icons/match';
+import { ScenarioIcon } from '@/components/icons/scenario';
+import { ChartCandlesIcon } from '@/components/icons/chart-candles';
+import { XpIcon } from '@/components/icons/xp';
 import { ArrowLeftIcon } from '@/components/icons/arrow';
 import { HelpIcon } from '@/components/icons/help';
 import { PlayIcon } from '@/components/icons/play';
@@ -22,11 +26,11 @@ import type { LessonType, LessonWithCompletion } from '@/types/academy';
 
 function getTypeMeta(t: TFunction): Record<LessonType, { label: string; icon: React.ComponentType<{ className?: string }> }> {
   return {
-    read:        { label: t('courseOverviewTypeRead'),       icon: BookOpen },
+    read:        { label: t('courseOverviewTypeRead'),       icon: ReadIcon },
     quiz:        { label: t('courseOverviewTypeQuiz'),       icon: HelpIcon },
-    match:       { label: t('courseOverviewTypeMatch'),      icon: Shuffle },
-    scenario:    { label: t('courseOverviewTypeScenario'),   icon: GitFork },
-    'chart-tour': { label: t('courseOverviewTypeChartTour'), icon: CandlestickChart },
+    match:       { label: t('courseOverviewTypeMatch'),      icon: MatchIcon },
+    scenario:    { label: t('courseOverviewTypeScenario'),   icon: ScenarioIcon },
+    'chart-tour': { label: t('courseOverviewTypeChartTour'), icon: ChartCandlesIcon },
     demo:        { label: t('courseOverviewTypeDemo'),       icon: PlayIcon },
   };
 }
@@ -112,7 +116,7 @@ export default function CourseOverviewPage() {
         <p className="mt-3 flex items-center gap-1.5 text-sm tabular-nums text-muted-foreground">
           {t('courseOverviewLessonCount', { count: lessons.length })}
           <span aria-hidden>·</span>
-          <Zap className="h-3.5 w-3.5" aria-hidden />
+          <XpIcon className="h-3.5 w-3.5" aria-hidden />
           {t('courseOverviewXpAvailable', { xp: totalXp })}
         </p>
       </div>
@@ -216,7 +220,7 @@ export default function CourseOverviewPage() {
                 </div>
               </div>
               <div className="flex shrink-0 items-center gap-1 text-xs tabular-nums text-muted-foreground">
-                <Zap className="h-3 w-3" aria-hidden />
+                <XpIcon className="h-3 w-3" aria-hidden />
                 {lesson.xpReward}
               </div>
             </div>

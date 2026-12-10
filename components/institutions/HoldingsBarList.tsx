@@ -16,7 +16,8 @@
 
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
-import { TrendingDown, TrendingUp } from 'lucide-react';
+import { BoughtIcon } from '@/components/icons/bought';
+import { SoldIcon } from '@/components/icons/sold';
 import { ChevronDownIcon } from '@/components/icons/chevron';
 import { useTranslation } from 'react-i18next';
 import { CompanyLogo } from '@/components/company/CompanyLogo';
@@ -72,7 +73,7 @@ function QoqBadge({ status, change, hasDiff }: QoqChange & { hasDiff: boolean })
   if (status === 'unchanged' || !change) return null;
 
   const up = status === 'increased';
-  const Icon = up ? TrendingUp : TrendingDown;
+  const Icon = up ? BoughtIcon : SoldIcon;
   const pct = change.sharesChangePct;
   return (
     <span

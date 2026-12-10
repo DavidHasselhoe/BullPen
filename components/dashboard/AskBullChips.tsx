@@ -3,7 +3,7 @@
 import { useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 import { hasAskedBull, subscribeAskedBull } from '@/lib/ai/asked-bull';
-import { Sparkles } from 'lucide-react';
+import { AskBullIcon } from '@/components/icons/ask-bull';
 import { useAIPanel } from '@/components/ai/AIPanelProvider';
 import { trackEvent } from '@/lib/analytics/track';
 import type { HomeMover } from '@/hooks/use-home-portfolio';
@@ -51,7 +51,7 @@ export function AskBullChips({ movers, heldSymbols }: { movers: HomeMover[]; hel
       {!askedBull && <p className="mb-2 max-w-[65ch] text-xs text-muted-foreground">{t('bullChipsIntro')}</p>}
       <div className="flex flex-wrap items-center gap-2">
         <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-          <Sparkles className="h-3.5 w-3.5" aria-hidden />
+          <AskBullIcon className="h-3.5 w-3.5" aria-hidden />
           {t('bullChipsLabel')}
         </span>
         {chips.map((c) => (

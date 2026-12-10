@@ -31,7 +31,9 @@ import { useLivePrices } from '@/hooks/use-live-prices';
 import { useThrottle } from '@/hooks/use-throttle';
 import { createBrowserClient } from '@/lib/supabase/client';
 import { useQuery } from '@tanstack/react-query';
-import { Radio, Link2, BarChart2, Briefcase } from 'lucide-react';
+import { HoldingsIcon } from '@/components/icons/holdings';
+import { LiveIcon } from '@/components/icons/live';
+import { ConnectIcon } from '@/components/icons/connect';
 import { RefreshIcon } from '@/components/icons/refresh';
 import type { HoldingWithPrice } from '@/components/holdings/types';
 import { useBrokerageAccounts, useBrokerageConnect } from '@/hooks/use-brokerage';
@@ -336,7 +338,7 @@ export default function HoldingsPage() {
       <AuthGate
         source="holdings"
         preview={<HoldingsPreview />}
-        icon={<BarChart2 className="h-7 w-7" />}
+        icon={<HoldingsIcon className="h-7 w-7" />}
         title={t('holdingsGateTitle')}
         description={t('holdingsGateBody')}
       />
@@ -350,7 +352,7 @@ export default function HoldingsPage() {
       <div className="flex flex-col items-start gap-3 sm:flex-row sm:justify-between sm:gap-4">
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10">
-            <Briefcase className="h-5 w-5 text-primary" />
+            <HoldingsIcon className="h-5 w-5 text-primary" />
           </div>
           <div>
             <div className="flex items-center gap-2.5 mb-0.5">
@@ -362,7 +364,7 @@ export default function HoldingsPage() {
                 </span>
               ) : session === 'regular' && livePrices.size > 0 ? (
                 <span className="flex items-center gap-1.5 text-xs font-semibold text-emerald-500 bg-emerald-500/10 border border-emerald-500/20 rounded-full px-2.5 py-1">
-                  <Radio className="h-3 w-3 animate-pulse" />
+                  <LiveIcon className="h-3 w-3 animate-pulse" />
                   {t('holdingsBadgeLive')}
                 </span>
               ) : overnight ? (
@@ -390,7 +392,7 @@ export default function HoldingsPage() {
               {connectMutation.isPending ? (
                 <RefreshIcon className="h-3.5 w-3.5 animate-spin" />
               ) : (
-                <Link2 className="h-3.5 w-3.5" />
+                <ConnectIcon className="h-3.5 w-3.5" />
               )}
               {t('holdingsConnectBrokerage')}
             </button>

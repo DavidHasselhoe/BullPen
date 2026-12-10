@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 import { Trans, useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
-import { Coins } from 'lucide-react';
+import { DividendsIcon } from '@/components/icons/dividends';
 import { ArrowRightIcon } from '@/components/icons/arrow';
 import { EyeOffIcon } from '@/components/icons/eye-off';
 import { ExpandIcon } from '@/components/icons/expand';
@@ -153,7 +153,7 @@ export function DividendIncomeCard({ symbols }: { symbols: string[] }) {
   const header = (withExpand: boolean) => (
     <CardHeader className="flex items-center justify-between gap-3">
       <CardTitle role="heading" aria-level={2} className="flex items-center gap-2 text-base font-semibold">
-        <Coins className="h-4 w-4 text-muted-foreground" aria-hidden />
+        <DividendsIcon className="h-4 w-4 text-muted-foreground" aria-hidden />
         {t('dividendHubTitle')}
       </CardTitle>
       <div className="flex items-center gap-1">
@@ -279,7 +279,7 @@ export function DividendIncomeCard({ symbols }: { symbols: string[] }) {
         <DialogContent className="sm:max-w-2xl max-h-[85vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <Coins className="h-4 w-4 text-muted-foreground" aria-hidden />
+              <DividendsIcon className="h-4 w-4 text-muted-foreground" aria-hidden />
               {t('dividendHubTitle')}
             </DialogTitle>
           </DialogHeader>

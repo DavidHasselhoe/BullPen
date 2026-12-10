@@ -10,7 +10,8 @@ import {
   Card, CardContent, CardHeader, CardTitle,
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { ShieldAlert, Sparkles } from 'lucide-react';
+import { RiskCheckIcon } from '@/components/icons/risk-check';
+import { AskBullIcon } from '@/components/icons/ask-bull';
 import { RefreshIcon } from '@/components/icons/refresh';
 import { WarningIcon } from '@/components/icons/warning';
 import { ProIcon } from '@/components/icons/pro';
@@ -304,7 +305,7 @@ export function PortfolioRiskAnalysis({ holdings }: PortfolioRiskAnalysisProps) 
         <CardHeader className="pb-3 border-b border-border/20">
           <div className="flex items-center justify-between gap-4">
             <CardTitle role="heading" aria-level={2} className="flex items-center gap-2 text-base font-semibold">
-              <ShieldAlert className="h-4 w-4 text-primary" />
+              <RiskCheckIcon className="h-4 w-4 text-primary" />
               {t('riskAnalysisTitle')}
               <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-[0.14em] text-primary/80 bg-primary/10 px-1.5 py-0.5 rounded-full">
                 <ProIcon className="h-2 w-2" /> {t('riskAnalysisProBadge')}
@@ -351,7 +352,7 @@ export function PortfolioRiskAnalysis({ holdings }: PortfolioRiskAnalysisProps) 
                     {t('riskLatestView')}
                   </Button>
                   <Button onClick={analyze} size="sm" className="gap-1.5 rounded-full animate-ai-pill-shine">
-                    <ShieldAlert className="h-3.5 w-3.5" /> {t('riskLatestRunNew')}
+                    <RiskCheckIcon className="h-3.5 w-3.5" /> {t('riskLatestRunNew')}
                   </Button>
                 </div>
               </div>
@@ -376,7 +377,7 @@ export function PortfolioRiskAnalysis({ holdings }: PortfolioRiskAnalysisProps) 
                     size="sm"
                     className="gap-1.5 rounded-full animate-ai-pill-shine"
                   >
-                    <ShieldAlert className="h-3.5 w-3.5" /> {t('riskAnalysisRunAnalysis')}
+                    <RiskCheckIcon className="h-3.5 w-3.5" /> {t('riskAnalysisRunAnalysis')}
                   </Button>
                 </div>
               </EmptyState>
@@ -439,7 +440,7 @@ export function PortfolioRiskAnalysis({ holdings }: PortfolioRiskAnalysisProps) 
                     })}
                     className="flex items-center gap-1.5 rounded-lg border border-border bg-muted/40 px-2.5 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                   >
-                    <Sparkles className="h-3 w-3" />
+                    <AskBullIcon className="h-3 w-3" />
                     {t('riskAnalysisAskBullAboutThis')}
                   </button>
                 </div>

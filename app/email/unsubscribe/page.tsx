@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
-import { MailWarning, BellOff } from 'lucide-react';
+import { EmailIcon } from '@/components/icons/email';
+import { WarningIcon } from '@/components/icons/warning';
 import { SuccessIcon } from '@/components/icons/success';
 import { Button } from '@/components/ui/button';
 import { readUnsubscribeToken } from '@/lib/email/alert-email';
@@ -37,7 +38,7 @@ export default async function EmailUnsubscribePage({
           </>
         ) : valid && !failed ? (
           <>
-            <BellOff className="mx-auto h-10 w-10 text-muted-foreground" aria-hidden />
+            <EmailIcon className="mx-auto h-10 w-10 text-muted-foreground" aria-hidden />
             <h1 className="mt-4 text-xl font-semibold text-foreground">Stop the morning alert email?</h1>
             <p className="mt-2 text-sm text-muted-foreground">
               You&apos;ll still see earnings, dividend and big-move alerts in BullPen. Only the email stops.
@@ -54,7 +55,7 @@ export default async function EmailUnsubscribePage({
           </>
         ) : (
           <>
-            <MailWarning className="mx-auto h-10 w-10 text-muted-foreground" aria-hidden />
+            <WarningIcon className="mx-auto h-10 w-10 text-muted-foreground" aria-hidden />
             <h1 className="mt-4 text-xl font-semibold text-foreground">This link doesn&apos;t work</h1>
             <p className="mt-2 text-sm text-muted-foreground">
               Sign in and turn the email off in Settings, under Notifications.

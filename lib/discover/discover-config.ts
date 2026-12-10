@@ -13,8 +13,17 @@
  */
 
 import type { IconComponent } from '@/components/icons/create-icon';
-import { Cpu, Radio, ShoppingBag, Landmark, HeartPulse, Factory, Apple, Flame, Building2, Mountain } from 'lucide-react';
-import { IdeaIcon } from '@/components/icons/idea';
+import { SectorTechnologyIcon } from '@/components/icons/sector-technology';
+import { SectorCommunicationsIcon } from '@/components/icons/sector-communications';
+import { SectorDiscretionaryIcon } from '@/components/icons/sector-discretionary';
+import { SectorFinancialsIcon } from '@/components/icons/sector-financials';
+import { SectorHealthcareIcon } from '@/components/icons/sector-healthcare';
+import { SectorIndustrialsIcon } from '@/components/icons/sector-industrials';
+import { SectorStaplesIcon } from '@/components/icons/sector-staples';
+import { SectorEnergyIcon } from '@/components/icons/sector-energy';
+import { BuildingIcon } from '@/components/icons/building';
+import { SectorMaterialsIcon } from '@/components/icons/sector-materials';
+import { SectorUtilitiesIcon } from '@/components/icons/sector-utilities';
 
 export interface SectorEntry {
   /** Stable key used in the feed payload, the drill-down route, and as the React key */
@@ -39,7 +48,7 @@ export const SECTOR_DISPLAY_ORDER: SectorEntry[] = [
     key: 'technology',
     label: 'Technology',
     tagline: 'Chips, software, platforms',
-    icon: Cpu,
+    icon: SectorTechnologyIcon,
     etf: 'XLK',
     tickers: ['NVDA', 'MSFT', 'AAPL', 'AVGO', 'ORCL', 'CSCO', 'AMD', 'ADBE', 'CRM', 'INTC', 'IBM', 'PLTR'],
   },
@@ -47,7 +56,7 @@ export const SECTOR_DISPLAY_ORDER: SectorEntry[] = [
     key: 'communications',
     label: 'Communications',
     tagline: 'Media, telecom, internet',
-    icon: Radio,
+    icon: SectorCommunicationsIcon,
     etf: 'XLC',
     tickers: ['GOOGL', 'META', 'NFLX', 'DIS', 'TMUS', 'VZ', 'T', 'CMCSA', 'EA', 'TTWO', 'WBD', 'SPOT'],
   },
@@ -55,7 +64,7 @@ export const SECTOR_DISPLAY_ORDER: SectorEntry[] = [
     key: 'consumer-discretionary',
     label: 'Consumer Discretionary',
     tagline: 'Retail, travel, luxury',
-    icon: ShoppingBag,
+    icon: SectorDiscretionaryIcon,
     etf: 'XLY',
     tickers: ['AMZN', 'TSLA', 'HD', 'MCD', 'NKE', 'SBUX', 'LOW', 'BKNG', 'TJX', 'CMG', 'ABNB', 'GM'],
   },
@@ -63,7 +72,7 @@ export const SECTOR_DISPLAY_ORDER: SectorEntry[] = [
     key: 'financials',
     label: 'Financials',
     tagline: 'Banks, insurance, payments',
-    icon: Landmark,
+    icon: SectorFinancialsIcon,
     etf: 'XLF',
     tickers: ['JPM', 'V', 'MA', 'BAC', 'WFC', 'GS', 'MS', 'AXP', 'BLK', 'SPGI', 'C', 'SCHW'],
   },
@@ -71,7 +80,7 @@ export const SECTOR_DISPLAY_ORDER: SectorEntry[] = [
     key: 'healthcare',
     label: 'Healthcare',
     tagline: 'Pharma, devices, providers',
-    icon: HeartPulse,
+    icon: SectorHealthcareIcon,
     etf: 'XLV',
     tickers: ['LLY', 'UNH', 'JNJ', 'MRK', 'ABBV', 'PFE', 'TMO', 'ABT', 'DHR', 'BMY', 'AMGN', 'GILD'],
   },
@@ -79,7 +88,7 @@ export const SECTOR_DISPLAY_ORDER: SectorEntry[] = [
     key: 'industrials',
     label: 'Industrials',
     tagline: 'Aerospace, machinery, logistics',
-    icon: Factory,
+    icon: SectorIndustrialsIcon,
     etf: 'XLI',
     tickers: ['CAT', 'GE', 'HON', 'RTX', 'UNP', 'BA', 'LMT', 'UPS', 'DE', 'ETN', 'NOC', 'EMR'],
   },
@@ -87,7 +96,7 @@ export const SECTOR_DISPLAY_ORDER: SectorEntry[] = [
     key: 'consumer-staples',
     label: 'Consumer Staples',
     tagline: 'Food, beverages, household',
-    icon: Apple,
+    icon: SectorStaplesIcon,
     etf: 'XLP',
     tickers: ['WMT', 'COST', 'PG', 'KO', 'PEP', 'PM', 'MO', 'MDLZ', 'CL', 'KMB', 'TGT', 'GIS'],
   },
@@ -95,7 +104,7 @@ export const SECTOR_DISPLAY_ORDER: SectorEntry[] = [
     key: 'energy',
     label: 'Energy',
     tagline: 'Oil, gas, exploration',
-    icon: Flame,
+    icon: SectorEnergyIcon,
     etf: 'XLE',
     tickers: ['XOM', 'CVX', 'COP', 'SLB', 'EOG', 'PSX', 'MPC', 'VLO', 'OXY', 'KMI', 'WMB', 'FANG'],
   },
@@ -103,7 +112,7 @@ export const SECTOR_DISPLAY_ORDER: SectorEntry[] = [
     key: 'utilities',
     label: 'Utilities',
     tagline: 'Power, water, renewables',
-    icon: IdeaIcon,
+    icon: SectorUtilitiesIcon,
     etf: 'XLU',
     tickers: ['NEE', 'DUK', 'SO', 'SRE', 'AEP', 'EXC', 'D', 'PCG', 'XEL', 'ED', 'PEG', 'WEC'],
   },
@@ -111,7 +120,7 @@ export const SECTOR_DISPLAY_ORDER: SectorEntry[] = [
     key: 'real-estate',
     label: 'Real Estate',
     tagline: 'REITs and property',
-    icon: Building2,
+    icon: BuildingIcon,
     etf: 'XLRE',
     tickers: ['PLD', 'AMT', 'EQIX', 'WELL', 'SPG', 'PSA', 'O', 'CCI', 'DLR', 'EXR', 'AVB', 'VTR'],
   },
@@ -119,7 +128,7 @@ export const SECTOR_DISPLAY_ORDER: SectorEntry[] = [
     key: 'materials',
     label: 'Materials',
     tagline: 'Chemicals, metals, mining',
-    icon: Mountain,
+    icon: SectorMaterialsIcon,
     etf: 'XLB',
     tickers: ['LIN', 'SHW', 'APD', 'ECL', 'FCX', 'NEM', 'DOW', 'DD', 'NUE', 'CTVA', 'PPG', 'IFF'],
   },

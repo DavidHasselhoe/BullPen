@@ -15,7 +15,8 @@ import type { IndexBadgeFact } from '@/lib/market-data/index-events';
 import { heldIndexFunds, type IndexId } from '@/lib/market-data/index-membership';
 import { isOpenPosition } from '@/lib/holdings/open-position';
 import { Separator } from '@/components/ui/separator';
-import { Calculator, Telescope } from 'lucide-react';
+import { DeepDiveIcon } from '@/components/icons/deep-dive';
+import { IfYouBoughtHereIcon } from '@/components/icons/if-you-bought-here';
 import { ArrowLeftIcon } from '@/components/icons/arrow';
 import { MoreIcon } from '@/components/icons/more';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -443,7 +444,7 @@ export default function StockPageClient({ initialName, delisted = false, indices
                         {showFundamentals && (
                           <Button asChild variant="outline" size="sm" className="gap-2">
                             <Link href={`/tools/deep-dive/${ticker}?new=1`}>
-                              <Telescope className="h-4 w-4" />
+                              <DeepDiveIcon className="h-4 w-4" />
                               {t('stockDeepDive')}
                             </Link>
                           </Button>
@@ -465,7 +466,7 @@ export default function StockPageClient({ initialName, delisted = false, indices
                               href={`/tools/buy-here?ticker=${encodeURIComponent(ticker)}&name=${encodeURIComponent(displayName)}`}
                               className="flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-sm transition-colors hover:bg-muted focus-visible:bg-muted focus-visible:outline-none"
                             >
-                              <Calculator className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+                              <IfYouBoughtHereIcon className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
                               {t('stockBuyHereLink', { ticker })}
                             </Link>
                           </PopoverContent>

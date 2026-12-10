@@ -8,7 +8,9 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import { useExperienceLevel } from '@/hooks/use-experience-level';
-import { Sparkles, ArrowUpRight, ArrowDownRight } from 'lucide-react';
+import { PriceUpIcon } from '@/components/icons/price-up';
+import { PriceDownIcon } from '@/components/icons/price-down';
+import { WhyTodayIcon } from '@/components/icons/why-today';
 import { HelpIcon } from '@/components/icons/help';
 import { CloseIcon } from '@/components/icons/close';
 import { HistoryIcon } from '@/components/icons/history';
@@ -371,7 +373,7 @@ export function HealthScoreCard({ ticker, onSignalsReady }: HealthScoreCardProps
                   t('healthNoChange')
                 ) : (
                   <>
-                    {trend > 0 ? <ArrowUpRight className="h-3 w-3" aria-hidden /> : <ArrowDownRight className="h-3 w-3" aria-hidden />}
+                    {trend > 0 ? <PriceUpIcon className="h-3 w-3" aria-hidden /> : <PriceDownIcon className="h-3 w-3" aria-hidden />}
                     {trend > 0 ? '+' : '−'}{Math.abs(trend)}
                   </>
                 )}
@@ -462,7 +464,7 @@ export function HealthScoreCard({ ticker, onSignalsReady }: HealthScoreCardProps
             onClick={() => openAIPanel({ query: buildExplainQuery(ticker, hs) })}
             className="shrink-0 flex items-center gap-1.5 rounded-lg border border-border bg-muted/40 px-2.5 py-1.5 text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
           >
-            <Sparkles className="h-3 w-3" />
+            <WhyTodayIcon className="h-3 w-3" />
             {t('healthExplainButton')}
           </button>
         </div>

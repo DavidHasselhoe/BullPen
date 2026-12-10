@@ -4,7 +4,10 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
-import { Briefcase, TrendingUp, BarChart2, MessageSquareText } from 'lucide-react';
+import { CommunityIcon } from '@/components/icons/community';
+import { AcademyIcon } from '@/components/icons/academy';
+import { GlobeIcon } from '@/components/icons/globe';
+import { HoldingsIcon } from '@/components/icons/holdings';
 import { MembersIcon } from '@/components/icons/members';
 import { cn } from '@/lib/utils';
 import { FollowButton } from '@/components/user/FollowButton';
@@ -97,7 +100,7 @@ export function PublicProfileCard({ user, className }: PublicProfileCardProps) {
       <div className="flex flex-wrap gap-1.5 mt-auto">
         {(user.thesis_count ?? 0) > 0 && (
           <span className={CHIP}>
-            <MessageSquareText className="h-2.5 w-2.5" aria-hidden />
+            <CommunityIcon className="h-2.5 w-2.5" aria-hidden />
             {t('publicProfileThesisCount', { count: user.thesis_count ?? 0 })}
           </span>
         )}
@@ -109,19 +112,19 @@ export function PublicProfileCard({ user, className }: PublicProfileCardProps) {
         )}
         {user.experience_level && (
           <span className={CHIP}>
-            <BarChart2 className="h-2.5 w-2.5" aria-hidden />
+            <AcademyIcon className="h-2.5 w-2.5" aria-hidden />
             {getExperienceLabels(t)[user.experience_level]}
           </span>
         )}
         {user.market_focus && (
           <span className={CHIP}>
-            <TrendingUp className="h-2.5 w-2.5" aria-hidden />
+            <GlobeIcon className="h-2.5 w-2.5" aria-hidden />
             {getMarketLabels(t)[user.market_focus]}
           </span>
         )}
         {(user.holdings_count ?? 0) > 0 && (
           <span className={CHIP}>
-            <Briefcase className="h-2.5 w-2.5" aria-hidden />
+            <HoldingsIcon className="h-2.5 w-2.5" aria-hidden />
             {t('publicProfileStockCount', { count: user.holdings_count ?? 0 })}
           </span>
         )}

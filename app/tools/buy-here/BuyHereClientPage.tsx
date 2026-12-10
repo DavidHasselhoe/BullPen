@@ -5,7 +5,8 @@ import { useTranslation } from 'react-i18next';
 import { useTheme } from 'next-themes';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
-import { Calculator, AlertCircle } from 'lucide-react';
+import { IfYouBoughtHereIcon } from '@/components/icons/if-you-bought-here';
+import { ErrorIcon } from '@/components/icons/error';
 import { SpinnerIcon } from '@/components/icons/spinner';
 import { ToolPage, ToolHeader, ToolSectionTitle } from '@/components/tools/ToolHeader';
 import { CompanyLogo } from '@/components/company/CompanyLogo';
@@ -383,7 +384,7 @@ export default function BuyHereClientPage({ initialStock }: { initialStock?: { t
   return (
     <ToolPage>
       <ToolHeader
-        icon={<Calculator />}
+        icon={<IfYouBoughtHereIcon />}
         title={t('buyHereTitle', 'If You Bought Here')}
         description={t('buyHereSubtitle', 'See how an investment would have performed based on historical prices')}
       />
@@ -535,7 +536,7 @@ export default function BuyHereClientPage({ initialStock }: { initialStock?: { t
 
               {!result.success ? (
                 <div className="flex items-start gap-4 rounded-xl border border-destructive/30 bg-destructive/10 p-4">
-                  <AlertCircle className="h-5 w-5 text-destructive shrink-0 mt-0.5" />
+                  <ErrorIcon className="h-5 w-5 text-destructive shrink-0 mt-0.5" />
                   <div>
                     <p className="font-medium text-destructive">{t('buyHereErrorFailedToLoad', 'Failed to load data')}</p>
                     <p className="text-sm text-muted-foreground mt-1">{result.error}</p>

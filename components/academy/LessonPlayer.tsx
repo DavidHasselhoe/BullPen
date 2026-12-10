@@ -4,7 +4,7 @@ import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useRouter } from 'next/navigation';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { Zap } from 'lucide-react';
+import { XpIcon } from '@/components/icons/xp';
 import { ArrowLeftIcon } from '@/components/icons/arrow';
 import { Button } from '@/components/ui/button';
 import { ReadLesson } from '@/components/academy/lessons/ReadLesson';
@@ -229,7 +229,7 @@ export function LessonPlayer({ lesson, courseSlug, courseTitle, nextLesson, isSa
         <div className="flex items-center gap-3 text-xs tabular-nums text-muted-foreground">
           <span>{t('lessonPlayerPosition', { current: position.current, total: position.total })}</span>
           <span className="flex items-center gap-1">
-            <Zap className="h-3 w-3" aria-hidden />
+            <XpIcon className="h-3 w-3" aria-hidden />
             {t('lessonPlayerXpReward', { xp: lesson.xpReward })}
           </span>
         </div>

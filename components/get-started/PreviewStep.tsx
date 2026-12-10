@@ -9,7 +9,10 @@ import { fetchHoldingQuotes } from '@/lib/holdings/holding-quotes';
 import { useTradingSession } from '@/hooks/use-trading-session';
 import { trackEvent } from '@/lib/analytics/track';
 import { motion, useReducedMotion } from 'framer-motion';
-import { Bell, BellOff, Briefcase, CalendarClock } from 'lucide-react';
+import { PriceAlertOnIcon } from '@/components/icons/price-alert-on';
+import { PriceAlertIcon } from '@/components/icons/price-alert';
+import { HoldingsIcon } from '@/components/icons/holdings';
+import { CalendarIcon } from '@/components/icons/calendar';
 import { CompanyLogo } from '@/components/company/CompanyLogo';
 import { getRows } from '@/components/dashboard/ComingUp';
 import { addDays, todayET } from '@/lib/dates/calendar-format';
@@ -79,7 +82,7 @@ export function PreviewStep({
   const shown: StockPick[] = picks.slice(0, MAX_SHOWN);
   const hiddenCount = picks.length - shown.length;
   const tickers = shown.map((s) => s.ticker);
-  const AlertIcon = Object.values(alerts).some(Boolean) ? Bell : BellOff;
+  const AlertIcon = Object.values(alerts).some(Boolean) ? PriceAlertOnIcon : PriceAlertIcon;
 
   // Home's pricing rule (pre- and after-hours moves outside the session), so
   // the number here is the one Home shows a minute later: without it NVIDIA
@@ -196,7 +199,7 @@ export function PreviewStep({
         </li>
         {invests === 'yes' && (
           <li>
-            <Briefcase size={15} aria-hidden style={{ display: 'inline', verticalAlign: '-2px', marginRight: 8 }} />
+            <HoldingsIcon size={15} aria-hidden style={{ display: 'inline', verticalAlign: '-2px', marginRight: 8 }} />
             Next, add what you own, so Home follows your real portfolio.
           </li>
         )}
@@ -207,7 +210,7 @@ export function PreviewStep({
             animate={{ opacity: 1 }}
             transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
           >
-            <CalendarClock size={15} aria-hidden style={{ display: 'inline', verticalAlign: '-2px', marginRight: 8 }} />
+            <CalendarIcon size={15} aria-hidden style={{ display: 'inline', verticalAlign: '-2px', marginRight: 8 }} />
             {eventSentence(e, nameOf(e.ticker), today)}
           </motion.li>
         ))}

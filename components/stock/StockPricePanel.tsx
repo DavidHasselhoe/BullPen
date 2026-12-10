@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import dynamic from 'next/dynamic';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { Sparkles } from 'lucide-react';
+import { WhyTodayIcon } from '@/components/icons/why-today';
 import { ExpandIcon } from '@/components/icons/expand';
 import { CloseIcon } from '@/components/icons/close';
 
@@ -690,7 +690,7 @@ export function StockPricePanel({ ticker, minimal = false }: { ticker: string; m
                     onClick={() => requestWhyToday(whyMove)}
                     className="flex items-center gap-1 rounded-full border border-border px-2 py-0.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground hover:border-foreground/30"
                   >
-                    <Sparkles className="h-3 w-3" />
+                    <WhyTodayIcon className="h-3 w-3" />
                     {t('stockPricePanelWhyButton')}
                   </button>
                 </div>
@@ -719,7 +719,7 @@ export function StockPricePanel({ ticker, minimal = false }: { ticker: string; m
                       onClick={() => requestWhyToday(whyMove)}
                       className="flex items-center gap-1 rounded-full border border-border px-2 py-0.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground hover:border-foreground/30"
                     >
-                      <Sparkles className="h-3 w-3" />
+                      <WhyTodayIcon className="h-3 w-3" />
                       {t('stockPricePanelWhyButton')}
                     </button>
                   )}
@@ -859,7 +859,7 @@ export function StockPricePanel({ ticker, minimal = false }: { ticker: string; m
         {cachedWhy?.why && (
           <InkReveal>
             <div className="flex max-w-3xl gap-2 pt-4 text-sm leading-relaxed text-muted-foreground">
-              <Sparkles className="ink-glint mt-1 h-3.5 w-3.5 shrink-0" aria-hidden />
+              <WhyTodayIcon className="ink-glint mt-1 h-3.5 w-3.5 shrink-0" aria-hidden />
               <ClampedText
                 lines={4}
                 className="min-w-0 flex-1"

@@ -3,7 +3,8 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ArrowDownRight, ArrowUpRight } from 'lucide-react';
+import { PriceUpIcon } from '@/components/icons/price-up';
+import { PriceDownIcon } from '@/components/icons/price-down';
 import { useLivePrices } from '@/hooks/use-live-prices';
 import { useThrottle } from '@/hooks/use-throttle';
 import { AddToListPicker } from '@/components/watchlist/AddToListPicker';
@@ -97,7 +98,7 @@ export function SubpagePriceStrip({ ticker, name, seed, promise }: {
             {pct != null && (
               // Arrow and sign as well as colour (PRODUCT.md: never colour alone).
               <span className={cn('inline-flex items-center gap-0.5 text-sm', pct >= 0 ? 'text-gain' : 'text-loss')}>
-                {pct >= 0 ? <ArrowUpRight className="h-3.5 w-3.5" aria-hidden /> : <ArrowDownRight className="h-3.5 w-3.5" aria-hidden />}
+                {pct >= 0 ? <PriceUpIcon className="h-3.5 w-3.5" aria-hidden /> : <PriceDownIcon className="h-3.5 w-3.5" aria-hidden />}
                 {new Intl.NumberFormat(locale, { style: 'percent', minimumFractionDigits: 2, maximumFractionDigits: 2, signDisplay: 'always' }).format(pct / 100)}
               </span>
             )}

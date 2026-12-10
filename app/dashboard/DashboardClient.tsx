@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { SlidersHorizontal } from 'lucide-react';
+import { CustomizeIcon } from '@/components/icons/customize';
 import { ArrowRightIcon } from '@/components/icons/arrow';
 import { HomepageRedirect } from '@/components/navigation/HomepageRedirect';
 import type { InitialWelcome } from '@/lib/dashboard/greeting';
@@ -117,7 +117,7 @@ export default function DashboardClient({
               onClick={openCustomize}
               className="inline-flex items-center gap-1.5 self-start py-2 text-xs text-muted-foreground transition-colors hover:text-foreground sm:self-auto"
             >
-              <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden />
+              <CustomizeIcon className="h-3.5 w-3.5" aria-hidden />
               {t('homeCustomize')}
             </button>
             )}

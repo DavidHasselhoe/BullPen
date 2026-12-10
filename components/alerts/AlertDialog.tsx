@@ -2,7 +2,8 @@
 
 import { PushPrompt } from '@/components/pwa/PushPrompt';
 import { useState } from 'react';
-import { Bell } from 'lucide-react';
+import { PriceAlertIcon } from '@/components/icons/price-alert';
+import { PriceAlertOnIcon } from '@/components/icons/price-alert-on';
 import { PlusIcon } from '@/components/icons/plus';
 import { LinkOutIcon } from '@/components/icons/link-out';
 import { PauseIcon } from '@/components/icons/pause';
@@ -76,7 +77,7 @@ export function AlertDialog({ symbol, companyName, trigger }: Props) {
       size="sm"
       className={cn('gap-2 relative', activeCount > 0 && 'border-emerald-500/40 text-emerald-600 dark:text-emerald-400')}
     >
-      <Bell className="h-4 w-4" />
+      <PriceAlertIcon className="h-4 w-4" />
       {t('triggerButtonLabel')}
       {activeCount > 0 && (
         <span className="absolute -top-1.5 -right-1.5 h-4 w-4 rounded-full bg-emerald-500 text-[11px] font-bold text-white flex items-center justify-center">
@@ -103,7 +104,7 @@ export function AlertDialog({ symbol, companyName, trigger }: Props) {
       <DialogContent className="max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-base">
-            <Bell className="h-4 w-4 text-emerald-500" />
+            <PriceAlertOnIcon className="h-4 w-4 text-emerald-500" />
             {t('dialogTitlePrefix')} <span className="font-mono">{symbol}</span>
           </DialogTitle>
         </DialogHeader>

@@ -1,7 +1,7 @@
 'use client';
 
 import { lazy, Suspense, useEffect, useRef, useState, useCallback } from 'react';
-import { PanelRightClose } from 'lucide-react';
+import { PanelIcon } from '@/components/icons/panel';
 import { CloseIcon } from '@/components/icons/close';
 import { SettingsIcon } from '@/components/icons/settings';
 import { HistoryIcon } from '@/components/icons/history';
@@ -144,7 +144,7 @@ export function AISidePanel({ open, onClose, initialQuery, aiContext, onConsumed
                 'transition-colors shadow-sm'
               )}
             >
-              <PanelRightClose className="h-5 w-5" />
+              <PanelIcon className="h-5 w-5" />
             </button>
           </TooltipTrigger>
           <TooltipContent side="left">{t('sidePanelCollapse')}</TooltipContent>

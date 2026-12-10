@@ -1,7 +1,17 @@
 'use client';
 
 import { Fragment, memo, useEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
-import { Activity, ArrowDown, ArrowUp, ArrowUpRight, BarChart2, Briefcase, ChartCandlestick, ChartColumn, ChartLine, Landmark, ShoppingCart, Sparkles, TrendingUp } from 'lucide-react';
+import { ArrowDownIcon, ArrowUpIcon, ArrowUpRightIcon } from '@/components/icons/arrow';
+import { SimpleViewIcon } from '@/components/icons/simple-view';
+import { FullViewIcon } from '@/components/icons/full-view';
+import { FedIcon } from '@/components/icons/fed';
+import { EventInflationIcon } from '@/components/icons/event-inflation';
+import { EventJobsIcon } from '@/components/icons/event-jobs';
+import { PriceUpIcon } from '@/components/icons/price-up';
+import { NewsIcon } from '@/components/icons/news';
+import { ChartLineIcon } from '@/components/icons/chart-line';
+import { ChartCandlesIcon } from '@/components/icons/chart-candles';
+import { FinancialsIcon } from '@/components/icons/financials';
 import { CheckIcon } from '@/components/icons/check';
 import { HelpIcon } from '@/components/icons/help';
 import { AcademyIcon } from '@/components/icons/academy';
@@ -85,7 +95,7 @@ function DemoLink({ href, card, className, arrow = true, children }: { href: str
   return (
     <Link href={href} className={className ? `dlink ${className}` : 'dlink'} onClick={() => trackEvent('landing_demo_click', { card, href })}>
       {children}
-      {arrow && <ArrowUpRight size={14} className="dlink-arrow" aria-hidden />}
+      {arrow && <ArrowUpRightIcon size={14} className="dlink-arrow" aria-hidden />}
     </Link>
   );
 }
@@ -163,7 +173,7 @@ export function PlainEnglishDemo() {
         <div role="radiogroup" aria-label="Terminology" className="demo-toggle">
           {([true, false] as const).map((s) => (
             <button key={String(s)} type="button" role="radio" aria-checked={simple === s} onClick={() => choose(s)}>
-              {s ? <Sparkles size={13} aria-hidden /> : <BarChart2 size={13} aria-hidden />}
+              {s ? <SimpleViewIcon size={13} aria-hidden /> : <FullViewIcon size={13} aria-hidden />}
               {s ? 'Simple' : 'Full'}
             </button>
           ))}
@@ -421,7 +431,7 @@ function Change({ now, before, fmt, delay }: { now: number; before: number | nul
   const word = now > before ? 'Up' : now < before ? 'Down' : 'Same as';
   return (
     <p className="edemo-change demo-rise" style={d(delay)}>
-      {now > before ? <ArrowUp size={14} aria-hidden /> : now < before ? <ArrowDown size={14} aria-hidden /> : null}
+      {now > before ? <ArrowUpIcon size={14} aria-hidden /> : now < before ? <ArrowDownIcon size={14} aria-hidden /> : null}
       {word} {now === before ? 'last time' : `from ${fmt(before)}`}
     </p>
   );
@@ -441,7 +451,7 @@ export function EconomyDemo({ economy }: { economy?: LandingEconomy | null }) {
       <ul className="demo-body edemo-list">
         <li>
           <DemoLink href={economyHref('fomc') ?? '/tools/economy'} card="economy" className="edemo-card">
-          <p className="edemo-title"><Landmark size={16} aria-hidden />Fed interest rate</p>
+          <p className="edemo-title"><FedIcon size={16} aria-hidden />Fed interest rate</p>
           <p className="edemo-sub">Federal funds target range</p>
           <p className="edemo-value mono">
             <Count phase={phase} to={e.fed.lower} fmt={pct(2)} /> to <Count phase={phase} to={e.fed.upper} fmt={pct(2)} />
@@ -450,7 +460,7 @@ export function EconomyDemo({ economy }: { economy?: LandingEconomy | null }) {
         </li>
         <li>
           <DemoLink href={economyHref('cpi') ?? '/tools/economy'} card="economy" className="edemo-card">
-          <p className="edemo-title"><ShoppingCart size={16} aria-hidden />CPI inflation</p>
+          <p className="edemo-title"><EventInflationIcon size={16} aria-hidden />CPI inflation</p>
           <p className="edemo-sub">Inflation, past {e.cpi.basis} · {monthOf(e.cpi.period)}</p>
           <p className="edemo-value mono"><Count phase={phase} to={e.cpi.actual} fmt={pct(1)} delay={150} /></p>
           <Change now={e.cpi.actual} before={e.cpi.previous} fmt={pct(1)} delay={900} />
@@ -458,7 +468,7 @@ export function EconomyDemo({ economy }: { economy?: LandingEconomy | null }) {
         </li>
         <li>
           <DemoLink href={economyHref('jobs') ?? '/tools/economy'} card="economy" className="edemo-card">
-          <p className="edemo-title"><Briefcase size={16} aria-hidden />Jobs report</p>
+          <p className="edemo-title"><EventJobsIcon size={16} aria-hidden />Jobs report</p>
           <p className="edemo-sub">Jobs added · {monthOf(e.jobs.period)}</p>
           <p className="edemo-value mono"><Count phase={phase} to={jobs} fmt={signedInt(jobs)} delay={300} /></p>
           <Change now={jobs} before={jobsBefore} fmt={(v) => signedInt(v)(v)} delay={1050} />
@@ -476,11 +486,11 @@ export function EconomyDemo({ economy }: { economy?: LandingEconomy | null }) {
 // app, drawn at a fixed row height so the connector needs no measuring. Titles,
 // icons, lesson counts and units are academy_courses as of 2026-11-26.
 const PATH_COURSES = [
-  { slug: 'what-is-a-stock', title: 'What is a Stock?', lessons: 5, Icon: TrendingUp },
-  { slug: 'reading-a-stock-price', title: 'Why Stocks Move', lessons: 5, Icon: Activity },
-  { slug: 'reading-a-stock-quote', title: 'Reading a Stock Quote', lessons: 7, Icon: ChartLine },
-  { slug: 'reading-charts', title: 'Reading Charts', lessons: 3, Icon: ChartCandlestick },
-  { slug: 'company-fundamentals', title: 'Company Fundamentals', lessons: 8, Icon: ChartColumn },
+  { slug: 'what-is-a-stock', title: 'What is a Stock?', lessons: 5, Icon: PriceUpIcon },
+  { slug: 'reading-a-stock-price', title: 'Why Stocks Move', lessons: 5, Icon: NewsIcon },
+  { slug: 'reading-a-stock-quote', title: 'Reading a Stock Quote', lessons: 7, Icon: ChartLineIcon },
+  { slug: 'reading-charts', title: 'Reading Charts', lessons: 3, Icon: ChartCandlesIcon },
+  { slug: 'company-fundamentals', title: 'Company Fundamentals', lessons: 8, Icon: FinancialsIcon },
 ];
 const PATH_UNITS = [
   { label: 'Foundations', courses: 8, pro: false },
@@ -537,7 +547,7 @@ export function AcademyDemo() {
                       <span className="ademo-course dlink-text">{c.title}</span>
                       <span className="ademo-meta">
                         {first ? <><PlayIcon size={10} aria-hidden className="ademo-play" />Start here · </> : null}{c.lessons} lessons
-                        {first && <ArrowUpRight size={12} className="dlink-arrow" aria-hidden />}
+                        {first && <ArrowUpRightIcon size={12} className="dlink-arrow" aria-hidden />}
                       </span>
                     </span>
                   </DemoLink>
@@ -585,7 +595,7 @@ export function DailyBriefDemo() {
           <span className="demo-rise" style={d(1050)}><b>Apple</b> (<Tk s="AAPL" />) and <b>Palantir</b> (<Tk s="PLTR" />) report tonight.</span>
         </p>
         <a href="#pricing" className="bdemo-link demo-rise" style={d(1300)}>
-          Read the full brief with Pro <ArrowUpRight size={15} aria-hidden />
+          Read the full brief with Pro <ArrowUpRightIcon size={15} aria-hidden />
         </a>
       </div>
     </div>

@@ -1,7 +1,9 @@
 'use client';
 
 import { useTranslation } from 'react-i18next';
-import { ArrowDown, ArrowUp, Minus } from 'lucide-react';
+import { PriceUpIcon } from '@/components/icons/price-up';
+import { PriceDownIcon } from '@/components/icons/price-down';
+import { PriceFlatIcon } from '@/components/icons/price-flat';
 import { cn } from '@/lib/utils';
 import { intlLocale } from '@/lib/i18n/intl-locale';
 import { MIN_PICKS_FOR_HEADLINE, type PerformanceSummary } from '@/lib/picks/types';
@@ -48,7 +50,7 @@ export function TrackRecordStats({ summary }: { summary: PerformanceSummary }) {
 
   const dir = directionOf(summary.totalReturnPct);
   const outDir = directionOf(summary.outperformancePct);
-  const DirIcon = dir === 'up' ? ArrowUp : dir === 'down' ? ArrowDown : Minus;
+  const DirIcon = dir === 'up' ? PriceUpIcon : dir === 'down' ? PriceDownIcon : PriceFlatIcon;
 
   return (
     <div className="rounded-xl border border-border/50 bg-card/40 px-5 py-5 sm:px-6">

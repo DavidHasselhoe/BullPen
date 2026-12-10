@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useExperienceLevel, type ExperienceLevel } from '@/hooks/use-experience-level';
 import { useAuth } from '@/hooks/use-auth';
-import { Sparkles } from 'lucide-react';
+import { SimpleViewIcon } from '@/components/icons/simple-view';
 import { CloseIcon } from '@/components/icons/close';
 import { cn } from '@/lib/utils';
 
@@ -53,7 +53,7 @@ export function ExperienceOnboardingBanner() {
     <div className="mb-6 rounded-xl border border-primary/20 bg-primary/5 px-4 py-4">
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-start gap-3">
-          <Sparkles className="h-5 w-5 text-primary shrink-0 mt-0.5" />
+          <SimpleViewIcon className="h-5 w-5 text-primary shrink-0 mt-0.5" />
           <div>
             <p className="text-sm font-semibold text-foreground">
               {t('onboardingHeading')}

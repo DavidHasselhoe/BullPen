@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { ClampedText } from '@/components/ui/ClampedText';
-import { Telescope } from 'lucide-react';
+import { DeepDiveIcon } from '@/components/icons/deep-dive';
 import { ChevronRightIcon } from '@/components/icons/chevron';
 import { TrashIcon } from '@/components/icons/trash';
 import { cn } from '@/lib/utils';
@@ -78,7 +78,7 @@ export default function DeepDiveLanding() {
   return (
     <ToolPage>
       <ToolHeader
-        icon={<Telescope />}
+        icon={<DeepDiveIcon />}
         title={t('deepDiveTitle', 'AI Deep Dive')}
         description={t('deepDiveSubtitle', 'Analyst-grade reports: results, guidance, valuation, bull vs bear, risks.')}
       />
@@ -97,7 +97,7 @@ export default function DeepDiveLanding() {
               className="flex-1"
             />
             <Button type="submit" size="lg" disabled={!selected} className="shrink-0 gap-2 rounded-full animate-ai-pill-shine">
-              <Telescope className="h-4 w-4" /> {t('deepDiveAnalyzeButton', 'Analyze')}
+              <DeepDiveIcon className="h-4 w-4" /> {t('deepDiveAnalyzeButton', 'Analyze')}
             </Button>
           </form>
 

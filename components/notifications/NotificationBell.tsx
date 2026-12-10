@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslation } from 'react-i18next';
-import { Bell } from 'lucide-react';
+import { NotificationsIcon } from '@/components/icons/notifications';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { useUnreadCount } from '@/hooks/use-notifications';
@@ -41,7 +41,7 @@ export function NotificationBell({ open, onOpenChange }: NotificationBellProps) 
           )}
           aria-label={unreadCount > 0 ? t('notifBellAriaLabelNew', { count: unreadCount }) : t('notifBellAriaLabel')}
         >
-          <Bell className="h-5 w-5" />
+          <NotificationsIcon className="h-5 w-5" />
           {!isLoading && unreadCount > 0 && (
             <Badge
               variant="destructive"

@@ -11,7 +11,10 @@ import {
   Dialog, DialogContent, DialogDescription,
   DialogFooter, DialogHeader, DialogTitle,
 } from '@/components/ui/dialog';
-import { Link2, Unlink, AlertCircle, Building2 } from 'lucide-react';
+import { DisconnectIcon } from '@/components/icons/disconnect';
+import { ConnectIcon } from '@/components/icons/connect';
+import { ErrorIcon } from '@/components/icons/error';
+import { BuildingIcon } from '@/components/icons/building';
 import { RefreshIcon } from '@/components/icons/refresh';
 import { SuccessIcon } from '@/components/icons/success';
 import { ClockIcon } from '@/components/icons/clock';
@@ -122,7 +125,7 @@ function AccountCard({
             className="h-7 px-2 text-xs text-red-500 hover:text-red-500"
             onClick={() => setConfirmOpen(true)}
           >
-            <Unlink className="h-3.5 w-3.5" />
+            <DisconnectIcon className="h-3.5 w-3.5" />
             <span className="ml-1 hidden sm:inline">Disconnect</span>
           </Button>
         </div>
@@ -197,7 +200,7 @@ export function BrokerageConnect() {
           <div className="flex items-center justify-between flex-wrap gap-3">
             <div className="flex items-center gap-2">
               <CardTitle className="text-base font-semibold flex items-center gap-2">
-                <Link2 className="h-4 w-4 text-emerald-500" />
+                <ConnectIcon className="h-4 w-4 text-emerald-500" />
                 Connected Brokerages
               </CardTitle>
               <Badge className="bg-emerald-500/15 text-emerald-500 border-0 text-[11px]">
@@ -226,7 +229,7 @@ export function BrokerageConnect() {
                   onClick={() => connectMutation.mutate()}
                   disabled={connectMutation.isPending}
                 >
-                  <Link2 className="h-3.5 w-3.5 mr-1.5" />
+                  <ConnectIcon className="h-3.5 w-3.5 mr-1.5" />
                   Add Account
                 </Button>
               ) : (
@@ -251,13 +254,13 @@ export function BrokerageConnect() {
           )}
           {syncMutation.isError && (
             <div className="flex items-center gap-1.5 text-xs text-red-500 mt-1">
-              <AlertCircle className="h-3.5 w-3.5" />
+              <ErrorIcon className="h-3.5 w-3.5" />
               {syncMutation.error instanceof Error ? syncMutation.error.message : 'Sync failed'}
             </div>
           )}
           {disconnectMutation.isError && (
             <div className="flex items-center gap-1.5 text-xs text-red-500 mt-1">
-              <AlertCircle className="h-3.5 w-3.5" />
+              <ErrorIcon className="h-3.5 w-3.5" />
               {disconnectMutation.error instanceof Error ? disconnectMutation.error.message : 'Disconnect failed'}
             </div>
           )}
@@ -290,7 +293,7 @@ export function BrokerageConnect() {
     )}>
       <CardHeader className="pb-4">
         <CardTitle className="flex items-center gap-2 text-base font-semibold">
-          <Building2 className="h-4 w-4 text-muted-foreground" />
+          <BuildingIcon className="h-4 w-4 text-muted-foreground" />
           Connect Your Brokerage
         </CardTitle>
         <CardDescription>
@@ -310,7 +313,7 @@ export function BrokerageConnect() {
               >
                 {connectMutation.isPending
                   ? <><RefreshIcon className="h-4 w-4 animate-spin" />Connecting…</>
-                  : <><Link2 className="h-4 w-4" />Connect Brokerage</>
+                  : <><ConnectIcon className="h-4 w-4" />Connect Brokerage</>
                 }
               </Button>
 
@@ -331,7 +334,7 @@ export function BrokerageConnect() {
 
         {connectMutation.isError && (
           <div className="flex items-center gap-1.5 text-sm text-red-500 mt-3">
-            <AlertCircle className="h-4 w-4 shrink-0" />
+            <ErrorIcon className="h-4 w-4 shrink-0" />
             {connectMutation.error instanceof Error
               ? connectMutation.error.message
               : 'Failed to start connection. Please try again.'}

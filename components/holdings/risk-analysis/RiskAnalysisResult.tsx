@@ -2,7 +2,7 @@
 'use client';
 
 import { useTranslation } from 'react-i18next';
-import { FlaskConical } from 'lucide-react';
+import { ScenarioIcon } from '@/components/icons/scenario';
 import type { RiskAnalysis } from './types';
 import type { SavedRiskAnalysis } from '@/app/api/holdings/risk-analysis/history/route';
 import { cn } from '@/lib/utils';
@@ -40,7 +40,7 @@ export function RiskAnalysisResult({ analysis, displayedTimestamp, history, onRe
           portfolio this reader does not own. */}
       {analysis.scenario && (
         <div className="flex items-start gap-2 rounded-lg border border-amber-500/20 bg-amber-500/5 px-3 py-2.5">
-          <FlaskConical className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-400" aria-hidden />
+          <ScenarioIcon className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-400" aria-hidden />
           <p className="text-xs leading-relaxed text-muted-foreground">
             <span className="font-semibold text-amber-400">{t('riskScenarioBadge')}</span>{' '}
             {t('riskScenarioNote', {

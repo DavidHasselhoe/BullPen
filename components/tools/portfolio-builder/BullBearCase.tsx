@@ -1,7 +1,8 @@
 'use client';
 
 import { useTranslation } from 'react-i18next';
-import { TrendingUp, TrendingDown } from 'lucide-react';
+import { BullishIcon } from '@/components/icons/bullish';
+import { BearishIcon } from '@/components/icons/bearish';
 import { useExperienceLevel } from '@/hooks/use-experience-level';
 import { glossaryText } from '@/components/ui/GlossaryText';
 
@@ -27,7 +28,7 @@ export function BullBearCase({ bullCase, bearCase }: Props) {
       {bullCase?.length > 0 && (
         <div>
           <h3 className="mb-2 flex items-center gap-1.5 text-sm font-semibold text-emerald-400">
-            <TrendingUp className="h-3.5 w-3.5" />
+            <BullishIcon className="h-3.5 w-3.5" />
             {isSimplified ? t('portfolioBuilderWhyThisCouldWork') : t('portfolioBuilderBullCase')}
           </h3>
           <ol className="space-y-2.5">
@@ -45,7 +46,7 @@ export function BullBearCase({ bullCase, bearCase }: Props) {
       {bearCase?.length > 0 && (
         <div>
           <h3 className="mb-2 flex items-center gap-1.5 text-sm font-semibold text-red-400">
-            <TrendingDown className="h-3.5 w-3.5" />
+            <BearishIcon className="h-3.5 w-3.5" />
             {isSimplified ? t('portfolioBuilderWhyItCouldGoWrong') : t('portfolioBuilderBearCase')}
           </h3>
           <ol className="space-y-2.5">

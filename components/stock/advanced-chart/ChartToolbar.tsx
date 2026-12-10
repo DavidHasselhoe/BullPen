@@ -1,6 +1,13 @@
 'use client';
 
-import { CandlestickChart, LineChart, AreaChart, BarChart3, Wallet, Ruler, BellPlus } from 'lucide-react';
+import type { IconComponent } from '@/components/icons/create-icon';
+import { ChartLineIcon } from '@/components/icons/chart-line';
+import { ChartCandlesIcon } from '@/components/icons/chart-candles';
+import { ChartAreaIcon } from '@/components/icons/chart-area';
+import { MeasureIcon } from '@/components/icons/measure';
+import { PriceAlertIcon } from '@/components/icons/price-alert';
+import { FinancialsIcon } from '@/components/icons/financials';
+import { HistoryIcon } from '@/components/icons/history';
 import { CalendarIcon } from '@/components/icons/calendar';
 import { CloseIcon } from '@/components/icons/close';
 import { useTranslation } from 'react-i18next';
@@ -24,11 +31,11 @@ const RANGES: { value: ChartRange; label: string }[] = [
   { value: 'MAX', label: 'ALL' },
 ];
 
-function getChartTypes(t: TFunction): { value: AdvancedChartType; label: string; Icon: typeof LineChart }[] {
+function getChartTypes(t: TFunction): { value: AdvancedChartType; label: string; Icon: IconComponent }[] {
   return [
-    { value: 'candles', label: t('chartTypeCandles'), Icon: CandlestickChart },
-    { value: 'line', label: t('chartTypeLine'), Icon: LineChart },
-    { value: 'area', label: t('chartTypeArea'), Icon: AreaChart },
+    { value: 'candles', label: t('chartTypeCandles'), Icon: ChartCandlesIcon },
+    { value: 'line', label: t('chartTypeLine'), Icon: ChartLineIcon },
+    { value: 'area', label: t('chartTypeArea'), Icon: ChartAreaIcon },
   ];
 }
 
@@ -172,7 +179,7 @@ export function ChartToolbar({
             tool === 'measure' ? 'bg-accent text-foreground' : 'text-muted-foreground hover:bg-accent hover:text-foreground'
           )}
         >
-          <Ruler className="h-4 w-4" />
+          <MeasureIcon className="h-4 w-4" />
         </button>
         <button
           type="button"
@@ -184,7 +191,7 @@ export function ChartToolbar({
             tool === 'alert' ? 'bg-accent text-foreground' : 'text-muted-foreground hover:bg-accent hover:text-foreground'
           )}
         >
-          <BellPlus className="h-4 w-4" />
+          <PriceAlertIcon className="h-4 w-4" />
         </button>
         <button
           type="button"
@@ -196,7 +203,7 @@ export function ChartToolbar({
             showVolume ? 'bg-accent text-foreground' : 'text-muted-foreground hover:bg-accent hover:text-foreground'
           )}
         >
-          <BarChart3 className="h-4 w-4" />
+          <FinancialsIcon className="h-4 w-4" />
         </button>
         <button
           type="button"
@@ -220,7 +227,7 @@ export function ChartToolbar({
             showTransactions ? 'bg-accent text-foreground' : 'text-muted-foreground hover:bg-accent hover:text-foreground'
           )}
         >
-          <Wallet className="h-4 w-4" />
+          <HistoryIcon className="h-4 w-4" />
         </button>
         <button
           type="button"

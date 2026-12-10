@@ -3,7 +3,7 @@
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import Link from 'next/link';
-import { Trophy } from 'lucide-react';
+import { LeaderboardIcon } from '@/components/icons/leaderboard';
 import { AcademyIcon } from '@/components/icons/academy';
 import { ChevronRightIcon } from '@/components/icons/chevron';
 import { AcademyPath } from '@/components/academy/path/AcademyPath';
@@ -57,7 +57,7 @@ export function AcademyHomeClient() {
             href="/academy/leaderboard"
             className="flex items-center gap-1.5 shrink-0 rounded-lg border border-border bg-card px-3 py-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
           >
-            <Trophy className="h-3.5 w-3.5" />
+            <LeaderboardIcon className="h-3.5 w-3.5" />
             <span className="hidden sm:inline">{t('homePageLeaderboard')}</span>
             <ChevronRightIcon className="h-3.5 w-3.5 opacity-50" />
           </Link>

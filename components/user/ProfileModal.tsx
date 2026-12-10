@@ -27,7 +27,8 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { ProfileAvatar, getUserInitials } from '@/components/user/ProfileAvatar';
 import { ToggleSetting, SettingsCard, SettingsGroup } from '@/components/settings/SettingsControls';
-import { AlertCircle, ArrowUpRight } from 'lucide-react';
+import { ErrorIcon } from '@/components/icons/error';
+import { ArrowUpRightIcon } from '@/components/icons/arrow';
 import { CameraIcon } from '@/components/icons/camera';
 import { CheckIcon } from '@/components/icons/check';
 import { SpinnerIcon } from '@/components/icons/spinner';
@@ -256,7 +257,7 @@ export function ProfileModal({ open, onOpenChange }: ProfileModalProps) {
       ) : saveStatus === 'saved' ? (
         <><CheckIcon className="h-3 w-3 text-foreground" aria-hidden />{t('profileModalAllChangesSaved')}</>
       ) : saveStatus === 'error' ? (
-        <span className="flex items-center gap-1.5 text-destructive"><AlertCircle className="h-3 w-3" aria-hidden />{t('profileModalSaveFailed')}</span>
+        <span className="flex items-center gap-1.5 text-destructive"><ErrorIcon className="h-3 w-3" aria-hidden />{t('profileModalSaveFailed')}</span>
       ) : (
         t('profileModalChangesSaveAutomatically')
       )}
@@ -274,7 +275,7 @@ export function ProfileModal({ open, onOpenChange }: ProfileModalProps) {
           <div className="pt-1">{statusLine}</div>
           {error && (
             <p role="alert" className="mt-2 flex items-start gap-2 rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+              <ErrorIcon className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
               {error}
             </p>
           )}
@@ -402,7 +403,7 @@ export function ProfileModal({ open, onOpenChange }: ProfileModalProps) {
                   className="inline-flex min-h-10 items-center gap-1 text-sm font-medium text-foreground underline-offset-4 hover:underline"
                 >
                   {t('profileModalViewPublic')}
-                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
+                  <ArrowUpRightIcon className="h-3.5 w-3.5" aria-hidden />
                 </Link>
               )}
             </SettingsGroup>

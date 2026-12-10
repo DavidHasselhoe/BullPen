@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
-import { AlertCircle } from 'lucide-react';
+import { ErrorIcon } from '@/components/icons/error';
 import { ArrowLeftIcon } from '@/components/icons/arrow';
 import { ScreenerResults } from '@/components/screener/ScreenerResults';
 import { getScreenerColumns } from '@/components/screener/screener-columns';
@@ -128,7 +128,7 @@ export function ThemeDetailClient({ slug }: { slug: string }) {
         <div className="h-[400px] animate-shimmer rounded-xl border border-border/20" />
       ) : error || !data?.results ? (
         <div className="flex items-start gap-3 rounded-xl border border-red-500/30 bg-red-500/5 p-6">
-          <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-red-400" aria-hidden />
+          <ErrorIcon className="mt-0.5 h-5 w-5 shrink-0 text-red-400" aria-hidden />
           <p className="text-sm text-muted-foreground">{humanizeError(error)}</p>
         </div>
       ) : (

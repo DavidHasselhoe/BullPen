@@ -21,7 +21,11 @@ import { Badge } from '@/components/ui/badge';
 import { ProBadge } from '@/components/billing/ProBadge';
 import { useExperienceLevel } from '@/hooks/use-experience-level';
 import { useEntitlements } from '@/hooks/use-entitlements';
-import { TrendingUp, TrendingDown, Minus } from 'lucide-react';
+import { BoughtIcon } from '@/components/icons/bought';
+import { SoldIcon } from '@/components/icons/sold';
+import { PriceFlatIcon } from '@/components/icons/price-flat';
+import { BullishIcon } from '@/components/icons/bullish';
+import { BearishIcon } from '@/components/icons/bearish';
 import { MembersIcon } from '@/components/icons/members';
 import { cn } from '@/lib/utils';
 import { FlowBar } from '@/components/viz/FlowBar';
@@ -66,21 +70,21 @@ function fmtDate(dateStr: string): string {
 function getTypeConfig(t: TFunction) {
   return {
     buy: {
-      icon: TrendingUp,
+      icon: BoughtIcon,
       label: t('insiderTypePurchase'),
       plainLabel: t('insiderTypeBought'),
       color: 'text-emerald-500',
       badgeClass: 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20',
     },
     sell: {
-      icon: TrendingDown,
+      icon: SoldIcon,
       label: t('insiderTypeSale'),
       plainLabel: t('insiderTypeSold'),
       color: 'text-red-500',
       badgeClass: 'bg-red-500/10 text-red-500 border-red-500/20',
     },
     other: {
-      icon: Minus,
+      icon: PriceFlatIcon,
       label: t('insiderTypeOther'),
       plainLabel: t('insiderTypeOther'),
       color: 'text-muted-foreground',
@@ -316,7 +320,7 @@ export function InsiderTransactionsCard({ ticker }: { ticker: string }) {
               sentiment === 'bearish' ? 'bg-red-500/10 text-red-500 border-red-500/20' :
               'bg-muted text-muted-foreground border-border'
             )}>
-              {sentiment === 'bullish' ? <TrendingUp className="h-3 w-3" /> : sentiment === 'bearish' ? <TrendingDown className="h-3 w-3" /> : <Minus className="h-3 w-3" />}
+              {sentiment === 'bullish' ? <BullishIcon className="h-3 w-3" /> : sentiment === 'bearish' ? <BearishIcon className="h-3 w-3" /> : <PriceFlatIcon className="h-3 w-3" />}
               {sentiment === 'neutral' ? t('insiderSentimentBalanced') : t('insiderSentimentNet', { sign: net > 0 ? '+' : '−', amount: netAbs })}
             </span>
           </div>

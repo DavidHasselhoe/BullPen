@@ -19,7 +19,9 @@ import { SCENARIO_SHARES } from '@/lib/ai/risk-scenario-shares';
 import type { QuotaState } from '@/lib/billing/quotas';
 import { useAIPanel } from '@/components/ai/AIPanelProvider';
 import { useExperienceLevel } from '@/hooks/use-experience-level';
-import { ListPlus, Sparkles, ShieldAlert } from 'lucide-react';
+import { RiskCheckIcon } from '@/components/icons/risk-check';
+import { AskBullIcon } from '@/components/icons/ask-bull';
+import { AddToListIcon } from '@/components/icons/add-to-list';
 import { InfoIcon } from '@/components/icons/info';
 import { RefreshIcon } from '@/components/icons/refresh';
 import { CheckIcon } from '@/components/icons/check';
@@ -167,7 +169,7 @@ function RiskScenarioAction({
         onClick={() => onOpenChange(true)}
         className="flex items-center gap-1.5 rounded-lg border border-border bg-muted/40 px-2.5 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
       >
-        <ShieldAlert className="h-3 w-3" />
+        <RiskCheckIcon className="h-3 w-3" />
         {t('portfolioBuilderRiskScenarioButton')}
       </button>
 
@@ -287,7 +289,7 @@ export function PortfolioResult({ generationId, portfolio, logoMap, replacedTick
             })}
             className="flex items-center gap-1.5 rounded-lg border border-border bg-muted/40 px-2.5 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
           >
-            <Sparkles className="h-3 w-3" />
+            <AskBullIcon className="h-3 w-3" />
             {t('portfolioBuilderAskBullButton')}
           </button>
           {saveState.kind === 'saved' ? (
@@ -306,7 +308,7 @@ export function PortfolioResult({ generationId, portfolio, logoMap, replacedTick
               disabled={saveState.kind === 'saving'}
               className="gap-1.5"
             >
-              <ListPlus className={cn('h-3.5 w-3.5', saveState.kind === 'saving' && 'animate-pulse')} />
+              <AddToListIcon className={cn('h-3.5 w-3.5', saveState.kind === 'saving' && 'animate-pulse')} />
               {saveState.kind === 'saving' ? t('portfolioBuilderSavingButton') : t('portfolioBuilderSaveButton')}
             </Button>
           )}

@@ -2,7 +2,8 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { DollarSign, Activity } from 'lucide-react';
+import { CashIcon } from '@/components/icons/cash';
+import { LiveIcon } from '@/components/icons/live';
 import type { CostsResponse } from '@/app/api/admin/costs/route';
 
 import { fmtClockDate } from '@/lib/dates/clock';
@@ -62,7 +63,7 @@ export function AdminCostsClient() {
             <Card>
               <CardHeader className="pb-3">
                 <CardTitle className="flex items-center gap-2 text-xs uppercase tracking-widest text-muted-foreground font-semibold">
-                  <DollarSign className="h-3.5 w-3.5" />
+                  <CashIcon className="h-3.5 w-3.5" />
                   Spend, last 7 days
                 </CardTitle>
               </CardHeader>
@@ -73,7 +74,7 @@ export function AdminCostsClient() {
             <Card>
               <CardHeader className="pb-3">
                 <CardTitle className="flex items-center gap-2 text-xs uppercase tracking-widest text-muted-foreground font-semibold">
-                  <Activity className="h-3.5 w-3.5" />
+                  <LiveIcon className="h-3.5 w-3.5" />
                   Total AI calls, last 7 days
                 </CardTitle>
               </CardHeader>

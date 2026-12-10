@@ -3,7 +3,7 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useIntlLocale } from '@/hooks/use-intl-locale';
-import { Layers } from 'lucide-react';
+import { PortfolioFitIcon } from '@/components/icons/portfolio-fit';
 import { useHoldings } from '@/hooks/use-holdings';
 import { cn } from '@/lib/utils';
 import type { PortfolioFit } from '@/lib/ai/deep-dive/schema';
@@ -59,7 +59,7 @@ export function PortfolioFitSection({
   return (
     <section className="rounded-xl border border-border/50 bg-card/40 p-5">
       <div className="mb-1 flex items-center gap-2">
-        <Layers className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+        <PortfolioFitIcon className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
         <h3 className="text-sm font-semibold text-foreground">{t('deepDiveFitHeading')}</h3>
       </div>
 

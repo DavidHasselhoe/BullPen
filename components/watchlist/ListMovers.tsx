@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslation } from 'react-i18next';
-import { Sparkles } from 'lucide-react';
+import { AskBullIcon } from '@/components/icons/ask-bull';
 import { MoverRow, useInlineWhy } from '@/components/dashboard/MoverRow';
 import { AiPaywallDialog } from '@/components/billing/AiPaywallDialog';
 import { useAIPanel } from '@/components/ai/AIPanelProvider';
@@ -108,7 +108,7 @@ export function ListMovers({ listName, items, quotes, seed }: ListMoversProps) {
       )}
       <div className="flex flex-wrap items-center gap-2">
         <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-          <Sparkles className="h-3.5 w-3.5" aria-hidden />
+          <AskBullIcon className="h-3.5 w-3.5" aria-hidden />
           {tHome('bullChipsLabel')}
         </span>
         {chips.map((c) => (

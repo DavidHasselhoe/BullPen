@@ -23,7 +23,11 @@ import { useInstantSearch } from '@/hooks/use-symbol-index';
 import { useRecentlyViewed } from '@/hooks/use-recently-viewed';
 import { fetchWithTimeout } from '@/lib/utils';
 import { trackEvent } from '@/lib/analytics/track';
-import { Briefcase, TrendingUp, Scale, Microscope, Bell } from 'lucide-react';
+import { HoldingsIcon } from '@/components/icons/holdings';
+import { DiscoverIcon } from '@/components/icons/discover';
+import { DeepDiveIcon } from '@/components/icons/deep-dive';
+import { CompareIcon } from '@/components/icons/compare';
+import { PriceAlertIcon } from '@/components/icons/price-alert';
 import { FilterIcon } from '@/components/icons/filter';
 import { SpinnerIcon } from '@/components/icons/spinner';
 import { CornerArrowIcon } from '@/components/icons/corner-arrow';
@@ -59,9 +63,9 @@ interface SearchResult {
 function getQuickActions(t: TFunction) {
   return [
     { id: 'ai', label: t('quickActionAskBull'), href: '/tools/ai-chat', icon: AskBullIcon, opensAIPanel: true },
-    { id: 'holdings', label: t('quickActionHoldings'), href: '/holdings', icon: Briefcase },
+    { id: 'holdings', label: t('quickActionHoldings'), href: '/holdings', icon: HoldingsIcon },
     { id: 'screener', label: t('quickActionScreener'), href: '/tools/screener', icon: FilterIcon },
-    { id: 'discover', label: t('quickActionDiscover'), href: '/', icon: TrendingUp },
+    { id: 'discover', label: t('quickActionDiscover'), href: '/', icon: DiscoverIcon },
   ];
 }
 
@@ -375,7 +379,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
                         <CommandGroup heading={t('actionsForTicker', { ticker: first.ticker })}>
                           <CommandItem value="deep-dive-first" onSelect={() => handleDeepDive(first.ticker)} className={itemClass}>
                             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-muted/60 text-muted-foreground group-data-[selected=true]:bg-primary/10 group-data-[selected=true]:text-foreground">
-                              <Microscope className="h-4 w-4" />
+                              <DeepDiveIcon className="h-4 w-4" />
                             </span>
                             <span className="flex-1">{t('deepDiveLabel')} <span className="font-medium">{first.ticker}</span></span>
                             <ReturnHint />
@@ -383,7 +387,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
                           {isStock && (
                             <CommandItem value="compare-first" onSelect={() => handleCompare(first.ticker)} className={itemClass}>
                               <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-muted/60 text-muted-foreground group-data-[selected=true]:bg-primary/10 group-data-[selected=true]:text-foreground">
-                                <Scale className="h-4 w-4" />
+                                <CompareIcon className="h-4 w-4" />
                               </span>
                               <span className="flex-1">{t('compareLabel')} <span className="font-medium">{first.ticker}</span></span>
                               <ReturnHint />
@@ -398,7 +402,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
                           </CommandItem>
                           <CommandItem value="alert-first" onSelect={() => handlePriceAlert(first.ticker, first.name)} className={itemClass}>
                             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-muted/60 text-muted-foreground group-data-[selected=true]:bg-primary/10 group-data-[selected=true]:text-foreground">
-                              <Bell className="h-4 w-4" />
+                              <PriceAlertIcon className="h-4 w-4" />
                             </span>
                             <span className="flex-1">{t('setPriceAlertForLabel')} <span className="font-medium">{first.ticker}</span></span>
                             <ReturnHint />

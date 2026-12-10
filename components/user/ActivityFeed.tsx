@@ -4,7 +4,10 @@ import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { Trans, useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
-import { TrendingUp, TrendingDown, PlusCircle, MessageCircle, CornerDownRight } from 'lucide-react';
+import { BoughtIcon } from '@/components/icons/bought';
+import { SoldIcon } from '@/components/icons/sold';
+import { CommunityIcon } from '@/components/icons/community';
+import { CornerArrowIcon } from '@/components/icons/corner-arrow';
 import { ErrorIcon } from '@/components/icons/error';
 import { SpinnerIcon } from '@/components/icons/spinner';
 import { Button } from '@/components/ui/button';
@@ -51,11 +54,11 @@ function portfolioSentence(item: ActivityItem): { icon: ReactNode; text: ReactNo
 
   switch (item.action) {
     case 'opened':
-      return { icon: <PlusCircle className="h-4 w-4 text-emerald-500" />, text: <Trans i18nKey="activityOpened" ns="user" components={{ symbolLink }} /> };
+      return { icon: <BoughtIcon className="h-4 w-4 text-emerald-500" />, text: <Trans i18nKey="activityOpened" ns="user" components={{ symbolLink }} /> };
     case 'increased':
-      return { icon: <TrendingUp className="h-4 w-4 text-emerald-500" />, text: <Trans i18nKey="activityIncreased" ns="user" values={{ pct: pct ?? '—' }} components={{ symbolLink }} /> };
+      return { icon: <BoughtIcon className="h-4 w-4 text-emerald-500" />, text: <Trans i18nKey="activityIncreased" ns="user" values={{ pct: pct ?? '—' }} components={{ symbolLink }} /> };
     case 'trimmed':
-      return { icon: <TrendingDown className="h-4 w-4 text-red-500" />, text: <Trans i18nKey="activityTrimmed" ns="user" values={{ pct: pct ?? '—' }} components={{ symbolLink }} /> };
+      return { icon: <SoldIcon className="h-4 w-4 text-red-500" />, text: <Trans i18nKey="activityTrimmed" ns="user" values={{ pct: pct ?? '—' }} components={{ symbolLink }} /> };
     case 'closed':
       return { icon: <ErrorIcon className="h-4 w-4 text-red-500" />, text: <Trans i18nKey="activityClosed" ns="user" components={{ symbolLink }} /> };
     default:
@@ -82,7 +85,7 @@ function ActivityRow({ item }: { item: ActivityItem }) {
   if (item.type === 'thesis') {
     return (
       <div className="flex items-start gap-2.5 py-3 border-b border-border/50 last:border-0">
-        <MessageCircle className="h-4 w-4 text-muted-foreground mt-0.5 shrink-0" />
+        <CommunityIcon className="h-4 w-4 text-muted-foreground mt-0.5 shrink-0" />
         <div className="flex-1 min-w-0">
           <ClampedText lines={2} className="text-sm text-foreground">
             <Trans
@@ -108,7 +111,7 @@ function ActivityRow({ item }: { item: ActivityItem }) {
   // reply
   return (
     <div className="flex items-start gap-2.5 py-3 border-b border-border/50 last:border-0">
-      <CornerDownRight className="h-4 w-4 text-muted-foreground mt-0.5 shrink-0" />
+      <CornerArrowIcon className="h-4 w-4 -scale-x-100 text-muted-foreground mt-0.5 shrink-0" />
       <div className="flex-1 min-w-0">
         <ClampedText lines={2} className="text-sm text-foreground">
           <Trans

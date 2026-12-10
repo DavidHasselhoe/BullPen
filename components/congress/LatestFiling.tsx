@@ -10,7 +10,8 @@
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
-import { ArrowDownRight, ArrowUpRight } from 'lucide-react';
+import { BoughtIcon } from '@/components/icons/bought';
+import { SoldIcon } from '@/components/icons/sold';
 import { ChevronDownIcon } from '@/components/icons/chevron';
 import { InfoIcon } from '@/components/icons/info';
 import { CompanyLogo } from '@/components/company/CompanyLogo';
@@ -81,7 +82,7 @@ function SizeMeter({ level }: { level: SizeLevel | null }) {
 
 function Direction({ dir, count }: { dir: 'buy' | 'sell'; count: number }) {
   const { t } = useTranslation('discover');
-  const Icon = dir === 'buy' ? ArrowUpRight : ArrowDownRight;
+  const Icon = dir === 'buy' ? BoughtIcon : SoldIcon;
   return (
     <span
       className={cn(

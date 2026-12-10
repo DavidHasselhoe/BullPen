@@ -3,7 +3,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
-import { Gauge } from 'lucide-react';
+import { MarketMoodIcon } from '@/components/icons/market-mood';
 import { RefreshIcon } from '@/components/icons/refresh';
 import { cn } from '@/lib/utils';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -45,7 +45,7 @@ export default function MarketMoodClientPage() {
   return (
     <ToolPage>
       <ToolHeader
-        icon={<Gauge />}
+        icon={<MarketMoodIcon />}
         title={t('marketMoodTitle', 'Market Mood')}
         description={t('marketMoodTagline', 'How fearful or greedy the market is right now, from 4 signals')}
         back={false}

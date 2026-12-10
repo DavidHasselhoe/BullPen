@@ -1,7 +1,8 @@
 // components/holdings/risk-analysis/RiskScoreHero.tsx
 'use client';
 
-import { ArrowUp, ArrowDown, Minus } from 'lucide-react';
+import { PriceFlatIcon } from '@/components/icons/price-flat';
+import { ArrowDownIcon, ArrowUpIcon } from '@/components/icons/arrow';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { cn } from '@/lib/utils';
@@ -49,14 +50,14 @@ function TrendDelta({ analysis, displayedTimestamp, history, t }: Props & { t: T
   if (delta === 0) {
     return (
       <span className="inline-flex items-center gap-1 text-[13px] text-muted-foreground">
-        <Minus className="h-3 w-3" /> {t('riskHeroNoChange')}
+        <PriceFlatIcon className="h-3 w-3" /> {t('riskHeroNoChange')}
       </span>
     );
   }
   const worse = delta > 0;
   return (
     <span className={cn('inline-flex items-center gap-1 text-[13px]', worse ? tierTextClass('risk') : tierTextClass('neutral'))}>
-      {worse ? <ArrowUp className="h-3 w-3" /> : <ArrowDown className="h-3 w-3" />}
+      {worse ? <ArrowUpIcon className="h-3 w-3" /> : <ArrowDownIcon className="h-3 w-3" />}
       {t('riskHeroPtsVsPrevious', { delta: Math.abs(delta) })}
     </span>
   );

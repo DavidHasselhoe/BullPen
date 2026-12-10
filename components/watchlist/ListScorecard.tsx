@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LineChart as LineChartIcon } from 'lucide-react';
+import { ChartLineIcon } from '@/components/icons/chart-line';
 import { InfoIcon } from '@/components/icons/info';
 import { ListScoreChart } from './ListScoreChart';
 import { gradeColor } from './WatchlistCard';
@@ -124,7 +124,7 @@ export function ListScorecard({ listId, today, score, scoreLoading, allNew, grad
                 aria-expanded={chartOpen}
                 className="mt-1 flex w-fit items-center gap-1 rounded-md py-1 text-xs font-medium text-primary transition-colors hover:text-primary/80"
               >
-                <LineChartIcon className="h-3.5 w-3.5" aria-hidden />
+                <ChartLineIcon className="h-3.5 w-3.5" aria-hidden />
                 {chartOpen ? t('scorecardChartHide') : t('scorecardChartShow')}
               </button>
             </>

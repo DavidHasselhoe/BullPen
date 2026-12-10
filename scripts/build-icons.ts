@@ -17,7 +17,7 @@ const OUT = 'components/icons';
 // One drawing, turned. The drawings point right.
 const TURNS: Record<string, Record<string, number>> = {
   chevron: { ChevronRight: 0, ChevronDown: 90, ChevronLeft: 180, ChevronUp: 270 },
-  arrow: { ArrowRight: 0, ArrowDown: 90, ArrowLeft: 180, ArrowUp: 270 },
+  arrow: { ArrowRight: 0, ArrowDown: 90, ArrowLeft: 180, ArrowUp: 270, ArrowUpRight: 315, ArrowDownRight: 45 },
 };
 
 // The drawings use only M, L and Z. Round each point, then drop points that

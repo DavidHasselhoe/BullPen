@@ -3,7 +3,11 @@
 import { Fragment, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
-import { ArrowDown, ArrowUp, ChevronsUpDown, Minus } from 'lucide-react';
+import { PriceUpIcon } from '@/components/icons/price-up';
+import { PriceDownIcon } from '@/components/icons/price-down';
+import { PriceFlatIcon } from '@/components/icons/price-flat';
+import { SortIcon as BpSortIcon } from '@/components/icons/sort';
+import { ArrowDownIcon, ArrowUpIcon } from '@/components/icons/arrow';
 import { CompanyLogo } from '@/components/company/CompanyLogo';
 import { cn } from '@/lib/utils';
 import { intlLocale } from '@/lib/i18n/intl-locale';
@@ -103,7 +107,7 @@ export function PicksTable({ picks }: Props) {
       <ul className="space-y-2 md:hidden">
         {sorted.map((p, i) => {
           const dir = directionOf(p.returnPct);
-          const DirIcon = dir === 'up' ? ArrowUp : dir === 'down' ? ArrowDown : Minus;
+          const DirIcon = dir === 'up' ? PriceUpIcon : dir === 'down' ? PriceDownIcon : PriceFlatIcon;
           const vs = vsBenchmarkOf(p);
           const quarter = quarterStart(i);
           return (
@@ -159,7 +163,7 @@ export function PicksTable({ picks }: Props) {
           <tbody>
             {sorted.map((p, i) => {
               const dir = directionOf(p.returnPct);
-              const DirIcon = dir === 'up' ? ArrowUp : dir === 'down' ? ArrowDown : Minus;
+              const DirIcon = dir === 'up' ? PriceUpIcon : dir === 'down' ? PriceDownIcon : PriceFlatIcon;
               const vs = vsBenchmarkOf(p);
               const vsDir = directionOf(vs);
               const quarter = quarterStart(i);
@@ -264,7 +268,7 @@ function SortableHeader({
   onClick: () => void;
   className?: string;
 }) {
-  const SortIcon = !active ? ChevronsUpDown : dir === 'asc' ? ArrowUp : ArrowDown;
+  const SortIcon = !active ? BpSortIcon : dir === 'asc' ? ArrowUpIcon : ArrowDownIcon;
   return (
     <th
       scope="col"

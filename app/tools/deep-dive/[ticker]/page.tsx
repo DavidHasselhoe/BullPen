@@ -9,7 +9,8 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import { AlertCircle, Sparkles } from 'lucide-react';
+import { DeepDiveIcon } from '@/components/icons/deep-dive';
+import { ErrorIcon } from '@/components/icons/error';
 import { ArrowLeftIcon } from '@/components/icons/arrow';
 import { RefreshIcon } from '@/components/icons/refresh';
 import { cn } from '@/lib/utils';
@@ -317,7 +318,7 @@ export default function DeepDivePage() {
           <Card>
             <CardContent className="p-6 sm:p-8 text-center">
               <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10">
-                <Sparkles className="h-6 w-6 text-primary" />
+                <DeepDiveIcon className="h-6 w-6 text-primary" />
               </div>
               <h1 className="text-xl font-bold tracking-tight">{t('deepDiveTickerTitle', 'AI Deep Dive — ${{symbol}}', { symbol })}</h1>
               <p className="text-sm text-muted-foreground mt-1.5 max-w-md mx-auto leading-relaxed">
@@ -338,7 +339,7 @@ export default function DeepDivePage() {
               </div>
               <div className="mt-6 flex flex-col items-center gap-4">
                 <Button size="lg" onClick={() => generate()} className="gap-2 rounded-full animate-ai-pill-shine">
-                  <Sparkles className="h-4 w-4" /> {t('deepDiveGenerateButton', 'Generate Deep Dive')}
+                  <DeepDiveIcon className="h-4 w-4" /> {t('deepDiveGenerateButton', 'Generate Deep Dive')}
                 </Button>
                 <QuotaIndicator feature="deep_dive" unit={{ singular: 'deep dive', plural: 'deep dives' }} />
               </div>
@@ -391,7 +392,7 @@ export default function DeepDivePage() {
           <Card className="border-red-500/30 bg-red-500/[0.02]">
             <CardContent className="pt-6 pb-6">
               <div className="flex items-start gap-3">
-                <AlertCircle className="h-5 w-5 text-red-400 shrink-0 mt-0.5" />
+                <ErrorIcon className="h-5 w-5 text-red-400 shrink-0 mt-0.5" />
                 <div className="flex-1">
                   <h3 className="text-sm font-semibold text-foreground mb-1">{errorTitle(errorCode, t)}</h3>
                   <p className="text-sm text-muted-foreground leading-relaxed">{errorBody(errorCode, errorMessage, t)}</p>

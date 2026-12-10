@@ -6,7 +6,8 @@ import type { TFunction } from 'i18next';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Trophy, Flame } from 'lucide-react';
+import { LeaderboardIcon } from '@/components/icons/leaderboard';
+import { StreakIcon } from '@/components/icons/streak';
 import { AcademyIcon } from '@/components/icons/academy';
 import { cn } from '@/lib/utils';
 import { tierLabel } from '@/lib/billing/tier';
@@ -64,7 +65,7 @@ export default function AcademyLeaderboardPage() {
       {/* Header */}
       <div className="flex items-center gap-3">
         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10">
-          <Trophy className="h-5 w-5 text-primary" />
+          <LeaderboardIcon className="h-5 w-5 text-primary" />
         </div>
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-foreground">{t('leaderboardTitle')}</h1>
@@ -89,7 +90,7 @@ export default function AcademyLeaderboardPage() {
           </div>
         ) : (data?.length ?? 0) === 0 ? (
           <div className="flex flex-col items-center gap-3 py-16 text-center text-muted-foreground">
-            <Trophy className="h-10 w-10 opacity-30" />
+            <LeaderboardIcon className="h-10 w-10 opacity-30" />
             <p className="text-sm">{t('leaderboardEmpty')}</p>
           </div>
         ) : (
@@ -142,7 +143,7 @@ export default function AcademyLeaderboardPage() {
                   <div className="flex items-center gap-2.5 shrink-0">
                     {(entry.current_streak ?? 0) > 0 && (
                       <span className="hidden sm:flex items-center gap-1 text-xs text-orange-400">
-                        <Flame className="h-3.5 w-3.5" />
+                        <StreakIcon className="h-3.5 w-3.5" />
                         {entry.current_streak}
                       </span>
                     )}

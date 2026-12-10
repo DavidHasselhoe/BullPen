@@ -4,7 +4,8 @@ import dynamic from 'next/dynamic';
 import { useTranslation } from 'react-i18next';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { MessageSquare, Sparkles } from 'lucide-react';
+import { AskBullIcon } from '@/components/icons/ask-bull';
+import { InfoIcon } from '@/components/icons/info';
 import { RefreshIcon } from '@/components/icons/refresh';
 import { cn } from '@/lib/utils';
 import { DeepDiveHero } from './DeepDiveHero';
@@ -65,7 +66,7 @@ export function DeepDiveReport({ report, createdAt, onRegenerate, regenerating, 
             <>
               {onAsk && (
                 <Button variant="outline" size="sm" onClick={onAsk} className="h-8 gap-1.5 text-xs">
-                  <MessageSquare className="h-3.5 w-3.5" aria-hidden /> {t('deepDiveAskBullButton')}
+                  <AskBullIcon className="h-3.5 w-3.5" aria-hidden /> {t('deepDiveAskBullButton')}
                 </Button>
               )}
               {/* Outline, like Ask Bull: it spends a monthly deep dive (one, on the
@@ -100,7 +101,7 @@ export function DeepDiveReport({ report, createdAt, onRegenerate, regenerating, 
 
         <div className="flex justify-end border-t border-border/20 pt-6">
           <span className="inline-flex items-center gap-1.5 text-[11px] text-muted-foreground">
-            <Sparkles className="h-3 w-3" aria-hidden /> {t('deepDiveDisclaimer')}
+            <InfoIcon className="h-3 w-3" aria-hidden /> {t('deepDiveDisclaimer')}
           </span>
         </div>
       </CardContent>

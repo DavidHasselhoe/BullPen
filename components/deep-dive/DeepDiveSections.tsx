@@ -26,7 +26,11 @@
 
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
-import { BarChart3, CalendarClock, FileText, Scale, Target } from 'lucide-react';
+import { FinancialsIcon } from '@/components/icons/financials';
+import { CompareIcon } from '@/components/icons/compare';
+import { CalendarIcon } from '@/components/icons/calendar';
+import { PriceTargetIcon } from '@/components/icons/price-target';
+import { ReportIcon } from '@/components/icons/report';
 import type { IconComponent } from '@/components/icons/create-icon';
 import { WarningIcon } from '@/components/icons/warning';
 import {
@@ -74,13 +78,13 @@ const SECTION_ORDER: SectionKey[] = ['financials', 'bullBear', 'risks', 'catalys
 const SECTIONS: Record<SectionKey, SectionSpec> = {
   financials: {
     label: 'deepDiveSectionFinancials',
-    icon: BarChart3,
+    icon: FinancialsIcon,
     iconColor: 'text-blue-500',
     chip: 'bg-blue-500/10',
   },
   bullBear: {
     label: 'deepDiveSectionBullBear',
-    icon: Scale,
+    icon: CompareIcon,
     iconColor: 'text-foreground/70',
     chip: 'bg-foreground/[0.07]',
   },
@@ -92,19 +96,19 @@ const SECTIONS: Record<SectionKey, SectionSpec> = {
   },
   catalysts: {
     label: 'deepDiveSectionCatalysts',
-    icon: CalendarClock,
+    icon: CalendarIcon,
     iconColor: 'text-amber-500',
     chip: 'bg-amber-500/10',
   },
   analysts: {
     label: 'deepDiveSectionAnalysts',
-    icon: Target,
+    icon: PriceTargetIcon,
     iconColor: 'text-muted-foreground',
     chip: 'bg-muted',
   },
   more: {
     label: 'deepDiveSectionMore',
-    icon: FileText,
+    icon: ReportIcon,
     iconColor: 'text-muted-foreground',
     chip: 'bg-muted',
   },

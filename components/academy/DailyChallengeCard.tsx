@@ -3,7 +3,9 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Flame, CalendarClock, Zap } from 'lucide-react';
+import { StreakIcon } from '@/components/icons/streak';
+import { XpIcon } from '@/components/icons/xp';
+import { ClockIcon } from '@/components/icons/clock';
 import { CheckIcon } from '@/components/icons/check';
 import { CloseIcon } from '@/components/icons/close';
 import { cn } from '@/lib/utils';
@@ -94,7 +96,7 @@ export function DailyChallengeCard() {
       <div className="flex items-center justify-between gap-3 mb-3">
         <div className="flex items-center gap-2">
           <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-muted">
-            <Flame className="h-4 w-4 text-orange-400" aria-hidden />
+            <StreakIcon className="h-4 w-4 text-orange-400" aria-hidden />
           </span>
           <div>
             <p className="text-sm font-semibold text-foreground">
@@ -104,7 +106,7 @@ export function DailyChallengeCard() {
           </div>
         </div>
         <span className="flex items-center gap-1 text-xs font-medium tabular-nums text-muted-foreground">
-          <Zap className="h-3 w-3" aria-hidden />
+          <XpIcon className="h-3 w-3" aria-hidden />
           {t('dailyChallengeXpReward', { xp: challenge.xpReward })}
         </span>
       </div>
@@ -123,7 +125,7 @@ export function DailyChallengeCard() {
               {wasCorrect ? t('dailyChallengeSolvedToday') : t('dailyChallengeDoneToday')}
             </p>
             <p className="text-[11px] text-muted-foreground flex items-center gap-1 mt-0.5">
-              <CalendarClock className="h-3 w-3" /> {t('dailyChallengeNewChallengeIn', { time: timeUntilEtMidnight() })}
+              <ClockIcon className="h-3 w-3" /> {t('dailyChallengeNewChallengeIn', { time: timeUntilEtMidnight() })}
             </p>
           </div>
         </div>
@@ -183,12 +185,12 @@ export function DailyChallengeCard() {
                 )}>
                   <span>{result.wasCorrect ? t('dailyChallengeCorrect') : t('quizLessonIncorrect')}</span>
                   <span className="flex items-center gap-1 tabular-nums text-emerald-500">
-                    <Zap className="h-3 w-3" /> {t('dailyChallengeXpReward', { xp: result.xpAwarded })}
+                    <XpIcon className="h-3 w-3" /> {t('dailyChallengeXpReward', { xp: result.xpAwarded })}
                   </span>
                 </div>
                 <p className="text-xs text-muted-foreground leading-relaxed">{result.explanation}</p>
                 <p className="text-[11px] text-muted-foreground flex items-center gap-1 mt-2">
-                  <CalendarClock className="h-3 w-3" /> {t('dailyChallengeNewChallengeIn', { time: timeUntilEtMidnight() })}
+                  <ClockIcon className="h-3 w-3" /> {t('dailyChallengeNewChallengeIn', { time: timeUntilEtMidnight() })}
                 </p>
               </motion.div>
             )}

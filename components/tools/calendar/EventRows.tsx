@@ -2,7 +2,8 @@
 
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
-import { ArrowDownRight, ArrowUpRight } from 'lucide-react';
+import { PriceUpIcon } from '@/components/icons/price-up';
+import { PriceDownIcon } from '@/components/icons/price-down';
 import { CompanyLogo } from '@/components/company/CompanyLogo';
 import { StockRelationTag, type StockRelation } from '@/components/company/StockMark';
 import { slugToAssetPath } from '@/lib/assets/asset-type';
@@ -117,8 +118,8 @@ function EarningsFigure({ item, isPast }: { item: EarningsItem; isPast: boolean 
                 : 'text-muted-foreground',
             )}
           >
-            {verdict === 'beat' && <ArrowUpRight className="h-3 w-3" aria-hidden />}
-            {verdict === 'missed' && <ArrowDownRight className="h-3 w-3" aria-hidden />}
+            {verdict === 'beat' && <PriceUpIcon className="h-3 w-3" aria-hidden />}
+            {verdict === 'missed' && <PriceDownIcon className="h-3 w-3" aria-hidden />}
             {t(`calendarVerdict_${verdict}`)}
           </span>
         )}

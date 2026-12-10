@@ -4,7 +4,8 @@ import Link from 'next/link';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
-import { CalendarClock, Landmark } from 'lucide-react';
+import { FedIcon } from '@/components/icons/fed';
+import { CalendarIcon } from '@/components/icons/calendar';
 import { ArrowRightIcon } from '@/components/icons/arrow';
 import { CompanyLogo } from '@/components/company/CompanyLogo';
 import { HomeSection, homePanel } from '@/components/dashboard/HomeSection';
@@ -173,7 +174,7 @@ export function ComingUp() {
                 <span className="w-24 shrink-0 text-xs font-medium text-muted-foreground">{dayLabel(r.date)}</span>
                 {r.kind === 'economic' ? (
                   <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground">
-                    {r.event.kind === 'fomc' ? <Landmark className="h-3.5 w-3.5" aria-hidden /> : <CalendarClock className="h-3.5 w-3.5" aria-hidden />}
+                    {r.event.kind === 'fomc' ? <FedIcon className="h-3.5 w-3.5" aria-hidden /> : <CalendarIcon className="h-3.5 w-3.5" aria-hidden />}
                   </span>
                 ) : (
                   <CompanyLogo ticker={r.symbol} name={r.name} logoUrl={r.logoUrl} size={24} />

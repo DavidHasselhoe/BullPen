@@ -1,6 +1,6 @@
 'use client';
 
-import { Bell } from 'lucide-react';
+import { PriceAlertIcon } from '@/components/icons/price-alert';
 import { useTranslation } from 'react-i18next';
 import { CompanyLogo } from '@/components/company/CompanyLogo';
 
@@ -36,7 +36,7 @@ export function AlertsPaywallPreview({ ticker, companyName, condition }: Props) 
         )}
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
-            <Bell className="h-3 w-3" />
+            <PriceAlertIcon className="h-3 w-3" />
             <span>{t('alertsPreviewSource')}</span>
           </div>
           <p className="text-sm font-medium text-foreground">

@@ -1,9 +1,9 @@
 'use client';
 
 import { useTranslation } from 'react-i18next';
-import { CalendarRange } from 'lucide-react';
+import { ListViewIcon } from '@/components/icons/list-view';
 import type { IconComponent } from '@/components/icons/create-icon';
-import { CalendarIcon } from '@/components/icons/calendar';
+import { GridViewIcon } from '@/components/icons/grid-view';
 import { ChevronLeftIcon, ChevronRightIcon } from '@/components/icons/chevron';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -29,8 +29,8 @@ export function CalendarViewToggle({
 }) {
   const { t } = useTranslation('tools');
   const VIEWS: { value: CalendarView; label: string; Icon: IconComponent }[] = [
-    { value: 'week', label: t('calendarViewWeek'), Icon: CalendarRange },
-    { value: 'month', label: t('calendarViewMonth'), Icon: CalendarIcon },
+    { value: 'week', label: t('calendarViewWeek'), Icon: ListViewIcon },
+    { value: 'month', label: t('calendarViewMonth'), Icon: GridViewIcon },
   ];
   return (
     <div

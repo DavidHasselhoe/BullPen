@@ -1,6 +1,6 @@
 'use client';
 
-import { AlertCircle } from 'lucide-react';
+import { ErrorIcon } from '@/components/icons/error';
 import { SpinnerIcon } from '@/components/icons/spinner';
 import { CheckIcon } from '@/components/icons/check';
 import { UndoIcon } from '@/components/icons/undo';
@@ -153,7 +153,7 @@ export function ActionReceiptCard({ action, outcome, isHistorical, onRetry, onCo
       {status === 'pending' && <SpinnerIcon className="mt-0.5 h-3.5 w-3.5 shrink-0 animate-spin text-muted-foreground" aria-hidden />}
       {/* Neutral check: emerald and red mean gain and loss in this app. */}
       {status === 'success' && <CheckIcon className="mt-0.5 h-3.5 w-3.5 shrink-0 text-foreground" aria-hidden />}
-      {status === 'error' && <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-destructive" aria-hidden />}
+      {status === 'error' && <ErrorIcon className="mt-0.5 h-3.5 w-3.5 shrink-0 text-destructive" aria-hidden />}
       <div className="min-w-0 flex-1">
         <div className={cn('text-foreground', status === 'error' && 'text-destructive')}>
           {status === 'success'

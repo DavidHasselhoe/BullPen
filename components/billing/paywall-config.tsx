@@ -1,9 +1,14 @@
 import type { ReactNode } from 'react';
 import dynamic from 'next/dynamic';
 import type { TFunction } from 'i18next';
-import {
-  ShieldAlert, Zap, Sparkles, MessageCircle, Wand2, FileSearch, Landmark, BellRing,
-} from 'lucide-react';
+import { RiskCheckIcon } from '@/components/icons/risk-check';
+import { DailyBriefIcon } from '@/components/icons/daily-brief';
+import { WhyTodayIcon } from '@/components/icons/why-today';
+import { AskBullIcon } from '@/components/icons/ask-bull';
+import { BuilderIcon } from '@/components/icons/builder';
+import { DeepDiveIcon } from '@/components/icons/deep-dive';
+import { FundsIcon } from '@/components/icons/funds';
+import { PriceAlertIcon } from '@/components/icons/price-alert';
 import type { PaywallBenefit } from './AiPaywallContent';
 import { QUOTAS } from '@/lib/billing/quotas';
 import { RiskAnalysisPaywallPreview } from './RiskAnalysisPaywallPreview';
@@ -68,58 +73,58 @@ export function getAiPaywallConfig(t: TFunction, context?: PaywallPreviewContext
   return {
     'Portfolio Risk Analysis': {
       benefits: [
-        { icon: ShieldAlert, text: t('paywallBenefitUnlimitedRiskAnalysis') },
-        { icon: Zap, text: t('paywallBenefitDailyBrief') },
-        { icon: Sparkles, text: t('paywallBenefitWhyToday') },
+        { icon: RiskCheckIcon, text: t('paywallBenefitUnlimitedRiskAnalysis') },
+        { icon: DailyBriefIcon, text: t('paywallBenefitDailyBrief') },
+        { icon: WhyTodayIcon, text: t('paywallBenefitWhyToday') },
       ],
       preview: <RiskAnalysisPaywallPreview tickers={context?.tickers} />,
     },
     'Why Today': {
       benefits: [
-        { icon: Sparkles, text: t('paywallBenefitUnlimitedWhyToday') },
-        { icon: ShieldAlert, text: t('paywallBenefitUnlimitedRiskAnalysis') },
-        { icon: Zap, text: t('paywallBenefitDailyBrief') },
+        { icon: WhyTodayIcon, text: t('paywallBenefitUnlimitedWhyToday') },
+        { icon: RiskCheckIcon, text: t('paywallBenefitUnlimitedRiskAnalysis') },
+        { icon: DailyBriefIcon, text: t('paywallBenefitDailyBrief') },
       ],
       preview: <WhyTodayPaywallPreview ticker={context?.ticker} changePercent={context?.changePercent} />,
     },
     'Ask Bull': {
       benefits: [
-        { icon: MessageCircle, text: t('paywallBenefitAskBullChat', { limit: QUOTAS.chat.proCap }) },
-        { icon: Sparkles, text: t('paywallBenefitWhyToday') },
-        { icon: Zap, text: t('paywallBenefitDailyBrief') },
+        { icon: AskBullIcon, text: t('paywallBenefitAskBullChat', { limit: QUOTAS.chat.proCap }) },
+        { icon: WhyTodayIcon, text: t('paywallBenefitWhyToday') },
+        { icon: DailyBriefIcon, text: t('paywallBenefitDailyBrief') },
       ],
       preview: <AskBullPaywallPreview ticker={context?.ticker} />,
     },
     'Portfolio Builder': {
       benefits: [
-        { icon: Wand2, text: t('paywallBenefitPortfolioBuilderRuns') },
-        { icon: ShieldAlert, text: t('paywallBenefitUnlimitedRiskAnalysis') },
-        { icon: Zap, text: t('paywallBenefitDailyBrief') },
+        { icon: BuilderIcon, text: t('paywallBenefitPortfolioBuilderRuns') },
+        { icon: RiskCheckIcon, text: t('paywallBenefitUnlimitedRiskAnalysis') },
+        { icon: DailyBriefIcon, text: t('paywallBenefitDailyBrief') },
       ],
       preview: <PortfolioBuilderPaywallPreview />,
     },
     'Deep Dive': {
       benefits: [
-        { icon: FileSearch, text: t('paywallBenefitDeepDiveReports') },
-        { icon: ShieldAlert, text: t('paywallBenefitUnlimitedRiskAnalysis') },
-        { icon: Zap, text: t('paywallBenefitDailyBrief') },
+        { icon: DeepDiveIcon, text: t('paywallBenefitDeepDiveReports') },
+        { icon: RiskCheckIcon, text: t('paywallBenefitUnlimitedRiskAnalysis') },
+        { icon: DailyBriefIcon, text: t('paywallBenefitDailyBrief') },
       ],
       preview: <DeepDivePaywallPreview ticker={context?.ticker} />,
     },
     'Institutional Holdings': {
       benefits: [
         // The latest quarter's holdings are free since 2026-11-17; Pro is the changes and the history.
-        { icon: Landmark, text: t('paywallBenefitFundChanges') },
-        { icon: ShieldAlert, text: t('paywallBenefitUnlimitedRiskAnalysis') },
-        { icon: Zap, text: t('paywallBenefitDailyBrief') },
+        { icon: FundsIcon, text: t('paywallBenefitFundChanges') },
+        { icon: RiskCheckIcon, text: t('paywallBenefitUnlimitedRiskAnalysis') },
+        { icon: DailyBriefIcon, text: t('paywallBenefitDailyBrief') },
       ],
       preview: <InstitutionalHoldingsPaywallPreview fundName={context?.fundName} rows={context?.fundTop} />,
     },
     'Price Alerts': {
       benefits: [
-        { icon: BellRing, text: t('paywallBenefitUnlimitedAlerts') },
-        { icon: Sparkles, text: t('paywallBenefitWhyToday') },
-        { icon: Zap, text: t('paywallBenefitDailyBrief') },
+        { icon: PriceAlertIcon, text: t('paywallBenefitUnlimitedAlerts') },
+        { icon: WhyTodayIcon, text: t('paywallBenefitWhyToday') },
+        { icon: DailyBriefIcon, text: t('paywallBenefitDailyBrief') },
       ],
       preview: <AlertsPaywallPreview ticker={context?.ticker} companyName={context?.companyName} condition={context?.alertCondition} />,
     },

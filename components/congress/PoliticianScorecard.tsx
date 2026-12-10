@@ -9,7 +9,7 @@
 
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
-import { LineChart } from 'lucide-react';
+import { ChartLineIcon } from '@/components/icons/chart-line';
 import { useTranslation } from 'react-i18next';
 import { ProBadge } from '@/components/billing/ProBadge';
 import { useEntitlements } from '@/hooks/use-entitlements';
@@ -66,7 +66,7 @@ export function PoliticianScorecard({
   if (unscorable) {
     return (
       <section aria-labelledby="congress-scorecard-heading" className="mb-10 flex items-start gap-2.5">
-        <LineChart className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+        <ChartLineIcon className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
         <div className="min-w-0">
           <h2 id="congress-scorecard-heading" className="text-sm font-medium text-foreground">
             {t('scoreTitle')}
@@ -83,7 +83,7 @@ export function PoliticianScorecard({
     return (
       <section className="mb-8 flex items-center justify-between gap-4 rounded-xl border border-border/50 bg-card/40 px-4 py-3.5">
         <div className="flex min-w-0 items-center gap-2.5">
-          <LineChart className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+          <ChartLineIcon className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
           <div className="min-w-0">
             <p className="flex items-center gap-1.5 text-sm font-medium text-foreground">
               {t('scoreTitle')} <ProBadge />

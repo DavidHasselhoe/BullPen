@@ -18,7 +18,8 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type Re
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { ArrowDown, ArrowUp } from 'lucide-react';
+import { BoughtIcon } from '@/components/icons/bought';
+import { SoldIcon } from '@/components/icons/sold';
 import { SwapIcon } from '@/components/icons/swap';
 import { ChevronDownIcon } from '@/components/icons/chevron';
 import { useAuth } from '@/hooks/use-auth';
@@ -392,13 +393,13 @@ function StockRow({
             )}
             {stock.buyers > 0 && (
               <span className="inline-flex items-center gap-1 text-foreground">
-                <ArrowUp className="h-3 w-3" aria-hidden />
+                <BoughtIcon className="h-3 w-3" aria-hidden />
                 {t('congOverlapBuyers', { count: stock.buyers })}
               </span>
             )}
             {stock.sellers > 0 && (
               <span className="inline-flex items-center gap-1 text-foreground">
-                <ArrowDown className="h-3 w-3" aria-hidden />
+                <SoldIcon className="h-3 w-3" aria-hidden />
                 {t('congOverlapSellers', { count: stock.sellers })}
               </span>
             )}
@@ -434,7 +435,7 @@ function PersonRow({ person, fmtDate }: { person: OverlapPerson; fmtDate: (iso: 
   const { t } = useTranslation('discover');
   const tr = person.latest;
   const dir = tradeDirection(tr.tradeType);
-  const Icon = dir === 'buy' ? ArrowUp : dir === 'sell' ? ArrowDown : SwapIcon;
+  const Icon = dir === 'buy' ? BoughtIcon : dir === 'sell' ? SoldIcon : SwapIcon;
   const asset = /^option/i.test(tr.assetType ?? '') ? t('congOverlapOption') : /^bond/i.test(tr.assetType ?? '') ? t('congOverlapBond') : null;
   const range = formatAmountRange(tr.amountLow, tr.amountHigh, tr.amountRange);
   // "$1K - $15K" is read aloud as "minus"; screen readers get "to".

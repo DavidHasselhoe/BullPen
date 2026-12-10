@@ -2,17 +2,20 @@
 
 import type { ElementType } from 'react';
 import { useTranslation } from 'react-i18next';
-import { TrendingUp, DollarSign, Scissors, Rocket } from 'lucide-react';
+import { EarningsIcon } from '@/components/icons/earnings';
+import { DividendsIcon } from '@/components/icons/dividends';
+import { SplitIcon } from '@/components/icons/split';
+import { IpoIcon } from '@/components/icons/ipo';
 import { cn } from '@/lib/utils';
 import { CompanyLogo } from '@/components/company/CompanyLogo';
 import { StockMark, type StockRelation } from '@/components/company/StockMark';
 import type { EventType, UnifiedEvent } from './types';
 
 const TYPE_ICONS: Record<EventType, ElementType> = {
-  earnings: TrendingUp,
-  dividends: DollarSign,
-  splits: Scissors,
-  ipo: Rocket,
+  earnings: EarningsIcon,
+  dividends: DividendsIcon,
+  splits: SplitIcon,
+  ipo: IpoIcon,
 };
 
 const TYPE_LABELS = {

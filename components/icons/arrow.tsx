@@ -7,3 +7,5 @@ export const ArrowRightIcon = createIcon('ArrowRightIcon', PATHS);
 export const ArrowDownIcon = createIcon('ArrowDownIcon', PATHS, 90);
 export const ArrowLeftIcon = createIcon('ArrowLeftIcon', PATHS, 180);
 export const ArrowUpIcon = createIcon('ArrowUpIcon', PATHS, 270);
+export const ArrowUpRightIcon = createIcon('ArrowUpRightIcon', PATHS, 315);
+export const ArrowDownRightIcon = createIcon('ArrowDownRightIcon', PATHS, 45);

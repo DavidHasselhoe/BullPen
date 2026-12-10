@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { Sparkles } from 'lucide-react';
+import { AskBullIcon } from '@/components/icons/ask-bull';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
 import { cn } from '@/lib/utils';
@@ -57,7 +57,7 @@ function HighlightedTerm({ term, definition }: HighlightedTermProps) {
           onClick={askAI}
           className="w-full gap-1.5 text-xs h-7"
         >
-          <Sparkles className="h-3 w-3" />
+          <AskBullIcon className="h-3 w-3" />
           {t('readLessonAskAiForMore')}
         </Button>
       </PopoverContent>

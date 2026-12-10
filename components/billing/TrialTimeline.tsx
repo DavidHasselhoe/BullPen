@@ -1,7 +1,8 @@
 'use client';
 
 import { useTranslation } from 'react-i18next';
-import { Bell, Unlock } from 'lucide-react';
+import { ProIcon } from '@/components/icons/pro';
+import { NotificationsIcon } from '@/components/icons/notifications';
 import { BillingIcon } from '@/components/icons/billing';
 import { cn } from '@/lib/utils';
 import { PRICING } from '@/lib/billing/entitlements';
@@ -23,8 +24,8 @@ export function TrialTimeline({ annual, className, marketing = false, days = PRI
   const charge = annual ? PRICING.proAnnualPerMonth * 12 : PRICING.proMonthly;
   const reminderDay = days - 3;
   const steps = [
-    { id: 'today', icon: Unlock, when: t('trialTimelineToday'), what: t('trialTimelineTodayDesc') },
-    { id: 'reminder', icon: Bell, when: t('trialTimelineDay', { day: reminderDay }), what: t('trialTimelineReminderDesc') },
+    { id: 'today', icon: ProIcon, when: t('trialTimelineToday'), what: t('trialTimelineTodayDesc') },
+    { id: 'reminder', icon: NotificationsIcon, when: t('trialTimelineDay', { day: reminderDay }), what: t('trialTimelineReminderDesc') },
     {
       id: 'charge',
       icon: BillingIcon,

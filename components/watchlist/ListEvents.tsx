@@ -4,7 +4,8 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
-import { Landmark, Trophy } from 'lucide-react';
+import { WashingtonIcon } from '@/components/icons/washington';
+import { LeaderboardIcon } from '@/components/icons/leaderboard';
 import { LockIcon } from '@/components/icons/lock';
 import { CompanyLogo } from '@/components/company/CompanyLogo';
 import { getRows, sessionRank } from '@/components/dashboard/ComingUp';
@@ -104,9 +105,9 @@ export function ListEvents({ listId, symbols }: { listId: string; symbols: strin
             <>
               <span className="w-20 shrink-0 text-xs font-medium text-muted-foreground">{dayLabel(r.date)}</span>
               {r.kind === 'congress' ? (
-                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground"><Landmark className="h-3.5 w-3.5" aria-hidden /></span>
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground"><WashingtonIcon className="h-3.5 w-3.5" aria-hidden /></span>
               ) : r.kind === 'index' ? (
-                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground"><Trophy className="h-3.5 w-3.5" aria-hidden /></span>
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground"><LeaderboardIcon className="h-3.5 w-3.5" aria-hidden /></span>
               ) : (
                 <CompanyLogo ticker={r.symbol} name={r.name} logoUrl={r.logoUrl} size={24} />
               )}

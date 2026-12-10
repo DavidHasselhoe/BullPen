@@ -3,7 +3,8 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
-import { TrendingUp, TrendingDown } from 'lucide-react';
+import { PriceUpIcon } from '@/components/icons/price-up';
+import { PriceDownIcon } from '@/components/icons/price-down';
 import { CloseIcon } from '@/components/icons/close';
 import { CompanyLogo } from '@/components/company/CompanyLogo';
 import { TickerSelector, type SearchResult } from '@/components/tools/buy-here/TickerSelector';
@@ -84,7 +85,7 @@ export function PinnedTickersPanel({ active, onNavigate }: Props) {
                             isUp ? 'text-emerald-500' : 'text-red-500'
                           )}
                         >
-                          {isUp ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}
+                          {isUp ? <PriceUpIcon className="h-3 w-3" /> : <PriceDownIcon className="h-3 w-3" />}
                           {Math.abs(live.changePercent ?? 0).toFixed(2)}%
                         </span>
                       </>

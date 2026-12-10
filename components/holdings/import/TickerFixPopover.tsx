@@ -5,7 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
 import { Command, CommandInput, CommandList, CommandEmpty, CommandGroup, CommandItem } from '@/components/ui/command';
-import { AlertCircle } from 'lucide-react';
+import { WarningIcon } from '@/components/icons/warning';
 import { SearchIcon } from '@/components/icons/search';
 import { SpinnerIcon } from '@/components/icons/spinner';
 
@@ -140,7 +140,7 @@ export function TickerFixPopover({ defaultQuery, onResolved, children }: Props) 
         </Command>
         {verifyError && (
           <div className="flex items-start gap-1.5 border-t border-border/40 px-3 py-2 text-[11px] text-amber-500">
-            <AlertCircle className="h-3.5 w-3.5 shrink-0 mt-px" />
+            <WarningIcon className="h-3.5 w-3.5 shrink-0 mt-px" />
             {verifyError}
           </div>
         )}

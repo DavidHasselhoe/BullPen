@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
-import { AlertCircle } from 'lucide-react';
+import { WarningIcon } from '@/components/icons/warning';
 import { SpinnerIcon } from '@/components/icons/spinner';
 import { UndoIcon } from '@/components/icons/undo';
 import { CloseIcon } from '@/components/icons/close';
@@ -135,7 +135,7 @@ export function ImportUndoBanner() {
       </div>
       {error && (
         <p className="mt-3 flex items-start gap-1.5 border-t border-border/40 pt-3 text-xs text-amber-600 dark:text-amber-400">
-          <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+          <WarningIcon className="h-3.5 w-3.5 shrink-0" />
           {error}
         </p>
       )}

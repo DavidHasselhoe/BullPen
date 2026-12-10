@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Sparkles } from 'lucide-react';
+import { ProIcon } from '@/components/icons/pro';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 
@@ -20,7 +20,7 @@ export function UpgradeCTA({
   return (
     <Button asChild size={size} variant={variant} className={className}>
       <Link href="/upgrade">
-        <Sparkles className="mr-1.5 h-3.5 w-3.5" />
+        <ProIcon className="mr-1.5 h-3.5 w-3.5" />
         {resolvedLabel}
       </Link>
     </Button>

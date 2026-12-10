@@ -3,7 +3,9 @@
 import { useCallback } from 'react';
 import Link from 'next/link';
 import { useQueryClient } from '@tanstack/react-query';
-import { ArrowDown, ArrowUp, Minus } from 'lucide-react';
+import { PriceUpIcon } from '@/components/icons/price-up';
+import { PriceDownIcon } from '@/components/icons/price-down';
+import { PriceFlatIcon } from '@/components/icons/price-flat';
 import { CompanyLogo } from '@/components/company/CompanyLogo';
 import { TickerPreview } from '@/components/company/TickerPreview';
 import { slugToAssetPath } from '@/lib/assets/asset-type';
@@ -84,7 +86,7 @@ export function TickerCard({ item, href, showReason = false }: Props) {
       ? 'text-red-600 dark:text-red-400'
       : 'text-muted-foreground';
 
-  const DirIcon = direction === 'up' ? ArrowUp : direction === 'down' ? ArrowDown : Minus;
+  const DirIcon = direction === 'up' ? PriceUpIcon : direction === 'down' ? PriceDownIcon : PriceFlatIcon;
 
   const name = displayCompanyName(item.name, item.ticker);
   const computedHref = href ?? slugToAssetPath(item.ticker);

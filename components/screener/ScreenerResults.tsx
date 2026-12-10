@@ -23,7 +23,10 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { ArrowUp, ArrowDown, Bell, Scale, ListPlus } from 'lucide-react';
+import { ArrowDownIcon, ArrowUpIcon } from '@/components/icons/arrow';
+import { CompareIcon } from '@/components/icons/compare';
+import { AddToListIcon } from '@/components/icons/add-to-list';
+import { PriceAlertIcon } from '@/components/icons/price-alert';
 import { SortIcon } from '@/components/icons/sort';
 import { ChevronLeftIcon, ChevronRightIcon } from '@/components/icons/chevron';
 import { CloseIcon } from '@/components/icons/close';
@@ -343,8 +346,8 @@ export function ScreenerResults({
   const sortIcon = (col: string) => {
     if (sortKey !== col) return <SortIcon className="h-3 w-3 opacity-30" />;
     return sortDir === 'asc'
-      ? <ArrowUp className="h-3 w-3 text-primary" />
-      : <ArrowDown className="h-3 w-3 text-primary" />;
+      ? <ArrowUpIcon className="h-3 w-3 text-primary" />
+      : <ArrowDownIcon className="h-3 w-3 text-primary" />;
   };
 
   if (data.length === 0 || sorted.length === 0) {
@@ -392,7 +395,7 @@ export function ScreenerResults({
               onClick={compareSelected}
               title={canCompare ? undefined : t('screenerCompareBoundsHint', { min: COMPARE_MIN, max: COMPARE_MAX })}
             >
-              <Scale className="h-3.5 w-3.5" />
+              <CompareIcon className="h-3.5 w-3.5" />
               {t('screenerCompareSelected')}
             </Button>
             <Button
@@ -402,7 +405,7 @@ export function ScreenerResults({
               disabled={isBulkAdding}
               onClick={addSelectedToWatchlist}
             >
-              {isBulkAdding ? <SpinnerIcon className="h-3.5 w-3.5 animate-spin" /> : <ListPlus className="h-3.5 w-3.5" />}
+              {isBulkAdding ? <SpinnerIcon className="h-3.5 w-3.5 animate-spin" /> : <AddToListIcon className="h-3.5 w-3.5" />}
               {t('screenerAddSelectedToWatchlist')}
             </Button>
             <button
@@ -437,7 +440,7 @@ export function ScreenerResults({
             aria-label={sortDir === 'asc' ? t('screenerSortDescendingAriaLabel') : t('screenerSortAscendingAriaLabel')}
             className="flex h-8 w-8 items-center justify-center rounded-md border border-input text-muted-foreground hover:text-foreground"
           >
-            {sortDir === 'asc' ? <ArrowUp className="h-4 w-4" /> : <ArrowDown className="h-4 w-4" />}
+            {sortDir === 'asc' ? <ArrowUpIcon className="h-4 w-4" /> : <ArrowDownIcon className="h-4 w-4" />}
           </button>
         </div>
 
@@ -475,7 +478,7 @@ export function ScreenerResults({
                       className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-muted/60 hover:text-foreground"
                       title={t('screenerSetAlertFor', { ticker: row.ticker })}
                     >
-                      <Bell className="h-4 w-4" />
+                      <PriceAlertIcon className="h-4 w-4" />
                     </button>
                   }
                 />
@@ -649,7 +652,7 @@ export function ScreenerResults({
                               className="h-6 w-6 rounded flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
                               title={t('screenerSetAlertFor', { ticker: row.ticker })}
                             >
-                              <Bell className="h-3.5 w-3.5" />
+                              <PriceAlertIcon className="h-3.5 w-3.5" />
                             </button>
                           }
                         />

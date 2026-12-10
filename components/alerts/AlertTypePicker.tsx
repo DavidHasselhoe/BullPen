@@ -1,19 +1,24 @@
 'use client';
 
-import { ArrowUp, ArrowDown, TrendingUp, TrendingDown, ChevronsUp, ChevronsDown, Trophy } from 'lucide-react';
+import { ArrowDownIcon, ArrowUpIcon } from '@/components/icons/arrow';
+import { PriceUpIcon } from '@/components/icons/price-up';
+import { PriceDownIcon } from '@/components/icons/price-down';
+import { HighLowIcon } from '@/components/icons/high-low';
+import { HighLowFlippedIcon } from '@/components/icons/high-low-flipped';
+import { LeaderboardIcon } from '@/components/icons/leaderboard';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
 import { ALERT_TYPE_GROUPS, alertTypeLabel, groupLabel, type AlertType } from '@/types/alerts';
 
 /** Shared per-condition icon language — also used by AlertCard for scannable row glyphs. */
 export const ALERT_TYPE_ICON: Record<AlertType, React.ComponentType<{ className?: string }>> = {
-  price_above:     ArrowUp,
-  price_below:     ArrowDown,
-  pct_change_up:   TrendingUp,
-  pct_change_down: TrendingDown,
-  near_52w_high:   ChevronsUp,
-  near_52w_low:    ChevronsDown,
-  all_time_high:   Trophy,
+  price_above:     ArrowUpIcon,
+  price_below:     ArrowDownIcon,
+  pct_change_up:   PriceUpIcon,
+  pct_change_down: PriceDownIcon,
+  near_52w_high:   HighLowIcon,
+  near_52w_low:    HighLowFlippedIcon,
+  all_time_high:   LeaderboardIcon,
 };
 
 interface Props {

@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslation } from 'react-i18next';
-import { Landmark } from 'lucide-react';
+import { EconomyIcon } from '@/components/icons/economy';
 import { ChevronDownIcon } from '@/components/icons/chevron';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -29,7 +29,7 @@ export function EconomicReleasesMenu({ kinds, onChange, defaultOpen }: EconomicR
     <Popover defaultOpen={defaultOpen}>
       <PopoverTrigger asChild>
         <Button variant="outline" className="max-sm:h-11">
-          <Landmark className="text-muted-foreground" aria-hidden />
+          <EconomyIcon className="text-muted-foreground" aria-hidden />
           {t('calendarEconomicMenuTitle')}
           <span className="tabular-nums text-muted-foreground">{kinds.length}/{ECONOMIC_KIND_ORDER.length}</span>
           <ChevronDownIcon className="text-muted-foreground" aria-hidden />

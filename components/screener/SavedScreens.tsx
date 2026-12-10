@@ -3,7 +3,8 @@
 import { useRef, useState } from 'react';
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
-import { Bell, BellRing } from 'lucide-react';
+import { PriceAlertOnIcon } from '@/components/icons/price-alert-on';
+import { PriceAlertIcon } from '@/components/icons/price-alert';
 import { SpinnerIcon } from '@/components/icons/spinner';
 import { PlusIcon } from '@/components/icons/plus';
 import { CloseIcon } from '@/components/icons/close';
@@ -145,8 +146,8 @@ export function SavedScreens({
                   {busy && updatePreset.isPending
                     ? <SpinnerIcon className="h-3.5 w-3.5 animate-spin" />
                     : preset.alert_enabled
-                      ? <BellRing className="h-3.5 w-3.5 fill-current" />
-                      : <Bell className="h-3.5 w-3.5" />}
+                      ? <PriceAlertOnIcon className="h-3.5 w-3.5" />
+                      : <PriceAlertIcon className="h-3.5 w-3.5" />}
                 </button>
                 <button
                   type="button"

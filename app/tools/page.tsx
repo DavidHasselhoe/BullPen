@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
-import { Wrench } from 'lucide-react';
+import { ToolsIcon } from '@/components/icons/tools';
 import { ArrowRightIcon } from '@/components/icons/arrow';
 import { TOOLS, type ToolConfig } from '@/lib/tools/tools-config';
 import { cn } from '@/lib/utils';
@@ -55,7 +55,7 @@ export default function ToolsPage() {
     <ToolPage width="wide">
       <ToolHeader
         back={false}
-        icon={<Wrench />}
+        icon={<ToolsIcon />}
         title={t('toolsPageTitle', 'Investment Tools')}
         description={t('toolsPageSubtitle', 'Calculators, analyzers, and market insights')}
       />

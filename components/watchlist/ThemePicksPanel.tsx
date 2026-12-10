@@ -3,7 +3,7 @@
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMutation } from '@tanstack/react-query';
-import { Sparkles } from 'lucide-react';
+import { AskBullIcon } from '@/components/icons/ask-bull';
 import { SpinnerIcon } from '@/components/icons/spinner';
 import { CloseIcon } from '@/components/icons/close';
 import { Input } from '@/components/ui/input';
@@ -134,7 +134,7 @@ export function ThemePicksPanel({ onPaywall, onCreated }: Props) {
     <section aria-labelledby="ai-picks-title" className="rounded-xl border border-border bg-card/50 p-3 sm:p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 id="ai-picks-title" className="flex items-center gap-1.5 text-sm font-semibold text-foreground">
-          <Sparkles className="h-4 w-4 text-muted-foreground" aria-hidden />
+          <AskBullIcon className="h-4 w-4 text-muted-foreground" aria-hidden />
           {t('aiPicksTitle')}
         </h3>
         {/* Own line on a phone; squeezed beside the title it wraps inside the pill. */}

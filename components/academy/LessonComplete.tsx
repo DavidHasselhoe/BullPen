@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 import { animate, motion, useMotionValue, useReducedMotion, useTransform } from 'framer-motion';
 import confetti from 'canvas-confetti';
-import { Flame } from 'lucide-react';
+import { StreakIcon } from '@/components/icons/streak';
 import { ArrowRightIcon } from '@/components/icons/arrow';
 import { LockIcon } from '@/components/icons/lock';
 import { UndoIcon } from '@/components/icons/undo';
@@ -145,7 +145,7 @@ export function LessonComplete({
         <Stat label={t('completePageDayStreak')}>
           {result ? (
             <span className="inline-flex items-center gap-1.5">
-              <Flame className={streakGrew ? 'h-5 w-5 fill-orange-400/30 text-orange-400' : 'h-5 w-5 text-muted-foreground'} aria-hidden />
+              <StreakIcon className={streakGrew ? 'h-5 w-5 text-orange-400' : 'h-5 w-5 text-muted-foreground'} aria-hidden />
               {result.stats.currentStreak}
             </span>
           ) : (

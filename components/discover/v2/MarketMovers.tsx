@@ -4,7 +4,8 @@ import { useState } from 'react';
 import { TickerPreview } from '@/components/company/TickerPreview';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { ArrowDown, ArrowUp } from 'lucide-react';
+import { PriceUpIcon } from '@/components/icons/price-up';
+import { PriceDownIcon } from '@/components/icons/price-down';
 import { CompanyLogo } from '@/components/company/CompanyLogo';
 import { cn } from '@/lib/utils';
 import type { IndexMover, IndexMovers, PremarketMovers } from '@/lib/market-data/index-movers';
@@ -168,7 +169,7 @@ function MoverList({ title, rows, emptyLabel, earningsLabel, className }: { titl
 
 function Pct({ value }: { value: number }) {
   const up = value > 0;
-  const Icon = up ? ArrowUp : ArrowDown;
+  const Icon = up ? PriceUpIcon : PriceDownIcon;
   return (
     <span
       className={cn(

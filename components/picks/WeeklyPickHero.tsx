@@ -4,7 +4,10 @@ import { CURRENT_PICK_KEY } from '@/lib/discover/query-keys';
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { ArrowDown, ArrowUp, ArrowUpRight, Minus } from 'lucide-react';
+import { PriceUpIcon } from '@/components/icons/price-up';
+import { PriceDownIcon } from '@/components/icons/price-down';
+import { PriceFlatIcon } from '@/components/icons/price-flat';
+import { ArrowUpRightIcon } from '@/components/icons/arrow';
 import { LockIcon } from '@/components/icons/lock';
 import { CompanyLogo } from '@/components/company/CompanyLogo';
 import { TickerPreview } from '@/components/company/TickerPreview';
@@ -70,7 +73,7 @@ export function WeeklyPickHero() {
   };
 
   const direction = directionOf(pick.returnPct);
-  const DirIcon = direction === 'up' ? ArrowUp : direction === 'down' ? ArrowDown : Minus;
+  const DirIcon = direction === 'up' ? PriceUpIcon : direction === 'down' ? PriceDownIcon : PriceFlatIcon;
   const pending = pick.entryPrice == null;
 
   return (
@@ -86,7 +89,7 @@ export function WeeklyPickHero() {
           href="/picks"
           className="text-xs font-medium text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1 shrink-0 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         >
-          {t('pickHeroTrackRecord')} <ArrowUpRight className="h-3 w-3" />
+          {t('pickHeroTrackRecord')} <ArrowUpRightIcon className="h-3 w-3" />
         </Link>
       </div>
 
@@ -140,7 +143,7 @@ export function WeeklyPickHero() {
               >
                 {pick.locked && pick.lockReason !== 'free_available' && <LockIcon className="h-3 w-3" aria-hidden />}
                 {t('pickReadThesis')}
-                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
+                <ArrowUpRightIcon className="h-3.5 w-3.5" aria-hidden />
               </Link>
               {pick.locked && (
                 <span className="text-xs text-muted-foreground">

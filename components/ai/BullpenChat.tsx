@@ -16,7 +16,8 @@ const REMARK_PLUGINS: PluggableList = [[remarkGfm, { singleTilde: false }]];
 import Link from 'next/link';
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
-import { ArrowDown, Square } from 'lucide-react';
+import { ArrowDownIcon } from '@/components/icons/arrow';
+import { StopIcon } from '@/components/icons/stop';
 import { CheckIcon } from '@/components/icons/check';
 import { CopyIcon } from '@/components/icons/copy';
 import { UndoIcon } from '@/components/icons/undo';
@@ -975,7 +976,7 @@ export const BullpenChat = forwardRef<BullpenChatHandle, BullpenChatProps>(funct
               onClick={() => scrollToBottom('smooth')}
               className="absolute bottom-3 left-1/2 z-10 inline-flex h-9 -translate-x-1/2 items-center gap-1.5 rounded-full border border-border bg-background/95 px-3.5 text-xs font-medium text-foreground shadow-md backdrop-blur-sm transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <ArrowDown className="h-3.5 w-3.5" aria-hidden />
+              <ArrowDownIcon className="h-3.5 w-3.5" aria-hidden />
               {t('chatJumpToLatest')}
             </motion.button>
           )}
@@ -1067,7 +1068,7 @@ export const BullpenChat = forwardRef<BullpenChatHandle, BullpenChatProps>(funct
             aria-label={t('chatStopGenerating')}
             title={t('chatStopGenerating')}
           >
-            <Square className="h-4 w-4" aria-hidden />
+            <StopIcon className="h-4 w-4" aria-hidden />
           </Button>
         ) : (
           <Button

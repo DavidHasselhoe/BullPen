@@ -2,7 +2,11 @@
 
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
-import { TrendingUp, TrendingDown, Minus, Bell, Target } from 'lucide-react';
+import { PriceUpIcon } from '@/components/icons/price-up';
+import { PriceDownIcon } from '@/components/icons/price-down';
+import { PriceFlatIcon } from '@/components/icons/price-flat';
+import { PriceTargetIcon } from '@/components/icons/price-target';
+import { PriceAlertIcon } from '@/components/icons/price-alert';
 import { CloseIcon } from '@/components/icons/close';
 import { CompanyLogo } from '@/components/company/CompanyLogo';
 import { AlertDialog } from '@/components/alerts/AlertDialog';
@@ -90,7 +94,7 @@ export function WatchlistCard({
   const locale = useIntlLocale();
   const isUp = (quote?.changePercent ?? 0) > 0;
   const isDown = (quote?.changePercent ?? 0) < 0;
-  const Icon = isUp ? TrendingUp : isDown ? TrendingDown : Minus;
+  const Icon = isUp ? PriceUpIcon : isDown ? PriceDownIcon : PriceFlatIcon;
 
   const showEarnings = daysToEarnings !== null && daysToEarnings !== undefined && daysToEarnings <= 14;
 
@@ -115,7 +119,7 @@ export function WatchlistCard({
               title={t('planButtonTitle', { symbol })}
               aria-label={t('planButtonTitle', { symbol })}
             >
-              <Target className="h-3.5 w-3.5" />
+              <PriceTargetIcon className="h-3.5 w-3.5" />
             </button>
           }
         />
@@ -129,7 +133,7 @@ export function WatchlistCard({
               title={t('watchlistAlertsTitle', { symbol })}
               aria-label={t('watchlistAlertsAriaLabel', { symbol })}
             >
-              <Bell className="h-3.5 w-3.5" />
+              <PriceAlertIcon className="h-3.5 w-3.5" />
             </button>
           }
         />

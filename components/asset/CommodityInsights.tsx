@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRightIcon } from '@/components/icons/arrow';
 import { AcademyIcon } from '@/components/icons/academy';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -420,7 +420,7 @@ export function CommodityAboutCard({ commodity }: { commodity: Commodity }) {
         >
           <AcademyIcon className="h-4 w-4 text-muted-foreground" aria-hidden />
           {t('commodityLearn')}
-          <ArrowUpRight className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />
+          <ArrowUpRightIcon className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />
         </Link>
       </CardContent>
     </Card>

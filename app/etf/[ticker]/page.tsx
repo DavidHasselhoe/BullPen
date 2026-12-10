@@ -9,7 +9,7 @@ import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
-import { MessageSquare } from 'lucide-react';
+import { AskBullIcon } from '@/components/icons/ask-bull';
 import { ArrowLeftIcon } from '@/components/icons/arrow';
 import { ExperienceLevelToggle } from '@/components/ui/ExperienceLevelToggle';
 import { ExperienceOnboardingBanner } from '@/components/stock/ExperienceOnboardingBanner';
@@ -264,7 +264,7 @@ export default function EtfDetailPage() {
                   <ExperienceLevelToggle />
                   <AddToListPicker symbol={ticker} companyName={displayName} />
                   <Button variant="outline" size="sm" onClick={() => openAIPanel()} className="gap-2">
-                    <MessageSquare className="h-4 w-4" />
+                    <AskBullIcon className="h-4 w-4" />
                     Ask Bull
                   </Button>
                 </div>

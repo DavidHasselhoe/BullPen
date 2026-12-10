@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
 import { useTheme } from 'next-themes';
 import { motion } from 'framer-motion';
-import { AlertCircle } from 'lucide-react';
+import { WarningIcon } from '@/components/icons/warning';
 import { SpinnerIcon } from '@/components/icons/spinner';
 import { CloseIcon } from '@/components/icons/close';
 import { useTranslation } from 'react-i18next';
@@ -373,7 +373,7 @@ export function AdvancedChartModal({
 
           {!isLoading && (isError || !hasData) && (
             <div className="flex h-full flex-col items-center justify-center gap-2 text-sm text-muted-foreground">
-              <AlertCircle className="h-6 w-6 text-muted-foreground" />
+              <WarningIcon className="h-6 w-6 text-muted-foreground" />
               {isError ? t('advancedChartRateLimited') : t('advancedChartNoData')}
             </div>
           )}

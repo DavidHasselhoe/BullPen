@@ -4,7 +4,7 @@ import { useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
-import { ChartLine } from 'lucide-react';
+import { EconomyIcon } from '@/components/icons/economy';
 import { ToolPage, ToolHeader, ToolSectionTitle } from '@/components/tools/ToolHeader';
 import { ECONOMIC_ICONS } from '@/components/tools/calendar/EconomicEvents';
 import { ClampedText } from '@/components/ui/ClampedText';
@@ -86,7 +86,7 @@ export function EconomyHubClient({ kinds, week, today, factsHash }: { kinds: Hub
 
   return (
     <ToolPage>
-      <ToolHeader icon={<ChartLine />} title={t('hubTitle')} description={t('hubSubtitle')} />
+      <ToolHeader icon={<EconomyIcon />} title={t('hubTitle')} description={t('hubSubtitle')} />
 
       <div className="space-y-10">
         <Summary summary={ready?.summary ?? null} generatedAt={ready?.generatedAt ?? null} writing={writing} updating={data?.status === 'pending' && !!data.previous} />

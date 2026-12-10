@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 import { Trans, useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRightIcon } from '@/components/icons/arrow';
 import { CheckIcon } from '@/components/icons/check';
 import { HelpIcon } from '@/components/icons/help';
 import { ProBadge } from '@/components/billing/ProBadge';
@@ -598,7 +598,7 @@ export function InstitutionalHoldingsSection({ preview = false, initialFunds }: 
                     one, without either overlapping the concentration row when a
                     fund name wraps to two lines. */}
                 <div className="flex shrink-0 flex-col items-end justify-between self-stretch gap-2">
-                  <ArrowUpRight
+                  <ArrowUpRightIcon
                     className="h-4 w-4 shrink-0 text-muted-foreground transition-colors group-hover:text-foreground"
                     aria-hidden
                   />
@@ -616,7 +616,7 @@ export function InstitutionalHoldingsSection({ preview = false, initialFunds }: 
           className="mt-3 inline-flex min-h-[44px] items-center gap-1 rounded-md text-sm font-medium text-foreground underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           {t('instSeeAll', { count: rows.length })}
-          <ArrowUpRight className="h-4 w-4" aria-hidden />
+          <ArrowUpRightIcon className="h-4 w-4" aria-hidden />
         </Link>
       )}
     </section>

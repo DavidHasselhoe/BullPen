@@ -4,7 +4,9 @@ import { useState, useCallback } from 'react';
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
-import { ArrowUpDown, ArrowUp, ArrowDown, Target } from 'lucide-react';
+import { SortIcon as BpSortIcon } from '@/components/icons/sort';
+import { ArrowDownIcon, ArrowUpIcon } from '@/components/icons/arrow';
+import { PriceTargetIcon } from '@/components/icons/price-target';
 import { CloseIcon } from '@/components/icons/close';
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
@@ -63,10 +65,10 @@ function fmtMarketCap(n: number): string {
 }
 
 function SortIcon({ col, sortKey, dir }: { col: SortKey; sortKey: SortKey; dir: SortDir }) {
-  if (col !== sortKey) return <ArrowUpDown className="h-3.5 w-3.5 opacity-30" />;
+  if (col !== sortKey) return <BpSortIcon className="h-3.5 w-3.5 opacity-30" />;
   return dir === 'asc'
-    ? <ArrowUp className="h-3.5 w-3.5" />
-    : <ArrowDown className="h-3.5 w-3.5" />;
+    ? <ArrowUpIcon className="h-3.5 w-3.5" />
+    : <ArrowDownIcon className="h-3.5 w-3.5" />;
 }
 
 function Col({
@@ -298,7 +300,7 @@ export function WatchlistTable({ items, quotes, sinceAdded, enhancedData, onRemo
                           aria-label={t('planButtonTitle', { symbol: item.symbol })}
                           title={t('planButtonTitle', { symbol: item.symbol })}
                         >
-                          <Target className="h-3.5 w-3.5" />
+                          <PriceTargetIcon className="h-3.5 w-3.5" />
                         </button>
                       }
                     />

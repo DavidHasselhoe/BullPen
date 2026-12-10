@@ -4,7 +4,10 @@ import Link from 'next/link';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowDown, ArrowUp, Minus, Sparkles } from 'lucide-react';
+import { PriceUpIcon } from '@/components/icons/price-up';
+import { PriceDownIcon } from '@/components/icons/price-down';
+import { PriceFlatIcon } from '@/components/icons/price-flat';
+import { WhyTodayIcon } from '@/components/icons/why-today';
 import { CompanyLogo } from '@/components/company/CompanyLogo';
 import { StockRelationTag } from '@/components/company/StockMark';
 import { ClampedText } from '@/components/ui/ClampedText';
@@ -32,7 +35,7 @@ export function Change({ value, pct, currency, round, className }: {
 }) {
   const up = pct > 0.005;
   const down = pct < -0.005;
-  const Icon = up ? ArrowUp : down ? ArrowDown : Minus;
+  const Icon = up ? PriceUpIcon : down ? PriceDownIcon : PriceFlatIcon;
   const sign = up ? '+' : down ? '−' : '';
   return (
     <span
@@ -143,7 +146,7 @@ export function MoverRow({ mover, why, onWhy, source = 'home' }: { mover: HomeMo
       {explained && (
         <InkReveal className="min-h-6">
           <div className="flex gap-2 pl-10 pt-2 text-xs leading-relaxed text-muted-foreground">
-            <Sparkles className="ink-glint mt-0.5 h-3 w-3 shrink-0" aria-hidden />
+            <WhyTodayIcon className="ink-glint mt-0.5 h-3 w-3 shrink-0" aria-hidden />
             <ClampedText
               lines={4}
               className="min-w-0 flex-1"
@@ -158,7 +161,7 @@ export function MoverRow({ mover, why, onWhy, source = 'home' }: { mover: HomeMo
       )}
       {writing && (
         <p className="mt-2 flex items-center gap-2 pl-10 text-xs text-muted-foreground" role="status">
-          <Sparkles className="h-3 w-3 shrink-0 animate-pulse" aria-hidden />
+          <WhyTodayIcon className="h-3 w-3 shrink-0 animate-pulse" aria-hidden />
           {t('homeWhyReading')}
         </p>
       )}

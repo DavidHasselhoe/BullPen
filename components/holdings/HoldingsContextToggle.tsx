@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
-import { Layers } from 'lucide-react';
+import { PortfolioFitIcon } from '@/components/icons/portfolio-fit';
 import { ChevronDownIcon } from '@/components/icons/chevron';
 import { Switch } from '@/components/ui/switch';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -117,7 +117,7 @@ export function HoldingsContextToggle({
   return (
     <div className="rounded-xl border border-border/60 bg-card/60">
       <div className="flex items-center gap-3 px-4 py-3">
-        <Layers className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+        <PortfolioFitIcon className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
         <div className="min-w-0 flex-1">
           <p className="text-sm font-medium text-foreground">{title}</p>
           <p className="mt-0.5 text-xs text-muted-foreground">

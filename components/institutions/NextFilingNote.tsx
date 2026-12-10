@@ -1,6 +1,6 @@
 'use client';
 
-import { CalendarClock } from 'lucide-react';
+import { CalendarIcon } from '@/components/icons/calendar';
 import { useTranslation } from 'react-i18next';
 import { nextFilingDeadline, daysUntil, isInFilingWindow } from '@/lib/institutions/filing-schedule';
 import { cn } from '@/lib/utils';
@@ -33,7 +33,7 @@ export function NextFilingNote({ className }: { className?: string }) {
 
   return (
     <p className={cn('flex items-center gap-1.5 text-xs text-muted-foreground', className)}>
-      <CalendarClock className="h-3.5 w-3.5 shrink-0" aria-hidden />
+      <CalendarIcon className="h-3.5 w-3.5 shrink-0" aria-hidden />
       <span>{imminent ? t('instNextFilingImminent', { date: when }) : t('instNextFilingIn', { date: when, count: days })}</span>
     </p>
   );

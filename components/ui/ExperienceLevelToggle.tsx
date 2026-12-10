@@ -4,7 +4,8 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useExperienceLevel } from '@/hooks/use-experience-level';
 import { cn } from '@/lib/utils';
-import { Sparkles, BarChart2 } from 'lucide-react';
+import { SimpleViewIcon } from '@/components/icons/simple-view';
+import { FullViewIcon } from '@/components/icons/full-view';
 
 interface ExperienceLevelToggleProps {
   /** Optional className on the wrapper */
@@ -39,7 +40,7 @@ export function ExperienceLevelToggle({ className }: ExperienceLevelToggleProps)
 
   const option = (simple: boolean) => {
     const active = simple === isSimplified;
-    const Icon = simple ? Sparkles : BarChart2;
+    const Icon = simple ? SimpleViewIcon : FullViewIcon;
     return (
       <button
         type="button"

@@ -2,7 +2,8 @@
 
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { TrendingUp, TrendingDown } from 'lucide-react';
+import { PriceUpIcon } from '@/components/icons/price-up';
+import { PriceDownIcon } from '@/components/icons/price-down';
 import { cn } from '@/lib/utils';
 import { formatCurrency, formatPercent, type CurrencyCode } from '@/lib/currency/currency-conversion';
 import { useUserSettings } from '@/hooks/use-user-settings';
@@ -125,9 +126,9 @@ export function PortfolioDashboard({ holdings, currency = 'USD', isLoading, cash
         </p>
         <div className="flex items-center gap-1.5 mt-1.5">
           {todayPositive ? (
-            <TrendingUp className="h-3 w-3 text-green-500 shrink-0" />
+            <PriceUpIcon className="h-3 w-3 text-green-500 shrink-0" />
           ) : (
-            <TrendingDown className="h-3 w-3 text-red-500 shrink-0" />
+            <PriceDownIcon className="h-3 w-3 text-red-500 shrink-0" />
           )}
           <span
             className={cn(

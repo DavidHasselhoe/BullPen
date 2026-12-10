@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
-import { ArrowUpRight } from 'lucide-react';
+import { LinkOutIcon } from '@/components/icons/link-out';
 import { ArrowLeftIcon } from '@/components/icons/arrow';
 import { AcademyIcon } from '@/components/icons/academy';
 import { ToolPage, ToolHeader, ToolSectionTitle } from '@/components/tools/ToolHeader';
@@ -108,7 +108,7 @@ export function EconomyKindClient({ data }: { data: EconomyPageData }) {
               className="rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring inline-flex min-h-11 items-center gap-1 text-foreground underline-offset-4 hover:underline"
             >
               {t('readRelease', { source: ECONOMIC_KINDS[kind].sourceName })}
-              <ArrowUpRight className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />
+              <LinkOutIcon className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />
             </a>
           </div>
           <Accordion type="single" collapsible className="mt-2">
@@ -226,7 +226,7 @@ function Projections({ data }: { data: EconomyPageData }) {
           ].map(([href, name]) => (
             <a key={href} href={href} target="_blank" rel="noopener noreferrer" className="rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring inline-flex min-h-11 items-center gap-1 text-foreground underline-offset-4 hover:underline">
               {name}
-              <ArrowUpRight className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />
+              <LinkOutIcon className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />
             </a>
           ))}
         </div>

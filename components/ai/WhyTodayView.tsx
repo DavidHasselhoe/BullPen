@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation, Trans } from 'react-i18next';
 import Link from 'next/link';
-import { Sparkles } from 'lucide-react';
+import { WhyTodayIcon } from '@/components/icons/why-today';
 import { cn } from '@/lib/utils';
 import { InkBullets } from './InkText';
 import { whyBullets } from '@/lib/ai/why-today-shared';
@@ -148,7 +148,7 @@ export function WhyTodayView({ ticker, price, change, changePct }: Props) {
 
       {status === 'searching' && (
         <p className="flex items-center gap-2 text-sm text-muted-foreground" role="status">
-          <Sparkles className="h-3.5 w-3.5 shrink-0 animate-pulse" aria-hidden />
+          <WhyTodayIcon className="h-3.5 w-3.5 shrink-0 animate-pulse" aria-hidden />
           {t('whyTodaySearching', { ticker })}
         </p>
       )}

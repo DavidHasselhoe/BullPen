@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { useRouter } from 'next/navigation';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { motion, AnimatePresence } from 'framer-motion';
-import { BookOpen } from 'lucide-react';
+import { ReadIcon } from '@/components/icons/read';
 import { UndoIcon } from '@/components/icons/undo';
 import { ArrowRightIcon } from '@/components/icons/arrow';
 import Link from 'next/link';
@@ -160,7 +160,7 @@ export function CourseFinalQuiz({ quiz, courseSlug, courseTitle }: Props) {
                 </Button>
                 <Link href={`/academy/${courseSlug}`}>
                   <Button size="lg" variant="ghost" className="w-full gap-1.5 text-muted-foreground">
-                    <BookOpen className="h-4 w-4" />
+                    <ReadIcon className="h-4 w-4" />
                     {t('courseFinalQuizReviewLessons')}
                   </Button>
                 </Link>

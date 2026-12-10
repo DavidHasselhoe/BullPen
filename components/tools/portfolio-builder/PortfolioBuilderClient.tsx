@@ -12,7 +12,8 @@ import { ProcessingScreen } from '@/components/ui/ProcessingScreen';
 import { PortfolioResult } from './PortfolioResult';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { AlertCircle, Sparkles } from 'lucide-react';
+import { BuilderIcon } from '@/components/icons/builder';
+import { ErrorIcon } from '@/components/icons/error';
 import { ClockIcon } from '@/components/icons/clock';
 import { ChevronRightIcon } from '@/components/icons/chevron';
 import { TrashIcon } from '@/components/icons/trash';
@@ -278,7 +279,7 @@ export function PortfolioBuilderClient() {
       <Card>
         <CardContent className="p-6 sm:p-8 text-center">
           <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10">
-            <Sparkles className="h-6 w-6 text-primary" />
+            <BuilderIcon className="h-6 w-6 text-primary" />
           </div>
           {/* Same shape as Deep Dive's gate. The title asked for an account
               while the only button was Sign in. */}
@@ -353,7 +354,7 @@ export function PortfolioBuilderClient() {
       <Card className="border-red-500/30 bg-red-500/[0.02]">
         <CardContent className="pt-6 pb-6">
           <div className="flex items-start gap-3">
-            <AlertCircle className="h-5 w-5 text-red-400 shrink-0 mt-0.5" />
+            <ErrorIcon className="h-5 w-5 text-red-400 shrink-0 mt-0.5" />
             <div className="flex-1">
               <h3 className="text-sm font-semibold text-foreground mb-1">{errorTitle(errorCode, t)}</h3>
               <p className="text-sm text-muted-foreground leading-relaxed">{errorBody(errorCode, errorMessage, t)}</p>

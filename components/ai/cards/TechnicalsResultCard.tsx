@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
-import { CandlestickChart } from 'lucide-react';
+import { ChartIndicatorsIcon } from '@/components/icons/chart-indicators';
 import { CompanyLogo } from '@/components/company/CompanyLogo';
 import { slugToAssetPath } from '@/lib/assets/asset-type';
 import { encodeLevels, type ChartLevel } from '@/components/stock/advanced-chart/chart-context';
@@ -136,7 +136,7 @@ export function TechnicalsResultCard({ output }: { output: TechnicalsOutput }) {
         href={chartHref}
         className="mt-2.5 inline-flex min-h-9 items-center gap-1.5 rounded-md border border-border/60 px-3 text-xs font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
-        <CandlestickChart className="h-3.5 w-3.5" aria-hidden />
+        <ChartIndicatorsIcon className="h-3.5 w-3.5" aria-hidden />
         {t('technicalsShowOnChart')}
       </Link>
     </CardShell>

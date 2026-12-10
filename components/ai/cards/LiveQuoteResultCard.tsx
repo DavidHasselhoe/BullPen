@@ -2,7 +2,9 @@
 
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
-import { ArrowUpRight, ArrowDownRight, Minus } from 'lucide-react';
+import { PriceFlatIcon } from '@/components/icons/price-flat';
+import { PriceDownIcon } from '@/components/icons/price-down';
+import { PriceUpIcon } from '@/components/icons/price-up';
 import { cn } from '@/lib/utils';
 import { CompanyLogo } from '@/components/company/CompanyLogo';
 import { slugToAssetPath } from '@/lib/assets/asset-type';
@@ -24,7 +26,7 @@ export function LiveQuoteResultCard({ output }: { output: LiveQuoteOutput }) {
   const negative = isNegative(output.change);
   const flat = output.change === '0.00';
   const color = flat ? 'text-muted-foreground' : negative ? 'text-red-500' : 'text-emerald-500';
-  const Icon = flat ? Minus : negative ? ArrowDownRight : ArrowUpRight;
+  const Icon = flat ? PriceFlatIcon : negative ? PriceDownIcon : PriceUpIcon;
   return (
     <CardShell>
       <div className="flex items-center justify-between gap-3">

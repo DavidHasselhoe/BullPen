@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRightIcon } from '@/components/icons/arrow';
 import { ControlSelect } from '@/components/ui/ControlSelect';
 import { PARTY_LABEL, positionLine } from '@/lib/congress/member-list';
 import { DisclosureNote } from './DisclosureNote';
@@ -255,7 +255,7 @@ export function CongressSection({ preview = false, initialMembers }: { preview?:
                 </div>
                 {/* Same right-hand column as the 13F fund cards. */}
                 <div className="flex shrink-0 flex-col items-end justify-between self-stretch gap-2">
-                  <ArrowUpRight
+                  <ArrowUpRightIcon
                     className="h-4 w-4 shrink-0 text-muted-foreground transition-colors group-hover:text-foreground"
                     aria-hidden
                   />
@@ -273,7 +273,7 @@ export function CongressSection({ preview = false, initialMembers }: { preview?:
           className="mt-3 inline-flex min-h-[44px] items-center gap-1 rounded-md text-sm font-medium text-foreground underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           {t('congSeeAll', { count: members.length })}
-          <ArrowUpRight className="h-4 w-4" aria-hidden />
+          <ArrowUpRightIcon className="h-4 w-4" aria-hidden />
         </Link>
       )}
     </section>

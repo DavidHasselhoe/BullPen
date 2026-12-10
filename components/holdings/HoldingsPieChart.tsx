@@ -4,7 +4,7 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
-import { LayoutGrid } from 'lucide-react';
+import { AllocationIcon } from '@/components/icons/allocation';
 import { ALLOCATION_COLORS } from '@/lib/charts/allocation-colors';
 import type { HoldingWithPrice } from './types';
 import type { CurrencyCode } from '@/lib/currency/currency-conversion';
@@ -60,7 +60,7 @@ export function HoldingsPieChart({ holdings, onSectorHover, isLoading, cashValue
       <Card className="border-border/50 h-full">
         <CardHeader className="pb-3">
           <CardTitle role="heading" aria-level={2} className="flex items-center gap-2 text-base font-semibold">
-            <LayoutGrid className="h-4 w-4 text-muted-foreground" />
+            <AllocationIcon className="h-4 w-4 text-muted-foreground" />
             {t('holdingsPieChartTitle')}
           </CardTitle>
         </CardHeader>
@@ -90,7 +90,7 @@ export function HoldingsPieChart({ holdings, onSectorHover, isLoading, cashValue
     <Card className="border-border/50 h-full">
       <CardHeader className="pb-3">
         <CardTitle role="heading" aria-level={2} className="flex items-center gap-2 text-base font-semibold">
-          <LayoutGrid className="h-4 w-4 text-muted-foreground" />
+          <AllocationIcon className="h-4 w-4 text-muted-foreground" />
           {t('holdingsPieChartTitle')}
         </CardTitle>
       </CardHeader>

@@ -18,7 +18,8 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { ArrowDown, ArrowUp } from 'lucide-react';
+import { BoughtIcon } from '@/components/icons/bought';
+import { SoldIcon } from '@/components/icons/sold';
 import { ChevronDownIcon } from '@/components/icons/chevron';
 import { useAuth } from '@/hooks/use-auth';
 import { ProBadge } from '@/components/billing/ProBadge';
@@ -229,13 +230,13 @@ function StockRow({ group, name, isOpen, onToggle }: { group: StockGroup; name: 
           <span className="mt-0.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs tabular-nums text-muted-foreground">
             {group.buying > 0 && (
               <span className="inline-flex items-center gap-1 text-foreground">
-                <ArrowUp className="h-3 w-3" aria-hidden />
+                <BoughtIcon className="h-3 w-3" aria-hidden />
                 {t('instOverlapBuying', { count: group.buying })}
               </span>
             )}
             {group.selling > 0 && (
               <span className="inline-flex items-center gap-1 text-foreground">
-                <ArrowDown className="h-3 w-3" aria-hidden />
+                <SoldIcon className="h-3 w-3" aria-hidden />
                 {t('instOverlapSelling', { count: group.selling })}
               </span>
             )}
@@ -273,7 +274,7 @@ function MoveRow({ move }: { move: FundMove }) {
     : move.status === 'sold_out' ? t('instOverlapSoldOut')
     : move.status === 'increased' ? t('instOverlapAdded', { pct: pct(move.sharesChangePct ?? 0) })
     : t('instOverlapTrimmed', { pct: pct(move.sharesChangePct ?? 0) });
-  const Icon = isBuy(move) ? ArrowUp : ArrowDown;
+  const Icon = isBuy(move) ? BoughtIcon : SoldIcon;
   return (
     <li className="flex items-center gap-3 border-t border-border/40 py-2.5 first:border-t-0">
       <FundAvatar displayName={move.fund.name} logoUrl={move.fund.logoUrl} size={28} />

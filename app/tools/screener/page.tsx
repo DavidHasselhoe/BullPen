@@ -10,7 +10,7 @@ import { trackEvent } from '@/lib/analytics/track';
 import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';
-import { PanelLeftClose, PanelLeftOpen } from 'lucide-react';
+import { PanelIcon } from '@/components/icons/panel';
 import { FilterIcon } from '@/components/icons/filter';
 import { CloseIcon } from '@/components/icons/close';
 import { Button } from '@/components/ui/button';
@@ -520,7 +520,7 @@ function ScreenerContent() {
               aria-expanded={!filtersHidden}
               aria-controls="screener-filters"
             >
-              {filtersHidden ? <PanelLeftOpen className="h-3.5 w-3.5" /> : <PanelLeftClose className="h-3.5 w-3.5" />}
+              {filtersHidden ? <PanelIcon className="h-3.5 w-3.5" /> : <PanelIcon className="h-3.5 w-3.5" />}
               {t('screenerFiltersLabel', 'Filters')}
               {activeFilterCount > 0 && <span className="text-muted-foreground">{activeFilterCount}</span>}
             </Button>

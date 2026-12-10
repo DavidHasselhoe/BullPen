@@ -3,7 +3,18 @@
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
-import { ArrowUpRight, ArrowDownRight, BarChart2, Sparkles, Bell, Coins, HeartPulse, Landmark, Star, Newspaper } from 'lucide-react';
+import { PriceUpIcon } from '@/components/icons/price-up';
+import { PriceDownIcon } from '@/components/icons/price-down';
+import { EarningsIcon } from '@/components/icons/earnings';
+import { WhyTodayIcon } from '@/components/icons/why-today';
+import { DividendsIcon } from '@/components/icons/dividends';
+import { HealthScoreIcon } from '@/components/icons/health-score';
+import { WeeklyPickIcon } from '@/components/icons/weekly-pick';
+import { FundsIcon } from '@/components/icons/funds';
+import { WashingtonIcon } from '@/components/icons/washington';
+import { DailyBriefIcon } from '@/components/icons/daily-brief';
+import { NotificationsIcon } from '@/components/icons/notifications';
+import { LinkOutIcon } from '@/components/icons/link-out';
 import type { IconComponent } from '@/components/icons/create-icon';
 import { ChevronRightIcon } from '@/components/icons/chevron';
 import { BillingIcon } from '@/components/icons/billing';
@@ -77,8 +88,8 @@ function DirectionBadge({ direction }: { direction: Direction }) {
       up ? 'bg-emerald-500' : 'bg-red-500',
     )}>
       {up
-        ? <ArrowUpRight className="h-2.5 w-2.5 text-white" />
-        : <ArrowDownRight className="h-2.5 w-2.5 text-white" />}
+        ? <PriceUpIcon className="h-2.5 w-2.5 text-white" />
+        : <PriceDownIcon className="h-2.5 w-2.5 text-white" />}
     </span>
   );
 }
@@ -122,15 +133,15 @@ function LogoStack({ tickers, direction }: { tickers: string[]; direction: Direc
  * the same rose for a health score going up or down.
  */
 const TYPE_ICONS: Partial<Record<Notification['type'], IconComponent>> = {
-  earnings: BarChart2,
-  ai_insight: Sparkles,
-  dividend: Coins,
+  earnings: EarningsIcon,
+  ai_insight: WhyTodayIcon,
+  dividend: DividendsIcon,
   academy: AcademyIcon,
-  health_score: HeartPulse,
-  weekly_pick: Star,
-  institution_filing: Landmark,
-  politician_trade: Landmark,
-  daily_brief: Newspaper,
+  health_score: HealthScoreIcon,
+  weekly_pick: WeeklyPickIcon,
+  institution_filing: FundsIcon,
+  politician_trade: WashingtonIcon,
+  daily_brief: DailyBriefIcon,
   referral: ProIcon,
   billing: BillingIcon,
   release_notes: WhatsNewIcon,
@@ -138,7 +149,7 @@ const TYPE_ICONS: Partial<Record<Notification['type'], IconComponent>> = {
 };
 
 function GenericIcon({ type }: { type: Notification['type'] }) {
-  const Icon = TYPE_ICONS[type] ?? Bell;
+  const Icon = TYPE_ICONS[type] ?? NotificationsIcon;
   return (
     <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-muted">
       <Icon className="h-4 w-4 shrink-0 text-foreground/75" aria-hidden />
@@ -290,7 +301,7 @@ function EconomicNotification({ notification, date, onRead }: { notification: No
       className={cn('flex items-start gap-3 px-4 py-3 transition-colors hover:bg-muted/40', !notification.is_read && 'bg-primary/[0.04]')}
     >
       <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-muted">
-        <Landmark className="h-4 w-4 shrink-0 text-foreground/75" aria-hidden />
+        <WashingtonIcon className="h-4 w-4 shrink-0 text-foreground/75" aria-hidden />
       </div>
       <div className="flex-1 min-w-0 space-y-1">
         <div className="flex items-start justify-between gap-2">
@@ -313,7 +324,7 @@ function EconomicNotification({ notification, date, onRead }: { notification: No
                   ) : (
                     <a href={meta.sourceUrl} target="_blank" rel="noopener noreferrer" className={linkClass}>
                       {meta.name}
-                      <ArrowUpRight className="h-3 w-3" aria-hidden />
+                      <LinkOutIcon className="h-3 w-3" aria-hidden />
                     </a>
                   )}
                   <span className="tabular-nums">{fmtReleaseTimeForViewer(e.release_at, t)}</span>

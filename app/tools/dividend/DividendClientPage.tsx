@@ -5,7 +5,10 @@ import { useTranslation } from 'react-i18next';
 import { useTheme } from 'next-themes';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
-import { Wallet, AlertCircle, TrendingUp, Briefcase } from 'lucide-react';
+import { DividendsIcon } from '@/components/icons/dividends';
+import { HoldingsIcon } from '@/components/icons/holdings';
+import { ErrorIcon } from '@/components/icons/error';
+import { WarningIcon } from '@/components/icons/warning';
 import { SpinnerIcon } from '@/components/icons/spinner';
 import { PlusIcon } from '@/components/icons/plus';
 import { CloseIcon } from '@/components/icons/close';
@@ -354,7 +357,7 @@ export default function DividendClientPage({
   // which supplies its own header. The form + results below are shared verbatim.
   const header = embedded ? null : (
     <ToolHeader
-      icon={<Wallet />}
+      icon={<DividendsIcon />}
       title={t('dividendTitle', 'Dividend Calculator')}
       description={t('dividendSubtitle', 'Build a dividend portfolio and project income, reinvestment growth, and break-even')}
     />
@@ -425,7 +428,7 @@ export default function DividendClientPage({
                     className="flex items-center gap-1.5 rounded-md border border-border bg-background px-2.5 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
                     title={t('dividendLoadFromHoldingsTitle', 'Replace the portfolio below with your real holdings')}
                   >
-                    <Briefcase className="h-3.5 w-3.5" />
+                    <HoldingsIcon className="h-3.5 w-3.5" />
                     {t('dividendLoadFromHoldings', 'Load from My Holdings')}
                   </button>
                 )}
@@ -616,7 +619,7 @@ export default function DividendClientPage({
 
               {!result.success ? (
                 <div className="flex items-start gap-4 rounded-xl border border-destructive/30 bg-destructive/10 p-4">
-                  <AlertCircle className="h-5 w-5 text-destructive shrink-0 mt-0.5" />
+                  <ErrorIcon className="h-5 w-5 text-destructive shrink-0 mt-0.5" />
                   <div>
                     <p className="font-medium text-destructive">{t('dividendErrorCouldNotCalculate', 'Could not calculate dividends')}</p>
                     <p className="text-sm text-muted-foreground mt-1">{result.error}</p>
@@ -793,7 +796,7 @@ function ResultsView({
     <div className="space-y-8">
       {!hasAnyDividends && (
         <div className="flex items-start gap-3 rounded-xl border border-yellow-500/30 bg-yellow-500/10 p-4">
-          <AlertCircle className="h-5 w-5 text-yellow-500 shrink-0 mt-0.5" />
+          <WarningIcon className="h-5 w-5 text-yellow-500 shrink-0 mt-0.5" />
           <p className="text-sm text-muted-foreground">
             {t(
               'dividendNoHistoryWarning',
@@ -866,7 +869,7 @@ function ResultsView({
           transition={{ delay: 0.2 }}
           className="flex items-center gap-3 rounded-xl border border-primary/30 bg-primary/10 p-4"
         >
-          <TrendingUp className="h-5 w-5 text-primary shrink-0" />
+          <DividendsIcon className="h-5 w-5 text-primary shrink-0" />
           <p className="text-sm">
             {t('dividendBreakEvenPrefix', 'Cumulative dividends cover your total investment in')}{' '}
             <strong className="text-foreground">{t('dividendBreakEvenYear', 'year {{year}}', { year: breakEvenYear })}</strong>.

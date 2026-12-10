@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslation } from 'react-i18next';
-import { CalendarCheck } from 'lucide-react';
+import { CalendarIcon } from '@/components/icons/calendar';
 import { ClockIcon } from '@/components/icons/clock';
 import { useIntlLocale } from '@/hooks/use-intl-locale';
 import { useEarningsHistory } from '@/hooks/use-earnings-history';
@@ -152,7 +152,7 @@ export function DeepDiveHero({ report, when, actions, price }: Props) {
         </p>
       ) : included && (
         <div className="flex items-start gap-2 text-xs leading-relaxed text-muted-foreground">
-          <CalendarCheck className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
+          <CalendarIcon className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
           <div className="space-y-0.5">
             <p>
               <span className="font-medium text-foreground/90">{t('deepDiveTimelineIncludes', { date: fmtAbsolute(included.date, locale) })}</span>

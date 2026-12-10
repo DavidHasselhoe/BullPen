@@ -4,7 +4,8 @@ import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 import { Trans, useTranslation } from 'react-i18next';
-import { ArrowDownRight, ArrowUpRight } from 'lucide-react';
+import { BoughtIcon } from '@/components/icons/bought';
+import { SoldIcon } from '@/components/icons/sold';
 import { ArrowLeftIcon } from '@/components/icons/arrow';
 import { ChevronDownIcon } from '@/components/icons/chevron';
 import { InfoIcon } from '@/components/icons/info';
@@ -102,7 +103,7 @@ function TradeRow({ t, isNew = false }: { t: CongressTradeRow & { symbol: string
   const dir = tradeDirection(t.tradeType);
   const isBuy = dir === 'buy';
   const isSell = dir === 'sell';
-  const Icon = isBuy ? ArrowUpRight : isSell ? ArrowDownRight : InfoIcon;
+  const Icon = isBuy ? BoughtIcon : isSell ? SoldIcon : InfoIcon;
   const late = isFiledLate(t.daysToDisclose);
   const move = moveBeforeDisclosure(t);
 

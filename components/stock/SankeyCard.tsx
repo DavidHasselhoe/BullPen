@@ -8,7 +8,8 @@ import { sankey, sankeyLinkHorizontal, sankeyLeft } from 'd3-sankey';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import { motion, useReducedMotion } from 'framer-motion';
-import { Network, Sparkles } from 'lucide-react';
+import { RevenueFlowIcon } from '@/components/icons/revenue-flow';
+import { WhyTodayIcon } from '@/components/icons/why-today';
 import { LockIcon } from '@/components/icons/lock';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
@@ -776,7 +777,7 @@ export function SankeyCard({ ticker }: { ticker: string }) {
         <div className="flex items-center justify-between gap-4 px-6 pt-5 pb-4 flex-wrap border-b border-border/40">
           <div className="flex items-center gap-3">
             <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10">
-              <Network className="h-5 w-5 text-primary" />
+              <RevenueFlowIcon className="h-5 w-5 text-primary" />
             </div>
             <div>
               <h2 className="text-base font-semibold leading-tight text-foreground">{t('sankeyCardTitle')}</h2>
@@ -809,7 +810,7 @@ export function SankeyCard({ ticker }: { ticker: string }) {
                 onClick={() => openAIPanel({ query: buildExplainQuery(ticker, revenue, labelOf(row), graph, currency) })}
                 className="flex items-center gap-1.5 rounded-lg border border-border bg-muted/40 px-2.5 py-1.5 text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
               >
-                <Sparkles className="h-3 w-3" />
+                <WhyTodayIcon className="h-3 w-3" />
                 {t('sankeyExplainButton')}
               </button>
             )}

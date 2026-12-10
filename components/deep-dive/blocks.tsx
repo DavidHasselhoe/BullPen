@@ -12,10 +12,14 @@ import { useTheme } from 'next-themes';
 import {
   BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell, LabelList,
 } from 'recharts';
-import { TrendingUp, TrendingDown, Minus, ArrowUpRight, ArrowDownRight, CircleAlert } from 'lucide-react';
+import { WarningIcon } from '@/components/icons/warning';
+import { BullishIcon } from '@/components/icons/bullish';
+import { BearishIcon } from '@/components/icons/bearish';
+import { PriceDownIcon } from '@/components/icons/price-down';
+import { PriceUpIcon } from '@/components/icons/price-up';
+import { PriceFlatIcon } from '@/components/icons/price-flat';
 import { CheckIcon } from '@/components/icons/check';
 import { CloseIcon } from '@/components/icons/close';
-import { WarningIcon } from '@/components/icons/warning';
 import { SuccessIcon } from '@/components/icons/success';
 import { cn } from '@/lib/utils';
 import { tierBadgeClass, tierTextClass, type Tier } from '@/lib/ui/severity-tiers';
@@ -110,7 +114,7 @@ function KpiGrid({ block }: { block: Extract<Block, { type: 'kpi_grid' }> }) {
               <p className={cn('mt-auto flex items-center gap-1 pt-2 text-xs font-medium', toneText(item.tone))}>
                 {item.tone === 'positive'
                   ? <SuccessIcon className="h-3.5 w-3.5 shrink-0" aria-hidden />
-                  : <CircleAlert className="h-3.5 w-3.5 shrink-0" aria-hidden />}
+                  : <WarningIcon className="h-3.5 w-3.5 shrink-0" aria-hidden />}
                 {t(item.tone === 'positive' ? 'deepDiveToneGood' : 'deepDiveToneConcern')}
               </p>
             )}
@@ -376,7 +380,7 @@ function BullBear({ block }: { block: Extract<Block, { type: 'bull_bear' }> }) {
       <div className="grid sm:grid-cols-2 gap-3">
         <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/[0.04] p-4">
           <p className="flex items-center gap-1.5 text-xs font-semibold text-emerald-500 mb-2">
-            <TrendingUp className="h-3.5 w-3.5" aria-hidden /> {t('deepDiveBullCase')}
+            <BullishIcon className="h-3.5 w-3.5" aria-hidden /> {t('deepDiveBullCase')}
           </p>
           <ul className="space-y-1.5">
             {block.bull.map((point, i) => (
@@ -386,7 +390,7 @@ function BullBear({ block }: { block: Extract<Block, { type: 'bull_bear' }> }) {
         </div>
         <div className="rounded-xl border border-red-500/20 bg-red-500/[0.04] p-4">
           <p className="flex items-center gap-1.5 text-xs font-semibold text-red-500 mb-2">
-            <TrendingDown className="h-3.5 w-3.5" aria-hidden /> {t('deepDiveBearCase')}
+            <BearishIcon className="h-3.5 w-3.5" aria-hidden /> {t('deepDiveBearCase')}
           </p>
           <ul className="space-y-1.5">
             {block.bear.map((point, i) => (
@@ -410,7 +414,7 @@ function Catalysts({ block }: { block: Extract<Block, { type: 'catalysts' }> }) 
       <SectionTitle>{block.title ?? t('deepDiveBlockCatalysts')}</SectionTitle>
       <div className="space-y-2.5">
         {block.items.map((item, i) => {
-          const Icon = item.direction === 'down' ? ArrowDownRight : item.direction === 'up' ? ArrowUpRight : Minus;
+          const Icon = item.direction === 'down' ? PriceDownIcon : item.direction === 'up' ? PriceUpIcon : PriceFlatIcon;
           const color = item.direction === 'down' ? 'text-red-500' : item.direction === 'up' ? 'text-emerald-500' : 'text-muted-foreground';
           return (
             <div key={i} className="flex gap-3">

@@ -14,14 +14,15 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { TickerFixPopover, type FixedResolution } from './TickerFixPopover';
 import { DatePicker } from '@/components/ui/date-picker';
 import type { DateFormat } from '@/lib/import/dates';
-import { AlertCircle, PlusCircle, Eraser } from 'lucide-react';
+import { WarningIcon } from '@/components/icons/warning';
+import { PlusIcon } from '@/components/icons/plus';
+import { RefreshIcon } from '@/components/icons/refresh';
 import { SuccessIcon } from '@/components/icons/success';
 import { CloseIcon } from '@/components/icons/close';
 import { UndoIcon } from '@/components/icons/undo';
 import { ChevronLeftIcon } from '@/components/icons/chevron';
 import { SpinnerIcon } from '@/components/icons/spinner';
 import { AcademyIcon } from '@/components/icons/academy';
-import { RefreshIcon } from '@/components/icons/refresh';
 import { cn } from '@/lib/utils';
 import Link from 'next/link';
 
@@ -386,7 +387,7 @@ export function ImportReviewClient({ importId }: { importId: string }) {
   if (error || !draft) {
     return (
       <div className="mx-auto max-w-lg py-24 text-center">
-        <AlertCircle className="mx-auto h-8 w-8 text-muted-foreground" />
+        <WarningIcon className="mx-auto h-8 w-8 text-muted-foreground" />
         <p className="mt-3 text-sm text-muted-foreground">
           {error instanceof Error ? error.message : t('importReviewNotFound')}
         </p>
@@ -445,7 +446,7 @@ export function ImportReviewClient({ importId }: { importId: string }) {
             <div className={cn('grid grid-cols-1 gap-2', overlappingHoldings.length > 0 && canReplaceAll ? 'sm:grid-cols-3' : 'sm:grid-cols-2')}>
               {(
                 [
-                  { mode: 'add', Icon: PlusCircle, title: t('importReviewModeAddTitle'), description: t('importReviewModeAddDescription'), show: true },
+                  { mode: 'add', Icon: PlusIcon, title: t('importReviewModeAddTitle'), description: t('importReviewModeAddDescription'), show: true },
                   {
                     mode: 'replace',
                     Icon: RefreshIcon,
@@ -456,7 +457,7 @@ export function ImportReviewClient({ importId }: { importId: string }) {
                         : t('importReviewModeReplaceDescriptionMany'),
                     show: overlappingHoldings.length > 0,
                   },
-                  { mode: 'replace_all', Icon: Eraser, title: t('importReviewModeReplaceAllTitle'), description: t('importReviewModeReplaceAllDescription'), show: canReplaceAll },
+                  { mode: 'replace_all', Icon: RefreshIcon, title: t('importReviewModeReplaceAllTitle'), description: t('importReviewModeReplaceAllDescription'), show: canReplaceAll },
                 ] as const
               )
                 .filter((o) => o.show)
@@ -525,7 +526,7 @@ export function ImportReviewClient({ importId }: { importId: string }) {
                     <TableCell className="max-w-[220px]">
                       {isFlagged ? (
                         <div className="flex items-start gap-1.5 rounded-md border border-amber-500/40 bg-amber-500/5 px-2 py-1 text-xs" title={replayFlagDetail}>
-                          <AlertCircle className="h-3 w-3 shrink-0 mt-0.5 text-amber-500" />
+                          <WarningIcon className="h-3 w-3 shrink-0 mt-0.5 text-amber-500" />
                           <span className="min-w-0 flex-1">
                             <span className="block truncate font-medium text-foreground">{securityLabel(tx)}</span>
                             <span className="block truncate text-[11px] text-amber-600 dark:text-amber-400">{replayFlagDetail}</span>
@@ -537,7 +538,7 @@ export function ImportReviewClient({ importId }: { importId: string }) {
                           onResolved={(fix) => setOverrides((o) => ({ ...o, [tx.securityKey]: fix }))}
                         >
                           <button className="flex w-full items-center gap-1.5 rounded-md border border-amber-500/40 bg-amber-500/5 px-2 py-1 text-left text-xs hover:bg-amber-500/10 transition-colors">
-                            <AlertCircle className="h-3 w-3 shrink-0 text-amber-500" />
+                            <WarningIcon className="h-3 w-3 shrink-0 text-amber-500" />
                             <span className="min-w-0 flex-1">
                               <span className="block truncate font-medium text-foreground">{securityLabel(tx)}</span>
                               <span className="block truncate text-[11px] text-amber-600 dark:text-amber-400">{t('importReviewUnmatched')}</span>
@@ -660,7 +661,7 @@ export function ImportReviewClient({ importId }: { importId: string }) {
           <div className="min-w-0 text-xs">
             {brokenRows.length > 0 ? (
               <p className="flex flex-wrap items-center gap-1 text-amber-600 dark:text-amber-400">
-                <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+                <WarningIcon className="h-3.5 w-3.5 shrink-0" />
                 {t('importReviewFixPrompt', { count: brokenRows.length })}{' '}
                 {collapseRanges(brokenRows.map((r) => r.sourceLine))
                   .split(', ')

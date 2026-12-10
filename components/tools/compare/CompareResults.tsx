@@ -4,7 +4,8 @@ import { Fragment, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
-import { MessageSquare, Sparkles } from 'lucide-react';
+import { AskBullIcon } from '@/components/icons/ask-bull';
+import { WhyTodayIcon } from '@/components/icons/why-today';
 import { ArrowRightIcon } from '@/components/icons/arrow';
 import { CheckIcon } from '@/components/icons/check';
 import { ChevronDownIcon } from '@/components/icons/chevron';
@@ -279,7 +280,7 @@ export function CompareResults({
           </div>
         </div>
         <Button variant="outline" size="sm" onClick={() => openAIPanel()} className="shrink-0 gap-2">
-          <MessageSquare className="h-4 w-4" aria-hidden />
+          <AskBullIcon className="h-4 w-4" aria-hidden />
           {t('compareAskAiButton')}
         </Button>
       </header>
@@ -329,7 +330,7 @@ export function CompareResults({
               <div className="flex shrink-0 items-center gap-3">
                 <span className="hidden text-xs text-muted-foreground md:inline">{t('compareExplainPrompt')}</span>
                 <Button size="sm" onClick={runExplain} disabled={generating} className="shrink-0 rounded-full animate-ai-pill-shine">
-                  <Sparkles className={cn('mr-2 h-4 w-4', generating && 'animate-pulse')} aria-hidden />
+                  <WhyTodayIcon className={cn('mr-2 h-4 w-4', generating && 'animate-pulse')} aria-hidden />
                   {generating ? t('compareGeneratingButton') : t('compareExplainDifferencesButton')}
                 </Button>
               </div>

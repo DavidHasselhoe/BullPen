@@ -13,7 +13,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { Landmark } from 'lucide-react';
+import { WashingtonIcon } from '@/components/icons/washington';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { PoliticianAvatar } from '@/components/congress/PoliticianAvatar';
 import { formatAmountRange, moveBeforeDisclosure, tradeDirection } from '@/lib/congress/types';
@@ -53,7 +53,7 @@ export function WashingtonActivityCard({ ticker }: { ticker: string }) {
     <Card className="mb-8">
       <CardHeader className="pb-3">
         <CardTitle role="heading" aria-level={2} className="flex items-center gap-2 text-base">
-          <Landmark className="h-4 w-4 text-muted-foreground" aria-hidden />
+          <WashingtonIcon className="h-4 w-4 text-muted-foreground" aria-hidden />
           {t('washingtonTitle')}
         </CardTitle>
         <p className="text-sm text-muted-foreground">

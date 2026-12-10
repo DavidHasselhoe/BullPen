@@ -1,7 +1,8 @@
 'use client';
 
 import { useTranslation } from 'react-i18next';
-import { ArrowDown, ArrowUp, Equal } from 'lucide-react';
+import { PriceFlatIcon } from '@/components/icons/price-flat';
+import { ArrowDownIcon, ArrowUpIcon } from '@/components/icons/arrow';
 import { useIntlLocale } from '@/hooks/use-intl-locale';
 import type { Metric } from '@/lib/market-data/economic-results';
 import { fmtMetric } from './format';
@@ -14,8 +15,8 @@ export function Change({ metric }: { metric: Metric }) {
   const prev = fmtMetric(metric.key, metric.previous, locale);
   const diff = metric.actual - metric.previous;
   const [Icon, text] = Math.abs(diff) < 1e-9
-    ? [Equal, t('sameAs', { value: prev })]
-    : diff > 0 ? [ArrowUp, t('upFrom', { value: prev })] : [ArrowDown, t('downFrom', { value: prev })];
+    ? [PriceFlatIcon, t('sameAs', { value: prev })]
+    : diff > 0 ? [ArrowUpIcon, t('upFrom', { value: prev })] : [ArrowDownIcon, t('downFrom', { value: prev })];
   return (
     <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
       <Icon className="h-3 w-3" aria-hidden />

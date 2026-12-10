@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Bell } from 'lucide-react';
+import { NotificationsIcon } from '@/components/icons/notifications';
 import { ShareIcon } from '@/components/icons/share';
 import { Button } from '@/components/ui/button';
 import { trackEvent } from '@/lib/analytics/track';
@@ -116,7 +116,7 @@ export function PushPrompt({ context }: { context: Context }) {
   return (
     <section aria-label={t('pushPromptLabel')} className="mt-4 rounded-xl border border-border/60 bg-card px-4 py-3">
       <div className="flex items-start gap-3">
-        {install ? <ShareIcon className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden /> : <Bell className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />}
+        {install ? <ShareIcon className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden /> : <NotificationsIcon className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />}
         <div className="min-w-0 flex-1 space-y-1">
           <p className="text-sm font-medium text-foreground">{install ? t('pushPromptInstallTitle') : t(`pushPromptTitle_${context}`)}</p>
           <p className="text-xs leading-snug text-muted-foreground">

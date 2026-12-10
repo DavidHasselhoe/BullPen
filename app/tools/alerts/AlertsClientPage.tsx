@@ -4,7 +4,8 @@ import { PushPrompt } from '@/components/pwa/PushPrompt';
 import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
-import { Bell, AlertCircle } from 'lucide-react';
+import { PriceAlertIcon } from '@/components/icons/price-alert';
+import { WarningIcon } from '@/components/icons/warning';
 import { PlusIcon } from '@/components/icons/plus';
 import { ToolPage, ToolHeader, ToolSectionTitle } from '@/components/tools/ToolHeader';
 import { Button } from '@/components/ui/button';
@@ -73,7 +74,7 @@ export default function AlertsClientPage() {
       <AuthGate
         source="alerts"
         preview={<AlertsPreview />}
-        icon={<Bell className="h-7 w-7" />}
+        icon={<PriceAlertIcon className="h-7 w-7" />}
         title={t('alertsSignInTitle', 'Get an alert when a stock hits your price')}
         description={t('alertsSignInDescription', 'Create personal alerts when a stock hits a price, % move, or all-time high.')}
         returnTo={`/tools/alerts${query ? `?${query}` : ''}`}
@@ -84,7 +85,7 @@ export default function AlertsClientPage() {
   return (
     <ToolPage>
       <ToolHeader
-        icon={<Bell />}
+        icon={<PriceAlertIcon />}
         title={t('alertsTitle', 'Price Alerts')}
         description={t('alertsSubtitle', 'Get notified when a stock hits a target price, daily move, 52-week extreme, or new high.')}
         actions={
@@ -147,7 +148,7 @@ export default function AlertsClientPage() {
           </div>
         ) : isError ? (
           <div className="flex flex-col items-center gap-3 py-16 text-center">
-            <AlertCircle className="h-8 w-8 text-muted-foreground" />
+            <WarningIcon className="h-8 w-8 text-muted-foreground" />
             <p className="text-sm text-muted-foreground">{humanizeError(error)}</p>
             <Button variant="outline" size="sm" onClick={() => refetch()}>{t('tryAgainButton', 'Try again')}</Button>
           </div>

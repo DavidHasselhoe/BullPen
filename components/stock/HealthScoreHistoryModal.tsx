@@ -3,7 +3,9 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, ReferenceLine } from 'recharts';
-import { ArrowUpRight, ArrowDownRight, Minus } from 'lucide-react';
+import { PriceUpIcon } from '@/components/icons/price-up';
+import { PriceDownIcon } from '@/components/icons/price-down';
+import { PriceFlatIcon } from '@/components/icons/price-flat';
 import { ChevronDownIcon } from '@/components/icons/chevron';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
@@ -45,11 +47,11 @@ function CategoryDiffRow({ current, previous }: { current: CategoryScore; previo
             'flex items-center gap-0.5 font-medium',
             delta > 0 ? 'text-emerald-500' : 'text-red-500'
           )}>
-            {delta > 0 ? <ArrowUpRight className="h-3 w-3" /> : <ArrowDownRight className="h-3 w-3" />}
+            {delta > 0 ? <PriceUpIcon className="h-3 w-3" /> : <PriceDownIcon className="h-3 w-3" />}
             {Math.abs(delta)}
           </span>
         )}
-        {delta === 0 && <Minus className="h-3 w-3 text-muted-foreground" />}
+        {delta === 0 && <PriceFlatIcon className="h-3 w-3 text-muted-foreground" />}
       </div>
     </div>
   );
@@ -140,13 +142,13 @@ export function HealthScoreHistoryModal({ ticker, open, onOpenChange, history }:
                             'flex items-center gap-0.5 font-medium tabular-nums',
                             delta > 0 ? 'text-emerald-500' : 'text-red-500'
                           )}>
-                            {delta > 0 ? <ArrowUpRight className="h-3 w-3" /> : <ArrowDownRight className="h-3 w-3" />}
+                            {delta > 0 ? <PriceUpIcon className="h-3 w-3" /> : <PriceDownIcon className="h-3 w-3" />}
                             {Math.abs(delta)}
                           </span>
                         )}
                         {delta === 0 && (
                           <span className="flex items-center text-muted-foreground">
-                            <Minus className="h-3 w-3" />
+                            <PriceFlatIcon className="h-3 w-3" />
                           </span>
                         )}
                       </div>

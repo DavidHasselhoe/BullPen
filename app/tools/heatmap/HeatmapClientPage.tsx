@@ -15,7 +15,11 @@ import { ControlSelect } from '@/components/ui/ControlSelect';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { CompanyLogo } from '@/components/company/CompanyLogo';
 import { StockMark } from '@/components/company/StockMark';
-import { Grid3X3, AlertCircle, ListOrdered, ArrowUp, ArrowDown } from 'lucide-react';
+import { PriceUpIcon } from '@/components/icons/price-up';
+import { PriceDownIcon } from '@/components/icons/price-down';
+import { LeaderboardIcon } from '@/components/icons/leaderboard';
+import { HeatmapIcon } from '@/components/icons/heatmap';
+import { ErrorIcon } from '@/components/icons/error';
 import { SearchIcon } from '@/components/icons/search';
 import { CloseIcon } from '@/components/icons/close';
 import { ToolPage, ToolHeader } from '@/components/tools/ToolHeader';
@@ -971,9 +975,9 @@ function StockCard({
                 )}
               >
                 {stock.change >= 0 ? (
-                  <ArrowUp className="h-3.5 w-3.5" aria-hidden />
+                  <PriceUpIcon className="h-3.5 w-3.5" aria-hidden />
                 ) : (
-                  <ArrowDown className="h-3.5 w-3.5" aria-hidden />
+                  <PriceDownIcon className="h-3.5 w-3.5" aria-hidden />
                 )}
                 {fmtSignedPct(stock.change)}
                 {absChange != null && (
@@ -1151,7 +1155,7 @@ function SectorLeaderboard({
     <section aria-labelledby="leaderboard-heading">
       <div className="mb-3 flex flex-wrap items-baseline gap-x-3 gap-y-1">
         <div className="flex items-center gap-2">
-          <ListOrdered className="h-4 w-4 text-muted-foreground" aria-hidden />
+          <LeaderboardIcon className="h-4 w-4 text-muted-foreground" aria-hidden />
           <h2 id="leaderboard-heading" className="text-lg font-semibold tracking-tight text-foreground">
             {t('heatmapSectorLeaderboard', 'Sector Leaderboard')}
           </h2>
@@ -1329,7 +1333,7 @@ export default function HeatmapClientPage() {
     <ToolPage width="wide">
       <ToolHeader
         className="mb-5"
-        icon={<Grid3X3 />}
+        icon={<HeatmapIcon />}
         title={
           mode === 'my-stocks'
             ? t('heatmapMyStocksTitle', 'My Stocks Heatmap')
@@ -1435,7 +1439,7 @@ export default function HeatmapClientPage() {
               role="alert"
               className="flex max-w-md items-start gap-3 rounded-xl border border-destructive/30 bg-destructive/10 p-4"
             >
-              <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-destructive" />
+              <ErrorIcon className="mt-0.5 h-5 w-5 shrink-0 text-destructive" />
               <div>
                 <p className="font-medium text-destructive">{t('heatmapErrorTitle', 'Failed to load heatmap')}</p>
                 <p className="mt-1 text-sm text-muted-foreground">

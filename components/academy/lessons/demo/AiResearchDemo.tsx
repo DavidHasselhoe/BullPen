@@ -4,7 +4,11 @@ import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowUpRight, Sparkles, TrendingUp, TrendingDown } from 'lucide-react';
+import { PriceUpIcon } from '@/components/icons/price-up';
+import { PriceDownIcon } from '@/components/icons/price-down';
+import { WhyTodayIcon } from '@/components/icons/why-today';
+import { AskBullIcon } from '@/components/icons/ask-bull';
+import { ArrowUpRightIcon } from '@/components/icons/arrow';
 import { SpinnerIcon } from '@/components/icons/spinner';
 import { LinkOutIcon } from '@/components/icons/link-out';
 import { cn } from '@/lib/utils';
@@ -37,7 +41,7 @@ export function AiResearchDemo({ fixtureId, onResearched, onClose, children }: P
   const [phase, setPhase] = useState<Phase>('idle');
 
   const up = fx.changePercent >= 0;
-  const MoveIcon = up ? TrendingUp : TrendingDown;
+  const MoveIcon = up ? PriceUpIcon : PriceDownIcon;
 
   const ask = () => {
     if (phase !== 'idle') return;
@@ -99,7 +103,7 @@ export function AiResearchDemo({ fixtureId, onResearched, onClose, children }: P
             </>
           ) : (
             <>
-              <Sparkles className="h-4 w-4" />
+              <WhyTodayIcon className="h-4 w-4" />
               {phase === 'answered' ? t('aiResearchDemoAnswered') : t('aiResearchDemoAskWhy')}
             </>
           )}
@@ -117,7 +121,7 @@ export function AiResearchDemo({ fixtureId, onResearched, onClose, children }: P
             className="mt-4 rounded-xl border border-primary/30 bg-primary/[0.04] p-4"
           >
             <div className="mb-3 flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.12em] text-primary">
-              <Sparkles className="h-3.5 w-3.5" />
+              <AskBullIcon className="h-3.5 w-3.5" />
               {t('aiResearchDemoTitle')}
             </div>
             <p className="mb-3 text-sm font-semibold leading-relaxed text-foreground">
@@ -156,7 +160,7 @@ export function AiResearchDemo({ fixtureId, onResearched, onClose, children }: P
               className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline"
             >
               {t('aiResearchDemoTryLive')}
-              <ArrowUpRight className="h-3.5 w-3.5" />
+              <ArrowUpRightIcon className="h-3.5 w-3.5" />
             </Link>
           </motion.div>
         )}
