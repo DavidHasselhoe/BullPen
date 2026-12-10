@@ -1,4 +1,5 @@
 import Anthropic from '@anthropic-ai/sdk';
+import { getAnthropic } from '@/lib/ai/anthropic-client';
 
 // Transcription, not interpretation: every price and share count lands in
 // someone's cost basis, so this uses the most accurate model. Low effort is
@@ -17,12 +18,6 @@ Find every table in the document that lists individual transactions (buys, sells
 - Leave out summaries, subtotals, totals, page headers and footers, and holdings or balance tables that are not transaction rows.
 
 Output only the CSV text, with no code fences and no commentary. If the document has no transaction rows at all, output exactly ${NO_TRANSACTIONS}.`;
-
-let _anthropic: Anthropic | null = null;
-function getAnthropic(): Anthropic {
-  if (!_anthropic) _anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
-  return _anthropic;
-}
 
 export interface PdfToCsvResult {
   csv: string;

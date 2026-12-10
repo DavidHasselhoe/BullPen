@@ -15,7 +15,7 @@
  */
 
 import { createHash } from 'node:crypto';
-import Anthropic from '@anthropic-ai/sdk';
+import { getAnthropic } from '@/lib/ai/anthropic-client';
 import { languageName } from '@/lib/i18n/language-names';
 import { rget, rset, rsetnx, rdel } from '@/lib/cache/redis-cache';
 import { checkRateLimit } from '@/lib/security/rate-limiter';
@@ -100,8 +100,6 @@ const SUMMARY_SCHEMA = {
   required: ['headline', 'rates', 'inflation', 'jobs', 'growth', 'watch'],
 };
 
-let anthropic: Anthropic | null = null;
-
 /** What every economy text is held to, the page summary and the per-release takeaway alike. */
 const RULES =
   'You explain the US economy to beginner investors who have never read an economic release. ' +
@@ -118,8 +116,7 @@ const clean = (v: unknown) => (typeof v === 'string' ? v.replace(/ [—–] /g, 
 const todayET = () => new Date().toLocaleDateString(en, { timeZone: 'America/New_York', month: 'long', day: 'numeric', year: 'numeric' });
 
 async function generate(facts: string, lang: string, today: string) {
-  anthropic ??= new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
-  const res = await anthropic.messages.create({
+  const res = await getAnthropic().messages.create({
     model: ECONOMY_SUMMARY_MODEL,
     max_tokens: 1200,
     output_config: { effort: 'low', format: { type: 'json_schema', schema: SUMMARY_SCHEMA } },
@@ -218,9 +215,8 @@ export async function releaseTakeaway(eventId: string, page: EconomyPageData, de
   if (hit) return hit;
   try {
     if (!(await checkAnthropicDailySpend()).allowed) return null;
-    anthropic ??= new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
     const facts = [decision, economyFacts([page])].filter(Boolean).join('\n');
-    const res = await anthropic.messages.create({
+    const res = await getAnthropic().messages.create({
       model: ECONOMY_SUMMARY_MODEL,
       max_tokens: 300,
       output_config: { effort: 'low' },

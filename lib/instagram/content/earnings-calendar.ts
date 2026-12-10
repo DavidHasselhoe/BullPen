@@ -39,7 +39,7 @@
  * both are logged (feature: 'instagram_content').
  */
 
-import Anthropic from '@anthropic-ai/sdk';
+import { getAnthropic } from '@/lib/ai/anthropic-client';
 import { fetchConfirmedEarnings } from './earnings-web-search';
 import { fetchNasdaqEarningsCalendar } from './nasdaq-earnings-calendar';
 import { attachCalendarMeta } from '@/lib/market-data/calendar-market-cap';
@@ -56,8 +56,6 @@ const MODEL = 'claude-sonnet-5-5';
 /** Companies per carousel — caps the list slides at a sane carousel length
  *  (1 hook + up to this many list rows, paginated in the renderer, + 1 CTA). */
 const MAX_COMPANIES = 24;
-
-const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
 
 const SYSTEM_PROMPT = `You write short, punchy Instagram copy for BullPen, a financial app for beginner-to-intermediate investors.
 
@@ -93,7 +91,7 @@ export async function writeHookAndCaption(
 
   const userPrompt = `Week of ${weekLabel}. Companies reporting earnings (use ONLY these):\n${listText}\n\nWrite the headline and caption now.`;
 
-  const message = await anthropic.messages.create({
+  const message = await getAnthropic().messages.create({
     model: MODEL,
     // Thinking is on by default on Sonnet 5.5 and counts toward max_tokens.
     max_tokens: 2000,

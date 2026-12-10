@@ -14,7 +14,7 @@
  * Anthropic spend cap is hit; the post then goes out with a plain caption.
  */
 
-import Anthropic from '@anthropic-ai/sdk';
+import { getAnthropic } from '@/lib/ai/anthropic-client';
 import { computePerformance } from '@/lib/picks/performance';
 import { quarterOf, quarterLabel } from '@/lib/picks/quarters';
 import { createServerClient } from '@/lib/supabase/client';
@@ -34,7 +34,6 @@ const MODEL = 'claude-sonnet-5-5';
 export const SCOREBOARD_DISCLAIMER =
   'Hypothetical returns: each pick bought at the open on its pick day, no fees or taxes. ' +
   'The S&P 500 figure is SPY bought on the same days. Past performance does not predict future results. Not investment advice.';
-
 
 /** Model-written lines on the slide are never cut, so one that won't fit is dropped instead. */
 const MAX_WHY_CHARS = 220;
@@ -96,8 +95,7 @@ async function writeCopy(c: Omit<PicksScoreboardSlides, 'caption'>, why: { best:
     `Biggest loser: ${c.worst.name} ($${c.worst.symbol}), picked ${c.worst.pickDate}, ${pct(c.worst.returnPct)} vs S&P ${pct(c.worst.benchmarkReturnPct)}. Picked for: ${why.worst}`,
   ].join('\n');
 
-  const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
-  const res = await anthropic.beta.messages.create({
+  const res = await getAnthropic().beta.messages.create({
     model: MODEL,
     // Sonnet 5.5 can't turn thinking off; low effort keeps it short and it
     // counts toward max_tokens.

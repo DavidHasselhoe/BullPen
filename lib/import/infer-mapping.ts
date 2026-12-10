@@ -1,4 +1,5 @@
 import Anthropic from '@anthropic-ai/sdk';
+import { getAnthropic } from '@/lib/ai/anthropic-client';
 import type { GridProfile } from './profile-grid';
 import type { DecodeResult } from './types';
 import { MAPPING_SYSTEM_PROMPT, buildMappingUserPrompt } from './mapping-prompt';
@@ -8,12 +9,6 @@ import { heuristicMapping } from './heuristic-mapping';
 const HAIKU_MODEL = 'claude-haiku-5-5';
 const SONNET_MODEL = 'claude-sonnet-5-5';
 const CONFIDENCE_ESCALATION_THRESHOLD = 0.6;
-
-let _anthropic: Anthropic | null = null;
-function getAnthropic(): Anthropic {
-  if (!_anthropic) _anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
-  return _anthropic;
-}
 
 export interface InferMappingResult {
   spec: MappingSpec;

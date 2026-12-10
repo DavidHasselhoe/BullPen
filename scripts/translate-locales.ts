@@ -29,7 +29,7 @@ config({ path: '.env.local' });
 import { createHash } from 'crypto';
 import { readFileSync, writeFileSync, readdirSync, existsSync, mkdirSync } from 'fs';
 import { join } from 'path';
-import Anthropic from '@anthropic-ai/sdk';
+import { getAnthropic } from '../lib/ai/anthropic-client';
 import { languageName } from '../lib/i18n/language-names';
 import { DO_NOT_TRANSLATE } from '../lib/i18n/do-not-translate';
 
@@ -39,8 +39,6 @@ const SOURCE_LANG = 'en';
 const TARGET_LANGS = ['es', 'fr', 'de', 'ja', 'zh', 'no'] as const;
 const CHUNK_SIZE = 40;
 const MODEL = 'claude-haiku-5-5';
-
-const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
 
 // ── CLI args ─────────────────────────────────────────────────────────────────
 
@@ -238,7 +236,7 @@ async function translateChunk(
   entries: Flat,
   glossary: Glossary
 ): Promise<ChunkResult> {
-  const message = await anthropic.messages.create({
+  const message = await getAnthropic().messages.create({
     model: MODEL,
     // Haiku 5.5 counts ~30% more tokens for the same text, and thinking
     // (on by default) counts toward max_tokens too.

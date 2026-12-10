@@ -7,7 +7,7 @@
 // app/api/cron/generate-academy-course/route.ts call the same code — a
 // future prompt or retry tweak only has to happen in one place.
 
-import Anthropic from '@anthropic-ai/sdk';
+import { getAnthropic } from '@/lib/ai/anthropic-client';
 import { z } from 'zod';
 import {
   ReadContentSchema,
@@ -24,23 +24,6 @@ import { stripFences } from '@/lib/ai/portfolio-builder/schema';
 
 const MODEL = 'claude-opus-5-5';
 const MAX_RETRIES = 3;
-
-// Lazily constructed, not a module-level const: ESM import statements are
-// hoisted above all other top-level code, so a module-level client here
-// would read process.env.ANTHROPIC_API_KEY before scripts/generate-academy-course.ts's
-// own dotenv config() call has run (config() is a plain statement, not an
-// import, so it only runs after every imported module has already
-// initialized) — the client would permanently bake in an undefined key.
-// Deferring construction to first actual use sidesteps import-order
-// entirely; the Next.js cron route (which loads env vars before any user
-// code runs anyway) is unaffected either way.
-let anthropicClient: Anthropic | null = null;
-function getAnthropicClient(): Anthropic {
-  if (!anthropicClient) {
-    anthropicClient = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
-  }
-  return anthropicClient;
-}
 
 const SCHEMA_BY_TYPE: Record<GeneratableLessonType, z.ZodTypeAny> = {
   read: ReadContentSchema,
@@ -92,7 +75,7 @@ async function generateLessonContent(lesson: GeneratedLessonSpec): Promise<unkno
     const userPrompt =
       `Lesson title: "${lesson.title}"\nLesson type: ${lesson.type}\nTeach this: ${lesson.topic}${retryNote}`;
 
-    const msg = await getAnthropicClient().messages.create({
+    const msg = await getAnthropic().messages.create({
       model: MODEL,
       // Thinking can't be turned off on Opus 5.5 and counts toward max_tokens.
       max_tokens: 6000,

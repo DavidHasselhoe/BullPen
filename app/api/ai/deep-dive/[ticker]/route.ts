@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse, after } from 'next/server';
-import Anthropic from '@anthropic-ai/sdk';
+import { getAnthropic } from '@/lib/ai/anthropic-client';
 import { withAuth, rejectIfTooLarge } from '@/lib/security/api-security';
 import { checkRateLimit } from '@/lib/security/rate-limiter';
 import { checkQuota } from '@/lib/billing/quotas';
@@ -18,7 +18,6 @@ import { classifyAiError, parseFailure } from '@/lib/ai/provider-error';
 
 export const maxDuration = 300;
 
-const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
 const MODEL = 'claude-sonnet-5-5';
 
 type ExperienceLevel = 'beginner' | 'intermediate' | 'advanced';
@@ -63,7 +62,7 @@ async function runDeepDive(params: {
         archetypeHint: archetype.hint, dataBlock, today,
       }) + (fitBlock ?? '');
 
-    const stream = anthropic.beta.messages.stream({
+    const stream = getAnthropic().beta.messages.stream({
       model: MODEL,
       max_tokens: 16_000,
       // Summarized, not the default 'omitted': the 'reasoning' phase below

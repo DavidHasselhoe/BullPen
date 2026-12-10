@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import Anthropic from '@anthropic-ai/sdk';
+import { getAnthropic } from '@/lib/ai/anthropic-client';
 import { withAuth, rejectIfTooLarge } from '@/lib/security/api-security';
 import { checkRateLimit } from '@/lib/security/rate-limiter';
 import { checkQuota } from '@/lib/billing/quotas';
@@ -17,8 +17,6 @@ import {
   type CachedWhyToday,
   type WhyTodayMove,
 } from '@/lib/ai/why-today';
-
-const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
 
 async function handler(
   request: NextRequest,
@@ -104,8 +102,8 @@ async function handler(
   const move = serverMove ?? clientMove;
   return sse(async (send) => {
     try {
-      // web_search_20250305 is a built-in tool, so this goes through anthropic.beta.messages.
-      const stream = anthropic.beta.messages.stream(whyTodayRequest(move, language));
+      // web_search_20250305 is a built-in tool, so this goes through getAnthropic().beta.messages.
+      const stream = getAnthropic().beta.messages.stream(whyTodayRequest(move, language));
       let text = '';
 
       for await (const event of stream) {

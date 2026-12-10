@@ -23,21 +23,12 @@
  * afterthought.
  */
 
-import Anthropic from '@anthropic-ai/sdk';
+import { getAnthropic } from '@/lib/ai/anthropic-client';
 import { z } from 'zod';
 import { logAiCall } from '@/lib/billing/log-ai-call';
 import { stripFences, extractJsonObject } from '@/lib/ai/portfolio-builder/schema';
 
 const MODEL = 'claude-sonnet-5-5';
-
-// Lazy — see earnings-deep-dive-estimates.ts's getAnthropic() comment: a
-// module-scope client breaks when this is imported from a plain tsx script
-// where dotenv loads env vars after static imports already resolved.
-let _anthropic: Anthropic | null = null;
-function getAnthropic(): Anthropic {
-  if (!_anthropic) _anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
-  return _anthropic;
-}
 
 const ExtractedSchema = z.object({
   companyName: z.string().nullable(),

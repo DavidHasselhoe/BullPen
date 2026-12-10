@@ -6,7 +6,7 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
-import Anthropic from '@anthropic-ai/sdk';
+import { getAnthropic } from '@/lib/ai/anthropic-client';
 import { z } from 'zod';
 import { withAuth, rejectIfTooLarge } from '@/lib/security/api-security';
 import { checkQuota } from '@/lib/billing/quotas';
@@ -16,8 +16,6 @@ import { createServerClient } from '@/lib/supabase/client';
 import { classifyAiError } from '@/lib/ai/provider-error';
 
 const MODEL = 'claude-haiku-5-5';
-
-const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
 
 const BodySchema = z.object({
   term: z.string().trim().min(1).max(80),
@@ -114,7 +112,7 @@ async function handler(
       let fullText = '';
 
       try {
-        const stream = anthropic.messages.stream({
+        const stream = getAnthropic().messages.stream({
           model: MODEL,
           // Thinking is on by default on Haiku 5.5 and counts toward max_tokens.
           max_tokens: 1024,

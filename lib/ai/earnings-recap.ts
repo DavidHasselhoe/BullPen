@@ -13,7 +13,7 @@
  * for once whatever happens.
  */
 
-import Anthropic from '@anthropic-ai/sdk';
+import { getAnthropic } from '@/lib/ai/anthropic-client';
 import { getCached, setCached } from '@/lib/cache/market-data-cache';
 import { resolveCik } from '@/lib/segments/cik';
 import { fetchExhibitText, fetchFilingIndex, findEarnings8K, pickPressReleaseFile, type EdgarFiling } from '@/lib/edgar/edgar-watch';
@@ -138,8 +138,6 @@ const SYSTEM =
   'use a period or comma. Never put a hyphen directly before a number.\n' +
   '- If the document is not a quarterly or annual earnings release, return {"skip": "<why>"}.';
 
-let anthropic: Anthropic | null = null;
-
 export interface RecapGeneration {
   bullets: string[] | null;
   rejected?: string;
@@ -158,8 +156,7 @@ export async function generateRecap(
 ): Promise<RecapGeneration> {
   const text = source.slice(0, MAX_SOURCE_CHARS);
   if (text.length < MIN_SOURCE_CHARS) return { bullets: null, rejected: 'release too short', eps: null, figures: null, inputTokens: 0, outputTokens: 0 };
-  anthropic ??= new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
-  const res = await anthropic.messages.create({
+  const res = await getAnthropic().messages.create({
     model,
     // Thinking is on by default and counts toward max_tokens.
     max_tokens: 3000,

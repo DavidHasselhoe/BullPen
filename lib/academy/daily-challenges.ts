@@ -20,6 +20,7 @@
  */
 
 import Anthropic from '@anthropic-ai/sdk';
+import { getAnthropic } from '@/lib/ai/anthropic-client';
 import { z } from 'zod';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { todayInET } from '@/lib/academy/streak';
@@ -89,7 +90,7 @@ async function generateChallenge(
     const retryNote = lastError
       ? `\n\nYour previous attempt FAILED validation with: ${lastError}\nFix it and return valid JSON only.`
       : '';
-    const msg = await anthropic.messages.create({
+    const msg = await getAnthropic().messages.create({
       model: DAILY_CHALLENGE_MODEL,
       max_tokens: 4000,
       output_config: { effort: 'low' },
@@ -163,14 +164,13 @@ export async function topUpDailyChallenges(supabase: SupabaseClient): Promise<To
     lessons: [...(c.academy_lessons ?? [])].sort((a, b) => a.order_index - b.order_index).map((l) => l.title),
   }));
 
-  const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
   const usage = { input: 0, output: 0 };
 
   for (const date of missing) {
     const topic = topicForDate(date, courses);
     let c: Challenge | null = null;
     try {
-      c = await generateChallenge(anthropic, topic, usage);
+      c = await generateChallenge(getAnthropic(), topic, usage);
     } catch (err) {
       console.error(`[daily-challenges] ${date} generation threw:`, err);
     }

@@ -38,7 +38,7 @@
  * Logged via logAiCall like every other AI call in the app.
  */
 
-import Anthropic from '@anthropic-ai/sdk';
+import { getAnthropic } from '@/lib/ai/anthropic-client';
 import { logAiCall } from '@/lib/billing/log-ai-call';
 import { checkAnthropicDailySpend } from '@/lib/billing/anthropic-spend-guard';
 
@@ -49,8 +49,6 @@ const MODEL = 'claude-sonnet-5-5';
 // enough budget to Pass-1+Pass-2 a handful of gap companies (2 searches
 // each) plus a few exploratory searches to actually find them.
 const MAX_SEARCHES = 10;
-
-const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
 
 export interface WebSearchEarningsHit {
   symbol: string;
@@ -149,7 +147,7 @@ export async function fetchConfirmedEarnings(
   // remove this without a real fix for the underlying loop, not just
   // dropping thinking.
   const today = new Date().toISOString().slice(0, 10);
-  const message = await anthropic.messages.create({
+  const message = await getAnthropic().messages.create({
     model: MODEL,
     // Sonnet 5.5 can't turn thinking off; low effort keeps it short and it
     // counts toward max_tokens.

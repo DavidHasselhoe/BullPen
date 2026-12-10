@@ -37,7 +37,7 @@
  * the app has.
  */
 
-import Anthropic from '@anthropic-ai/sdk';
+import { getAnthropic } from '@/lib/ai/anthropic-client';
 import { fetchNasdaqEarningsCalendar } from './nasdaq-earnings-calendar';
 import { getCompanyEarnings, TwelveDataRateLimitError } from '@/lib/market-data';
 import { attachCalendarMeta } from '@/lib/market-data/calendar-market-cap';
@@ -59,8 +59,6 @@ const MAX_COMPANIES = 24;
  *  week), but chunking keeps it a bounded, polite burst rather than an
  *  unbounded Promise.all across however many companies came up short. */
 const FALLBACK_CHUNK_SIZE = 5;
-
-const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
 
 interface FallbackEarnings {
   estimate: number | null;
@@ -142,7 +140,7 @@ export async function writeHookAndCaption(
 
   const userPrompt = `Week of ${weekLabel}. ${beatCount} of ${beatCount + missedCount} companies beat analyst EPS estimates, ${missedCount} missed. Results (use ONLY these):\n${listText}\n\nWrite the headline and caption now.`;
 
-  const message = await anthropic.messages.create({
+  const message = await getAnthropic().messages.create({
     model: MODEL,
     // Thinking is on by default on Sonnet 5.5 and counts toward max_tokens.
     max_tokens: 2000,

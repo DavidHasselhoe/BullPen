@@ -21,7 +21,7 @@
  * review," which is the whole point of watching EDGAR in the first place.
  */
 
-import Anthropic from '@anthropic-ai/sdk';
+import { getAnthropic } from '@/lib/ai/anthropic-client';
 import { createServerClient } from '@/lib/supabase/client';
 import { fetchDeepDiveEstimates } from './earnings-deep-dive-estimates';
 import type { ExtractedEarnings } from './earnings-deep-dive-extract';
@@ -33,14 +33,6 @@ import { fetchNasdaqEarningsDay, fetchNasdaqEpsSurprises } from '@/lib/market-da
 import { buildStoryPoints, statusFor } from './deep-dive-story';
 import { readPriceReaction, reactionCaptionLine } from './price-reaction';
 
-// Lazy — see earnings-deep-dive-estimates.ts's getAnthropic() comment: a
-// module-scope client breaks when this is imported from a plain tsx script
-// where dotenv loads env vars after static imports already resolved.
-let _anthropic: Anthropic | null = null;
-function getAnthropic(): Anthropic {
-  if (!_anthropic) _anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
-  return _anthropic;
-}
 import { totalSlideCount } from '@/lib/instagram/render/slides';
 import { postToDiscord } from '@/lib/discord/post-message';
 import { resolveLogoUrl, deepDiveHashtags, CAPTION_RULES } from './shared';

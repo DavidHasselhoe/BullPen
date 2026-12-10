@@ -21,6 +21,7 @@
  */
 
 import Anthropic from '@anthropic-ai/sdk';
+import { getAnthropic } from '@/lib/ai/anthropic-client';
 import { createServerClient } from '@/lib/supabase/client';
 import { logAiCall } from '@/lib/billing/log-ai-call';
 import { getLogoUrl } from '@/lib/twelvedata/twelvedata-client';
@@ -217,7 +218,7 @@ export async function runWeeklyPickPipeline(params: { todayET: string }): Promis
   const mark = (stage: PipelineStage) => { trace.timingsMs[stage] = Date.now() - started; };
   const fail = (stage: PipelineStage, error: string): PipelineResult => ({ ok: false, stage, error, trace });
 
-  const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
+  const client = getAnthropic();
   const supabase = createServerClient();
 
   const today = new Date(`${todayET}T12:00:00Z`).toLocaleDateString('en-US', {

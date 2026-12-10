@@ -15,28 +15,13 @@
  * DeepDive*Slide components in lib/instagram/render/slides.tsx).
  */
 
-import Anthropic from '@anthropic-ai/sdk';
+import { getAnthropic } from '@/lib/ai/anthropic-client';
 import { logAiCall } from '@/lib/billing/log-ai-call';
 import { checkAnthropicDailySpend } from '@/lib/billing/anthropic-spend-guard';
 import { stripFences, extractJsonObject } from '@/lib/ai/portfolio-builder/schema';
 
 const MODEL = 'claude-sonnet-5-5';
 const MAX_SEARCHES = 10;
-
-// Lazily constructed rather than at module scope: when this module is
-// imported from a plain tsx script (scripts/watch-earnings.ts) rather than
-// a Next.js API route, dotenv's config() call runs AFTER static imports are
-// resolved (ESM hoists imports before other top-level statements), so
-// process.env.ANTHROPIC_API_KEY isn't set yet at module-evaluation time —
-// verified live 2026-08-26, this threw "Could not resolve authentication
-// method" on the very first watch-earnings.ts run. A Next.js route doesn't
-// hit this since the framework loads .env.local before any route module
-// ever imports.
-let _anthropic: Anthropic | null = null;
-function getAnthropic(): Anthropic {
-  if (!_anthropic) _anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
-  return _anthropic;
-}
 
 export interface DeepDiveEstimates {
   companyName: string | null;

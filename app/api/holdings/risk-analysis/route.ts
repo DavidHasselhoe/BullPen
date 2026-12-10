@@ -11,7 +11,7 @@
  * Quota: 1 free run/month for free users, unlimited for Pro.
  */
 
-import Anthropic from '@anthropic-ai/sdk';
+import { getAnthropic } from '@/lib/ai/anthropic-client';
 import { NextRequest, NextResponse, after } from 'next/server';
 import { withAuth, rejectIfTooLarge } from '@/lib/security/api-security';
 import { checkRateLimit } from '@/lib/security/rate-limiter';
@@ -38,7 +38,6 @@ import {
 
 export const maxDuration = 300;
 
-const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
 const MODEL = 'claude-sonnet-5-5';
 const MAX_SAVED = 10;
 
@@ -247,7 +246,7 @@ async function runRiskAnalysis(params: {
       : '';
     const prompt = buildPrompt(holdings, currency, fundamentals, portfolioHealth) + scenarioContext + historyContext;
 
-    const stream = anthropic.messages.stream({
+    const stream = getAnthropic().messages.stream({
       model: MODEL,
       // Thinking is on by default on Sonnet 5.5 and counts toward max_tokens;
       // low effort keeps it short. temperature is rejected on this model.

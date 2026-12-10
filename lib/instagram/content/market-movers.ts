@@ -26,7 +26,7 @@
  * 'instagram_content').
  */
 
-import Anthropic from '@anthropic-ai/sdk';
+import { getAnthropic } from '@/lib/ai/anthropic-client';
 import { batchFetch, getStockQuotes, withRateLimitRetry } from '@/lib/twelvedata/twelvedata-client';
 import { isImplausibleMove, type DailyClose, type MoversPeriod, type PeriodMove } from '@/lib/instagram/movers-period';
 import { postToDiscord } from '@/lib/discord/post-message';
@@ -47,8 +47,6 @@ const MODEL = 'claude-sonnet-5-5';
 const QUOTE_CHUNK_SIZE = 100;
 const CREDITS_PER_QUOTE = 1;
 const TOP_N = 10;
-
-const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
 
 const SYSTEM_PROMPT = `You write short, punchy Instagram copy for BullPen, a financial app for beginner-to-intermediate investors.
 
@@ -179,7 +177,7 @@ export async function writeCaption(
 
   const system = SYSTEM_PROMPT + (opts.preMarket ? PRE_MARKET_ADDENDUM : '') + (opts.period ? periodAddendum(opts.period) : '');
 
-  const message = await anthropic.messages.create({
+  const message = await getAnthropic().messages.create({
     model: MODEL,
     // Thinking is on by default on Sonnet 5.5 and counts toward max_tokens.
     max_tokens: 2000,

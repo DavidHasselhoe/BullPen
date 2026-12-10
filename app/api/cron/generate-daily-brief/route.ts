@@ -17,7 +17,7 @@
 import { NextRequest, NextResponse, after } from 'next/server';
 import { withCronReport } from '@/lib/cron/report';
 import { logSecurityEvent } from '@/lib/security/security-events';
-import Anthropic from '@anthropic-ai/sdk';
+import { getAnthropic } from '@/lib/ai/anthropic-client';
 import { createServerClient } from '@/lib/supabase/client';
 import type { EarningsCalendarItem } from '@/lib/twelvedata/twelvedata-client';
 import { computeMarketMood } from '@/lib/market/mood';
@@ -37,8 +37,6 @@ import { fetchAllPages } from '@/lib/supabase/paging';
 // 120s, so this is headroom, not a target — see INITIAL_CALL_TIMEOUT_MS below,
 // which deliberately cuts a doomed run off long before this fires.
 export const maxDuration = 300;
-
-const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
 
 function toETDateString(date: Date): string {
   return date.toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
@@ -655,7 +653,7 @@ Use live web search to verify the latest news for "Movers & Stories", "Watch Tod
     const RESUME_CALL_TIMEOUT_MS = 40_000;
 
     console.log('[generate-daily-brief] starting initial Anthropic call');
-    const initialStream = anthropic.beta.messages.stream(requestParams, {
+    const initialStream = getAnthropic().beta.messages.stream(requestParams, {
       timeout: INITIAL_CALL_TIMEOUT_MS,
       maxRetries: 0,
       signal: AbortSignal.timeout(INITIAL_CALL_TIMEOUT_MS),
@@ -673,7 +671,7 @@ Use live web search to verify the latest news for "Movers & Stories", "Watch Tod
     // trailing server_tool_use block, no extra prompting needed.
     if (final.stop_reason === 'pause_turn') {
       console.log('[generate-daily-brief] pause_turn — resuming');
-      const resumeStream = anthropic.beta.messages.stream(
+      const resumeStream = getAnthropic().beta.messages.stream(
         {
           ...requestParams,
           messages: [...requestParams.messages, { role: 'assistant', content: final.content }],

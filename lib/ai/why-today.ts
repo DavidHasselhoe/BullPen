@@ -12,7 +12,7 @@
  * put a made-up explanation in front of everyone else.
  */
 
-import Anthropic from '@anthropic-ai/sdk';
+import { getAnthropic } from '@/lib/ai/anthropic-client';
 import { languageName, isSupportedLanguage } from '@/lib/i18n/language-names';
 import { WHY_TODAY_MIN_MOVE } from '@/lib/ai/why-today-shared';
 import { sessionDateET } from '@/lib/market-data/trading-day';
@@ -204,12 +204,9 @@ export function whyTodayRequest(move: WhyTodayMove, language: string) {
   };
 }
 
-let anthropic: Anthropic | null = null;
-
 /** One-shot generation for Home. Returns the text and token usage for cost logging. */
 export async function generateWhyToday(move: WhyTodayMove, language: string) {
-  anthropic ??= new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
-  const res = await anthropic.beta.messages.create(whyTodayRequest(move, language));
+  const res = await getAnthropic().beta.messages.create(whyTodayRequest(move, language));
   // Anything written before the last search result is narration ("Let me search..."), not the answer.
   const lastSearch = res.content.findLastIndex((b) => b.type === 'web_search_tool_result');
   const text = res.content
@@ -224,7 +221,6 @@ export async function generateWhyToday(move: WhyTodayMove, language: string) {
     webSearches: res.usage.server_tool_use?.web_search_requests ?? 0,
   };
 }
-
 
 /**
  * The free teaser: the first whole sentence of an answer, or null when there

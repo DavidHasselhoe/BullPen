@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse, after } from 'next/server';
-import Anthropic from '@anthropic-ai/sdk';
+import { getAnthropic } from '@/lib/ai/anthropic-client';
 import { withAuth, rejectIfTooLarge } from '@/lib/security/api-security';
 import { checkRateLimit } from '@/lib/security/rate-limiter';
 import { checkQuota } from '@/lib/billing/quotas';
@@ -24,7 +24,6 @@ import { z } from 'zod';
 
 export const maxDuration = 300;
 
-const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
 const MODEL = 'claude-sonnet-5-5';
 const MAX_SAVED = 50;
 
@@ -55,7 +54,7 @@ async function runPortfolioBuilder(params: {
     supabase.from('portfolio_generations').update({ status: 'error', phase: null, error_code: code, error_message: message }).eq('id', id);
 
   try {
-    const stream = anthropic.messages.stream({
+    const stream = getAnthropic().messages.stream({
       model: MODEL,
       max_tokens: 16000,
       thinking: { type: 'adaptive' },
@@ -316,7 +315,7 @@ async function requestReplacements({
   userId: string;
 }): Promise<PortfolioHolding[]> {
   try {
-    const result = await anthropic.messages.create({
+    const result = await getAnthropic().messages.create({
       model: MODEL,
       // Thinking is on by default and counts toward max_tokens.
       max_tokens: 4000,
