@@ -454,20 +454,20 @@ export default function StockPageClient({ initialName, delisted = false, indices
                               <MoreIcon className="h-4 w-4" />
                             </Button>
                           </PopoverTrigger>
-                          <PopoverContent align="end" className="w-max max-w-[min(20rem,calc(100vw-2rem))] space-y-3 p-3">
-                            <div className="space-y-1.5">
-                              <p className="text-xs font-medium text-muted-foreground">{t('stockViewMode')}</p>
-                              <ExperienceLevelToggle className="w-fit" />
+                          <PopoverContent align="end" className="w-max min-w-60 max-w-[min(20rem,calc(100vw-2rem))] p-1">
+                            <div className="flex items-center justify-between gap-4 py-1 pl-2 pr-1">
+                              <span className="text-sm text-muted-foreground">{t('stockViewMode')}</span>
+                              <ExperienceLevelToggle />
                             </div>
-                            <div className="flex flex-col items-start gap-2">
-                              <PinToggleButton symbol={ticker} />
-                              <Button asChild variant="outline" size="sm" className="h-auto min-h-8 gap-2 whitespace-normal py-1.5 text-left">
-                                <Link href={`/tools/buy-here?ticker=${encodeURIComponent(ticker)}&name=${encodeURIComponent(displayName)}`}>
-                                  <Calculator className="h-4 w-4" aria-hidden />
-                                  {t('stockBuyHereLink', { ticker })}
-                                </Link>
-                              </Button>
-                            </div>
+                            <div className="-mx-1 my-1 h-px bg-border" />
+                            <PinToggleButton symbol={ticker} />
+                            <Link
+                              href={`/tools/buy-here?ticker=${encodeURIComponent(ticker)}&name=${encodeURIComponent(displayName)}`}
+                              className="flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-sm transition-colors hover:bg-muted focus-visible:bg-muted focus-visible:outline-none"
+                            >
+                              <Calculator className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+                              {t('stockBuyHereLink', { ticker })}
+                            </Link>
                           </PopoverContent>
                         </Popover>
                       </div>
