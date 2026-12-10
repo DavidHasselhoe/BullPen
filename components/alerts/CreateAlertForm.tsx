@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { Loader2 } from 'lucide-react';
+import { SpinnerIcon } from '@/components/icons/spinner';
 import { useTranslation } from 'react-i18next';
 import { AiPaywallDialog } from '@/components/billing/AiPaywallDialog';
 import { Button } from '@/components/ui/button';
@@ -196,7 +196,7 @@ export function CreateAlertForm({ onCreated, onCancel, onCreate, initialTicker, 
           disabled={!canSubmit}
           className="bg-emerald-500 hover:bg-emerald-600 text-white"
         >
-          {submitting ? <><Loader2 className="h-3.5 w-3.5 mr-1.5 animate-spin" />{t('creatingButton')}</> : t('submitCreateButton')}
+          {submitting ? <><SpinnerIcon className="h-3.5 w-3.5 mr-1.5 animate-spin" />{t('creatingButton')}</> : t('submitCreateButton')}
         </Button>
       </div>
     </form>

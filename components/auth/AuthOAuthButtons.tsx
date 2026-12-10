@@ -2,7 +2,8 @@
 
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
-import { Loader2, Check } from 'lucide-react';
+import { SpinnerIcon } from '@/components/icons/spinner';
+import { CheckIcon } from '@/components/icons/check';
 import { motion } from 'framer-motion';
 
 interface AuthOAuthButtonsProps {
@@ -52,7 +53,7 @@ export function AuthOAuthButtons({ onGoogleClick, isLoading = false, disabled = 
       >
         {isLoading ? (
           <>
-            <Loader2 className="h-4 w-4 animate-spin" />
+            <SpinnerIcon className="h-4 w-4 animate-spin" />
             <span>{t('oauthConnecting')}</span>
           </>
         ) : (
@@ -63,7 +64,7 @@ export function AuthOAuthButtons({ onGoogleClick, isLoading = false, disabled = 
               // Neutral, in the app's own surface colours: a saturated blue
               // caps pill was a third accent the palette doesn't have.
               <span className="absolute -top-2.5 -right-2 inline-flex items-center gap-1 rounded-full border border-border bg-muted px-2 py-0.5 text-xs font-medium text-foreground ring-2 ring-background">
-                <Check className="size-2.5" strokeWidth={3} />
+                <CheckIcon className="size-2.5" strokeWidth={3} />
                 {t('oauthLastUsed')}
               </span>
             )}

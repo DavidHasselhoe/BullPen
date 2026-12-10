@@ -2,7 +2,8 @@
 
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
-import { X, TrendingUp, TrendingDown, Minus, Bell, Target } from 'lucide-react';
+import { TrendingUp, TrendingDown, Minus, Bell, Target } from 'lucide-react';
+import { CloseIcon } from '@/components/icons/close';
 import { CompanyLogo } from '@/components/company/CompanyLogo';
 import { AlertDialog } from '@/components/alerts/AlertDialog';
 import { StockPlanDialog, formatQuotePrice } from './StockPlan';
@@ -142,7 +143,7 @@ export function WatchlistCard({
           )}
           aria-label={t('watchlistRemoveFromWatchlistAriaLabel', { symbol })}
         >
-          <X className="h-3.5 w-3.5" />
+          <CloseIcon className="h-3.5 w-3.5" />
         </button>
       </div>
 

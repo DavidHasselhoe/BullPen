@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
-import { Loader2 } from 'lucide-react';
+import { SpinnerIcon } from '@/components/icons/spinner';
 import { useAuth } from '@/hooks/use-auth';
 import { startPortal } from '@/lib/billing/checkout';
 import { Button } from '@/components/ui/button';
@@ -56,7 +56,7 @@ export default function ManageBillingPage() {
         </>
       ) : (
         <p className="flex items-center gap-2 text-sm text-muted-foreground" role="status">
-          <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
+          <SpinnerIcon className="h-4 w-4 animate-spin" aria-hidden />
           {t('manageBillingOpening')}
         </p>
       )}

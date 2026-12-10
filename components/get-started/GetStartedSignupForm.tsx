@@ -4,7 +4,9 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { motion, useReducedMotion } from 'framer-motion';
-import { CheckCircle2, MailCheck, UserCheck } from 'lucide-react';
+import { SuccessIcon } from '@/components/icons/success';
+import { EmailSentIcon } from '@/components/icons/email-sent';
+import { FollowOnIcon } from '@/components/icons/follow-on';
 import { AuthOAuthButtons } from '@/components/auth/AuthOAuthButtons';
 import { AuthFormSignup } from '@/components/auth/AuthFormSignup';
 import { resendSignupConfirmation, signInIfConfirmed, signInWithGoogle } from '@/lib/auth/auth';
@@ -80,7 +82,7 @@ export function GetStartedSignupForm() {
             border: '1px solid var(--border-strong)', background: 'var(--surface)',
           }}
         >
-          <UserCheck size={18} aria-hidden style={{ flexShrink: 0, color: 'var(--fg-muted)' }} />
+          <FollowOnIcon size={18} aria-hidden style={{ flexShrink: 0, color: 'var(--fg-muted)' }} />
           <p style={{ flex: 1, minWidth: 0, margin: 0, fontSize: 14, lineHeight: 1.5, color: 'var(--fg)' }}>
             <strong style={{ fontWeight: 600 }}>{inUse}</strong> already has an account.
           </p>
@@ -218,7 +220,7 @@ function ConfirmEmailWait({
   };
 
   const confirmed = status === 'confirmed';
-  const Icon = confirmed ? CheckCircle2 : MailCheck;
+  const Icon = confirmed ? SuccessIcon : EmailSentIcon;
 
   return (
     <div

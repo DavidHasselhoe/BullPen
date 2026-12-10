@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery, keepPreviousData } from '@tanstack/react-query';
-import { Loader2 } from 'lucide-react';
+import { SpinnerIcon } from '@/components/icons/spinner';
 import {
   ScreenerFilters,
   EMPTY_FILTERS,
@@ -124,7 +124,7 @@ export function ScreenerDemo({ onFilterApplied, onClose, children }: Props) {
         >
           {isLoading && results.length === 0 ? (
             <div className="flex items-center justify-center gap-2 py-16 text-sm text-muted-foreground">
-              <Loader2 className="h-4 w-4 animate-spin" />
+              <SpinnerIcon className="h-4 w-4 animate-spin" />
               {t('screenerDemoLoading')}
             </div>
           ) : (

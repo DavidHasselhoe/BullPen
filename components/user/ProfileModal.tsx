@@ -27,7 +27,11 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { ProfileAvatar, getUserInitials } from '@/components/user/ProfileAvatar';
 import { ToggleSetting, SettingsCard, SettingsGroup } from '@/components/settings/SettingsControls';
-import { AlertCircle, ArrowUpRight, Camera, Check, Loader2, Upload } from 'lucide-react';
+import { AlertCircle, ArrowUpRight } from 'lucide-react';
+import { CameraIcon } from '@/components/icons/camera';
+import { CheckIcon } from '@/components/icons/check';
+import { SpinnerIcon } from '@/components/icons/spinner';
+import { UploadIcon } from '@/components/icons/upload';
 import { createBrowserClient } from '@/lib/supabase/client';
 import { logger } from '@/lib/utils/logger';
 import { uploadAvatarToStorage } from '@/lib/storage/avatar-upload';
@@ -248,9 +252,9 @@ export function ProfileModal({ open, onOpenChange }: ProfileModalProps) {
   const statusLine = (
     <p aria-live="polite" className="flex items-center gap-1.5 text-xs text-muted-foreground">
       {saveStatus === 'saving' ? (
-        <><Loader2 className="h-3 w-3 animate-spin" aria-hidden />{t('profileModalSaving')}</>
+        <><SpinnerIcon className="h-3 w-3 animate-spin" aria-hidden />{t('profileModalSaving')}</>
       ) : saveStatus === 'saved' ? (
-        <><Check className="h-3 w-3 text-foreground" aria-hidden />{t('profileModalAllChangesSaved')}</>
+        <><CheckIcon className="h-3 w-3 text-foreground" aria-hidden />{t('profileModalAllChangesSaved')}</>
       ) : saveStatus === 'error' ? (
         <span className="flex items-center gap-1.5 text-destructive"><AlertCircle className="h-3 w-3" aria-hidden />{t('profileModalSaveFailed')}</span>
       ) : (
@@ -302,8 +306,8 @@ export function ProfileModal({ open, onOpenChange }: ProfileModalProps) {
                   )}
                 >
                   {isUploadingAvatar
-                    ? <Loader2 className="h-5 w-5 animate-spin text-white" aria-hidden />
-                    : <Camera className="h-5 w-5 text-white" aria-hidden />}
+                    ? <SpinnerIcon className="h-5 w-5 animate-spin text-white" aria-hidden />
+                    : <CameraIcon className="h-5 w-5 text-white" aria-hidden />}
                 </span>
               </button>
               <div className="flex min-w-0 flex-col gap-2">
@@ -323,7 +327,7 @@ export function ProfileModal({ open, onOpenChange }: ProfileModalProps) {
                   onClick={() => fileInputRef.current?.click()}
                   className="w-fit gap-2"
                 >
-                  {isUploadingAvatar ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Upload className="h-4 w-4" aria-hidden />}
+                  {isUploadingAvatar ? <SpinnerIcon className="h-4 w-4 animate-spin" aria-hidden /> : <UploadIcon className="h-4 w-4" aria-hidden />}
                   {t('profileModalUploadPicture')}
                 </Button>
                 <p className="text-xs text-muted-foreground">{t('profileModalUploadHint')}</p>

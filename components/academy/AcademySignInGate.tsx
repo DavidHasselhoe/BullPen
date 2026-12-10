@@ -1,6 +1,6 @@
 'use client';
 
-import { GraduationCap } from 'lucide-react';
+import { AcademyIcon } from '@/components/icons/academy';
 import { useTranslation } from 'react-i18next';
 import { AuthGate } from '@/components/ui/AuthGate';
 
@@ -10,7 +10,7 @@ export function AcademySignInGate() {
   return (
     <AuthGate
       source="academy"
-      icon={<GraduationCap className="h-7 w-7" />}
+      icon={<AcademyIcon className="h-7 w-7" />}
       title={t('academyLayoutSignInTitle')}
       description={t('academyLayoutSignInDescription')}
     />

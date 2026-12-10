@@ -2,7 +2,8 @@
 
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Share2, Loader2 } from 'lucide-react';
+import { ShareIcon } from '@/components/icons/share';
+import { SpinnerIcon } from '@/components/icons/spinner';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Switch } from '@/components/ui/switch';
@@ -79,14 +80,14 @@ export function ShareSheet({ disabled }: ShareSheetProps) {
           title={disabled ? t('shareSheetNotReadyTitle') : t('shareSheetTriggerTitle')}
           aria-label={t('shareSheetTriggerTitle')}
         >
-          <Share2 className="h-3.5 w-3.5" />
+          <ShareIcon className="h-3.5 w-3.5" />
         </Button>
       </PopoverTrigger>
 
       <PopoverContent align="end" className="w-72 space-y-3">
         {phase === 'creating' && (
           <div className="flex items-center justify-center gap-2 py-6 text-sm text-muted-foreground">
-            <Loader2 className="h-4 w-4 animate-spin" /> {t('shareSheetPreparing')}
+            <SpinnerIcon className="h-4 w-4 animate-spin" /> {t('shareSheetPreparing')}
           </div>
         )}
 

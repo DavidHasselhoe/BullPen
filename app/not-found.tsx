@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Home } from 'lucide-react';
+import { HomeIcon } from '@/components/icons/home';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/EmptyState';
 
@@ -13,7 +13,7 @@ export default function NotFound() {
       >
         <Button asChild>
           <Link href="/discover" className="inline-flex items-center gap-2">
-            <Home className="h-4 w-4" />
+            <HomeIcon className="h-4 w-4" />
             Go to Discover
           </Link>
         </Button>

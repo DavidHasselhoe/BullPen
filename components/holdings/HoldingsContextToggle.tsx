@@ -3,7 +3,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
-import { ChevronDown, Layers } from 'lucide-react';
+import { Layers } from 'lucide-react';
+import { ChevronDownIcon } from '@/components/icons/chevron';
 import { Switch } from '@/components/ui/switch';
 import { Checkbox } from '@/components/ui/checkbox';
 import { CompanyLogo } from '@/components/company/CompanyLogo';
@@ -144,7 +145,7 @@ export function HoldingsContextToggle({
             )}
           >
             <span className={cn(isLoading && 'animate-pulse')}>{summary}</span>
-            <ChevronDown
+            <ChevronDownIcon
               className={cn('h-3.5 w-3.5 shrink-0 transition-transform duration-200', listOpen && 'rotate-180')}
               aria-hidden
             />

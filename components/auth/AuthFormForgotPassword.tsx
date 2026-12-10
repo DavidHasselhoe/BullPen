@@ -5,7 +5,8 @@ import { Trans, useTranslation } from 'react-i18next';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
-import { Loader2, MailCheck } from 'lucide-react';
+import { SpinnerIcon } from '@/components/icons/spinner';
+import { EmailSentIcon } from '@/components/icons/email-sent';
 import { motion, AnimatePresence } from 'framer-motion';
 import { sendPasswordResetEmail } from '@/lib/auth/auth';
 
@@ -50,7 +51,7 @@ export function AuthFormForgotPassword({ onBack }: AuthFormForgotPasswordProps) 
         className="space-y-5 ph-no-capture"
       >
         <div className="flex items-start gap-3 rounded-lg border border-border bg-muted/50 px-4 py-3 text-sm text-muted-foreground">
-          <MailCheck className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+          <EmailSentIcon className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
           <p>
             <Trans
               i18nKey="forgotSentMessage"
@@ -117,7 +118,7 @@ export function AuthFormForgotPassword({ onBack }: AuthFormForgotPasswordProps) 
       >
         {isLoading ? (
           <>
-            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+            <SpinnerIcon className="mr-2 h-4 w-4 animate-spin" />
             {t('forgotSendingLink')}
           </>
         ) : (

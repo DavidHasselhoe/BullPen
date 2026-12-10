@@ -4,7 +4,9 @@ import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Check, X, ChevronDown, ChevronUp } from 'lucide-react';
+import { CheckIcon } from '@/components/icons/check';
+import { CloseIcon } from '@/components/icons/close';
+import { ChevronDownIcon, ChevronUpIcon } from '@/components/icons/chevron';
 import { cn } from '@/lib/utils';
 import type { AcademyRoadmapListResponse, DraftCourseRow, DraftLessonRow } from '@/app/api/admin/academy-roadmap/route';
 
@@ -103,10 +105,10 @@ function DraftCard({ course }: { course: DraftCourseRow }) {
           </div>
           <div className="flex gap-2">
             <Button size="sm" variant="outline" className="gap-1.5" disabled={reject.isPending} onClick={() => reject.mutate()}>
-              <X className="h-3.5 w-3.5" /> Reject
+              <CloseIcon className="h-3.5 w-3.5" /> Reject
             </Button>
             <Button size="sm" className="gap-1.5 bg-emerald-500 text-white hover:bg-emerald-600" disabled={approve.isPending} onClick={() => approve.mutate()}>
-              <Check className="h-3.5 w-3.5" /> Approve & Publish
+              <CheckIcon className="h-3.5 w-3.5" /> Approve & Publish
             </Button>
           </div>
         </div>
@@ -121,7 +123,7 @@ function DraftCard({ course }: { course: DraftCourseRow }) {
               aria-expanded={expandedLesson === lesson.id}
             >
               <span>{lesson.orderIndex + 1}. {lesson.title} <span className="text-muted-foreground">({lesson.type})</span></span>
-              {expandedLesson === lesson.id ? <ChevronUp className="h-4 w-4 shrink-0" /> : <ChevronDown className="h-4 w-4 shrink-0" />}
+              {expandedLesson === lesson.id ? <ChevronUpIcon className="h-4 w-4 shrink-0" /> : <ChevronDownIcon className="h-4 w-4 shrink-0" />}
             </button>
             {expandedLesson === lesson.id && (
               <div className={cn('border-t border-border/40 px-3 py-2.5')}>

@@ -5,7 +5,9 @@ import { useTranslation } from 'react-i18next';
 import { useRouter } from 'next/navigation';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { motion, AnimatePresence } from 'framer-motion';
-import { RotateCcw, ArrowRight, BookOpen } from 'lucide-react';
+import { BookOpen } from 'lucide-react';
+import { UndoIcon } from '@/components/icons/undo';
+import { ArrowRightIcon } from '@/components/icons/arrow';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { QuizLesson } from '@/components/academy/lessons/QuizLesson';
@@ -144,7 +146,7 @@ export function CourseFinalQuiz({ quiz, courseSlug, courseTitle }: Props) {
                 className="w-full gap-1.5 font-semibold"
               >
                 {t('pathNodeContinue')}
-                <ArrowRight className="h-4 w-4" />
+                <ArrowRightIcon className="h-4 w-4" />
               </Button>
             ) : (
               <>
@@ -153,7 +155,7 @@ export function CourseFinalQuiz({ quiz, courseSlug, courseTitle }: Props) {
                   onClick={handleRetry}
                   className="w-full gap-1.5 font-semibold"
                 >
-                  <RotateCcw className="h-4 w-4" />
+                  <UndoIcon className="h-4 w-4" />
                   {t('courseFinalQuizTryAgain')}
                 </Button>
                 <Link href={`/academy/${courseSlug}`}>

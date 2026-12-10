@@ -3,7 +3,7 @@
 import type { ReactNode } from 'react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { getGlossaryEntry } from '@/lib/finance/glossary';
-import { HelpCircle } from 'lucide-react';
+import { HelpIcon } from '@/components/icons/help';
 
 // Jargon Deep Dive and Portfolio Builder prose both use without explanation
 // (RPO, FCF, EV/EBITDA, TTM/NTM, constant-currency growth, YoY, forward P/E,
@@ -100,7 +100,7 @@ export function glossaryText(text: string, seen: Set<string>): ReactNode {
             className="inline-flex items-center gap-0.5 border-b border-dotted border-muted-foreground/50 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background"
           >
             {part}
-            <HelpCircle className="h-2.5 w-2.5 text-muted-foreground" aria-hidden />
+            <HelpIcon className="h-2.5 w-2.5 text-muted-foreground" aria-hidden />
           </button>
         </PopoverTrigger>
         <PopoverContent side="top" className="w-[260px] p-3 leading-snug shadow-lg">

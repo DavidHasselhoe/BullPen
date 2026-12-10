@@ -15,7 +15,9 @@ import type { IndexBadgeFact } from '@/lib/market-data/index-events';
 import { heldIndexFunds, type IndexId } from '@/lib/market-data/index-membership';
 import { isOpenPosition } from '@/lib/holdings/open-position';
 import { Separator } from '@/components/ui/separator';
-import { ArrowLeft, Calculator, MoreHorizontal, Telescope } from 'lucide-react';
+import { Calculator, Telescope } from 'lucide-react';
+import { ArrowLeftIcon } from '@/components/icons/arrow';
+import { MoreIcon } from '@/components/icons/more';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { AlertDialog } from '@/components/alerts/AlertDialog';
 import Link from 'next/link';
@@ -325,7 +327,7 @@ export default function StockPageClient({ initialName, delisted = false, indices
               onClick={() => router.back()}
               className="flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
             >
-              <ArrowLeft className="h-4 w-4" />
+              <ArrowLeftIcon className="h-4 w-4" />
               {t('stockBack')}
             </button>
           </div>
@@ -353,7 +355,7 @@ export default function StockPageClient({ initialName, delisted = false, indices
             onClick={() => router.back()}
             className="flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
           >
-            <ArrowLeft className="h-4 w-4" />
+            <ArrowLeftIcon className="h-4 w-4" />
             Back
           </button>
         </div>
@@ -449,7 +451,7 @@ export default function StockPageClient({ initialName, delisted = false, indices
                         <Popover>
                           <PopoverTrigger asChild>
                             <Button variant="outline" size="sm" className="px-2 max-sm:w-10" aria-label={t('stockMoreActions')}>
-                              <MoreHorizontal className="h-4 w-4" />
+                              <MoreIcon className="h-4 w-4" />
                             </Button>
                           </PopoverTrigger>
                           <PopoverContent align="end" className="w-60 space-y-3 p-3">

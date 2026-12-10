@@ -4,7 +4,9 @@ import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowUpRight, Loader2, Sparkles, TrendingUp, TrendingDown, ExternalLink } from 'lucide-react';
+import { ArrowUpRight, Sparkles, TrendingUp, TrendingDown } from 'lucide-react';
+import { SpinnerIcon } from '@/components/icons/spinner';
+import { LinkOutIcon } from '@/components/icons/link-out';
 import { cn } from '@/lib/utils';
 import { CompanyLogo } from '@/components/company/CompanyLogo';
 import { slugToAssetPath } from '@/lib/assets/asset-type';
@@ -92,7 +94,7 @@ export function AiResearchDemo({ fixtureId, onResearched, onClose, children }: P
         >
           {phase === 'thinking' ? (
             <>
-              <Loader2 className="h-4 w-4 animate-spin" />
+              <SpinnerIcon className="h-4 w-4 animate-spin" />
               {t('aiResearchDemoResearching')}
             </>
           ) : (
@@ -141,7 +143,7 @@ export function AiResearchDemo({ fixtureId, onResearched, onClose, children }: P
                     key={s.label}
                     className="inline-flex items-center gap-1 rounded-full border border-border/60 bg-background px-2.5 py-1 text-xs text-muted-foreground"
                   >
-                    <ExternalLink className="h-3 w-3 opacity-60" />
+                    <LinkOutIcon className="h-3 w-3 opacity-60" />
                     {s.label}
                   </span>
                 ))}

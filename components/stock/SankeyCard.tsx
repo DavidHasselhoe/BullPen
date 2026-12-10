@@ -8,7 +8,8 @@ import { sankey, sankeyLinkHorizontal, sankeyLeft } from 'd3-sankey';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import { motion, useReducedMotion } from 'framer-motion';
-import { Network, Lock, Sparkles } from 'lucide-react';
+import { Network, Sparkles } from 'lucide-react';
+import { LockIcon } from '@/components/icons/lock';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { useAIPanel } from '@/components/ai/AIPanelProvider';
@@ -881,7 +882,7 @@ export function SankeyCard({ ticker }: { ticker: string }) {
               className="flex flex-col items-center justify-center gap-3 rounded-xl border border-border/40 bg-muted/20 text-sm"
               style={{ height: PLACEHOLDER_H }}
             >
-              <Lock className="h-6 w-6 text-muted-foreground" />
+              <LockIcon className="h-6 w-6 text-muted-foreground" />
               <p className="text-muted-foreground text-center max-w-xs">
                 {period === 'quarterly' ? t('sankeyPlanRestrictedQuarterly') : t('sankeyPlanRestrictedAnnual')}
                 <br />

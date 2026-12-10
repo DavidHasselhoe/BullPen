@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ChevronRight } from 'lucide-react';
+import { ChevronRightIcon } from '@/components/icons/chevron';
 import { homePanel } from '@/components/dashboard/HomeSection';
 import { todayET } from '@/lib/dates/calendar-format';
 import { cn } from '@/lib/utils';
@@ -24,7 +24,7 @@ export function YearLink() {
         <span className="block text-sm font-semibold">{t('pickTitle')}</span>
         <span className="block text-sm text-muted-foreground">{t('homeLink')}</span>
       </span>
-      <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+      <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden />
     </Link>
   );
 }

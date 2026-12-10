@@ -1,6 +1,8 @@
 'use client';
 
-import { CandlestickChart, LineChart, AreaChart, BarChart3, CalendarDays, Wallet, Ruler, BellPlus, X } from 'lucide-react';
+import { CandlestickChart, LineChart, AreaChart, BarChart3, Wallet, Ruler, BellPlus } from 'lucide-react';
+import { CalendarIcon } from '@/components/icons/calendar';
+import { CloseIcon } from '@/components/icons/close';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
 import { BullAiIcon } from '@/components/ai/BullAiIcon';
@@ -206,7 +208,7 @@ export function ChartToolbar({
             showEvents ? 'bg-accent text-foreground' : 'text-muted-foreground hover:bg-accent hover:text-foreground'
           )}
         >
-          <CalendarDays className="h-4 w-4" />
+          <CalendarIcon className="h-4 w-4" />
         </button>
         <button
           type="button"
@@ -227,7 +229,7 @@ export function ChartToolbar({
           title={t('chartToolbarCloseTitle')}
           className="flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
         >
-          <X className="h-4 w-4" />
+          <CloseIcon className="h-4 w-4" />
         </button>
       </div>
     </div>

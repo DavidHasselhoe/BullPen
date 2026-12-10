@@ -2,7 +2,7 @@
 
 import type { ReactNode } from 'react';
 import { motion } from 'framer-motion';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeftIcon } from '@/components/icons/arrow';
 import { OnboardingProgress } from './OnboardingProgress';
 
 /** Motion, progress bar and back button shared by every onboarding screen. */
@@ -34,7 +34,7 @@ export function StepShell({
       <div style={{ display: 'grid', gridTemplateColumns: '44px 1fr 44px', alignItems: 'center', gap: 12, marginBottom: 32 }}>
         {onBack ? (
           <button type="button" onClick={onBack} aria-label="Back" className="onboarding-back">
-            <ArrowLeft size={18} aria-hidden />
+            <ArrowLeftIcon size={18} aria-hidden />
           </button>
         ) : (
           <span aria-hidden />

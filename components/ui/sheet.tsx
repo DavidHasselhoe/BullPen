@@ -3,7 +3,7 @@
 import * as React from 'react';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { cva, type VariantProps } from 'class-variance-authority';
-import { XIcon } from 'lucide-react';
+import { CloseIcon } from '@/components/icons/close';
 
 import { cn } from '@/lib/utils';
 import { useCloseOnNavigate } from '@/components/ui/dialog';
@@ -69,7 +69,7 @@ function SheetContent({
         {children}
         {showClose && (
           <DialogPrimitive.Close className="absolute right-4 top-4 rounded-md p-1 text-muted-foreground opacity-70 transition-opacity hover:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-            <XIcon className="h-5 w-5" />
+            <CloseIcon className="h-5 w-5" />
             <span className="sr-only">Close</span>
           </DialogPrimitive.Close>
         )}

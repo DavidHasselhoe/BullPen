@@ -2,7 +2,9 @@
 
 import * as React from "react"
 import * as DropdownMenuPrimitive from "@radix-ui/react-dropdown-menu"
-import { CheckIcon, ChevronRightIcon, CircleIcon } from "lucide-react"
+import { CircleIcon } from "lucide-react";
+import { CheckIcon } from '@/components/icons/check';
+import { ChevronRightIcon } from '@/components/icons/chevron';
 
 import { cn } from "@/lib/utils"
 

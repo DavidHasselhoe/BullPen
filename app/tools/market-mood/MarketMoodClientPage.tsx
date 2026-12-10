@@ -3,7 +3,8 @@
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
-import { RefreshCw, Gauge } from 'lucide-react';
+import { Gauge } from 'lucide-react';
+import { RefreshIcon } from '@/components/icons/refresh';
 import { cn } from '@/lib/utils';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { ToolPage, ToolHeader, ToolSectionTitle } from '@/components/tools/ToolHeader';
@@ -61,7 +62,7 @@ export default function MarketMoodClientPage() {
               disabled={isFetching}
               aria-label={t('marketMoodRefreshLabel', 'Refresh')}
             >
-              <RefreshCw className={cn('h-3.5 w-3.5 text-muted-foreground', isFetching && 'animate-spin')} />
+              <RefreshIcon className={cn('h-3.5 w-3.5 text-muted-foreground', isFetching && 'animate-spin')} />
             </Button>
           </>
         }

@@ -2,7 +2,8 @@
 'use client';
 
 import { useState } from 'react';
-import { Trash2, Clock } from 'lucide-react';
+import { TrashIcon } from '@/components/icons/trash';
+import { ClockIcon } from '@/components/icons/clock';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { cn } from '@/lib/utils';
@@ -43,7 +44,7 @@ export function AnalysisHistory({ items, onRestore, onDelete }: Props) {
     <div>
       <div className="mb-2 flex items-center justify-between gap-3">
         <div className="flex items-center gap-1.5">
-          <Clock className="h-3 w-3 text-muted-foreground" />
+          <ClockIcon className="h-3 w-3 text-muted-foreground" />
           <h3 className="text-sm font-semibold text-foreground">{t('analysisHistoryTitle')}</h3>
         </div>
         {scoresOldestFirst.length >= 2 && (
@@ -75,7 +76,7 @@ export function AnalysisHistory({ items, onRestore, onDelete }: Props) {
               aria-label={t('analysisHistoryDeleteAriaLabel')}
               className="shrink-0 rounded p-1 opacity-0 transition-opacity hover:bg-red-500/10 group-hover:opacity-100 focus-visible:opacity-100 max-md:opacity-100"
             >
-              <Trash2 className="h-3.5 w-3.5 text-muted-foreground hover:text-red-400" />
+              <TrashIcon className="h-3.5 w-3.5 text-muted-foreground hover:text-red-400" />
             </button>
           </div>
         ))}

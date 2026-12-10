@@ -3,7 +3,8 @@
 import Link from 'next/link';
 import { useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ArrowRight, GraduationCap } from 'lucide-react';
+import { ArrowRightIcon } from '@/components/icons/arrow';
+import { AcademyIcon } from '@/components/icons/academy';
 import { CompanyLogo } from '@/components/company/CompanyLogo';
 import { HomeSection, homePanel } from '@/components/dashboard/HomeSection';
 import { useRecentlyViewed } from '@/hooks/use-recently-viewed';
@@ -67,10 +68,10 @@ export function PickUp() {
         {hasChallenge && (
           <Link href="/academy" className="group flex items-center gap-3 px-4 py-3.5 transition-colors hover:bg-muted/40 sm:px-5">
             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
-              <GraduationCap className="h-4 w-4" aria-hidden />
+              <AcademyIcon className="h-4 w-4" aria-hidden />
             </span>
             <span className="min-w-0 flex-1 text-sm text-foreground">{academyLine}</span>
-            <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground transition-colors group-hover:text-foreground" aria-hidden />
+            <ArrowRightIcon className="h-4 w-4 shrink-0 text-muted-foreground transition-colors group-hover:text-foreground" aria-hidden />
           </Link>
         )}
       </div>

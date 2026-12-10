@@ -1,7 +1,9 @@
 'use client';
 
 import { useTranslation } from 'react-i18next';
-import { Plus, X, LineChart as LineChartIcon } from 'lucide-react';
+import { LineChart as LineChartIcon } from 'lucide-react';
+import { PlusIcon } from '@/components/icons/plus';
+import { CloseIcon } from '@/components/icons/close';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { cn } from '@/lib/utils';
 import {
@@ -120,7 +122,7 @@ export function IndicatorMenu({ indicators, onAdd, onRemove, onUpdate, onApplyPr
                       aria-label={t('indicatorRemoveAriaLabel', { indicator: def.label })}
                       className="flex h-6 w-6 shrink-0 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-red-500/10 hover:text-red-400"
                     >
-                      <X className="h-3.5 w-3.5" />
+                      <CloseIcon className="h-3.5 w-3.5" />
                     </button>
                   </div>
                 );
@@ -162,7 +164,7 @@ function AddGroup({
               'flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-left transition-colors hover:bg-accent/60'
             )}
           >
-            <Plus className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+            <PlusIcon className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
             <span className="w-12 shrink-0 text-xs font-semibold text-foreground">{def.label}</span>
             <span className="flex-1 truncate text-xs text-muted-foreground">{def.name}</span>
           </button>

@@ -4,7 +4,9 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
-import { Check, Plus, Search } from 'lucide-react';
+import { CheckIcon } from '@/components/icons/check';
+import { PlusIcon } from '@/components/icons/plus';
+import { SearchIcon } from '@/components/icons/search';
 import { CompanyLogo } from '@/components/company/CompanyLogo';
 import { HomeSection, homePanel } from '@/components/dashboard/HomeSection';
 import { useAIPanel } from '@/components/ai/AIPanelProvider';
@@ -93,7 +95,7 @@ export function StarterPicker({ onPick, onDone }: { onPick: () => void; onDone: 
 
         <label className="relative mt-4 block">
           <span className="sr-only">{t('starterSearchLabel')}</span>
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+          <SearchIcon className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
           <Input
             type="search"
             value={query}
@@ -145,7 +147,7 @@ export function StarterPicker({ onPick, onDone }: { onPick: () => void; onDone: 
                       on ? 'border-foreground bg-foreground text-background' : 'border-border text-muted-foreground',
                     )}
                   >
-                    {on ? <Check className="h-3.5 w-3.5" strokeWidth={3} /> : <Plus className="h-3.5 w-3.5" />}
+                    {on ? <CheckIcon className="h-3.5 w-3.5" strokeWidth={3} /> : <PlusIcon className="h-3.5 w-3.5" />}
                   </span>
                 </button>
               </li>

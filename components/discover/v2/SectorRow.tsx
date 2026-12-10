@@ -3,7 +3,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDownIcon } from '@/components/icons/chevron';
 import { cn } from '@/lib/utils';
 import { SECTOR_BY_KEY, type SectorPerformance, type TickerItem } from '@/lib/discover/discover-config';
 import { TickerCard } from './TickerCard';
@@ -85,7 +85,7 @@ export function SectorRow({ sector, scale, expanded, onToggle, index, grown }: P
       >
         {/* Label */}
         <span className="flex min-w-0 shrink-0 items-center gap-2 basis-[112px] sm:basis-[196px]">
-          <ChevronDown
+          <ChevronDownIcon
             className={cn(
               'h-3.5 w-3.5 shrink-0 text-muted-foreground transition-transform duration-200',
               expanded && 'rotate-180',

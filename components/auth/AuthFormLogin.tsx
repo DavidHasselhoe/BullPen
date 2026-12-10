@@ -6,7 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { PasswordInput } from './PasswordInput';
-import { Loader2 } from 'lucide-react';
+import { SpinnerIcon } from '@/components/icons/spinner';
 import { motion, AnimatePresence } from 'framer-motion';
 import { signIn } from '@/lib/auth/auth';
 import { trackEvent } from '@/lib/analytics/track';
@@ -160,7 +160,7 @@ export function AuthFormLogin({ onSuccess, onError, onForgotPassword, source = '
       >
         {isLoading ? (
           <>
-            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+            <SpinnerIcon className="mr-2 h-4 w-4 animate-spin" />
             {t('loginSigningIn')}
           </>
         ) : (

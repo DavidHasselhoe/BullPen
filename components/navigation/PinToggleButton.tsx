@@ -1,10 +1,10 @@
 'use client';
 
 import { useTranslation } from 'react-i18next';
-import { Pin } from 'lucide-react';
+import { PinIcon } from '@/components/icons/pin';
+import { PinOnIcon } from '@/components/icons/pin-on';
 import { Button } from '@/components/ui/button';
 import { useUserSettings } from '@/hooks/use-user-settings';
-import { cn } from '@/lib/utils';
 
 const MAX_PINNED = 5;
 
@@ -29,9 +29,9 @@ export function PinToggleButton({ symbol }: { symbol: string }) {
       title={atLimit ? t('pinToggleMaxTitle', { max: MAX_PINNED }) : isPinned ? t('navUnpin') : t('navPin')}
       className="gap-2"
     >
-      {/* Filled + primary = pinned. Not emerald — DESIGN.md reserves emerald/red
+      {/* Pin-on drawing + primary = pinned. Not emerald — DESIGN.md reserves emerald/red
           for gain/loss direction only, not general UI selection state. */}
-      <Pin className={cn('h-4 w-4', isPinned && 'fill-current text-primary')} />
+      {isPinned ? <PinOnIcon className="h-4 w-4 text-primary" /> : <PinIcon className="h-4 w-4" />}
       {isPinned ? t('navPinned') : t('navPin')}
     </Button>
   );

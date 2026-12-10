@@ -4,7 +4,8 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
-import { Briefcase, TrendingUp, BarChart2, MessageSquareText, Users } from 'lucide-react';
+import { Briefcase, TrendingUp, BarChart2, MessageSquareText } from 'lucide-react';
+import { MembersIcon } from '@/components/icons/members';
 import { cn } from '@/lib/utils';
 import { FollowButton } from '@/components/user/FollowButton';
 import type { PublicUser } from '@/app/api/users/search/route';
@@ -102,7 +103,7 @@ export function PublicProfileCard({ user, className }: PublicProfileCardProps) {
         )}
         {(user.follower_count ?? 0) > 0 && (
           <span className={CHIP}>
-            <Users className="h-2.5 w-2.5" aria-hidden />
+            <MembersIcon className="h-2.5 w-2.5" aria-hidden />
             {t('publicProfileFollowerCount', { count: user.follower_count ?? 0 })}
           </span>
         )}

@@ -3,7 +3,7 @@
 import { isLastSession } from '@/hooks/use-trading-session';
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRightIcon } from '@/components/icons/arrow';
 import { useHomePortfolio } from '@/hooks/use-home-portfolio';
 import { useUserSettings } from '@/hooks/use-user-settings';
 import { formatCurrency } from '@/lib/currency/currency-conversion';
@@ -56,7 +56,7 @@ export function YourPositionCard({ ticker }: { ticker: string }) {
           className="inline-flex items-center gap-1 text-xs text-muted-foreground transition-colors hover:text-foreground"
         >
           {t('positionHoldingsLink')}
-          <ArrowRight className="h-3 w-3" aria-hidden />
+          <ArrowRightIcon className="h-3 w-3" aria-hidden />
         </Link>
       </div>
       <dl className="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-4">

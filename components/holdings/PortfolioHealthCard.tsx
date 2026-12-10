@@ -3,7 +3,8 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { HelpCircle, HeartPulse } from 'lucide-react';
+import { HeartPulse } from 'lucide-react';
+import { HelpIcon } from '@/components/icons/help';
 import { cn } from '@/lib/utils';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Popover, PopoverAnchor, PopoverContent } from '@/components/ui/popover';
@@ -103,7 +104,7 @@ export function PortfolioHealthCard({ holdings, isLoading }: PortfolioHealthCard
           aria-expanded={explainOpen}
           aria-label={t('portfolioHealthExplainAriaLabel')}
         >
-          <HelpCircle className="h-3.5 w-3.5" />
+          <HelpIcon className="h-3.5 w-3.5" />
         </button>
       </div>
       {/* Inline, not a floating popover — this card's bloom+legend content

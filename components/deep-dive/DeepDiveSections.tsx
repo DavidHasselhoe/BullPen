@@ -26,7 +26,9 @@
 
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
-import { AlertTriangle, BarChart3, CalendarClock, FileText, Scale, Target } from 'lucide-react';
+import { BarChart3, CalendarClock, FileText, Scale, Target } from 'lucide-react';
+import type { IconComponent } from '@/components/icons/create-icon';
+import { WarningIcon } from '@/components/icons/warning';
 import {
   Accordion,
   AccordionContent,
@@ -60,7 +62,7 @@ const BLOCK_SECTION: Record<Block['type'], SectionKey> = {
 interface SectionSpec {
   /** Translation key in the tools namespace. */
   label: string;
-  icon: typeof BarChart3;
+  icon: IconComponent;
   iconColor: string;
   /** Fill behind the icon. Carries the section's identity on its own. */
   chip: string;
@@ -84,7 +86,7 @@ const SECTIONS: Record<SectionKey, SectionSpec> = {
   },
   risks: {
     label: 'deepDiveSectionRisks',
-    icon: AlertTriangle,
+    icon: WarningIcon,
     iconColor: 'text-red-500',
     chip: 'bg-red-500/10',
   },

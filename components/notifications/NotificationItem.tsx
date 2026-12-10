@@ -3,7 +3,14 @@
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
-import { ArrowUpRight, ArrowDownRight, BarChart2, Sparkles, Bell, ChevronRight, Coins, CreditCard, Filter, GraduationCap, HeartPulse, Landmark, Megaphone, Star, Newspaper, Crown, type LucideIcon } from 'lucide-react';
+import { ArrowUpRight, ArrowDownRight, BarChart2, Sparkles, Bell, Coins, HeartPulse, Landmark, Star, Newspaper } from 'lucide-react';
+import type { IconComponent } from '@/components/icons/create-icon';
+import { ChevronRightIcon } from '@/components/icons/chevron';
+import { BillingIcon } from '@/components/icons/billing';
+import { FilterIcon } from '@/components/icons/filter';
+import { AcademyIcon } from '@/components/icons/academy';
+import { WhatsNewIcon } from '@/components/icons/whats-new';
+import { ProIcon } from '@/components/icons/pro';
 import { openReleaseNotes } from './ReleaseNotesDialog';
 import { cn } from '@/lib/utils';
 import { trackEvent } from '@/lib/analytics/track';
@@ -114,20 +121,20 @@ function LogoStack({ tickers, direction }: { tickers: string[]; direction: Direc
  * per-type tiles spent six more colours, including emerald on dividends and
  * the same rose for a health score going up or down.
  */
-const TYPE_ICONS: Partial<Record<Notification['type'], LucideIcon>> = {
+const TYPE_ICONS: Partial<Record<Notification['type'], IconComponent>> = {
   earnings: BarChart2,
   ai_insight: Sparkles,
   dividend: Coins,
-  academy: GraduationCap,
+  academy: AcademyIcon,
   health_score: HeartPulse,
   weekly_pick: Star,
   institution_filing: Landmark,
   politician_trade: Landmark,
   daily_brief: Newspaper,
-  referral: Crown,
-  billing: CreditCard,
-  release_notes: Megaphone,
-  saved_screen: Filter,
+  referral: ProIcon,
+  billing: BillingIcon,
+  release_notes: WhatsNewIcon,
+  saved_screen: FilterIcon,
 };
 
 function GenericIcon({ type }: { type: Notification['type'] }) {
@@ -327,7 +334,7 @@ function EconomicNotification({ notification, date, onRead }: { notification: No
           className="inline-flex items-center gap-0.5 pt-0.5 text-xs font-medium text-muted-foreground hover:text-foreground"
         >
           {t('notifSourceCalendar')}
-          <ChevronRight className="h-3 w-3" />
+          <ChevronRightIcon className="h-3 w-3" />
         </Link>
       </div>
     </div>
@@ -408,7 +415,7 @@ function StandardNotificationItem({ notification, onMarkRead }: NotificationItem
         {source && (
           <span className="inline-flex items-center gap-0.5 pt-0.5 text-xs font-medium text-muted-foreground">
             {source.label}
-            <ChevronRight className="h-3 w-3" />
+            <ChevronRightIcon className="h-3 w-3" />
           </span>
         )}
       </div>

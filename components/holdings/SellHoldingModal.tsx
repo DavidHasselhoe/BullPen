@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Check } from 'lucide-react';
+import { CheckIcon } from '@/components/icons/check';
 import {
   Dialog,
   DialogContent,
@@ -187,7 +187,7 @@ export function SellHoldingModal({ open, onOpenChange, holding, currentListingPr
               className={saved ? 'bg-emerald-600 hover:bg-emerald-600 text-white' : ''}
             >
               {saved
-                ? <><Check className="h-4 w-4 mr-1.5" />{t('sellHoldingSold')}</>
+                ? <><CheckIcon className="h-4 w-4 mr-1.5" />{t('sellHoldingSold')}</>
                 : sellHolding.isPending ? t('sellHoldingSelling') : t('sellHoldingConfirm')}
             </Button>
           </div>

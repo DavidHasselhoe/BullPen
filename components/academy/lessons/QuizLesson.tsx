@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Check, X } from 'lucide-react';
+import { CheckIcon } from '@/components/icons/check';
+import { CloseIcon } from '@/components/icons/close';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import type { QuizContent } from '@/types/academy';
@@ -127,8 +128,8 @@ export function QuizLesson({ content, onComplete }: Props) {
                     {pos + 1}
                   </span>
                   <span className="flex-1">{option}</span>
-                  {showAsCorrect && <Check className="h-4 w-4 shrink-0 text-emerald-500" aria-label={t('quizLessonCorrect')} />}
-                  {showAsWrong && <X className="h-4 w-4 shrink-0 text-amber-500" aria-label={t('quizLessonIncorrect')} />}
+                  {showAsCorrect && <CheckIcon className="h-4 w-4 shrink-0 text-emerald-500" aria-label={t('quizLessonCorrect')} />}
+                  {showAsWrong && <CloseIcon className="h-4 w-4 shrink-0 text-amber-500" aria-label={t('quizLessonIncorrect')} />}
                 </motion.button>
               );
             })}
@@ -147,7 +148,7 @@ export function QuizLesson({ content, onComplete }: Props) {
               className="rounded-2xl border border-border bg-card p-4 sm:p-5"
             >
               <p className={cn('mb-1.5 flex items-center gap-1.5 text-sm font-semibold', isCorrect ? 'text-emerald-500' : 'text-amber-500')}>
-                {isCorrect ? <Check className="h-4 w-4" aria-hidden /> : <X className="h-4 w-4" aria-hidden />}
+                {isCorrect ? <CheckIcon className="h-4 w-4" aria-hidden /> : <CloseIcon className="h-4 w-4" aria-hidden />}
                 {isCorrect ? t('quizLessonCorrect') : t('quizLessonIncorrect')}
               </p>
               <p className="text-sm leading-relaxed text-muted-foreground">{question.explanation}</p>

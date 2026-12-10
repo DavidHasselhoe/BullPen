@@ -10,7 +10,7 @@
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { Lock } from 'lucide-react';
+import { LockIcon } from '@/components/icons/lock';
 import { ProBadge } from '@/components/billing/ProBadge';
 import { intlLocale } from '@/lib/i18n/intl-locale';
 import type { ReleaseFigures } from '@/lib/ai/earnings-recap';
@@ -80,7 +80,7 @@ export function EarningsRecap({ data }: { data: RecapResponse | undefined }) {
       {label}
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-dashed border-border/70 px-4 py-3">
         <p className="flex min-w-0 flex-1 basis-56 items-start gap-2 text-sm text-muted-foreground">
-          <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
+          <LockIcon className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
           {t('earningsRecapLocked')}
         </p>
         {/* The card's own Pro-lock link, as on Insider Transactions below it. */}

@@ -1,7 +1,8 @@
 'use client';
 
 import { useTranslation } from 'react-i18next';
-import { CalendarCheck, Clock } from 'lucide-react';
+import { CalendarCheck } from 'lucide-react';
+import { ClockIcon } from '@/components/icons/clock';
 import { useIntlLocale } from '@/hooks/use-intl-locale';
 import { useEarningsHistory } from '@/hooks/use-earnings-history';
 import type { EarningsCalendar as EarningsItem } from '@/lib/finnhub/finnhub-client';
@@ -146,7 +147,7 @@ export function DeepDiveHero({ report, when, actions, price }: Props) {
 
       {notice ? (
         <p role="note" className="flex items-start gap-2 rounded-lg border border-amber-500/30 bg-amber-500/[0.06] px-3 py-2 text-xs leading-relaxed text-foreground/90">
-          <Clock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-500" aria-hidden />
+          <ClockIcon className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-500" aria-hidden />
           {notice}
         </p>
       ) : included && (

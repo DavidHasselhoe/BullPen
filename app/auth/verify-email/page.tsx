@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
-import { CheckCircle2, MailWarning } from 'lucide-react';
+import { MailWarning } from 'lucide-react';
+import { SuccessIcon } from '@/components/icons/success';
 import { Button } from '@/components/ui/button';
 import { markVerified } from '@/lib/auth/email-verification';
 
@@ -21,7 +22,7 @@ export default async function VerifyEmailPage({ searchParams }: { searchParams: 
       <div className="w-full max-w-sm text-center">
         {ok ? (
           <>
-            <CheckCircle2 className="mx-auto h-10 w-10 text-[var(--brand)]" aria-hidden />
+            <SuccessIcon className="mx-auto h-10 w-10 text-[var(--brand)]" aria-hidden />
             <h1 className="mt-4 text-xl font-semibold text-foreground">Email confirmed</h1>
             <p className="mt-2 text-sm text-muted-foreground">
               Your free week of Pro is ready to start. If BullPen is open in another tab, it carries on there.

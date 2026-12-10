@@ -16,7 +16,8 @@
 
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
-import { ChevronDown, TrendingDown, TrendingUp } from 'lucide-react';
+import { TrendingDown, TrendingUp } from 'lucide-react';
+import { ChevronDownIcon } from '@/components/icons/chevron';
 import { useTranslation } from 'react-i18next';
 import { CompanyLogo } from '@/components/company/CompanyLogo';
 import { StockRelationTag } from '@/components/company/StockMark';
@@ -330,7 +331,7 @@ export function HoldingsBarList({ allocation, options, diff, highlightedKey, onH
               className="flex w-full items-center gap-3 px-4 py-3 text-left transition-colors duration-150 hover:bg-muted/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
             >
               <span className="flex h-[28px] w-[28px] shrink-0 items-center justify-center rounded-full bg-muted/60 text-muted-foreground">
-                <ChevronDown className="h-4 w-4" aria-hidden />
+                <ChevronDownIcon className="h-4 w-4" aria-hidden />
               </span>
               <span className="min-w-0 flex-1 text-sm text-foreground/85">
                 {t('barMorePositions', { count: allocation.rest.length, formatted: allocation.rest.length.toLocaleString(locale) })}

@@ -2,7 +2,8 @@
 
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ChevronLeft, ChevronRight, Info } from 'lucide-react';
+import { ChevronLeftIcon, ChevronRightIcon } from '@/components/icons/chevron';
+import { InfoIcon } from '@/components/icons/info';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
@@ -72,7 +73,7 @@ export function PerformanceCalendar({
             onClick={() => setMonth(shiftMonth(month, -1))}
             aria-label={t('perfCalPrevMonth', { month: fmtMonthLabel(shiftMonth(month, -1)) })}
           >
-            <ChevronLeft className="h-4 w-4" />
+            <ChevronLeftIcon className="h-4 w-4" />
           </Button>
           <span className="text-sm font-medium tabular-nums truncate px-1">
             {fmtMonthLabel(month)}
@@ -85,7 +86,7 @@ export function PerformanceCalendar({
             disabled={atCurrentMonth}
             aria-label={t('perfCalNextMonth', { month: fmtMonthLabel(shiftMonth(month, 1)) })}
           >
-            <ChevronRight className="h-4 w-4" />
+            <ChevronRightIcon className="h-4 w-4" />
           </Button>
         </div>
 
@@ -138,7 +139,7 @@ export function PerformanceCalendar({
                   className="text-muted-foreground hover:text-muted-foreground transition-colors"
                   aria-label={t('perfCalHowCalculated')}
                 >
-                  <Info className="h-3.5 w-3.5" />
+                  <InfoIcon className="h-3.5 w-3.5" />
                 </button>
               </TooltipTrigger>
               <TooltipContent

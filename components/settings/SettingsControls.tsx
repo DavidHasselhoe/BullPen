@@ -1,7 +1,7 @@
 'use client';
 
 import { useId, useRef } from 'react';
-import { Check } from 'lucide-react';
+import { CheckIcon } from '@/components/icons/check';
 import { Switch } from '@/components/ui/switch';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
@@ -114,7 +114,7 @@ export function SegmentedChoice<T extends string>({
           >
             <span className="flex items-center justify-between gap-2 font-medium">
               {o.label}
-              {selected && <Check className="h-3.5 w-3.5 shrink-0" aria-hidden />}
+              {selected && <CheckIcon className="h-3.5 w-3.5 shrink-0" aria-hidden />}
             </span>
             <span className="text-xs text-muted-foreground">{o.description}</span>
           </button>

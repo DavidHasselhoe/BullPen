@@ -1,7 +1,12 @@
 'use client';
 
 import { Fragment, memo, useEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
-import { Activity, ArrowDown, ArrowUp, ArrowUpRight, BarChart2, Briefcase, ChartCandlestick, ChartColumn, ChartLine, Check, CircleHelp, GraduationCap, Landmark, Play, Send, ShoppingCart, Sparkles, TrendingUp } from 'lucide-react';
+import { Activity, ArrowDown, ArrowUp, ArrowUpRight, BarChart2, Briefcase, ChartCandlestick, ChartColumn, ChartLine, Landmark, ShoppingCart, Sparkles, TrendingUp } from 'lucide-react';
+import { CheckIcon } from '@/components/icons/check';
+import { HelpIcon } from '@/components/icons/help';
+import { AcademyIcon } from '@/components/icons/academy';
+import { PlayIcon } from '@/components/icons/play';
+import { SendIcon } from '@/components/icons/send';
 import Link from 'next/link';
 import { BullAiIcon } from '@/components/ai/BullAiIcon';
 import { CompanyLogo } from '@/components/company/CompanyLogo';
@@ -175,7 +180,7 @@ export function PlainEnglishDemo() {
           aria-label="What does this mean?"
           onClick={() => setHelp((h) => !h)}
         >
-          <CircleHelp size={15} aria-hidden />
+          <HelpIcon size={15} aria-hidden />
         </button>
       </p>
       {help && simple && <p className="mdemo-def">{GLOSSARY['EV/EBITDA'].description}</p>}
@@ -504,7 +509,7 @@ export function AcademyDemo() {
     <div ref={ref} className="demo" data-phase={phase} data-settled={settled || undefined}>
       <div className="demo-head">
         <span className="ademo-title">
-          <span className="ademo-badge"><GraduationCap size={16} aria-hidden /></span>
+          <span className="ademo-badge"><AcademyIcon size={16} aria-hidden /></span>
           <span>
             <span className="ademo-name">Your path</span>
             <span className="ademo-tag">{PATH_TOTAL} courses in {PATH_UNITS.length} units</span>
@@ -531,7 +536,7 @@ export function AcademyDemo() {
                     <span className={`ademo-label ${side}`}>
                       <span className="ademo-course dlink-text">{c.title}</span>
                       <span className="ademo-meta">
-                        {first ? <><Play size={10} aria-hidden className="ademo-play" />Start here · </> : null}{c.lessons} lessons
+                        {first ? <><PlayIcon size={10} aria-hidden className="ademo-play" />Start here · </> : null}{c.lessons} lessons
                         {first && <ArrowUpRight size={12} className="dlink-arrow" aria-hidden />}
                       </span>
                     </span>
@@ -821,7 +826,7 @@ export function BullDemo({ onSignUp }: { onSignUp?: () => void }) {
                     </div>
                   ) : (
                     <p className="cdemo-receipt" role="status">
-                      {alert === 'set' ? <><Check size={14} aria-hidden />Alert set for COST</> : <><s>{BULL_ALERT}</s> Cancelled</>}
+                      {alert === 'set' ? <><CheckIcon size={14} aria-hidden />Alert set for COST</> : <><s>{BULL_ALERT}</s> Cancelled</>}
                       <button type="button" onClick={() => setAlert('ask')}>Undo</button>
                     </p>
                   )}
@@ -846,7 +851,7 @@ export function BullDemo({ onSignUp }: { onSignUp?: () => void }) {
           {typed || 'Ask anything…'}
           {typed && <span className="cdemo-caret" />}
         </span>
-        <span className={typed ? 'cdemo-send is-ready' : 'cdemo-send'} aria-hidden><Send size={16} /></span>
+        <span className={typed ? 'cdemo-send is-ready' : 'cdemo-send'} aria-hidden><SendIcon size={16} /></span>
       </button>
     </div>
   );

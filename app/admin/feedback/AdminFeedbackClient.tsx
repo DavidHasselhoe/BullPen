@@ -3,7 +3,12 @@
 import { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Bug, Lightbulb, Circle, Clock, CheckCircle2, ExternalLink } from 'lucide-react';
+import { Circle } from 'lucide-react';
+import { BugIcon } from '@/components/icons/bug';
+import { IdeaIcon } from '@/components/icons/idea';
+import { ClockIcon } from '@/components/icons/clock';
+import { SuccessIcon } from '@/components/icons/success';
+import { LinkOutIcon } from '@/components/icons/link-out';
 import { cn } from '@/lib/utils';
 import type {
   FeedbackListResponse,
@@ -50,19 +55,19 @@ function StatusBadge({ status, type }: { status: FeedbackStatus; type: FeedbackT
   if (status === 'in_progress') {
     return (
       <span className="inline-flex items-center gap-1 rounded-full border border-blue-500/25 bg-blue-500/15 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-blue-400">
-        <Clock className="h-2.5 w-2.5" /> {label}
+        <ClockIcon className="h-2.5 w-2.5" /> {label}
       </span>
     );
   }
   return (
     <span className="inline-flex items-center gap-1 rounded-full border border-border/50 bg-muted/40 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-foreground">
-      <CheckCircle2 className="h-2.5 w-2.5" /> {label}
+      <SuccessIcon className="h-2.5 w-2.5" /> {label}
     </span>
   );
 }
 
 function TypeBadge({ type }: { type: FeedbackType }) {
-  const Icon = type === 'bug' ? Bug : Lightbulb;
+  const Icon = type === 'bug' ? BugIcon : IdeaIcon;
   return (
     <span className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
       <Icon className="h-3.5 w-3.5 shrink-0" />
@@ -137,7 +142,7 @@ function ReportRow({ report }: { report: FeedbackReportRow }) {
                 href={report.page_url}
                 className="mt-2 inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
               >
-                <ExternalLink className="h-3 w-3" /> {report.page_url}
+                <LinkOutIcon className="h-3 w-3" /> {report.page_url}
               </a>
             )}
           </td>

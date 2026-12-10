@@ -22,7 +22,10 @@
  */
 
 import { useTranslation } from 'react-i18next';
-import { TrendingUp, AlertTriangle, Eye } from 'lucide-react';
+import { TrendingUp } from 'lucide-react';
+import type { IconComponent } from '@/components/icons/create-icon';
+import { WarningIcon } from '@/components/icons/warning';
+import { EyeIcon } from '@/components/icons/eye';
 import { cn } from '@/lib/utils';
 import { glossaryText } from '@/components/ui/GlossaryText';
 import { splitTickers, useKnownTickers } from '@/components/company/TickerText';
@@ -30,7 +33,7 @@ import type { DeepDiveReport as Report } from '@/lib/ai/deep-dive/schema';
 
 interface CardSpec {
   label: string;
-  icon: typeof TrendingUp;
+  icon: IconComponent;
   /** Border + fill + icon color. Risk borrows the red the bull_bear block uses
    *  for the downside. Growth and "watch" stay neutral: the growth sentence is
    *  as often "growth slowed" as "growth sped up", and emerald under a slowdown
@@ -48,13 +51,13 @@ const SPECS: Record<'growth' | 'risk' | 'watch', CardSpec> = {
   },
   risk: {
     label: 'deepDiveThingRisk',
-    icon: AlertTriangle,
+    icon: WarningIcon,
     tint: 'border-red-500/20 bg-red-500/[0.04]',
     iconColor: 'text-red-500',
   },
   watch: {
     label: 'deepDiveThingWatch',
-    icon: Eye,
+    icon: EyeIcon,
     tint: 'border-border/60 bg-muted/25',
     iconColor: 'text-muted-foreground',
   },

@@ -8,7 +8,8 @@ import { useAuth } from '@/hooks/use-auth';
 import { PublicProfileCard } from '@/components/user/PublicProfileCard';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Users, Search } from 'lucide-react';
+import { MembersIcon } from '@/components/icons/members';
+import { SearchIcon } from '@/components/icons/search';
 import type { PublicUser } from '@/app/api/users/search/route';
 import { fetchWithTimeout } from '@/lib/utils';
 
@@ -55,7 +56,7 @@ export default function UsersPageClient() {
       <div className="max-w-6xl mx-auto px-4 py-10 sm:px-6 lg:px-8 space-y-8">
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10">
-            <Users className="h-5 w-5 text-primary" />
+            <MembersIcon className="h-5 w-5 text-primary" />
           </div>
           <div>
             <h1 className="text-2xl font-bold tracking-tight text-foreground">{t('usersPageTitle')}</h1>
@@ -64,7 +65,7 @@ export default function UsersPageClient() {
         </div>
 
         <div className="relative max-w-lg">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
+          <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
           <Input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
@@ -91,14 +92,14 @@ export default function UsersPageClient() {
 
         {isError && !isLoading && (
           <div role="alert" className="flex flex-col items-center gap-3 py-16 text-center text-muted-foreground">
-            <Users className="h-10 w-10 opacity-30" aria-hidden />
+            <MembersIcon className="h-10 w-10 opacity-30" aria-hidden />
             <p className="text-sm">{t('usersLoadError')}</p>
           </div>
         )}
 
         {showEmpty && (
           <div className="flex flex-col items-center gap-3 py-16 text-center text-muted-foreground">
-            <Users className="h-10 w-10 opacity-30" aria-hidden />
+            <MembersIcon className="h-10 w-10 opacity-30" aria-hidden />
             <p className="text-sm">{t('usersNoResults', { query: debouncedQuery })}</p>
           </div>
         )}
@@ -120,7 +121,7 @@ export default function UsersPageClient() {
 
         {!isLoading && !isError && !showResults && !showEmpty && (
           <div className="flex flex-col items-center gap-3 py-16 text-center text-muted-foreground">
-            <Users className="h-10 w-10 opacity-30" aria-hidden />
+            <MembersIcon className="h-10 w-10 opacity-30" aria-hidden />
             <p className="text-sm">{t('usersEmpty')}</p>
             {isAuthenticated && (
               <button type="button" onClick={openPrivacySettings} className="text-xs text-primary underline-offset-4 hover:underline">

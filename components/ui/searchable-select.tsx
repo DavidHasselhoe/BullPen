@@ -1,7 +1,8 @@
 "use client"
 
 import * as React from "react"
-import { CheckIcon, ChevronDownIcon } from "lucide-react"
+import { CheckIcon } from '@/components/icons/check';
+import { ChevronDownIcon } from '@/components/icons/chevron';
 import { useTranslation } from "react-i18next"
 
 import { cn } from "@/lib/utils"

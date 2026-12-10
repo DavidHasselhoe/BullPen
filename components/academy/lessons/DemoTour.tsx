@@ -3,7 +3,8 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowRight, X } from 'lucide-react';
+import { ArrowRightIcon } from '@/components/icons/arrow';
+import { CloseIcon } from '@/components/icons/close';
 import { cn } from '@/lib/utils';
 
 /**
@@ -149,7 +150,7 @@ export function DemoTour({ steps, stepIndex, onStepIndexChange, isActionSatisfie
               aria-label={t('demoTourSkip')}
               className="text-muted-foreground transition-colors hover:text-foreground"
             >
-              <X className="h-4 w-4" />
+              <CloseIcon className="h-4 w-4" />
             </button>
           </div>
           <p className="mb-1 text-sm font-semibold text-foreground">{step.title}</p>
@@ -172,7 +173,7 @@ export function DemoTour({ steps, stepIndex, onStepIndexChange, isActionSatisfie
               className="flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground transition-opacity disabled:opacity-40"
             >
               {isLast ? t('demoTourFinish') : t('demoTourNext')}
-              <ArrowRight className="h-3.5 w-3.5" />
+              <ArrowRightIcon className="h-3.5 w-3.5" />
             </button>
           </div>
         </motion.div>

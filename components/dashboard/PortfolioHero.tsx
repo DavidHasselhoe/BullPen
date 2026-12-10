@@ -8,7 +8,7 @@ import { useQuery } from '@tanstack/react-query';
 import { LineChart } from '@/components/charts/line-chart';
 import { Area } from '@/components/charts/area';
 import { ChartTooltip } from '@/components/charts/tooltip';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRightIcon } from '@/components/icons/arrow';
 import { AiPaywallDialog } from '@/components/billing/AiPaywallDialog';
 import { AskBullChips } from '@/components/dashboard/AskBullChips';
 import { Change, MoverRow, useInlineWhy } from '@/components/dashboard/MoverRow';
@@ -136,7 +136,7 @@ export function PortfolioHero() {
       className="inline-flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground"
     >
       {home.hasHoldings ? t('homePortfolioLink') : t('homeWatchlistLink')}
-      <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+      <ArrowRightIcon className="h-3.5 w-3.5" aria-hidden />
     </Link>
   );
 

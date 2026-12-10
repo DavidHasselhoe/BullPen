@@ -4,7 +4,8 @@ import Link from 'next/link';
 import { useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowRight, Check } from 'lucide-react';
+import { ArrowRightIcon } from '@/components/icons/arrow';
+import { CheckIcon } from '@/components/icons/check';
 import { HomeSection, homePanel } from '@/components/dashboard/HomeSection';
 import { useAIPanel } from '@/components/ai/AIPanelProvider';
 import { useCommandPalette } from '@/components/command-palette/CommandPaletteProvider';
@@ -165,7 +166,7 @@ function Checklist() {
                     task.done ? 'border-foreground bg-foreground text-background' : 'border-border',
                   )}
                 >
-                  {task.done && <Check className="h-3.5 w-3.5" strokeWidth={3} />}
+                  {task.done && <CheckIcon className="h-3.5 w-3.5" strokeWidth={3} />}
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className={cn('block text-sm font-medium', task.done ? 'text-muted-foreground' : 'text-foreground')}>
@@ -175,7 +176,7 @@ function Checklist() {
                   {!task.done && <span className="mt-0.5 block text-xs text-muted-foreground">{task.hint}</span>}
                 </span>
                 {!task.done && (
-                  <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground transition-colors group-hover:text-foreground" aria-hidden />
+                  <ArrowRightIcon className="h-4 w-4 shrink-0 text-muted-foreground transition-colors group-hover:text-foreground" aria-hidden />
                 )}
               </>
             );

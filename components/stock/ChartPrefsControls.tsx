@@ -1,6 +1,6 @@
 'use client';
 
-import { RotateCcw } from 'lucide-react';
+import { UndoIcon } from '@/components/icons/undo';
 import { useTranslation } from 'react-i18next';
 import { Switch } from '@/components/ui/switch';
 import { cn } from '@/lib/utils';
@@ -226,7 +226,7 @@ export function ChartPrefsControls({
           onClick={reset}
           className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors"
         >
-          <RotateCcw className="h-3 w-3" />
+          <UndoIcon className="h-3 w-3" />
           {t('chartPrefsResetToDefaults')}
         </button>
       </div>

@@ -11,10 +11,11 @@ import {
   Dialog, DialogContent, DialogDescription,
   DialogFooter, DialogHeader, DialogTitle,
 } from '@/components/ui/dialog';
-import {
-  Link2, RefreshCw, Unlink, CheckCircle2, Clock, AlertCircle,
-  Building2, ChevronDown, ChevronUp,
-} from 'lucide-react';
+import { Link2, Unlink, AlertCircle, Building2 } from 'lucide-react';
+import { RefreshIcon } from '@/components/icons/refresh';
+import { SuccessIcon } from '@/components/icons/success';
+import { ClockIcon } from '@/components/icons/clock';
+import { ChevronDownIcon, ChevronUpIcon } from '@/components/icons/chevron';
 import { cn } from '@/lib/utils';
 import {
   useBrokerageAccounts,
@@ -93,7 +94,7 @@ function AccountCard({
             {account.account_number && <span>····{account.account_number.slice(-4)}</span>}
             {lastSync && (
               <span className="flex items-center gap-1">
-                <Clock className="h-3 w-3" />
+                <ClockIcon className="h-3 w-3" />
                 Synced {lastSync}
               </span>
             )}
@@ -109,8 +110,8 @@ function AccountCard({
             disabled={syncing}
           >
             {syncing
-              ? <RefreshCw className="h-3.5 w-3.5 animate-spin" />
-              : <RefreshCw className="h-3.5 w-3.5" />
+              ? <RefreshIcon className="h-3.5 w-3.5 animate-spin" />
+              : <RefreshIcon className="h-3.5 w-3.5" />
             }
             <span className="ml-1 hidden sm:inline">{syncing ? 'Syncing…' : 'Sync'}</span>
           </Button>
@@ -213,8 +214,8 @@ export function BrokerageConnect() {
                 disabled={syncMutation.isPending}
               >
                 {syncMutation.isPending
-                  ? <><RefreshCw className="h-3.5 w-3.5 animate-spin mr-1.5" />Syncing…</>
-                  : <><RefreshCw className="h-3.5 w-3.5 mr-1.5" />Sync All</>
+                  ? <><RefreshIcon className="h-3.5 w-3.5 animate-spin mr-1.5" />Syncing…</>
+                  : <><RefreshIcon className="h-3.5 w-3.5 mr-1.5" />Sync All</>
                 }
               </Button>
               {canConnectBrokerage ? (
@@ -237,14 +238,14 @@ export function BrokerageConnect() {
                 className="h-8 w-8 p-0"
                 onClick={() => setExpanded((e) => !e)}
               >
-                {expanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+                {expanded ? <ChevronUpIcon className="h-4 w-4" /> : <ChevronDownIcon className="h-4 w-4" />}
               </Button>
             </div>
           </div>
 
           {syncMutation.isSuccess && (
             <div className="flex items-center gap-1.5 text-xs text-emerald-500 mt-1">
-              <CheckCircle2 className="h-3.5 w-3.5" />
+              <SuccessIcon className="h-3.5 w-3.5" />
               Synced {syncMutation.data?.synced ?? 0} position{(syncMutation.data?.synced ?? 0) === 1 ? '' : 's'}
             </div>
           )}
@@ -308,7 +309,7 @@ export function BrokerageConnect() {
                 className="gap-2"
               >
                 {connectMutation.isPending
-                  ? <><RefreshCw className="h-4 w-4 animate-spin" />Connecting…</>
+                  ? <><RefreshIcon className="h-4 w-4 animate-spin" />Connecting…</>
                   : <><Link2 className="h-4 w-4" />Connect Brokerage</>
                 }
               </Button>

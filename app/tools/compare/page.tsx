@@ -13,7 +13,9 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { CompanyLogo } from '@/components/company/CompanyLogo';
-import { Scale, Plus, X } from 'lucide-react';
+import { Scale } from 'lucide-react';
+import { PlusIcon } from '@/components/icons/plus';
+import { CloseIcon } from '@/components/icons/close';
 import type { CompareCompany } from '@/lib/compare/fetch-compare-company';
 import { pairSlug } from '@/lib/compare/popular-pairs';
 import { RecentlyComparedCard } from '@/components/tools/compare/RecentlyComparedCard';
@@ -211,7 +213,7 @@ function CompareContent() {
                         onClick={() => handleRemove(i)}
                         aria-label={t('compareRemoveButton')}
                       >
-                        <X className="h-4 w-4" />
+                        <CloseIcon className="h-4 w-4" />
                       </Button>
                     </div>
                   </CardContent>
@@ -222,7 +224,7 @@ function CompareContent() {
                   className="h-full min-h-[100px] w-full flex flex-col gap-2 border-dashed"
                   onClick={() => openPicker(i)}
                 >
-                  <Plus className="h-8 w-8 text-muted-foreground" />
+                  <PlusIcon className="h-8 w-8 text-muted-foreground" />
                   <span className="text-sm font-medium">{t('compareAddCompany')}</span>
                 </Button>
               )}

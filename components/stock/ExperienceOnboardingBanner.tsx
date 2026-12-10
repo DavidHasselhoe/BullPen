@@ -4,7 +4,8 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useExperienceLevel, type ExperienceLevel } from '@/hooks/use-experience-level';
 import { useAuth } from '@/hooks/use-auth';
-import { X, Sparkles } from 'lucide-react';
+import { Sparkles } from 'lucide-react';
+import { CloseIcon } from '@/components/icons/close';
 import { cn } from '@/lib/utils';
 
 /**
@@ -85,7 +86,7 @@ export function ExperienceOnboardingBanner() {
           className="text-muted-foreground hover:text-foreground transition-colors shrink-0"
           aria-label={t('dismissAriaLabel')}
         >
-          <X className="h-4 w-4" />
+          <CloseIcon className="h-4 w-4" />
         </button>
       </div>
     </div>

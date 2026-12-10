@@ -3,7 +3,9 @@
 import { useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
-import { Bug, Lightbulb, CheckCircle2 } from 'lucide-react';
+import { BugIcon } from '@/components/icons/bug';
+import { IdeaIcon } from '@/components/icons/idea';
+import { SuccessIcon } from '@/components/icons/success';
 import {
   Dialog,
   DialogContent,
@@ -24,9 +26,9 @@ interface ReportFeedbackDialogProps {
   onOpenChange: (open: boolean) => void;
 }
 
-const TYPE_OPTIONS: { value: FeedbackType; labelKey: string; icon: typeof Bug }[] = [
-  { value: 'bug', labelKey: 'feedbackTypeBug', icon: Bug },
-  { value: 'feature', labelKey: 'feedbackTypeIdea', icon: Lightbulb },
+const TYPE_OPTIONS: { value: FeedbackType; labelKey: string; icon: typeof BugIcon }[] = [
+  { value: 'bug', labelKey: 'feedbackTypeBug', icon: BugIcon },
+  { value: 'feature', labelKey: 'feedbackTypeIdea', icon: IdeaIcon },
 ];
 
 // Same limits as app/api/feedback/route.ts.
@@ -88,7 +90,7 @@ export function ReportFeedbackDialog({ open, onOpenChange }: ReportFeedbackDialo
         {submitted ? (
           <div className="flex flex-col items-center gap-3 py-6 text-center">
             <div className="rounded-full bg-primary/8 p-3.5">
-              <CheckCircle2 className="h-6 w-6 text-primary" aria-hidden />
+              <SuccessIcon className="h-6 w-6 text-primary" aria-hidden />
             </div>
             <DialogHeader>
               <DialogTitle>{t('feedbackThanksTitle')}</DialogTitle>

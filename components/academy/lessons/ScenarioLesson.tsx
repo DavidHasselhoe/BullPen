@@ -3,7 +3,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Check, RotateCcw, X } from 'lucide-react';
+import { CheckIcon } from '@/components/icons/check';
+import { UndoIcon } from '@/components/icons/undo';
+import { CloseIcon } from '@/components/icons/close';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import type { ScenarioContent } from '@/types/academy';
@@ -88,7 +90,7 @@ export function ScenarioLesson({ content, onComplete }: Props) {
               className="rounded-2xl border border-border bg-card p-4 sm:p-5"
             >
               <p className={cn('mb-2 flex items-center gap-1.5 text-sm font-semibold', choice.isCorrect ? 'text-emerald-500' : 'text-amber-500')}>
-                {choice.isCorrect ? <Check className="h-4 w-4" aria-hidden /> : <X className="h-4 w-4" aria-hidden />}
+                {choice.isCorrect ? <CheckIcon className="h-4 w-4" aria-hidden /> : <CloseIcon className="h-4 w-4" aria-hidden />}
                 {choice.isCorrect ? t('scenarioLessonSolidCall') : t('scenarioLessonRethink')}
               </p>
               <p className="text-sm leading-relaxed text-muted-foreground">{choice.feedback}</p>
@@ -99,7 +101,7 @@ export function ScenarioLesson({ content, onComplete }: Props) {
               ) : (
                 <div className="mt-4 grid gap-2">
                   <Button ref={actionRef} onClick={() => setPicked(null)} size="lg" variant="outline" className="w-full gap-2 font-semibold">
-                    <RotateCcw className="h-4 w-4" aria-hidden />
+                    <UndoIcon className="h-4 w-4" aria-hidden />
                     {t('scenarioLessonTryAnother')}
                   </Button>
                   <Button onClick={() => onComplete(0)} size="sm" variant="ghost" className="text-muted-foreground">

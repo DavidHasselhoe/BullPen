@@ -4,7 +4,9 @@ import { PushPrompt } from '@/components/pwa/PushPrompt';
 import { useState } from 'react';
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
-import { Loader2, Plus, Trash2 } from 'lucide-react';
+import { SpinnerIcon } from '@/components/icons/spinner';
+import { PlusIcon } from '@/components/icons/plus';
+import { TrashIcon } from '@/components/icons/trash';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { ClampedText } from '@/components/ui/ClampedText';
@@ -140,7 +142,7 @@ export function StockPlanDialog({ symbol, companyName, price, week52Low, week52H
                   aria-label={t('planBuyBelowRemove')}
                   title={t('planBuyBelowRemove')}
                 >
-                  {removing ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Trash2 className="h-3.5 w-3.5" />}
+                  {removing ? <SpinnerIcon className="h-3.5 w-3.5 animate-spin" /> : <TrashIcon className="h-3.5 w-3.5" />}
                 </button>
               </div>
             ) : composerOpen ? (
@@ -156,7 +158,7 @@ export function StockPlanDialog({ symbol, companyName, price, week52Low, week52H
               <>
                 <p className="text-sm text-muted-foreground">{t('planBuyBelowHelp')}</p>
                 <Button variant="outline" size="sm" className="w-fit gap-2" onClick={() => setComposerOpen(true)}>
-                  <Plus className="h-3.5 w-3.5" />
+                  <PlusIcon className="h-3.5 w-3.5" />
                   {t('planBuyBelowSet')}
                 </Button>
               </>

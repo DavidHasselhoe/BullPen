@@ -3,7 +3,8 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, ReferenceLine } from 'recharts';
-import { ArrowUpRight, ArrowDownRight, Minus, ChevronDown } from 'lucide-react';
+import { ArrowUpRight, ArrowDownRight, Minus } from 'lucide-react';
+import { ChevronDownIcon } from '@/components/icons/chevron';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
 import { healthCategoryLabel, type CategoryScore } from '@/lib/finance/health-score';
@@ -127,7 +128,7 @@ export function HealthScoreHistoryModal({ ticker, open, onOpenChange, history }:
                     >
                       <span className="flex items-center gap-1 text-muted-foreground">
                         {canExpand && (
-                          <ChevronDown className={cn('h-3 w-3 shrink-0 transition-transform', isExpanded && 'rotate-180')} />
+                          <ChevronDownIcon className={cn('h-3 w-3 shrink-0 transition-transform', isExpanded && 'rotate-180')} />
                         )}
                         {formatQuarterLabel(pt.fiscalDate)}
                       </span>

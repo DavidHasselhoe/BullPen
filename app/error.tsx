@@ -2,7 +2,8 @@
 
 import { useEffect } from 'react';
 import Link from 'next/link';
-import { AlertTriangle, Home } from 'lucide-react';
+import { WarningIcon } from '@/components/icons/warning';
+import { HomeIcon } from '@/components/icons/home';
 import { Button } from '@/components/ui/button';
 import { loadedPostHog } from '@/lib/analytics/track';
 
@@ -25,7 +26,7 @@ export default function Error({
   return (
     <div className="min-h-[60vh] flex flex-col items-center justify-center px-4">
       <div className="rounded-full bg-destructive/10 p-4 mb-4">
-        <AlertTriangle className="h-10 w-10 text-destructive" />
+        <WarningIcon className="h-10 w-10 text-destructive" />
       </div>
       <h1 className="text-xl font-semibold text-foreground mb-2">
         Something went wrong
@@ -39,7 +40,7 @@ export default function Error({
         </Button>
         <Button asChild variant="outline">
           <Link href="/dashboard" className="flex items-center gap-2">
-            <Home className="h-4 w-4" />
+            <HomeIcon className="h-4 w-4" />
             Go home
           </Link>
         </Button>

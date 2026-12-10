@@ -3,7 +3,9 @@
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMutation } from '@tanstack/react-query';
-import { Loader2, Sparkles, X } from 'lucide-react';
+import { Sparkles } from 'lucide-react';
+import { SpinnerIcon } from '@/components/icons/spinner';
+import { CloseIcon } from '@/components/icons/close';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { ClampedText } from '@/components/ui/ClampedText';
@@ -161,7 +163,7 @@ export function ThemePicksPanel({ onPaywall, onCreated }: Props) {
               disabled={theme.trim().length < 3 || find.isPending || !!blocked}
             >
               {find.isPending
-                ? <><Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />{t('aiPicksFinding')}</>
+                ? <><SpinnerIcon className="h-3.5 w-3.5 animate-spin" aria-hidden />{t('aiPicksFinding')}</>
                 : t('aiPicksFind')}
             </Button>
           </div>
@@ -211,7 +213,7 @@ export function ThemePicksPanel({ onPaywall, onCreated }: Props) {
                     aria-label={t('aiPicksRemove', { symbol: p.ticker })}
                     className="-mr-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                   >
-                    <X className="h-4 w-4" aria-hidden />
+                    <CloseIcon className="h-4 w-4" aria-hidden />
                   </button>
                 </li>
               ))}
@@ -232,7 +234,7 @@ export function ThemePicksPanel({ onPaywall, onCreated }: Props) {
             {picks.length > 0 && (
               <Button type="button" size="sm" onClick={createFromPicks} disabled={saving || !listName.trim()}>
                 {saving
-                  ? <><Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" aria-hidden />{t('templatesAdding')}</>
+                  ? <><SpinnerIcon className="mr-1.5 h-3.5 w-3.5 animate-spin" aria-hidden />{t('templatesAdding')}</>
                   : t('aiPicksCreate', { count: picks.length })}
               </Button>
             )}

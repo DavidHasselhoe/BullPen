@@ -1,7 +1,8 @@
 'use client';
 
 import { useTranslation } from 'react-i18next';
-import { Bell, CreditCard, Unlock } from 'lucide-react';
+import { Bell, Unlock } from 'lucide-react';
+import { BillingIcon } from '@/components/icons/billing';
 import { cn } from '@/lib/utils';
 import { PRICING } from '@/lib/billing/entitlements';
 
@@ -26,7 +27,7 @@ export function TrialTimeline({ annual, className, marketing = false, days = PRI
     { id: 'reminder', icon: Bell, when: t('trialTimelineDay', { day: reminderDay }), what: t('trialTimelineReminderDesc') },
     {
       id: 'charge',
-      icon: CreditCard,
+      icon: BillingIcon,
       when: t('trialTimelineDay', { day: days }),
       what: annual ? t('trialTimelineChargeAnnual', { price: charge }) : t('trialTimelineChargeMonthly', { price: charge }),
     },

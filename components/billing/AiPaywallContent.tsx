@@ -3,7 +3,7 @@
 import { useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import type { LucideIcon } from 'lucide-react';
-import { Crown } from 'lucide-react';
+import { ProIcon } from '@/components/icons/pro';
 import { useTranslation } from 'react-i18next';
 import { useIntlLocale } from '@/hooks/use-intl-locale';
 import { cn } from '@/lib/utils';
@@ -138,7 +138,7 @@ export function AiPaywallContent({ headline, benefits, preview, quota, showReset
 
         <Button asChild className="mt-4 w-full animate-cta-pulse">
           <Link href={checkoutHref}>
-            <Crown className="h-3.5 w-3.5" /> {t('paywallContentUpgradeCta', { price })}
+            <ProIcon className="h-3.5 w-3.5" /> {t('paywallContentUpgradeCta', { price })}
           </Link>
         </Button>
         <Button variant="ghost" className="mt-2 w-full" onClick={onDismiss}>

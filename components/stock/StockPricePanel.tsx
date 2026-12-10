@@ -5,7 +5,9 @@ import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import dynamic from 'next/dynamic';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { Maximize2, Sparkles, X } from 'lucide-react';
+import { Sparkles } from 'lucide-react';
+import { ExpandIcon } from '@/components/icons/expand';
+import { CloseIcon } from '@/components/icons/close';
 
 import { useQuery } from '@tanstack/react-query';
 import { LineChart, Line } from '@/components/charts/line-chart';
@@ -814,7 +816,7 @@ export function StockPricePanel({ ticker, minimal = false }: { ticker: string; m
                     aria-label={t('stockPricePanelAdvancedChartAriaLabel')}
                     className="flex h-9 w-9 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:h-7 sm:w-7"
                   >
-                    <Maximize2 className="h-3.5 w-3.5" />
+                    <ExpandIcon className="h-3.5 w-3.5" />
                   </button>
                 )}
               </div>
@@ -843,7 +845,7 @@ export function StockPricePanel({ ticker, minimal = false }: { ticker: string; m
                     aria-label={t('stockPricePanelClearIndicators')}
                     className="rounded-full p-1 border border-border text-muted-foreground hover:text-foreground transition-all"
                   >
-                    <X className="h-2.5 w-2.5" />
+                    <CloseIcon className="h-2.5 w-2.5" />
                   </button>
                 )}
               </div>

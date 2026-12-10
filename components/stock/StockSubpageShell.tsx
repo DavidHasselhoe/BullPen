@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import type { TFunction } from 'i18next';
-import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { ArrowLeftIcon, ArrowRightIcon } from '@/components/icons/arrow';
 import { buttonVariants } from '@/components/ui/button';
 import { getLastPrices } from '@/lib/market-data/last-price-cache';
 import { cn } from '@/lib/utils';
@@ -64,7 +64,7 @@ export async function StockSubpageShell({
           href={`/stock/${ticker}`}
           className="inline-flex min-h-11 items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
         >
-          <ArrowLeft className="h-3.5 w-3.5" aria-hidden />
+          <ArrowLeftIcon className="h-3.5 w-3.5" aria-hidden />
           {/* The visible text stays inside the accessible name, for voice control. */}
           <span className="sr-only">{t('stock:subpageBackTo')} </span>
           {name} <span className="font-mono">{ticker}</span>
@@ -88,7 +88,7 @@ export async function StockSubpageShell({
                 // Wraps: nowrap ran "See what 10 shares of Coca-Cola…" 48px past a phone's card.
                 <Link href={next.href} className={cn(buttonVariants({ size: 'lg' }), 'h-auto min-h-11 max-w-full whitespace-normal py-2.5 text-left')}>
                   {next.label}
-                  <ArrowRight aria-hidden />
+                  <ArrowRightIcon aria-hidden />
                 </Link>
               )}
               {!signedIn && (

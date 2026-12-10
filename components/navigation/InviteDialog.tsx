@@ -3,7 +3,10 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { Check, Copy, Gift, Share2 } from 'lucide-react';
+import { CheckIcon } from '@/components/icons/check';
+import { CopyIcon } from '@/components/icons/copy';
+import { InviteIcon } from '@/components/icons/invite';
+import { ShareIcon } from '@/components/icons/share';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -58,7 +61,7 @@ export function InviteDialog({ open, onOpenChange }: { open: boolean; onOpenChan
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-full bg-primary/10">
-            <Gift className="h-5 w-5 text-primary" aria-hidden />
+            <InviteIcon className="h-5 w-5 text-primary" aria-hidden />
           </div>
           <DialogTitle>{t('inviteTitle')}</DialogTitle>
           <DialogDescription>{t('inviteDescription')}</DialogDescription>
@@ -79,13 +82,13 @@ export function InviteDialog({ open, onOpenChange }: { open: boolean; onOpenChan
                 className="min-h-11 font-mono text-xs"
               />
               <Button onClick={copy} disabled={!data} variant="outline" className="min-h-11 shrink-0" aria-live="polite">
-                {copied ? <Check className="mr-1.5 h-4 w-4" aria-hidden /> : <Copy className="mr-1.5 h-4 w-4" aria-hidden />}
+                {copied ? <CheckIcon className="mr-1.5 h-4 w-4" aria-hidden /> : <CopyIcon className="mr-1.5 h-4 w-4" aria-hidden />}
                 {copied ? t('inviteCopied') : t('inviteCopy')}
               </Button>
             </div>
             {canNativeShare && (
               <Button onClick={share} disabled={!data} className="min-h-11 w-full">
-                <Share2 className="mr-1.5 h-4 w-4" aria-hidden />
+                <ShareIcon className="mr-1.5 h-4 w-4" aria-hidden />
                 {t('inviteShare')}
               </Button>
             )}

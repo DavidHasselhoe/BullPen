@@ -4,7 +4,8 @@ import { useEffect, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { createPortal } from 'react-dom';
 import { motion } from 'framer-motion';
-import { X, GraduationCap } from 'lucide-react';
+import { CloseIcon } from '@/components/icons/close';
+import { AcademyIcon } from '@/components/icons/academy';
 
 interface Props {
   title: string;
@@ -51,7 +52,7 @@ export function DemoSurfaceShell({ title, eyebrow, onClose, children }: Props) {
       <div className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-border/60 px-4 sm:px-6">
         <div className="flex min-w-0 items-center gap-2.5">
           <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10">
-            <GraduationCap className="h-4 w-4 text-primary" />
+            <AcademyIcon className="h-4 w-4 text-primary" />
           </span>
           <div className="min-w-0">
             {eyebrow && (
@@ -66,7 +67,7 @@ export function DemoSurfaceShell({ title, eyebrow, onClose, children }: Props) {
           aria-label={t('demoSurfaceShellExit')}
           className="rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
         >
-          <X className="h-5 w-5" />
+          <CloseIcon className="h-5 w-5" />
         </button>
       </div>
 

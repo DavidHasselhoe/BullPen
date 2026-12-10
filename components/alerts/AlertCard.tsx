@@ -1,7 +1,10 @@
 'use client';
 
 import { useState } from 'react';
-import { Pause, Play, Trash2, Loader2 } from 'lucide-react';
+import { PauseIcon } from '@/components/icons/pause';
+import { PlayIcon } from '@/components/icons/play';
+import { TrashIcon } from '@/components/icons/trash';
+import { SpinnerIcon } from '@/components/icons/spinner';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { cn } from '@/lib/utils';
@@ -99,7 +102,7 @@ export function AlertCard({ alert, onToggle, onDelete }: Props) {
           className="h-6 w-6 rounded flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
           title={alert.isActive ? t('actionPause') : t('actionResume')}
         >
-          {alert.isActive ? <Pause className="h-3 w-3" /> : <Play className="h-3 w-3" />}
+          {alert.isActive ? <PauseIcon className="h-3 w-3" /> : <PlayIcon className="h-3 w-3" />}
         </button>
         <button
           type="button"
@@ -109,8 +112,8 @@ export function AlertCard({ alert, onToggle, onDelete }: Props) {
           title={t('actionDelete')}
         >
           {busy === 'delete'
-            ? <Loader2 className="h-3 w-3 animate-spin" />
-            : <Trash2 className="h-3 w-3" />}
+            ? <SpinnerIcon className="h-3 w-3 animate-spin" />
+            : <TrashIcon className="h-3 w-3" />}
         </button>
       </div>
     </div>

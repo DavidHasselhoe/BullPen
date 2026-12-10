@@ -4,7 +4,10 @@ import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 import { Trans, useTranslation } from 'react-i18next';
-import { ArrowDownRight, ArrowLeft, ArrowUpRight, ChevronDown, Info } from 'lucide-react';
+import { ArrowDownRight, ArrowUpRight } from 'lucide-react';
+import { ArrowLeftIcon } from '@/components/icons/arrow';
+import { ChevronDownIcon } from '@/components/icons/chevron';
+import { InfoIcon } from '@/components/icons/info';
 import { InstitutionalHoldingsPieChart } from '@/components/institutions/InstitutionalHoldingsPieChart';
 import { buildAllocation } from '@/lib/institutions/allocation';
 import { positionLine } from '@/lib/congress/member-list';
@@ -99,7 +102,7 @@ function TradeRow({ t, isNew = false }: { t: CongressTradeRow & { symbol: string
   const dir = tradeDirection(t.tradeType);
   const isBuy = dir === 'buy';
   const isSell = dir === 'sell';
-  const Icon = isBuy ? ArrowUpRight : isSell ? ArrowDownRight : Info;
+  const Icon = isBuy ? ArrowUpRight : isSell ? ArrowDownRight : InfoIcon;
   const late = isFiledLate(t.daysToDisclose);
   const move = moveBeforeDisclosure(t);
 
@@ -337,7 +340,7 @@ export function CongressMemberDetailClient({ slug, initialMember }: { slug: stri
         href="/discover"
         className="mb-5 inline-flex self-start items-center gap-1.5 rounded-sm text-sm text-muted-foreground underline-offset-2 transition-colors hover:text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
-        <ArrowLeft className="h-4 w-4" aria-hidden />
+        <ArrowLeftIcon className="h-4 w-4" aria-hidden />
         {t('headerTitle')}
       </Link>
 
@@ -376,7 +379,7 @@ export function CongressMemberDetailClient({ slug, initialMember }: { slug: stri
                 donut and must not be read as one. */}
             {member.holdingsDisclaimer && (
               <p className="mb-3 flex max-w-2xl items-start gap-1.5 text-xs leading-relaxed text-muted-foreground">
-                <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
+                <InfoIcon className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
                 <span>{member.holdingsDisclaimer}</span>
               </p>
             )}
@@ -412,7 +415,7 @@ export function CongressMemberDetailClient({ slug, initialMember }: { slug: stri
                 className="flex w-full items-center gap-3 rounded-md px-2 py-2.5 text-left transition-colors hover:bg-muted/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-muted/60 text-muted-foreground">
-                  <ChevronDown className="h-3.5 w-3.5" aria-hidden />
+                  <ChevronDownIcon className="h-3.5 w-3.5" aria-hidden />
                 </span>
                 <span className="text-sm text-foreground/85">{t('memberListPositions', { count: allHoldings.length })}</span>
               </button>
@@ -472,7 +475,7 @@ export function CongressMemberDetailClient({ slug, initialMember }: { slug: stri
                 className="mt-2 flex w-full items-center gap-3 rounded-md px-2 py-2.5 text-left transition-colors hover:bg-muted/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-muted/60 text-muted-foreground">
-                  <ChevronDown className="h-3.5 w-3.5" aria-hidden />
+                  <ChevronDownIcon className="h-3.5 w-3.5" aria-hidden />
                 </span>
                 <span className="text-sm text-foreground/85">
                   {t('memberShowMore', { count: Math.min(hiddenHoldings, REST_PAGE) })}
@@ -498,7 +501,7 @@ export function CongressMemberDetailClient({ slug, initialMember }: { slug: stri
                 position is not there. */}
             {optionPositions.length > 0 && (
               <p className="mt-3 flex items-start gap-1.5 text-xs leading-relaxed text-muted-foreground">
-                <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
+                <InfoIcon className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
                 <span>
                   {t('memberOptionsNote', { names: optionPositions.map((h) => h.companyName ?? h.symbol).join(', ') })}
                 </span>
@@ -631,7 +634,7 @@ export function CongressMemberDetailClient({ slug, initialMember }: { slug: stri
             className="mt-2 flex w-full items-center gap-3 rounded-md px-2 py-2.5 text-left transition-colors hover:bg-muted/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-muted/60 text-muted-foreground">
-              <ChevronDown className="h-3.5 w-3.5" aria-hidden />
+              <ChevronDownIcon className="h-3.5 w-3.5" aria-hidden />
             </span>
             <span className="text-sm text-foreground/85">
               {t('memberShowMoreTrades', { count: Math.min(visibleTrades.length - tradesShown, REST_PAGE) })}

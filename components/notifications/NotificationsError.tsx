@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslation } from 'react-i18next';
-import { RotateCw } from 'lucide-react';
+import { RefreshIcon } from '@/components/icons/refresh';
 import { Button } from '@/components/ui/button';
 
 /**
@@ -15,7 +15,7 @@ export function NotificationsError({ onRetry, retrying }: { onRetry: () => void;
       <p className="text-sm font-medium">{t('notifErrorTitle')}</p>
       <p className="mt-1 text-sm text-muted-foreground">{t('notifErrorBody')}</p>
       <Button variant="outline" size="sm" onClick={onRetry} disabled={retrying} className="mt-4 gap-1.5">
-        <RotateCw className={retrying ? 'h-3.5 w-3.5 animate-spin motion-reduce:animate-none' : 'h-3.5 w-3.5'} />
+        <RefreshIcon className={retrying ? 'h-3.5 w-3.5 animate-spin motion-reduce:animate-none' : 'h-3.5 w-3.5'} />
         {t('notifRetry')}
       </Button>
     </div>

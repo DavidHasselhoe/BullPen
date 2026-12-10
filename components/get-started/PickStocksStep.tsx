@@ -1,7 +1,9 @@
 'use client';
 
 import { useState } from 'react';
-import { Check, Plus, Search } from 'lucide-react';
+import { CheckIcon } from '@/components/icons/check';
+import { PlusIcon } from '@/components/icons/plus';
+import { SearchIcon } from '@/components/icons/search';
 import { CompanyLogo } from '@/components/company/CompanyLogo';
 import { useInstantSearch } from '@/hooks/use-symbol-index';
 import { STARTER_STOCKS } from '@/lib/onboarding/starter-stocks';
@@ -53,7 +55,7 @@ export function PickStocksStep({
 
       <label style={{ position: 'relative', display: 'block' }}>
         <span className="sr-only">Search for a stock or ETF</span>
-        <Search size={16} aria-hidden style={{ position: 'absolute', left: 14, top: 14, color: 'var(--fg-dim)' }} />
+        <SearchIcon size={16} aria-hidden style={{ position: 'absolute', left: 14, top: 14, color: 'var(--fg-dim)' }} />
         <input
           type="search"
           value={query}
@@ -99,8 +101,8 @@ export function PickStocksStep({
               {/* Name first: beginners know Apple, not AAPL (DESIGN.md Name-First Rule). */}
               <StockLabel name={s.name} ticker={s.ticker} />
               {isPicked
-                ? <Check size={16} aria-hidden style={{ color: 'var(--accent)' }} />
-                : <Plus size={16} aria-hidden style={{ color: 'var(--fg-dim)' }} />}
+                ? <CheckIcon size={16} aria-hidden style={{ color: 'var(--accent)' }} />
+                : <PlusIcon size={16} aria-hidden style={{ color: 'var(--fg-dim)' }} />}
             </button>
           );
         })}

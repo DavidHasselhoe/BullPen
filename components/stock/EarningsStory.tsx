@@ -22,7 +22,8 @@ import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
-import { Lock, Play } from 'lucide-react';
+import { LockIcon } from '@/components/icons/lock';
+import { PlayIcon } from '@/components/icons/play';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { StoryViewer } from '@/components/ui/StoryViewer';
@@ -78,7 +79,7 @@ export function EarningsStoryButton({ ticker }: { ticker: string }) {
   if (!useEarningsStoryReport(ticker)) return null;
   return (
     <Button type="button" variant="outline" size="sm" className="gap-2" onClick={openEarningsStory} data-earnings-story-open>
-      <Play className="h-3.5 w-3.5" aria-hidden /> {t('earningsStoryOpen')}
+      <PlayIcon className="h-3.5 w-3.5" aria-hidden /> {t('earningsStoryOpen')}
     </Button>
   );
 }
@@ -295,7 +296,7 @@ function LockedSlide({ t }: { t: TFunction }) {
   return (
     <div className="space-y-4">
       <h2 className="text-2xl font-bold leading-tight tracking-tight text-balance sm:text-3xl">
-        <Lock className="mr-2 inline size-5 align-[-2px] text-muted-foreground" aria-hidden />
+        <LockIcon className="mr-2 inline size-5 align-[-2px] text-muted-foreground" aria-hidden />
         {t('earningsStoryLockedTitle')}
       </h2>
       <p className="text-base leading-relaxed text-muted-foreground">{t('earningsStoryLockedBody')}</p>

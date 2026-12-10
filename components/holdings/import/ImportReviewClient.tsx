@@ -14,7 +14,14 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { TickerFixPopover, type FixedResolution } from './TickerFixPopover';
 import { DatePicker } from '@/components/ui/date-picker';
 import type { DateFormat } from '@/lib/import/dates';
-import { AlertCircle, CheckCircle2, X, RotateCcw, ChevronLeft, Loader2, GraduationCap, PlusCircle, RefreshCcw, Eraser } from 'lucide-react';
+import { AlertCircle, PlusCircle, Eraser } from 'lucide-react';
+import { SuccessIcon } from '@/components/icons/success';
+import { CloseIcon } from '@/components/icons/close';
+import { UndoIcon } from '@/components/icons/undo';
+import { ChevronLeftIcon } from '@/components/icons/chevron';
+import { SpinnerIcon } from '@/components/icons/spinner';
+import { AcademyIcon } from '@/components/icons/academy';
+import { RefreshIcon } from '@/components/icons/refresh';
 import { cn } from '@/lib/utils';
 import Link from 'next/link';
 
@@ -361,7 +368,7 @@ export function ImportReviewClient({ importId }: { importId: string }) {
     return (
       <AuthGate
         source="import_review"
-        icon={<GraduationCap className="h-7 w-7" />}
+        icon={<AcademyIcon className="h-7 w-7" />}
         title={t('importReviewAuthTitle')}
         description={t('importReviewAuthDescription')}
       />
@@ -371,7 +378,7 @@ export function ImportReviewClient({ importId }: { importId: string }) {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center py-24">
-        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+        <SpinnerIcon className="h-6 w-6 animate-spin text-muted-foreground" />
       </div>
     );
   }
@@ -399,7 +406,7 @@ export function ImportReviewClient({ importId }: { importId: string }) {
               onClick={() => setShowLeaveConfirm(true)}
               className="flex shrink-0 items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
             >
-              <ChevronLeft className="h-3.5 w-3.5" /> {t('importReviewBack')}
+              <ChevronLeftIcon className="h-3.5 w-3.5" /> {t('importReviewBack')}
             </button>
             <div className="min-w-0">
               <h1 className="truncate text-sm font-semibold text-foreground">{t('importReviewTitle')}</h1>
@@ -441,7 +448,7 @@ export function ImportReviewClient({ importId }: { importId: string }) {
                   { mode: 'add', Icon: PlusCircle, title: t('importReviewModeAddTitle'), description: t('importReviewModeAddDescription'), show: true },
                   {
                     mode: 'replace',
-                    Icon: RefreshCcw,
+                    Icon: RefreshIcon,
                     title: t('importReviewModeReplaceTitle'),
                     description:
                       overlappingHoldings.length === 1
@@ -623,7 +630,7 @@ export function ImportReviewClient({ importId }: { importId: string }) {
                           title={t('importReviewUndoRemove')}
                           aria-label={t('importReviewUndoRemove')}
                         >
-                          <RotateCcw className="h-3.5 w-3.5" />
+                          <UndoIcon className="h-3.5 w-3.5" />
                         </button>
                       ) : (
                         <button
@@ -636,7 +643,7 @@ export function ImportReviewClient({ importId }: { importId: string }) {
                           className="text-muted-foreground hover:text-red-400 transition-colors"
                           title={t('importReviewRemoveRow')}
                         >
-                          <X className="h-3.5 w-3.5" />
+                          <CloseIcon className="h-3.5 w-3.5" />
                         </button>
                       )}
                     </TableCell>
@@ -671,7 +678,7 @@ export function ImportReviewClient({ importId }: { importId: string }) {
               </p>
             ) : (
               <p className="flex items-center gap-1.5 text-muted-foreground">
-                <CheckCircle2 className="h-3.5 w-3.5 text-primary" />
+                <SuccessIcon className="h-3.5 w-3.5 text-primary" />
                 {t('importReviewReadyCount', { ready: readyRows.length, total: activeRows.length })}
               </p>
             )}
@@ -686,7 +693,7 @@ export function ImportReviewClient({ importId }: { importId: string }) {
             variant={importMode === 'replace_all' ? 'destructive' : 'default'}
             className="shrink-0 gap-1.5"
           >
-            {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}
+            {saving ? <SpinnerIcon className="h-3.5 w-3.5 animate-spin" /> : null}
             {saving
               ? t('importReviewSaving')
               : importMode === 'replace_all'

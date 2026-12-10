@@ -3,9 +3,11 @@
 import Link from 'next/link';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import {
-  AlertCircle, AlertTriangle, ArrowDown, ArrowLeft, ArrowUp, ArrowUpRight, Loader2, Lock, Minus,
-} from 'lucide-react';
+import { AlertCircle, ArrowDown, ArrowUp, ArrowUpRight, Minus } from 'lucide-react';
+import { WarningIcon } from '@/components/icons/warning';
+import { ArrowLeftIcon } from '@/components/icons/arrow';
+import { SpinnerIcon } from '@/components/icons/spinner';
+import { LockIcon } from '@/components/icons/lock';
 import { CompanyLogo } from '@/components/company/CompanyLogo';
 import { useBackground } from '@/hooks/use-background';
 import { humanizeError } from '@/lib/errors/humanize';
@@ -71,7 +73,7 @@ export default function PickDetailClient({ date }: { date: string }) {
           href="/picks"
           className="mb-6 inline-flex items-center gap-1.5 rounded text-xs text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         >
-          <ArrowLeft className="h-3.5 w-3.5" aria-hidden />
+          <ArrowLeftIcon className="h-3.5 w-3.5" aria-hidden />
           {t('pickAllPicks')}
         </Link>
 
@@ -301,7 +303,7 @@ function UnlockedThesis({ pick }: { pick: PickDetail }) {
             {risks.map((r, i) => (
               <div key={i} className="rounded-xl border border-border/50 bg-card/40 px-4 py-3.5">
                 <div className="flex items-start gap-2.5">
-                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" aria-hidden />
+                  <WarningIcon className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" aria-hidden />
                   <div className="min-w-0">
                     {/* The space keeps the accessible name from reading "reversalHigh risk". */}
                     <h3 className="text-sm font-semibold text-foreground">
@@ -381,7 +383,7 @@ function LockedThesis({ pickDate, reason }: { pickDate: string; reason?: LockRea
       <div className="rounded-xl border border-border/50 bg-card/40 px-5 py-6">
         <div className="flex items-start gap-3">
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10">
-            <Lock className="h-4 w-4 text-primary" aria-hidden />
+            <LockIcon className="h-4 w-4 text-primary" aria-hidden />
           </div>
           <div className="min-w-0">
             <h3 className="text-sm font-semibold text-foreground">{copy.title}</h3>
@@ -394,7 +396,7 @@ function LockedThesis({ pickDate, reason }: { pickDate: string; reason?: LockRea
               </Link>
             ) : (
               <button type="button" onClick={() => read.mutate()} disabled={read.isPending} className={ctaClass}>
-                {read.isPending && <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />}
+                {read.isPending && <SpinnerIcon className="h-3.5 w-3.5 animate-spin" aria-hidden />}
                 {copy.cta}
               </button>
             )}

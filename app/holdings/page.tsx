@@ -31,7 +31,8 @@ import { useLivePrices } from '@/hooks/use-live-prices';
 import { useThrottle } from '@/hooks/use-throttle';
 import { createBrowserClient } from '@/lib/supabase/client';
 import { useQuery } from '@tanstack/react-query';
-import { Radio, Link2, RefreshCw, BarChart2, Briefcase } from 'lucide-react';
+import { Radio, Link2, BarChart2, Briefcase } from 'lucide-react';
+import { RefreshIcon } from '@/components/icons/refresh';
 import type { HoldingWithPrice } from '@/components/holdings/types';
 import { useBrokerageAccounts, useBrokerageConnect } from '@/hooks/use-brokerage';
 import { BrokerageConnect } from '@/components/brokerage/BrokerageConnect';
@@ -387,7 +388,7 @@ export default function HoldingsPage() {
               className="shrink-0 flex items-center gap-2 px-3.5 py-2 rounded-lg border border-border/60 bg-card text-sm font-medium text-muted-foreground hover:text-foreground hover:border-border hover:bg-muted/40 transition-all duration-150 disabled:opacity-50"
             >
               {connectMutation.isPending ? (
-                <RefreshCw className="h-3.5 w-3.5 animate-spin" />
+                <RefreshIcon className="h-3.5 w-3.5 animate-spin" />
               ) : (
                 <Link2 className="h-3.5 w-3.5" />
               )}

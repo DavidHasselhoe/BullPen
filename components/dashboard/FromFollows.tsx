@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRightIcon } from '@/components/icons/arrow';
 import { HomeSection } from '@/components/dashboard/HomeSection';
 import { FeedList, useSocialFeed } from '@/components/social/FeedList';
 
@@ -29,7 +29,7 @@ export function FromFollows() {
           className="inline-flex items-center gap-1 py-1 text-sm text-muted-foreground transition-colors hover:text-foreground"
         >
           {t('homeFollowsSeeAll')}
-          <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+          <ArrowRightIcon className="h-3.5 w-3.5" aria-hidden />
         </Link>
       }
     >

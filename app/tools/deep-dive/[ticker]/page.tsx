@@ -9,7 +9,9 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import { AlertCircle, ArrowLeft, RefreshCw, Sparkles } from 'lucide-react';
+import { AlertCircle, Sparkles } from 'lucide-react';
+import { ArrowLeftIcon } from '@/components/icons/arrow';
+import { RefreshIcon } from '@/components/icons/refresh';
 import { cn } from '@/lib/utils';
 import { useBackground } from '@/hooks/use-background';
 import { useAuth } from '@/hooks/use-auth';
@@ -260,7 +262,7 @@ export default function DeepDivePage() {
             href="/tools/deep-dive"
             className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors mb-5"
           >
-            <ArrowLeft className="h-3.5 w-3.5" /> {t('deepDiveAllDivesLink', 'All deep dives')}
+            <ArrowLeftIcon className="h-3.5 w-3.5" /> {t('deepDiveAllDivesLink', 'All deep dives')}
           </Link>
           <Card className="overflow-hidden">
             {/* A real sample report, labelled as one: what the reader would get for this ticker. */}
@@ -298,7 +300,7 @@ export default function DeepDivePage() {
           href="/tools/deep-dive"
           className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors mb-5"
         >
-          <ArrowLeft className="h-3.5 w-3.5" /> {t('deepDiveAllDivesLink', 'All deep dives')}
+          <ArrowLeftIcon className="h-3.5 w-3.5" /> {t('deepDiveAllDivesLink', 'All deep dives')}
         </Link>
 
         {phase === 'loading' && (
@@ -430,7 +432,7 @@ export default function DeepDivePage() {
                 onClick={() => { setShowExistingDialog(false); generate(); }}
                 className="gap-1.5 rounded-full animate-ai-pill-shine"
               >
-                <RefreshCw className="h-3.5 w-3.5" /> {t('deepDiveExistingRegenerateButton', 'Regenerate')}
+                <RefreshIcon className="h-3.5 w-3.5" /> {t('deepDiveExistingRegenerateButton', 'Regenerate')}
               </Button>
             </DialogFooter>
           </DialogContent>
@@ -449,7 +451,7 @@ export default function DeepDivePage() {
                 {t('deepDiveCancelButton')}
               </Button>
               <Button onClick={() => { setConfirmRegenerate(false); generate(); }} className="gap-1.5">
-                <RefreshCw className="h-3.5 w-3.5" aria-hidden /> {t('deepDiveRegenerateButton')}
+                <RefreshIcon className="h-3.5 w-3.5" aria-hidden /> {t('deepDiveRegenerateButton')}
               </Button>
             </DialogFooter>
           </DialogContent>

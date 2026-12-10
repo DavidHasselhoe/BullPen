@@ -5,7 +5,8 @@ import { useTranslation } from 'react-i18next';
 import { useTheme } from 'next-themes';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
-import { Calculator, Loader2, AlertCircle } from 'lucide-react';
+import { Calculator, AlertCircle } from 'lucide-react';
+import { SpinnerIcon } from '@/components/icons/spinner';
 import { ToolPage, ToolHeader, ToolSectionTitle } from '@/components/tools/ToolHeader';
 import { CompanyLogo } from '@/components/company/CompanyLogo';
 import { useAuth } from '@/hooks/use-auth';
@@ -490,7 +491,7 @@ export default function BuyHereClientPage({ initialStock }: { initialStock?: { t
             >
               {isLoading ? (
                 <>
-                  <Loader2 className="h-5 w-5 mr-2 animate-spin" />
+                  <SpinnerIcon className="h-5 w-5 mr-2 animate-spin" />
                   {t('buyHereCalculating', 'Calculating...')}
                 </>
               ) : (

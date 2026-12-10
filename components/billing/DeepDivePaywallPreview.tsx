@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslation } from 'react-i18next';
-import { Lock } from 'lucide-react';
+import { LockIcon } from '@/components/icons/lock';
 import { ThreeThings } from '@/components/deep-dive/ThreeThings';
 import { SectionHeading, sectionOutline } from '@/components/deep-dive/DeepDiveSections';
 import { fmtClockDate } from '@/lib/dates/clock';
@@ -52,7 +52,7 @@ export function DeepDivePaywallPreview({ ticker, full = false }: Props) {
         {sections.map(({ key, hint }) => (
           <li key={key} className="flex items-center justify-between gap-3 rounded-xl border border-border/50 px-3 py-2">
             <SectionHeading sectionKey={key} hint={hint} />
-            <Lock className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden />
+            <LockIcon className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden />
           </li>
         ))}
       </ul>

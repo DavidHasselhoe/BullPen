@@ -3,7 +3,8 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ArrowRight, SlidersHorizontal } from 'lucide-react';
+import { SlidersHorizontal } from 'lucide-react';
+import { ArrowRightIcon } from '@/components/icons/arrow';
 import { HomepageRedirect } from '@/components/navigation/HomepageRedirect';
 import type { InitialWelcome } from '@/lib/dashboard/greeting';
 import type { IndexQuote } from '@/lib/discover/discover-config';
@@ -107,7 +108,7 @@ export default function DashboardClient({
                 className="inline-flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground"
               >
                 {t('homeExploreMarket')}
-                <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+                <ArrowRightIcon className="h-3.5 w-3.5" aria-hidden />
               </Link>
             </div>
             {isAuthenticated && (

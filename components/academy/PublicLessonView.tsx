@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import type { TFunction } from 'i18next';
-import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { ArrowLeftIcon, ArrowRightIcon } from '@/components/icons/arrow';
 import { buttonVariants } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { MatchContentSchema, ReadContentSchema, ScenarioContentSchema } from '@/types/academy';
@@ -30,7 +30,7 @@ export function PublicLessonView({ course, index, t }: { course: PublicCourse; i
   return (
     <article className="pt-2">
       <Link href={`/academy/${course.slug}`} className="inline-flex min-h-11 items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground">
-        <ArrowLeft className="h-3.5 w-3.5" aria-hidden />
+        <ArrowLeftIcon className="h-3.5 w-3.5" aria-hidden />
         {course.title}
       </Link>
       <p className="mt-4 text-xs font-medium text-muted-foreground">
@@ -83,14 +83,14 @@ export function PublicLessonView({ course, index, t }: { course: PublicCourse; i
       <nav aria-label={course.title} className="mt-8 flex flex-col gap-2 sm:flex-row sm:justify-between">
         {prev ? (
           <Link href={`/academy/${course.slug}/${prev.slug}`} className="inline-flex min-h-11 items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground">
-            <ArrowLeft className="h-3.5 w-3.5 shrink-0" aria-hidden />
+            <ArrowLeftIcon className="h-3.5 w-3.5 shrink-0" aria-hidden />
             {t('academy:academyPublicPrev', { title: prev.title })}
           </Link>
         ) : <span />}
         {next && (
           <Link href={`/academy/${course.slug}/${next.slug}`} className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-foreground transition-colors hover:text-primary">
             {t('academy:lessonCompleteNext', { title: next.title })}
-            <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden />
+            <ArrowRightIcon className="h-3.5 w-3.5 shrink-0" aria-hidden />
           </Link>
         )}
       </nav>

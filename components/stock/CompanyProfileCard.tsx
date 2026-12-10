@@ -6,14 +6,10 @@ import { useTranslation } from 'react-i18next';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';
-import {
-  Globe,
-  MapPin,
-  Users,
-  Calendar,
-  Building2,
-  Briefcase,
-} from 'lucide-react';
+import { MapPin, Building2, Briefcase } from 'lucide-react';
+import { GlobeIcon } from '@/components/icons/globe';
+import { MembersIcon } from '@/components/icons/members';
+import { CalendarIcon } from '@/components/icons/calendar';
 import type { CompanyProfile } from '@/lib/twelvedata/twelvedata-client';
 
 interface ProfileResponse {
@@ -121,20 +117,20 @@ export function CompanyProfileCard({ ticker }: { ticker: string }) {
             <InfoRow icon={Briefcase} label={t('ceoLabel')} value={profile.ceo} />
           )}
           {profile.employees && (
-            <InfoRow icon={Users} label={t('employeesLabel')} value={fmtEmployees(profile.employees)} />
+            <InfoRow icon={MembersIcon} label={t('employeesLabel')} value={fmtEmployees(profile.employees)} />
           )}
           {location && (
             <InfoRow icon={MapPin} label={t('headquartersLabel')} value={location} />
           )}
           {profile.ipo_date && (
-            <InfoRow icon={Calendar} label={t('ipoDateLabel')} value={fmtDate(profile.ipo_date)} />
+            <InfoRow icon={CalendarIcon} label={t('ipoDateLabel')} value={fmtDate(profile.ipo_date)} />
           )}
           {profile.exchange && (
             <InfoRow icon={Building2} label={t('exchangeLabel')} value={profile.exchange} />
           )}
           {profile.website && (
             <InfoRow
-              icon={Globe}
+              icon={GlobeIcon}
               label={t('websiteLabel')}
               value={
                 <a

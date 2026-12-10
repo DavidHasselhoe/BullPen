@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { CalendarDays } from 'lucide-react';
+import { CalendarIcon } from '@/components/icons/calendar';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import type { CurrencyCode } from '@/lib/currency/currency-conversion';
@@ -37,7 +37,7 @@ export function PerformanceCalendarCard({ currency = 'USD', fxRate = 1, liveToda
     <Card className="overflow-hidden">
       <CardHeader className="pb-3">
         <CardTitle role="heading" aria-level={2} className="flex items-center gap-2 text-base font-semibold">
-          <CalendarDays className="h-4 w-4 text-muted-foreground" />
+          <CalendarIcon className="h-4 w-4 text-muted-foreground" />
           {t('perfCalTitle')}
         </CardTitle>
       </CardHeader>
@@ -49,7 +49,7 @@ export function PerformanceCalendarCard({ currency = 'USD', fxRate = 1, liveToda
         <DialogContent className="sm:max-w-4xl max-h-[85vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <CalendarDays className="h-4 w-4 text-muted-foreground" />
+              <CalendarIcon className="h-4 w-4 text-muted-foreground" />
               {t('perfCalTitle')}
             </DialogTitle>
           </DialogHeader>

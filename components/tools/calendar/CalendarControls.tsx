@@ -1,7 +1,10 @@
 'use client';
 
 import { useTranslation } from 'react-i18next';
-import { CalendarRange, CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react';
+import { CalendarRange } from 'lucide-react';
+import type { IconComponent } from '@/components/icons/create-icon';
+import { CalendarIcon } from '@/components/icons/calendar';
+import { ChevronLeftIcon, ChevronRightIcon } from '@/components/icons/chevron';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
@@ -25,9 +28,9 @@ export function CalendarViewToggle({
   onChange: (v: CalendarView) => void;
 }) {
   const { t } = useTranslation('tools');
-  const VIEWS: { value: CalendarView; label: string; Icon: typeof CalendarRange }[] = [
+  const VIEWS: { value: CalendarView; label: string; Icon: IconComponent }[] = [
     { value: 'week', label: t('calendarViewWeek'), Icon: CalendarRange },
-    { value: 'month', label: t('calendarViewMonth'), Icon: CalendarDays },
+    { value: 'month', label: t('calendarViewMonth'), Icon: CalendarIcon },
   ];
   return (
     <div
@@ -105,7 +108,7 @@ export function CalendarDateNav({
         disabled={disabled}
         aria-label={prevLabel}
       >
-        <ChevronLeft className="h-4 w-4" />
+        <ChevronLeftIcon className="h-4 w-4" />
       </Button>
       <span className="min-w-[108px] sm:min-w-[132px] text-center font-mono text-xs tabular-nums text-muted-foreground">
         {label}
@@ -118,7 +121,7 @@ export function CalendarDateNav({
         disabled={disabled}
         aria-label={nextLabel}
       >
-        <ChevronRight className="h-4 w-4" />
+        <ChevronRightIcon className="h-4 w-4" />
       </Button>
     </div>
   );

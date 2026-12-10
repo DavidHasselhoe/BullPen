@@ -4,7 +4,8 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { AlertCircle, ArrowLeft, Target } from 'lucide-react';
+import { AlertCircle, Target } from 'lucide-react';
+import { ArrowLeftIcon } from '@/components/icons/arrow';
 import { useBackground } from '@/hooks/use-background';
 import { humanizeError } from '@/lib/errors/humanize';
 import { cn } from '@/lib/utils';
@@ -46,7 +47,7 @@ export default function PicksClientPage() {
           href="/discover"
           className="mb-6 inline-flex items-center gap-1.5 rounded text-xs text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         >
-          <ArrowLeft className="h-3.5 w-3.5" aria-hidden />
+          <ArrowLeftIcon className="h-3.5 w-3.5" aria-hidden />
           {t('pickBackToDiscover')}
         </Link>
 

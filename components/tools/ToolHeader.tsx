@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeftIcon } from '@/components/icons/arrow';
 import { useTranslation } from 'react-i18next';
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils';
@@ -63,7 +63,7 @@ export function ToolBackLink() {
       href="/tools"
       className="group mb-5 inline-flex items-center gap-1.5 rounded text-xs text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
-      <ArrowLeft className="h-3 w-3 transition-transform group-hover:-translate-x-0.5" aria-hidden />
+      <ArrowLeftIcon className="h-3 w-3 transition-transform group-hover:-translate-x-0.5" aria-hidden />
       {t('allToolsLink', 'All tools')}
     </Link>
   );

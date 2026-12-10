@@ -8,7 +8,10 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import { useExperienceLevel } from '@/hooks/use-experience-level';
-import { HelpCircle, X, Sparkles, ArrowUpRight, ArrowDownRight, History } from 'lucide-react';
+import { Sparkles, ArrowUpRight, ArrowDownRight } from 'lucide-react';
+import { HelpIcon } from '@/components/icons/help';
+import { CloseIcon } from '@/components/icons/close';
+import { HistoryIcon } from '@/components/icons/history';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { useAIPanel } from '@/components/ai/AIPanelProvider';
@@ -93,7 +96,7 @@ function MethodologyPopover({ onClose, anchorRect }: { onClose: () => void; anch
       <div className="flex items-center justify-between">
         <span className="text-xs font-semibold text-foreground">{t('healthMethodologyHeading')}</span>
         <button onClick={onClose} className="text-muted-foreground hover:text-foreground transition-colors">
-          <X className="h-3.5 w-3.5" />
+          <CloseIcon className="h-3.5 w-3.5" />
         </button>
       </div>
       <p className="text-xs text-muted-foreground leading-relaxed">
@@ -337,7 +340,7 @@ export function HealthScoreCard({ ticker, onSignalsReady }: HealthScoreCardProps
               className="text-muted-foreground hover:text-muted-foreground transition-colors"
               aria-label={t('healthMethodologyHeading')}
             >
-              <HelpCircle className="h-3.5 w-3.5" />
+              <HelpIcon className="h-3.5 w-3.5" />
             </button>
           </div>
           {/* Rendered outside card via fixed positioning so it's never clipped */}
@@ -362,7 +365,7 @@ export function HealthScoreCard({ ticker, onSignalsReady }: HealthScoreCardProps
                 aria-label={t('healthHistoryAriaLabel')}
                 title={t('healthHistoryTitleTooltip')}
               >
-                <History className="h-3 w-3" aria-hidden />
+                <HistoryIcon className="h-3 w-3" aria-hidden />
                 {/* Was "− 0" for no change, which read as a minus sign. */}
                 {trend === 0 ? (
                   t('healthNoChange')

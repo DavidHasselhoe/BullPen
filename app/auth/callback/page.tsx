@@ -16,7 +16,7 @@ import { maybeClaimShareAttribution } from '@/lib/auth/share-attribution';
 import { setLastUsedAuthMethod } from '@/lib/auth/last-used-method';
 import { safeNext, setupOr } from '@/lib/auth/auth';
 import { trackEvent } from '@/lib/analytics/track';
-import { Loader2 } from 'lucide-react';
+import { SpinnerIcon } from '@/components/icons/spinner';
 
 function AuthCallbackContent() {
   const router = useRouter();
@@ -125,7 +125,7 @@ function AuthCallbackContent() {
   return (
     <div className="flex min-h-screen items-center justify-center">
       <div className="flex flex-col items-center gap-3">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        <SpinnerIcon className="h-8 w-8 animate-spin text-primary" />
         <p className="text-sm text-muted-foreground">Completing sign in…</p>
       </div>
     </div>
@@ -137,7 +137,7 @@ export default function AuthCallbackPage() {
     <Suspense
       fallback={
         <div className="flex min-h-screen items-center justify-center">
-          <Loader2 className="h-8 w-8 animate-spin text-primary" />
+          <SpinnerIcon className="h-8 w-8 animate-spin text-primary" />
         </div>
       }
     >

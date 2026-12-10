@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRightIcon } from '@/components/icons/arrow';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { intlLocale } from '@/lib/i18n/intl-locale';
 import type { ReleaseNotesParams } from '@/lib/notifications/notifications-db';
@@ -80,7 +80,7 @@ export function ReleaseNotesDialogHost() {
           className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
         >
           {t('releaseNotesSeeAll')}
-          <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+          <ArrowRightIcon className="h-3.5 w-3.5" aria-hidden />
         </Link>
       </DialogContent>
     </Dialog>

@@ -4,7 +4,8 @@ import { CURRENT_PICK_KEY } from '@/lib/discover/query-keys';
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { ArrowDown, ArrowUp, ArrowUpRight, Lock, Minus } from 'lucide-react';
+import { ArrowDown, ArrowUp, ArrowUpRight, Minus } from 'lucide-react';
+import { LockIcon } from '@/components/icons/lock';
 import { CompanyLogo } from '@/components/company/CompanyLogo';
 import { TickerPreview } from '@/components/company/TickerPreview';
 import { cn } from '@/lib/utils';
@@ -137,7 +138,7 @@ export function WeeklyPickHero() {
                 href={`/picks/${pick.pickDate}`}
                 className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3.5 py-2 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary/90 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               >
-                {pick.locked && pick.lockReason !== 'free_available' && <Lock className="h-3 w-3" aria-hidden />}
+                {pick.locked && pick.lockReason !== 'free_available' && <LockIcon className="h-3 w-3" aria-hidden />}
                 {t('pickReadThesis')}
                 <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
               </Link>

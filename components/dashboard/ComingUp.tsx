@@ -4,7 +4,8 @@ import Link from 'next/link';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowRight, CalendarClock, Landmark } from 'lucide-react';
+import { CalendarClock, Landmark } from 'lucide-react';
+import { ArrowRightIcon } from '@/components/icons/arrow';
 import { CompanyLogo } from '@/components/company/CompanyLogo';
 import { HomeSection, homePanel } from '@/components/dashboard/HomeSection';
 import { useClock } from '@/hooks/use-clock';
@@ -136,7 +137,7 @@ export function ComingUp() {
   const aside = (
     <Link href="/tools/calendar" className="inline-flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground">
       {t('homeComingFullCalendar')}
-      <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+      <ArrowRightIcon className="h-3.5 w-3.5" aria-hidden />
     </Link>
   );
 
@@ -199,7 +200,7 @@ export function ComingUp() {
           className="mt-2 inline-flex min-h-11 items-center gap-1 px-1 text-sm text-muted-foreground transition-colors hover:text-foreground"
         >
           {t('homeComingOthersToday', { count: othersToday })}
-          <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+          <ArrowRightIcon className="h-3.5 w-3.5" aria-hidden />
         </Link>
       )}
     </HomeSection>

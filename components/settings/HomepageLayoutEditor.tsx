@@ -2,7 +2,11 @@
 
 import { Reorder } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
-import { ChevronDown, ChevronUp, Eye, EyeOff, GripVertical, RotateCcw } from 'lucide-react';
+import { ChevronDownIcon, ChevronUpIcon } from '@/components/icons/chevron';
+import { EyeIcon } from '@/components/icons/eye';
+import { EyeOffIcon } from '@/components/icons/eye-off';
+import { DragIcon } from '@/components/icons/drag';
+import { UndoIcon } from '@/components/icons/undo';
 import { cn } from '@/lib/utils';
 import {
   DEFAULT_ORDER,
@@ -71,7 +75,7 @@ export function HomepageLayoutEditor({ order, hidden, onChange }: Props) {
                 'transition-colors hover:border-foreground/20'
               )}
             >
-              <GripVertical className="h-4 w-4 text-muted-foreground shrink-0" aria-hidden />
+              <DragIcon className="h-4 w-4 text-muted-foreground shrink-0" aria-hidden />
               {/* clamp-ok: a short fixed section name */}
               <span className={cn('min-w-0 flex-1 truncate text-sm', isHidden && 'text-muted-foreground line-through decoration-muted-foreground/50')}>{name}</span>
               <button
@@ -82,7 +86,7 @@ export function HomepageLayoutEditor({ order, hidden, onChange }: Props) {
                 className={iconButton}
                 aria-label={t('layoutMoveUp', { name })}
               >
-                <ChevronUp className="h-4 w-4" aria-hidden />
+                <ChevronUpIcon className="h-4 w-4" aria-hidden />
               </button>
               <button
                 type="button"
@@ -92,7 +96,7 @@ export function HomepageLayoutEditor({ order, hidden, onChange }: Props) {
                 className={iconButton}
                 aria-label={t('layoutMoveDown', { name })}
               >
-                <ChevronDown className="h-4 w-4" aria-hidden />
+                <ChevronDownIcon className="h-4 w-4" aria-hidden />
               </button>
               <button
                 type="button"
@@ -102,7 +106,7 @@ export function HomepageLayoutEditor({ order, hidden, onChange }: Props) {
                 aria-label={isHidden ? t('layoutShowWidget', { name }) : t('layoutHideWidget', { name })}
                 aria-pressed={!isHidden}
               >
-                {isHidden ? <EyeOff className="h-4 w-4" aria-hidden /> : <Eye className="h-4 w-4" aria-hidden />}
+                {isHidden ? <EyeOffIcon className="h-4 w-4" aria-hidden /> : <EyeIcon className="h-4 w-4" aria-hidden />}
               </button>
             </Reorder.Item>
           );
@@ -115,7 +119,7 @@ export function HomepageLayoutEditor({ order, hidden, onChange }: Props) {
           onClick={reset}
           className="flex min-h-9 items-center gap-1.5 text-xs text-muted-foreground transition-colors hover:text-foreground"
         >
-          <RotateCcw className="h-3 w-3" aria-hidden />
+          <UndoIcon className="h-3 w-3" aria-hidden />
           {t('layoutReset')}
         </button>
       )}

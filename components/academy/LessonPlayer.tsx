@@ -4,7 +4,8 @@ import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useRouter } from 'next/navigation';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, Zap } from 'lucide-react';
+import { Zap } from 'lucide-react';
+import { ArrowLeftIcon } from '@/components/icons/arrow';
 import { Button } from '@/components/ui/button';
 import { ReadLesson } from '@/components/academy/lessons/ReadLesson';
 import { QuizLesson } from '@/components/academy/lessons/QuizLesson';
@@ -222,7 +223,7 @@ export function LessonPlayer({ lesson, courseSlug, courseTitle, nextLesson, isSa
           onClick={() => router.push(`/academy/${courseSlug}`)}
           className="gap-1.5 -ml-2 text-muted-foreground hover:text-foreground"
         >
-          <ArrowLeft className="h-4 w-4" />
+          <ArrowLeftIcon className="h-4 w-4" />
           {t('lessonPlayerBack')}
         </Button>
         <div className="flex items-center gap-3 text-xs tabular-nums text-muted-foreground">

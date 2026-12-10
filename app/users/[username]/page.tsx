@@ -9,14 +9,10 @@ import { FollowButton } from '@/components/user/FollowButton';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { ActivityFeed } from '@/components/user/ActivityFeed';
-import {
-  User,
-  Briefcase,
-  BarChart2,
-  Shield,
-  Calendar,
-  Globe,
-} from 'lucide-react';
+import { Briefcase, BarChart2, Shield } from 'lucide-react';
+import { ProfileIcon } from '@/components/icons/profile';
+import { CalendarIcon } from '@/components/icons/calendar';
+import { GlobeIcon } from '@/components/icons/globe';
 import type { PublicUser } from '@/app/api/users/search/route';
 
 interface ProfileResponse {
@@ -107,7 +103,7 @@ export default function UserProfilePage() {
   if (state.status === 'error') {
     return (
       <div className="max-w-3xl mx-auto px-4 py-20 text-center space-y-3">
-        <User className="h-12 w-12 text-muted-foreground mx-auto" />
+        <ProfileIcon className="h-12 w-12 text-muted-foreground mx-auto" />
         <p className="text-base font-medium text-foreground">{state.error}</p>
         <Link href="/discover" className="text-sm text-primary underline">
           Go to Discover
@@ -150,7 +146,7 @@ export default function UserProfilePage() {
               <p className="text-sm text-muted-foreground">@{profile.username}</p>
             )}
             <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-              <Calendar className="h-3.5 w-3.5" />
+              <CalendarIcon className="h-3.5 w-3.5" />
               <span>Member since {formatMemberSince(profile.created_at)}</span>
             </div>
           </div>
@@ -188,7 +184,7 @@ export default function UserProfilePage() {
               {profile.market_focus && (
                 <div className="flex items-center gap-2 text-sm">
                   <dt className="flex items-center gap-1.5 text-muted-foreground min-w-[130px]">
-                    <Globe className="h-3.5 w-3.5" /> Market Focus
+                    <GlobeIcon className="h-3.5 w-3.5" /> Market Focus
                   </dt>
                   <dd className="text-foreground font-medium">
                     {MARKET_LABELS[profile.market_focus]}

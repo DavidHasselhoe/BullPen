@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Loader2 } from 'lucide-react';
+import { SpinnerIcon } from '@/components/icons/spinner';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { HealthRing, type HealthGrade } from '@/components/finance/HealthRing';
 import { CategoryBar } from '@/components/stock/HealthScoreCard';
@@ -70,7 +70,7 @@ export function HealthScoreDrillIn({ ticker, score, grade }: Props) {
         </div>
         {loading && (
           <div className="flex items-center justify-center py-4">
-            <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
+            <SpinnerIcon className="h-4 w-4 animate-spin text-muted-foreground" />
           </div>
         )}
         {!loading && error && (

@@ -9,7 +9,8 @@ import { groupByRecency } from './notification-groups';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Check, Settings } from 'lucide-react';
+import { CheckIcon } from '@/components/icons/check';
+import { SettingsIcon } from '@/components/icons/settings';
 
 interface NotificationCenterProps {
   open: boolean;
@@ -49,7 +50,7 @@ export function NotificationCenter({ open, onOpenChange }: NotificationCenterPro
               disabled={markAllRead.isPending}
               className="h-8 text-xs"
             >
-              <Check className="mr-1 h-3.5 w-3.5" />
+              <CheckIcon className="mr-1 h-3.5 w-3.5" />
               {t('notifMarkAllRead')}
             </Button>
           )}
@@ -60,7 +61,7 @@ export function NotificationCenter({ open, onOpenChange }: NotificationCenterPro
             title={t('notifAlertOptions')}
             className="flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
           >
-            <Settings className="h-4 w-4" />
+            <SettingsIcon className="h-4 w-4" />
           </Link>
         </div>
       </div>

@@ -20,7 +20,8 @@ import { getPasswordStrengthError } from '@/lib/auth/password-strength';
 import { PasswordInput } from '@/components/auth/PasswordInput';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
-import { Loader2, CheckCircle2 } from 'lucide-react';
+import { SpinnerIcon } from '@/components/icons/spinner';
+import { SuccessIcon } from '@/components/icons/success';
 import { motion, AnimatePresence } from 'framer-motion';
 
 type Status = 'verifying' | 'ready' | 'invalid' | 'submitting' | 'done';
@@ -97,7 +98,7 @@ function ResetPasswordContent() {
   if (status === 'verifying') {
     return (
       <div className="flex min-h-screen items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        <SpinnerIcon className="h-8 w-8 animate-spin text-primary" />
       </div>
     );
   }
@@ -132,7 +133,7 @@ function ResetPasswordContent() {
           transition={{ duration: 0.2 }}
           className="flex flex-col items-center gap-3 text-center"
         >
-          <CheckCircle2 className="h-8 w-8 text-primary" />
+          <SuccessIcon className="h-8 w-8 text-primary" />
           <p className="text-sm font-medium text-foreground">Password updated</p>
           <p className="text-sm text-muted-foreground">Taking you to your dashboard…</p>
         </motion.div>
@@ -220,7 +221,7 @@ function ResetPasswordContent() {
         >
           {status === 'submitting' ? (
             <>
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              <SpinnerIcon className="mr-2 h-4 w-4 animate-spin" />
               Updating...
             </>
           ) : (
@@ -237,7 +238,7 @@ export default function ResetPasswordPage() {
     <Suspense
       fallback={
         <div className="flex min-h-screen items-center justify-center">
-          <Loader2 className="h-8 w-8 animate-spin text-primary" />
+          <SpinnerIcon className="h-8 w-8 animate-spin text-primary" />
         </div>
       }
     >

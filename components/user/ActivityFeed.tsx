@@ -4,7 +4,9 @@ import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { Trans, useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
-import { TrendingUp, TrendingDown, PlusCircle, XCircle, MessageCircle, CornerDownRight, Loader2 } from 'lucide-react';
+import { TrendingUp, TrendingDown, PlusCircle, MessageCircle, CornerDownRight } from 'lucide-react';
+import { ErrorIcon } from '@/components/icons/error';
+import { SpinnerIcon } from '@/components/icons/spinner';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ClampedText } from '@/components/ui/ClampedText';
@@ -55,7 +57,7 @@ function portfolioSentence(item: ActivityItem): { icon: ReactNode; text: ReactNo
     case 'trimmed':
       return { icon: <TrendingDown className="h-4 w-4 text-red-500" />, text: <Trans i18nKey="activityTrimmed" ns="user" values={{ pct: pct ?? '—' }} components={{ symbolLink }} /> };
     case 'closed':
-      return { icon: <XCircle className="h-4 w-4 text-red-500" />, text: <Trans i18nKey="activityClosed" ns="user" components={{ symbolLink }} /> };
+      return { icon: <ErrorIcon className="h-4 w-4 text-red-500" />, text: <Trans i18nKey="activityClosed" ns="user" components={{ symbolLink }} /> };
     default:
       return { icon: null, text: null };
   }
@@ -148,7 +150,7 @@ export function ActivityFeed({ username }: { username: string }) {
       {hasNextPage && (
         <div className="pt-3 text-center">
           <Button variant="outline" size="sm" onClick={() => fetchNextPage()} disabled={isFetchingNextPage}>
-            {isFetchingNextPage ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : t('activityLoadMore')}
+            {isFetchingNextPage ? <SpinnerIcon className="h-3.5 w-3.5 animate-spin" /> : t('activityLoadMore')}
           </Button>
         </div>
       )}

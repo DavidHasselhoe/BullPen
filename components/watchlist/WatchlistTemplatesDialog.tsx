@@ -6,7 +6,8 @@ import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { Loader2, Plus } from 'lucide-react';
+import { SpinnerIcon } from '@/components/icons/spinner';
+import { PlusIcon } from '@/components/icons/plus';
 import { useCreateWatchlistList, useAddToWatchlist } from '@/hooks/use-watchlist';
 import { WATCHLIST_TEMPLATES, type WatchlistTemplate } from '@/lib/watchlist/templates';
 import { PaywallDialog } from './PaywallDialog';
@@ -129,9 +130,9 @@ export function WatchlistTemplatesDialog({ open, onOpenChange, onCreated }: Prop
                     disabled={!!addingId}
                   >
                     {busy ? (
-                      <><Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />{t('templatesAdding')}</>
+                      <><SpinnerIcon className="mr-1.5 h-3.5 w-3.5 animate-spin" />{t('templatesAdding')}</>
                     ) : (
-                      <><Plus className="mr-1.5 h-3.5 w-3.5" />{t('templatesAddButton')}</>
+                      <><PlusIcon className="mr-1.5 h-3.5 w-3.5" />{t('templatesAddButton')}</>
                     )}
                   </Button>
                 </div>

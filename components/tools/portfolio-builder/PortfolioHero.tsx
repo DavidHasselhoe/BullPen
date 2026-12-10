@@ -1,6 +1,6 @@
 'use client';
 
-import { AlertTriangle } from 'lucide-react';
+import { WarningIcon } from '@/components/icons/warning';
 import { useTranslation } from 'react-i18next';
 import { ClampedText } from '@/components/ui/ClampedText';
 import type { TFunction } from 'i18next';
@@ -103,7 +103,7 @@ export function PortfolioHero({ portfolio, when }: Props) {
 
       {concentration && (
         <div className="flex items-start gap-2 rounded-lg border border-amber-500/20 bg-amber-500/5 px-3 py-2.5 text-xs">
-          <AlertTriangle className="h-3.5 w-3.5 text-amber-400 shrink-0 mt-0.5" />
+          <WarningIcon className="h-3.5 w-3.5 text-amber-400 shrink-0 mt-0.5" />
           <span className="text-amber-400">
             {t(
               concentration.pct >= 95 ? 'portfolioBuilderConcentrationWarningFull' : 'portfolioBuilderConcentrationWarningPartial',

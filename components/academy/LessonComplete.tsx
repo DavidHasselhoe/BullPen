@@ -5,7 +5,10 @@ import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 import { animate, motion, useMotionValue, useReducedMotion, useTransform } from 'framer-motion';
 import confetti from 'canvas-confetti';
-import { ArrowRight, Flame, Lock, RotateCcw } from 'lucide-react';
+import { Flame } from 'lucide-react';
+import { ArrowRightIcon } from '@/components/icons/arrow';
+import { LockIcon } from '@/components/icons/lock';
+import { UndoIcon } from '@/components/icons/undo';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { UpgradeCTA } from '@/components/billing/UpgradeCTA';
@@ -167,7 +170,7 @@ export function LessonComplete({
           <ul className="space-y-1.5">
             {lockedAhead.lessons.map((l) => (
               <li key={l.title} className="flex items-start gap-2 text-sm text-muted-foreground">
-                <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
+                <LockIcon className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
                 <span className="min-w-0">{l.title}</span>
               </li>
             ))}
@@ -183,14 +186,14 @@ export function LessonComplete({
             <Button asChild size="lg" className="w-full font-semibold">
               <Link ref={primaryRef} href={primary.href}>
                 <span className="truncate">{primary.label}</span>
-                <ArrowRight className="ml-1.5 h-4 w-4 shrink-0" aria-hidden />
+                <ArrowRightIcon className="ml-1.5 h-4 w-4 shrink-0" aria-hidden />
               </Link>
             </Button>
           )
         )}
         {onRetry && (
           <Button type="button" size="lg" variant="outline" className="w-full gap-2" onClick={onRetry}>
-            <RotateCcw className="h-4 w-4" aria-hidden />
+            <UndoIcon className="h-4 w-4" aria-hidden />
             {t('lessonCompleteRetry')}
           </Button>
         )}

@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRightIcon } from '@/components/icons/arrow';
 import { CompanyLogo } from '@/components/company/CompanyLogo';
 import type { DirectorySector, DirectoryStock } from '@/lib/market-data/stock-directory';
 
@@ -34,7 +34,7 @@ export function SectorPeers({ sector, peers }: Props) {
           className="inline-flex min-h-10 items-center gap-1 text-sm text-muted-foreground transition-colors duration-150 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded"
         >
           {t('sectorPeersSeeAll')}
-          <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+          <ArrowRightIcon className="h-3.5 w-3.5" aria-hidden />
         </Link>
       </div>
 

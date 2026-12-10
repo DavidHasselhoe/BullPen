@@ -2,7 +2,7 @@
 
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Maximize2 } from 'lucide-react';
+import { ExpandIcon } from '@/components/icons/expand';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
@@ -93,7 +93,7 @@ export function PerformanceHeatStrip({ currency = 'USD', fxRate = 1, liveToday =
         )}
 
         <Button variant="outline" size="sm" onClick={onExpand} className="shrink-0 text-xs">
-          <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
+          <ExpandIcon className="h-3.5 w-3.5" aria-hidden="true" />
           {t('perfCalExpand')}
         </Button>
       </div>

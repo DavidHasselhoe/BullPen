@@ -16,7 +16,8 @@
  */
 
 import Link from 'next/link';
-import { Check, Plus } from 'lucide-react';
+import { CheckIcon } from '@/components/icons/check';
+import { PlusIcon } from '@/components/icons/plus';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/hooks/use-auth';
 import { useIsFollowing, useToggleFollow, type FollowKind } from '@/hooks/use-institution-follow';
@@ -103,7 +104,7 @@ export function FollowFundButton({ slug, displayName, compact, className, kind =
               : 'border-transparent bg-primary text-primary-foreground hover:bg-primary/90'
         )}
       >
-        {following ? <Check className="h-3.5 w-3.5" aria-hidden /> : <Plus className="h-3.5 w-3.5" aria-hidden />}
+        {following ? <CheckIcon className="h-3.5 w-3.5" aria-hidden /> : <PlusIcon className="h-3.5 w-3.5" aria-hidden />}
         {!compact && (following ? t('followFollowing') : t('followFollow'))}
       </button>
       {/* The optimistic toggle rolls back on failure; without this the button

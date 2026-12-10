@@ -3,7 +3,8 @@
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
-import { UserPlus, UserCheck } from 'lucide-react';
+import { FollowIcon } from '@/components/icons/follow';
+import { FollowOnIcon } from '@/components/icons/follow-on';
 import { useAuth } from '@/hooks/use-auth';
 import { cn } from '@/lib/utils';
 
@@ -90,9 +91,9 @@ export function FollowButton({ profileSlug, targetUserId, compact = false, class
         className={cn('gap-1.5', compact ? 'h-8 px-2.5' : 'min-w-[100px]')}
       >
         {stats?.isFollowing ? (
-          <><UserCheck className="h-3.5 w-3.5" />{t('followButtonFollowingState')}</>
+          <><FollowOnIcon className="h-3.5 w-3.5" />{t('followButtonFollowingState')}</>
         ) : (
-          <><UserPlus className="h-3.5 w-3.5" />{t('followButtonFollowState')}</>
+          <><FollowIcon className="h-3.5 w-3.5" />{t('followButtonFollowState')}</>
         )}
       </Button>
       {failed && <p role="alert" className="text-xs text-red-500 dark:text-red-400">{t('followButtonFailed')}</p>}

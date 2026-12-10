@@ -1,5 +1,5 @@
 import * as React from "react"
-import { Check } from "lucide-react"
+import { CheckIcon } from '@/components/icons/check';
 
 import { cn } from "@/lib/utils"
 
@@ -34,7 +34,7 @@ function Checkbox({
         )}
         {...props}
       />
-      <Check className="pointer-events-none absolute inset-0 size-4 scale-0 text-primary-foreground opacity-0 transition-transform peer-checked:scale-100 peer-checked:opacity-100" />
+      <CheckIcon className="pointer-events-none absolute inset-0 size-4 scale-0 text-primary-foreground opacity-0 transition-transform peer-checked:scale-100 peer-checked:opacity-100" />
     </span>
   )
 }

@@ -2,7 +2,9 @@
 
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Download, Loader2, Trash2 } from 'lucide-react';
+import { DownloadIcon } from '@/components/icons/download';
+import { SpinnerIcon } from '@/components/icons/spinner';
+import { TrashIcon } from '@/components/icons/trash';
 import {
   Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
 } from '@/components/ui/dialog';
@@ -57,7 +59,7 @@ export function DeleteAccountDialog({ open, onOpenChange, isPro, onConfirm, onEx
         <form onSubmit={handleDelete} className="space-y-4">
           <DialogHeader>
             <div className="mb-1 flex h-10 w-10 items-center justify-center rounded-full bg-destructive/10">
-              <Trash2 className="h-5 w-5 text-destructive" />
+              <TrashIcon className="h-5 w-5 text-destructive" />
             </div>
             <DialogTitle>{t('deleteDialogTitle')}</DialogTitle>
             <DialogDescription>{t('deleteDialogIntro')}</DialogDescription>
@@ -70,7 +72,7 @@ export function DeleteAccountDialog({ open, onOpenChange, isPro, onConfirm, onEx
               {t('deleteDialogExportPoint')}
               {onExport && (
                 <Button type="button" variant="link" size="sm" onClick={onExport} disabled={isExporting || deleting} className="ml-1 h-auto p-0 align-baseline">
-                  {isExporting ? <Loader2 className="mr-1 h-3.5 w-3.5 animate-spin" aria-hidden /> : <Download className="mr-1 h-3.5 w-3.5" aria-hidden />}
+                  {isExporting ? <SpinnerIcon className="mr-1 h-3.5 w-3.5 animate-spin" aria-hidden /> : <DownloadIcon className="mr-1 h-3.5 w-3.5" aria-hidden />}
                   {t('deleteDialogExportButton')}
                 </Button>
               )}
@@ -98,7 +100,7 @@ export function DeleteAccountDialog({ open, onOpenChange, isPro, onConfirm, onEx
               {t('deleteDialogCancel')}
             </Button>
             <Button type="submit" variant="destructive" disabled={!matches || deleting}>
-              {deleting ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" />{t('dangerDeletingAccount')}</> : t('deleteDialogConfirm')}
+              {deleting ? <><SpinnerIcon className="mr-2 h-4 w-4 animate-spin" />{t('dangerDeletingAccount')}</> : t('deleteDialogConfirm')}
             </Button>
           </DialogFooter>
         </form>

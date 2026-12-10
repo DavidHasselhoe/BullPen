@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslation } from 'react-i18next';
-import { Users } from 'lucide-react';
+import { MembersIcon } from '@/components/icons/members';
 import type { PickVote } from '@/lib/picks/types';
 
 /**
@@ -21,7 +21,7 @@ export function VoteChip({ vote }: { vote: PickVote }) {
       className="inline-flex items-center gap-1.5 rounded-md border border-border/40 bg-muted/30 px-2 py-1 text-[11px] font-medium text-muted-foreground"
       title={t('pickVoteExplain')}
     >
-      <Users className="h-3 w-3" aria-hidden />
+      <MembersIcon className="h-3 w-3" aria-hidden />
       {label}
     </span>
   );

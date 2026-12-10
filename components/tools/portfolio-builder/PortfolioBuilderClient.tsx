@@ -12,7 +12,12 @@ import { ProcessingScreen } from '@/components/ui/ProcessingScreen';
 import { PortfolioResult } from './PortfolioResult';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { AlertCircle, Clock, ChevronRight, Trash2, Search, Sparkles, X } from 'lucide-react';
+import { AlertCircle, Sparkles } from 'lucide-react';
+import { ClockIcon } from '@/components/icons/clock';
+import { ChevronRightIcon } from '@/components/icons/chevron';
+import { TrashIcon } from '@/components/icons/trash';
+import { SearchIcon } from '@/components/icons/search';
+import { CloseIcon } from '@/components/icons/close';
 import type { Portfolio } from '@/lib/ai/portfolio-builder/schema';
 import type { SavedGeneration } from '@/app/api/ai/portfolio-builder/history/route';
 import type { QuotaState } from '@/lib/billing/quotas';
@@ -414,7 +419,7 @@ function RecentPortfolios({
   return (
     <div>
       <div className="flex items-center gap-2 mb-3">
-        <Clock className="h-3.5 w-3.5 text-muted-foreground" />
+        <ClockIcon className="h-3.5 w-3.5 text-muted-foreground" />
         <h2 className="text-sm font-semibold text-foreground">
           {isSearching ? t('portfolioBuilderMatchingPortfolios') : t('portfolioBuilderRecentPortfolios')}
         </h2>
@@ -427,7 +432,7 @@ function RecentPortfolios({
 
       {showSearch && (
         <div className="relative mb-3">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
+          <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
           <input
             type="text"
             value={query}
@@ -442,7 +447,7 @@ function RecentPortfolios({
               className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-muted-foreground p-1"
               aria-label={t('heatmapClearSearch')}
             >
-              <X className="h-3.5 w-3.5" />
+              <CloseIcon className="h-3.5 w-3.5" />
             </button>
           )}
         </div>
@@ -551,9 +556,9 @@ function RecentPortfolioRow({
               className="opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-muted-foreground/80 p-1.5 transition-all"
               aria-label={t('deepDiveDeleteButton')}
             >
-              <Trash2 className="h-3.5 w-3.5" />
+              <TrashIcon className="h-3.5 w-3.5" />
             </button>
-            <ChevronRight className="h-4 w-4 text-muted-foreground group-hover:text-muted-foreground/80 transition-colors" />
+            <ChevronRightIcon className="h-4 w-4 text-muted-foreground group-hover:text-muted-foreground/80 transition-colors" />
           </>
         )}
       </div>

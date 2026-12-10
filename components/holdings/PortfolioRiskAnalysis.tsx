@@ -10,9 +10,10 @@ import {
   Card, CardContent, CardHeader, CardTitle,
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import {
-  ShieldAlert, RefreshCw, AlertTriangle, Crown, Sparkles,
-} from 'lucide-react';
+import { ShieldAlert, Sparkles } from 'lucide-react';
+import { RefreshIcon } from '@/components/icons/refresh';
+import { WarningIcon } from '@/components/icons/warning';
+import { ProIcon } from '@/components/icons/pro';
 import { AiPaywallDialog } from '@/components/billing/AiPaywallDialog';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { ProcessingScreen } from '@/components/ui/ProcessingScreen';
@@ -306,13 +307,13 @@ export function PortfolioRiskAnalysis({ holdings }: PortfolioRiskAnalysisProps) 
               <ShieldAlert className="h-4 w-4 text-primary" />
               {t('riskAnalysisTitle')}
               <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-[0.14em] text-primary/80 bg-primary/10 px-1.5 py-0.5 rounded-full">
-                <Crown className="h-2 w-2" /> {t('riskAnalysisProBadge')}
+                <ProIcon className="h-2 w-2" /> {t('riskAnalysisProBadge')}
               </span>
             </CardTitle>
             {state === 'loaded' && (
               <Button size="sm" variant="ghost" onClick={analyze}
                 className="shrink-0 gap-1.5 h-7 text-xs text-muted-foreground hover:text-foreground">
-                <RefreshCw className="h-3 w-3" /> {t('riskAnalysisReAnalyze')}
+                <RefreshIcon className="h-3 w-3" /> {t('riskAnalysisReAnalyze')}
               </Button>
             )}
           </div>
@@ -407,10 +408,10 @@ export function PortfolioRiskAnalysis({ holdings }: PortfolioRiskAnalysisProps) 
           {/* ── Error ───────────────────────────────────────────────────────── */}
           {state === 'error' && (
             <div className="flex flex-col items-center py-7 gap-3 text-center">
-              <AlertTriangle className="h-7 w-7 text-destructive/80" />
+              <WarningIcon className="h-7 w-7 text-destructive/80" />
               <p className="text-sm text-destructive/90">{errorMessage || t('riskAnalysisGenericError')}</p>
               <Button size="sm" onClick={analyze} className="gap-1.5 rounded-full animate-ai-pill-shine">
-                <RefreshCw className="h-3 w-3" /> {t('riskAnalysisTryAgain')}
+                <RefreshIcon className="h-3 w-3" /> {t('riskAnalysisTryAgain')}
               </Button>
             </div>
           )}

@@ -4,7 +4,9 @@ import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { ArrowRight, Check, Plus } from 'lucide-react';
+import { ArrowRightIcon } from '@/components/icons/arrow';
+import { CheckIcon } from '@/components/icons/check';
+import { PlusIcon } from '@/components/icons/plus';
 import { HomeSection, homePanel } from '@/components/dashboard/HomeSection';
 import { CompanyLogo } from '@/components/company/CompanyLogo';
 import { PoliticianAvatar } from '@/components/congress/PoliticianAvatar';
@@ -228,7 +230,7 @@ export function YourStockUpClose() {
           className="inline-flex items-center gap-1 py-1 text-sm text-muted-foreground transition-colors hover:text-foreground"
         >
           {t('spotlightOpen', { symbol: s.symbol })}
-          <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+          <ArrowRightIcon className="h-3.5 w-3.5" aria-hidden />
         </Link>
       }
     >
@@ -356,7 +358,7 @@ export function YourStockUpClose() {
                             : 'border-border/60 text-foreground hover:border-border hover:bg-muted/40'
                         )}
                       >
-                        {watching ? <Check className="h-3.5 w-3.5" aria-hidden /> : <Plus className="h-3.5 w-3.5" aria-hidden />}
+                        {watching ? <CheckIcon className="h-3.5 w-3.5" aria-hidden /> : <PlusIcon className="h-3.5 w-3.5" aria-hidden />}
                         {watching ? t('spotlightWatching') : t('spotlightWatch')}
                       </button>
                     </div>

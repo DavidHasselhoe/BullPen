@@ -14,7 +14,11 @@
 import { useState, useSyncExternalStore, type FormEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { Check, Loader2, Mail, MailCheck, X } from 'lucide-react';
+import { CheckIcon } from '@/components/icons/check';
+import { SpinnerIcon } from '@/components/icons/spinner';
+import { EmailIcon } from '@/components/icons/email';
+import { EmailSentIcon } from '@/components/icons/email-sent';
+import { CloseIcon } from '@/components/icons/close';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -142,7 +146,7 @@ export function EarningsEmailLanding({ symbol, name }: { symbol: string; name: s
                 done && confirm ? 'bg-emerald-500/15 text-emerald-400' : 'bg-muted text-muted-foreground',
               )}
             >
-              {done ? (confirm ? <MailCheck className="h-4 w-4" aria-hidden /> : <Check className="h-4 w-4" aria-hidden />) : <Mail className="h-4 w-4" aria-hidden />}
+              {done ? (confirm ? <EmailSentIcon className="h-4 w-4" aria-hidden /> : <CheckIcon className="h-4 w-4" aria-hidden />) : <EmailIcon className="h-4 w-4" aria-hidden />}
             </span>
             <div className="min-w-0 flex-1">
               <p className="text-sm font-semibold">{title}</p>
@@ -150,13 +154,13 @@ export function EarningsEmailLanding({ symbol, name }: { symbol: string; name: s
               {phase === 'failed' && <p role="alert" className="mt-1 text-sm text-red-400">{t('earningsEmailToastLinkFailed')}</p>}
               {!done && (
                 <Button size="sm" variant={confirm ? 'default' : 'outline'} className="mt-3 h-10" onClick={act} disabled={phase === 'working'}>
-                  {phase === 'working' && <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden />}
+                  {phase === 'working' && <SpinnerIcon className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden />}
                   {confirm ? t('earningsEmailToastConfirmButton') : t('earningsEmailToastUnsubscribeButton')}
                 </Button>
               )}
             </div>
             <Button variant="ghost" size="icon" className="-mr-1 -mt-1 h-9 w-9 shrink-0" aria-label={t('earningsEmailToastDismiss')} onClick={dismiss}>
-              <X className="h-4 w-4" />
+              <CloseIcon className="h-4 w-4" />
             </Button>
           </div>
         </motion.div>
@@ -261,8 +265,8 @@ export function EarningsEmailSignup({ symbol, name, date, estimate, last }: Prop
                 />
                 <Button type="submit" className="h-11 shrink-0 sm:h-10" disabled={status === 'sending'}>
                   {status === 'sending'
-                    ? <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden />
-                    : <Mail className="h-4 w-4" aria-hidden />}
+                    ? <SpinnerIcon className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden />
+                    : <EmailIcon className="h-4 w-4" aria-hidden />}
                   {t('earningsEmailSubmit')}
                 </Button>
               </form>
@@ -276,7 +280,7 @@ export function EarningsEmailSignup({ symbol, name, date, estimate, last }: Prop
                   view === 'on' ? 'bg-emerald-500/15 text-emerald-400' : 'bg-muted text-foreground',
                 )}
               >
-                {view === 'on' ? <MailCheck className="h-4 w-4" aria-hidden /> : <Mail className="h-4 w-4" aria-hidden />}
+                {view === 'on' ? <EmailSentIcon className="h-4 w-4" aria-hidden /> : <EmailIcon className="h-4 w-4" aria-hidden />}
               </span>
               <div className="min-w-0">
                 <p id={titleId} className="font-semibold">

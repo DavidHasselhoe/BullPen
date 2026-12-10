@@ -2,7 +2,7 @@
 
 import { lazy, Suspense, useState } from 'react';
 import { motion } from 'framer-motion';
-import { X } from 'lucide-react';
+import { CloseIcon } from '@/components/icons/close';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/hooks/use-auth';
 import { useAiTerms } from '@/hooks/use-ai-terms';
@@ -76,7 +76,7 @@ export function ChartAIPanel({ open, symbol, snapshot, onAction, onClose }: Prop
             aria-label={t('chartAiCloseAriaLabel')}
             className="flex h-10 w-10 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground sm:h-9 sm:w-9"
           >
-            <X className="h-4 w-4" />
+            <CloseIcon className="h-4 w-4" />
           </button>
         </div>
 

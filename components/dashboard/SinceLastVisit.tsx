@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
-import { X } from 'lucide-react';
+import { CloseIcon } from '@/components/icons/close';
 import { HomeSection, homePanel } from '@/components/dashboard/HomeSection';
 import { Change } from '@/components/dashboard/MoverRow';
 import { CompanyLogo } from '@/components/company/CompanyLogo';
@@ -194,7 +194,7 @@ function Race({ since, closes, onDismiss }: { since: string; closes: Record<stri
           title={t('homeSinceDismiss')}
           className="-my-2 -mr-2 inline-flex h-11 w-11 items-center justify-center rounded-md text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-          <X className="h-4 w-4" aria-hidden />
+          <CloseIcon className="h-4 w-4" aria-hidden />
         </button>
       }
     >

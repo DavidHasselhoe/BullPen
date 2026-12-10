@@ -5,7 +5,9 @@ import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 import { Trans, useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
-import { ArrowUpRight, Check, HelpCircle } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
+import { CheckIcon } from '@/components/icons/check';
+import { HelpIcon } from '@/components/icons/help';
 import { ProBadge } from '@/components/billing/ProBadge';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { ControlSelect } from '@/components/ui/ControlSelect';
@@ -284,7 +286,7 @@ function ConcentrationDots({ read }: { read: ConcentrationRead }) {
             ))}
           </span>
           {label}
-          <HelpCircle
+          <HelpIcon
             className="h-3 w-3 shrink-0 opacity-40 transition-opacity group-hover/conc:opacity-90"
             aria-hidden
           />
@@ -499,7 +501,7 @@ export function InstitutionalHoldingsSection({ preview = false, initialFunds }: 
                 : 'border-border/60 text-muted-foreground hover:border-border hover:text-foreground'
             )}
           >
-            {followingOnly && <Check className="h-3.5 w-3.5" aria-hidden />}
+            {followingOnly && <CheckIcon className="h-3.5 w-3.5" aria-hidden />}
             {t('instFollowingFilter')}
           </button>
         )}

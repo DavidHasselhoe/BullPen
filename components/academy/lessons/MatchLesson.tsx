@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Check } from 'lucide-react';
+import { CheckIcon } from '@/components/icons/check';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import type { MatchContent } from '@/types/academy';
@@ -112,7 +112,7 @@ export function MatchLesson({ content, onComplete }: Props) {
               >
                 <div className="flex items-center justify-between gap-2">
                   <span>{p.term}</span>
-                  {isMatched && <Check className="h-3.5 w-3.5 shrink-0" aria-label={t('matchLessonMatchedShort')} />}
+                  {isMatched && <CheckIcon className="h-3.5 w-3.5 shrink-0" aria-label={t('matchLessonMatchedShort')} />}
                 </div>
               </motion.button>
             );

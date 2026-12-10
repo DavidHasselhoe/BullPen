@@ -5,7 +5,12 @@ import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 import { Trans, useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
-import { ArrowRight, Coins, EyeOff, Maximize2, MoreHorizontal, RefreshCw } from 'lucide-react';
+import { Coins } from 'lucide-react';
+import { ArrowRightIcon } from '@/components/icons/arrow';
+import { EyeOffIcon } from '@/components/icons/eye-off';
+import { ExpandIcon } from '@/components/icons/expand';
+import { MoreIcon } from '@/components/icons/more';
+import { RefreshIcon } from '@/components/icons/refresh';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Button } from '@/components/ui/button';
@@ -154,19 +159,19 @@ export function DividendIncomeCard({ symbols }: { symbols: string[] }) {
       <div className="flex items-center gap-1">
         {withExpand && (
           <Button variant="outline" size="sm" className="relative text-xs after:absolute after:-inset-y-2 after:inset-x-0 after:content-['']" onClick={() => setExpanded(true)}>
-            <Maximize2 className="h-3.5 w-3.5" aria-hidden />
+            <ExpandIcon className="h-3.5 w-3.5" aria-hidden />
             {t('perfCalExpand')}
           </Button>
         )}
         <DropdownMenu modal={false}>
           <DropdownMenuTrigger asChild>
             <Button variant="ghost" size="icon" className="relative h-9 w-9 text-muted-foreground after:absolute after:-inset-1 after:content-['']" aria-label={t('dividendHubMenu')}>
-              <MoreHorizontal className="h-4 w-4" aria-hidden />
+              <MoreIcon className="h-4 w-4" aria-hidden />
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
             <DropdownMenuItem disabled={saving} onSelect={() => save(true)}>
-              <EyeOff className="h-4 w-4" aria-hidden />
+              <EyeOffIcon className="h-4 w-4" aria-hidden />
               {t('dividendHubHide')}
             </DropdownMenuItem>
           </DropdownMenuContent>
@@ -198,7 +203,7 @@ export function DividendIncomeCard({ symbols }: { symbols: string[] }) {
           <div role="alert" className="flex flex-wrap items-center justify-between gap-3 text-sm text-muted-foreground">
             <span>{t('dividendHubError')}</span>
             <Button variant="outline" size="sm" onClick={() => refetch()} disabled={isFetching}>
-              <RefreshCw className={`mr-1.5 h-3.5 w-3.5 ${isFetching ? 'animate-spin' : ''}`} aria-hidden />
+              <RefreshIcon className={`mr-1.5 h-3.5 w-3.5 ${isFetching ? 'animate-spin' : ''}`} aria-hidden />
               {t('dividendHubRetry')}
             </Button>
           </div>
@@ -265,7 +270,7 @@ export function DividendIncomeCard({ symbols }: { symbols: string[] }) {
           className="mt-3 inline-flex items-center gap-1 py-1 text-sm text-muted-foreground transition-colors hover:text-foreground"
         >
           {t('dividendHubCalculator')}
-          <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+          <ArrowRightIcon className="h-3.5 w-3.5" aria-hidden />
         </Link>
         {saveError}
       </CardContent>

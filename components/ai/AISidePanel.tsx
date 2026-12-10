@@ -1,7 +1,12 @@
 'use client';
 
 import { lazy, Suspense, useEffect, useRef, useState, useCallback } from 'react';
-import { X, PanelRightClose, Settings, History, SquarePen, ArrowLeft } from 'lucide-react';
+import { PanelRightClose } from 'lucide-react';
+import { CloseIcon } from '@/components/icons/close';
+import { SettingsIcon } from '@/components/icons/settings';
+import { HistoryIcon } from '@/components/icons/history';
+import { EditIcon } from '@/components/icons/edit';
+import { ArrowLeftIcon } from '@/components/icons/arrow';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import type { UIMessage } from 'ai';
@@ -166,7 +171,7 @@ export function AISidePanel({ open, onClose, initialQuery, aiContext, onConsumed
                       aria-label={t('sidePanelBackToChat')}
                       className="rounded-md p-1.5 -ml-1.5 shrink-0 text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
                     >
-                      <ArrowLeft className="h-4 w-4" />
+                      <ArrowLeftIcon className="h-4 w-4" />
                     </button>
                   </TooltipTrigger>
                   <TooltipContent side="bottom">{t('sidePanelBackToChat')}</TooltipContent>
@@ -188,7 +193,7 @@ export function AISidePanel({ open, onClose, initialQuery, aiContext, onConsumed
                       title={t('sidePanelNewChat')}
                       className="flex h-10 w-10 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground transition-colors sm:h-9 sm:w-9"
                     >
-                      <SquarePen className="h-4 w-4" />
+                      <EditIcon className="h-4 w-4" />
                     </button>
                   </TooltipTrigger>
                   <TooltipContent side="bottom">{t('sidePanelNewChat')}</TooltipContent>
@@ -207,7 +212,7 @@ export function AISidePanel({ open, onClose, initialQuery, aiContext, onConsumed
                           : 'text-muted-foreground hover:bg-muted hover:text-foreground'
                       )}
                     >
-                      <History className="h-4 w-4" />
+                      <HistoryIcon className="h-4 w-4" />
                     </button>
                   </TooltipTrigger>
                   <TooltipContent side="bottom">{t('sidePanelChatHistory')}</TooltipContent>
@@ -219,7 +224,7 @@ export function AISidePanel({ open, onClose, initialQuery, aiContext, onConsumed
                       aria-label={t('sidePanelAiSettings')}
                       className="flex h-10 w-10 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground transition-colors sm:h-9 sm:w-9"
                     >
-                      <Settings className="h-4 w-4" />
+                      <SettingsIcon className="h-4 w-4" />
                     </button>
                   </TooltipTrigger>
                   <TooltipContent side="bottom">{t('sidePanelAiSettings')}</TooltipContent>
@@ -231,7 +236,7 @@ export function AISidePanel({ open, onClose, initialQuery, aiContext, onConsumed
               aria-label={t('sidePanelClose', { ns: 'navigation' })}
               className="flex h-10 w-10 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground transition-colors sm:h-9 sm:w-9"
             >
-              <X className="h-4 w-4" />
+              <CloseIcon className="h-4 w-4" />
             </button>
           </div>
         </div>

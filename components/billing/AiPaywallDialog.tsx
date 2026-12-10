@@ -5,7 +5,7 @@ import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { Crown } from 'lucide-react';
+import { ProIcon } from '@/components/icons/pro';
 import type { QuotaState } from '@/lib/billing/quotas';
 import { AiPaywallContent } from './AiPaywallContent';
 import { getAiPaywallConfig, type PaywallPreviewContext, type PaywallPreviewKey } from './paywall-config';
@@ -118,7 +118,7 @@ export function AiPaywallDialog({ open, onOpenChange, featureName, preview, quot
             <>
               <Button asChild className="w-full animate-cta-pulse">
                 <a href="/upgrade">
-                  <Crown className="h-3.5 w-3.5" /> {t('aiPaywallUnlockEverything')}
+                  <ProIcon className="h-3.5 w-3.5" /> {t('aiPaywallUnlockEverything')}
                 </a>
               </Button>
               <Button variant="ghost" className="w-full" onClick={() => onOpenChange(false)}>

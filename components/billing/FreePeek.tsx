@@ -9,7 +9,7 @@
 import Link from 'next/link';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { Loader2 } from 'lucide-react';
+import { SpinnerIcon } from '@/components/icons/spinner';
 import { fmtClockTime } from '@/lib/dates/clock';
 import { useClock } from '@/hooks/use-clock';
 
@@ -36,7 +36,7 @@ export function PeekButton() {
         disabled={unlock.isPending}
         className="inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted/40 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
       >
-        {unlock.isPending && <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />}
+        {unlock.isPending && <SpinnerIcon className="h-3.5 w-3.5 animate-spin" aria-hidden />}
         {t('peekTryFree')}
       </button>
       {unlock.isError && <p role="alert" className="text-xs text-destructive">{t('peekError')}</p>}

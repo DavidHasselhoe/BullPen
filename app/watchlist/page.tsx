@@ -25,7 +25,12 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { AuthGate } from '@/components/ui/AuthGate';
 import { WatchlistPreview } from '@/components/billing/GatePreviews';
 import Link from 'next/link';
-import { Bookmark, Search, Plus, Radio, TrendingUp, LayoutGrid, List, Sparkles, Check } from 'lucide-react';
+import { Radio, TrendingUp, LayoutGrid, Sparkles } from 'lucide-react';
+import { WatchlistIcon } from '@/components/icons/watchlist';
+import { SearchIcon } from '@/components/icons/search';
+import { PlusIcon } from '@/components/icons/plus';
+import { ListViewIcon } from '@/components/icons/list-view';
+import { CheckIcon } from '@/components/icons/check';
 import { chunk, cn } from '@/lib/utils';
 import { useIsOvernight, useTradingSession } from '@/hooks/use-trading-session';
 import { OvernightBadge, OvernightNotice } from '@/components/market/OvernightNotice';
@@ -236,7 +241,7 @@ export default function WatchlistPage() {
       <AuthGate
         source="watchlist"
         preview={<WatchlistPreview />}
-        icon={<Bookmark className="h-7 w-7" />}
+        icon={<WatchlistIcon className="h-7 w-7" />}
         title={t('watchlistSignInTitle')}
         description={t('watchlistSignInDescription')}
       />
@@ -251,7 +256,7 @@ export default function WatchlistPage() {
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10">
-              <Bookmark className="h-5 w-5 text-primary" />
+              <WatchlistIcon className="h-5 w-5 text-primary" />
             </div>
             <div>
               <div className="flex items-center gap-2.5 mb-0.5">
@@ -316,14 +321,14 @@ export default function WatchlistPage() {
                 )}
                 aria-label={t('watchlistTableViewAriaLabel')}
               >
-                <List className="h-4 w-4" />
+                <ListViewIcon className="h-4 w-4" />
               </button>
             </div>
 
           {/* Search / Add */}
           <div className="relative min-w-0 flex-1 sm:w-72 sm:flex-none">
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
+              <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
               <Input
                 value={searchQuery}
                 onChange={(e) => { setSearchQuery(e.target.value); setShowDropdown(true); setHighlight(0); }}
@@ -366,10 +371,10 @@ export default function WatchlistPage() {
                       <span className="text-muted-foreground truncate flex-1">{r.name}</span>
                       {watched ? (
                         <span className="flex shrink-0 items-center gap-1 text-xs text-muted-foreground">
-                          <Check className="h-3.5 w-3.5" aria-hidden /> {t('watchlistSearchAdded')}
+                          <CheckIcon className="h-3.5 w-3.5" aria-hidden /> {t('watchlistSearchAdded')}
                         </span>
                       ) : (
-                        <Plus className="h-3.5 w-3.5 text-primary shrink-0" aria-hidden />
+                        <PlusIcon className="h-3.5 w-3.5 text-primary shrink-0" aria-hidden />
                       )}
                     </button>
                   );
@@ -480,7 +485,7 @@ export default function WatchlistPage() {
                     'disabled:opacity-40 disabled:cursor-not-allowed'
                   )}
                 >
-                  <Plus className="h-3 w-3" />
+                  <PlusIcon className="h-3 w-3" />
                   {s.ticker}
                 </button>
               ))}

@@ -5,7 +5,10 @@ import { useTranslation } from 'react-i18next';
 import { useTheme } from 'next-themes';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
-import { Wallet, Loader2, AlertCircle, TrendingUp, Plus, X, Briefcase } from 'lucide-react';
+import { Wallet, AlertCircle, TrendingUp, Briefcase } from 'lucide-react';
+import { SpinnerIcon } from '@/components/icons/spinner';
+import { PlusIcon } from '@/components/icons/plus';
+import { CloseIcon } from '@/components/icons/close';
 import { ToolPage, ToolHeader, ToolSectionTitle } from '@/components/tools/ToolHeader';
 import { cn } from '@/lib/utils';
 import {
@@ -491,7 +494,7 @@ export default function DividendClientPage({
                       className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-red-500/10 hover:text-red-400"
                       aria-label="Remove stock"
                     >
-                      <X className="h-4 w-4" />
+                      <CloseIcon className="h-4 w-4" />
                     </button>
                   </div>
                 </div>
@@ -504,7 +507,7 @@ export default function DividendClientPage({
                 onClick={addHolding}
                 className="flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-border/60 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:border-foreground/30 hover:text-foreground"
               >
-                <Plus className="h-4 w-4" />
+                <PlusIcon className="h-4 w-4" />
                 {t('dividendAddStock', 'Add stock')}
               </button>
             )}
@@ -570,7 +573,7 @@ export default function DividendClientPage({
             className="mt-6 h-11 w-full text-sm font-semibold disabled:opacity-40"
           >
             {isLoading ? (
-              <><Loader2 className="h-5 w-5 mr-2 animate-spin" />{t('dividendCalculating', 'Calculating…')}</>
+              <><SpinnerIcon className="h-5 w-5 mr-2 animate-spin" />{t('dividendCalculating', 'Calculating…')}</>
             ) : t('dividendCalculateButton', 'Calculate dividends')}
           </Button>
         </motion.form>

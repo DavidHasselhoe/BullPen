@@ -10,7 +10,9 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { ClampedText } from '@/components/ui/ClampedText';
-import { Telescope, ChevronRight, Trash2 } from 'lucide-react';
+import { Telescope } from 'lucide-react';
+import { ChevronRightIcon } from '@/components/icons/chevron';
+import { TrashIcon } from '@/components/icons/trash';
 import { cn } from '@/lib/utils';
 import { useIntlLocale } from '@/hooks/use-intl-locale';
 import { CompanyLogo } from '@/components/company/CompanyLogo';
@@ -214,9 +216,9 @@ function SavedDiveRow({ dive: d, onDelete }: { dive: SavedDivePreview; onDelete:
               className="rounded p-1.5 text-muted-foreground opacity-0 transition-all hover:text-red-400 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring group-hover:opacity-100 [@media(hover:none)]:opacity-100"
               aria-label={t('deepDiveDeleteAriaLabel', 'Delete {{symbol}} deep dive', { symbol: d.symbol })}
             >
-              <Trash2 className="h-3.5 w-3.5" />
+              <TrashIcon className="h-3.5 w-3.5" />
             </button>
-            <ChevronRight className="pointer-events-none h-4 w-4 text-muted-foreground" aria-hidden />
+            <ChevronRightIcon className="pointer-events-none h-4 w-4 text-muted-foreground" aria-hidden />
           </>
         )}
       </div>

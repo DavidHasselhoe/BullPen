@@ -7,7 +7,11 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { Button } from '@/components/ui/button';
 import { ProcessingScreen } from '@/components/ui/ProcessingScreen';
 import { cn } from '@/lib/utils';
-import { Upload, FileText, CheckCircle2, AlertCircle, XCircle, Sparkles, Wallet, GitBranch, ArrowRight } from 'lucide-react';
+import { FileText, AlertCircle, Sparkles, Wallet, GitBranch } from 'lucide-react';
+import { UploadIcon } from '@/components/icons/upload';
+import { SuccessIcon } from '@/components/icons/success';
+import { ErrorIcon } from '@/components/icons/error';
+import { ArrowRightIcon } from '@/components/icons/arrow';
 
 // How long each simulated phase holds before advancing, while the real
 // request is still in flight — this is one request/response, not SSE, so
@@ -156,7 +160,7 @@ export function CSVImportModal({ open, onOpenChange }: Props) {
             <DialogHeader className="px-6 pt-6 pb-4 border-b border-border/40">
               <div className="flex items-center gap-3">
                 <div className="h-8 w-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
-                  <Upload className="h-4 w-4 text-primary" />
+                  <UploadIcon className="h-4 w-4 text-primary" />
                 </div>
                 <div>
                   <DialogTitle className="flex items-center gap-1.5 text-base font-semibold">
@@ -202,7 +206,7 @@ export function CSVImportModal({ open, onOpenChange }: Props) {
             <div className="px-6 py-4 border-t border-border/40 flex items-center justify-between gap-3">
               <Button variant="ghost" size="sm" onClick={() => handleClose(false)}>{t('csvImportCancel')}</Button>
               <Button size="sm" onClick={() => fileInputRef.current?.click()} className="gap-1.5">
-                <Upload className="h-3.5 w-3.5" />
+                <UploadIcon className="h-3.5 w-3.5" />
                 {t('csvImportChooseFile')}
               </Button>
             </div>
@@ -225,7 +229,7 @@ export function CSVImportModal({ open, onOpenChange }: Props) {
             <DialogHeader className="px-6 pt-6 pb-4 border-b border-border/40">
               <DialogTitle className="flex items-center gap-2 text-base font-semibold">
                 {t('csvImportSuccessTitle')}
-                <CheckCircle2 className="h-4 w-4 text-primary" />
+                <SuccessIcon className="h-4 w-4 text-primary" />
               </DialogTitle>
               <DialogDescription className="text-xs mt-0.5 truncate">{summary.fileName}</DialogDescription>
             </DialogHeader>
@@ -256,7 +260,7 @@ export function CSVImportModal({ open, onOpenChange }: Props) {
                     <p className="text-[11px] text-muted-foreground mt-0.5">{t('csvImportReminderSplitsBody')}</p>
                   </div>
                   <div className="rounded-lg border border-border/40 p-3">
-                    <CheckCircle2 className="h-4 w-4 text-muted-foreground mb-1.5" />
+                    <SuccessIcon className="h-4 w-4 text-muted-foreground mb-1.5" />
                     <p className="text-xs font-medium text-foreground">{t('csvImportReminderTickersTitle')}</p>
                     <p className="text-[11px] text-muted-foreground mt-0.5">{t('csvImportReminderTickersBody')}</p>
                   </div>
@@ -266,7 +270,7 @@ export function CSVImportModal({ open, onOpenChange }: Props) {
 
             <div className="px-6 py-4 border-t border-border/40 flex items-center justify-end">
               <Button size="sm" onClick={handleContinueToReview} className="gap-1.5">
-                {t('csvImportContinueToReview')} <ArrowRight className="h-3.5 w-3.5" />
+                {t('csvImportContinueToReview')} <ArrowRightIcon className="h-3.5 w-3.5" />
               </Button>
             </div>
           </div>
@@ -279,7 +283,7 @@ export function CSVImportModal({ open, onOpenChange }: Props) {
             </DialogHeader>
             <div className="px-6 py-5">
               <div className="flex items-start gap-2 rounded-lg border border-red-500/30 bg-red-500/5 px-3 py-2.5">
-                <XCircle className="h-4 w-4 text-red-400 shrink-0 mt-px" />
+                <ErrorIcon className="h-4 w-4 text-red-400 shrink-0 mt-px" />
                 <p className="text-xs text-red-300">{errorMessage}</p>
               </div>
             </div>

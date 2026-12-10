@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslation } from 'react-i18next';
-import { Clock } from 'lucide-react';
+import { ClockIcon } from '@/components/icons/clock';
 import { intlLocale } from '@/lib/i18n/intl-locale';
 
 interface Props {
@@ -34,7 +34,7 @@ export function ComingSoonNode({ status, daysUntil, title, targetMonth }: Props)
   return (
     <div className="flex flex-col items-center gap-2 py-6 text-center">
       <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border-[1.5px] border-dashed border-border">
-        <Clock className="h-5 w-5 text-muted-foreground" />
+        <ClockIcon className="h-5 w-5 text-muted-foreground" />
       </div>
       <div>
         {planned && (

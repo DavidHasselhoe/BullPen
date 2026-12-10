@@ -5,7 +5,7 @@ import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { Lock } from 'lucide-react';
+import { LockIcon } from '@/components/icons/lock';
 import { MAX_FREE_WATCHLISTS } from '@/lib/watchlist/limits';
 
 interface PaywallDialogProps {
@@ -20,7 +20,7 @@ export function PaywallDialog({ open, onOpenChange }: PaywallDialogProps) {
       <DialogContent className="sm:max-w-sm text-center">
         <DialogHeader>
           <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
-            <Lock className="h-6 w-6 text-primary" />
+            <LockIcon className="h-6 w-6 text-primary" />
           </div>
           <DialogTitle>{t('watchlistPaywallTitle')}</DialogTitle>
         </DialogHeader>

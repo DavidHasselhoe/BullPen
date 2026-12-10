@@ -1,7 +1,8 @@
 'use client';
 
 import { useTranslation } from 'react-i18next';
-import { Landmark, ChevronDown } from 'lucide-react';
+import { Landmark } from 'lucide-react';
+import { ChevronDownIcon } from '@/components/icons/chevron';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -31,7 +32,7 @@ export function EconomicReleasesMenu({ kinds, onChange, defaultOpen }: EconomicR
           <Landmark className="text-muted-foreground" aria-hidden />
           {t('calendarEconomicMenuTitle')}
           <span className="tabular-nums text-muted-foreground">{kinds.length}/{ECONOMIC_KIND_ORDER.length}</span>
-          <ChevronDown className="text-muted-foreground" aria-hidden />
+          <ChevronDownIcon className="text-muted-foreground" aria-hidden />
         </Button>
       </PopoverTrigger>
       {/* Capped to the room Radix measured: on a short screen the menu (opened on arrival from the economy hub) otherwise runs off the top. */}

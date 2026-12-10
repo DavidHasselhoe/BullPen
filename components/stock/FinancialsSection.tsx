@@ -17,7 +17,7 @@ import { TermTooltip } from '@/components/ui/TermTooltip';
 import { useExperienceLevel } from '@/hooks/use-experience-level';
 import { useAIPanel } from '@/components/ai/AIPanelProvider';
 import { useEarningsHistory } from '@/hooks/use-earnings-history';
-import { ChevronDown, ChevronUp } from 'lucide-react';
+import { ChevronDownIcon, ChevronUpIcon } from '@/components/icons/chevron';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { FinancialsTrendChart, type TrendPoint } from './FinancialsTrendChart';
@@ -468,7 +468,7 @@ function KeyTakeawaysCard({
         onClick={onShowMore}
         className="mt-3 flex items-center gap-1 text-xs text-muted-foreground hover:text-primary transition-colors"
       >
-        <ChevronDown className="h-3.5 w-3.5" />
+        <ChevronDownIcon className="h-3.5 w-3.5" />
         {t('financialsShowFullBreakdown')}
       </button>
     </div>
@@ -783,7 +783,7 @@ export function FinancialsSection({ ticker }: { ticker: string }) {
                     onClick={() => setShowFullBreakdown(false)}
                     className="mb-3 flex items-center gap-1 text-xs text-muted-foreground hover:text-primary transition-colors"
                   >
-                    <ChevronUp className="h-3.5 w-3.5" />
+                    <ChevronUpIcon className="h-3.5 w-3.5" />
                     {t('financialsShowKeyTakeaways')}
                   </button>
                 )}

@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslation } from 'react-i18next';
-import { Settings2 } from 'lucide-react';
+import { SettingsIcon } from '@/components/icons/settings';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { ChartPrefsControls } from './ChartPrefsControls';
 import type { UseChartPrefs, ChartRange, ChartIndicator } from '@/hooks/use-chart-prefs';
@@ -22,7 +22,7 @@ export function ChartSettingsPanel({ prefs, setPref, reset, onRangeChange, onInd
           title={t('chartSettingsTitle')}
           aria-label={t('chartSettingsTitle')}
         >
-          <Settings2 className="h-3.5 w-3.5" />
+          <SettingsIcon className="h-3.5 w-3.5" />
         </button>
       </PopoverTrigger>
 

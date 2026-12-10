@@ -3,7 +3,8 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
-import { X, TrendingUp, TrendingDown } from 'lucide-react';
+import { TrendingUp, TrendingDown } from 'lucide-react';
+import { CloseIcon } from '@/components/icons/close';
 import { CompanyLogo } from '@/components/company/CompanyLogo';
 import { TickerSelector, type SearchResult } from '@/components/tools/buy-here/TickerSelector';
 import { useUserSettings } from '@/hooks/use-user-settings';
@@ -99,7 +100,7 @@ export function PinnedTickersPanel({ active, onNavigate }: Props) {
                   title={t('pinnedUnpinLabel', { symbol })}
                   className="shrink-0 rounded p-0.5 text-muted-foreground opacity-0 transition-opacity hover:text-foreground group-hover:opacity-100 focus-visible:opacity-100"
                 >
-                  <X className="h-3.5 w-3.5" />
+                  <CloseIcon className="h-3.5 w-3.5" />
                 </button>
               </div>
             );

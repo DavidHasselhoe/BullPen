@@ -10,7 +10,9 @@ import { trackEvent } from '@/lib/analytics/track';
 import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';
-import { Filter, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react';
+import { PanelLeftClose, PanelLeftOpen } from 'lucide-react';
+import { FilterIcon } from '@/components/icons/filter';
+import { CloseIcon } from '@/components/icons/close';
 import { Button } from '@/components/ui/button';
 import {
   ScreenerFilters,
@@ -471,7 +473,7 @@ function ScreenerContent() {
       <div className="mb-4">
         <div className="flex items-center gap-3 mb-1 flex-wrap">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10">
-            <Filter className="h-5 w-5 text-primary" />
+            <FilterIcon className="h-5 w-5 text-primary" />
           </div>
           <h1 className="text-2xl font-bold tracking-tight text-foreground">{t('screenerTitle', 'Stock Screener')}</h1>
           {!resultsLoading && !customViewEmpty && (
@@ -612,7 +614,7 @@ function ScreenerContent() {
               ) : (
                 <details className="group">
                   <summary className="flex cursor-pointer items-center gap-2 text-sm font-medium">
-                    <Filter className="h-4 w-4" />
+                    <FilterIcon className="h-4 w-4" />
                     {t('screenerFiltersLabel', 'Filters')}
                     {activeFilterCount > 0 && (
                       <Badge variant="secondary" className="text-xs">{activeFilterCount}</Badge>
@@ -680,7 +682,7 @@ function ScreenerContent() {
                       className="inline-flex min-h-8 md:min-h-7 items-center gap-1 rounded-md border border-border bg-muted/40 px-2 text-xs font-medium text-foreground transition-colors hover:border-foreground/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       {f.label}
-                      <X className="h-3 w-3 text-muted-foreground" aria-hidden />
+                      <CloseIcon className="h-3 w-3 text-muted-foreground" aria-hidden />
                     </button>
                   ))}
                   <Button variant="ghost" size="sm" className="h-7 px-2 text-xs" onClick={handleReset}>

@@ -2,7 +2,9 @@
 
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Plus, Search, X } from 'lucide-react';
+import { PlusIcon } from '@/components/icons/plus';
+import { SearchIcon } from '@/components/icons/search';
+import { CloseIcon } from '@/components/icons/close';
 import { CompanyLogo } from '@/components/company/CompanyLogo';
 import { cn } from '@/lib/utils';
 import type { ScreenerRow } from '@/app/api/screener/route';
@@ -63,7 +65,7 @@ export function ScreenerViewStockPicker({ view, universe, onAdd, hasStocks }: Pr
         )}
       >
         <div className="h-5 w-5 rounded-full border border-dashed border-border/50 flex items-center justify-center shrink-0 group-hover:border-primary/50 transition-colors">
-          <Plus className="h-3 w-3 group-hover:text-primary transition-colors" />
+          <PlusIcon className="h-3 w-3 group-hover:text-primary transition-colors" />
         </div>
         {t('screenerAddStockToView')}
       </button>
@@ -74,7 +76,7 @@ export function ScreenerViewStockPicker({ view, universe, onAdd, hasStocks }: Pr
     <div className="mt-1 rounded-lg border border-border/50 bg-card overflow-hidden shadow-sm">
       {/* Search input */}
       <div className="flex items-center gap-2 px-3 py-2.5 border-b border-border/30">
-        <Search className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
+        <SearchIcon className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
         <input
           ref={inputRef}
           autoFocus
@@ -92,7 +94,7 @@ export function ScreenerViewStockPicker({ view, universe, onAdd, hasStocks }: Pr
           onClick={() => { setExpanded(false); setQuery(''); }}
           className="text-muted-foreground hover:text-muted-foreground transition-colors shrink-0"
         >
-          <X className="h-3.5 w-3.5" />
+          <CloseIcon className="h-3.5 w-3.5" />
         </button>
       </div>
 
@@ -126,7 +128,7 @@ export function ScreenerViewStockPicker({ view, universe, onAdd, hasStocks }: Pr
                     <span className="text-[11px] text-muted-foreground">{s.sector}</span>
                   )}
                 </div>
-                <Plus className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
+                <PlusIcon className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
               </button>
             </li>
           ))}

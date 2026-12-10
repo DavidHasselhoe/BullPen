@@ -18,7 +18,8 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { ArrowDown, ArrowUp, ChevronDown } from 'lucide-react';
+import { ArrowDown, ArrowUp } from 'lucide-react';
+import { ChevronDownIcon } from '@/components/icons/chevron';
 import { useAuth } from '@/hooks/use-auth';
 import { ProBadge } from '@/components/billing/ProBadge';
 import { PeekButton, PeekNotice } from '@/components/billing/FreePeek';
@@ -242,7 +243,7 @@ function StockRow({ group, name, isOpen, onToggle }: { group: StockGroup; name: 
           </span>
         </span>
         <FundLogos funds={group.moves.map((m) => m.fund)} max={LOGOS} />
-        <ChevronDown className={cn('h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200', isOpen && 'rotate-180')} aria-hidden />
+        <ChevronDownIcon className={cn('h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200', isOpen && 'rotate-180')} aria-hidden />
       </button>
 
       {isOpen && (

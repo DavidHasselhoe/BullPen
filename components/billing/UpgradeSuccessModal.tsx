@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { Check } from 'lucide-react';
+import { CheckIcon } from '@/components/icons/check';
 import { useTranslation } from 'react-i18next';
 import { planCopyKey } from '@/lib/billing/plan-copy';
 import {
@@ -54,7 +54,7 @@ export function UpgradeSuccessModal({ open, onOpenChange }: Props) {
                 <ul className="mt-1.5 space-y-1.5">
                   {unlocked.map((row) => (
                     <li key={row.label} className="flex items-start gap-2 text-sm text-foreground">
-                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                      <CheckIcon className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
                       <span>{t(planCopyKey('row', row.label), { defaultValue: row.label })}</span>
                     </li>
                   ))}

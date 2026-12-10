@@ -16,7 +16,9 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
-import { Check, Download, Share2 } from 'lucide-react';
+import { CheckIcon } from '@/components/icons/check';
+import { DownloadIcon } from '@/components/icons/download';
+import { ShareIcon } from '@/components/icons/share';
 import { CompanyLogo } from '@/components/company/CompanyLogo';
 import { useResumeAction, useSignupGate } from '@/components/auth/SignupGate';
 import { Button } from '@/components/ui/button';
@@ -344,13 +346,13 @@ function Share({ slug, follow }: { slug: string; follow: ReturnType<typeof useFo
       <img src={image} alt={t('imageAlt')} width={1200} height={630} className="h-auto w-full rounded-xl border border-border" />
       <p className="text-balance text-sm text-muted-foreground">{t('shareNote')}</p>
       <div className="flex flex-wrap justify-center gap-2">
-        <Button type="button" className="h-11 gap-2" onClick={share}><Share2 className="size-4" aria-hidden /> {t('share')}</Button>
+        <Button type="button" className="h-11 gap-2" onClick={share}><ShareIcon className="size-4" aria-hidden /> {t('share')}</Button>
         <Button asChild variant="outline" className="h-11 gap-2">
-          <a href={image} download={`2026-${slug}.png`}><Download className="size-4" aria-hidden /> {t('savePicture')}</a>
+          <a href={image} download={`2026-${slug}.png`}><DownloadIcon className="size-4" aria-hidden /> {t('savePicture')}</a>
         </Button>
         {follow && (
           <Button type="button" variant="outline" className="h-11 gap-2" disabled={follow.busy || follow.done} onClick={follow.run}>
-            {follow.done && <Check className="size-4" aria-hidden />} {t(follow.done ? 'following' : 'follow')}
+            {follow.done && <CheckIcon className="size-4" aria-hidden />} {t(follow.done ? 'following' : 'follow')}
           </Button>
         )}
       </div>

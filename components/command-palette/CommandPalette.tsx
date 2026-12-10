@@ -23,7 +23,10 @@ import { useInstantSearch } from '@/hooks/use-symbol-index';
 import { useRecentlyViewed } from '@/hooks/use-recently-viewed';
 import { fetchWithTimeout } from '@/lib/utils';
 import { trackEvent } from '@/lib/analytics/track';
-import { Briefcase, Filter, TrendingUp, Scale, Loader2, CornerDownLeft, Microscope, Bell } from 'lucide-react';
+import { Briefcase, TrendingUp, Scale, Microscope, Bell } from 'lucide-react';
+import { FilterIcon } from '@/components/icons/filter';
+import { SpinnerIcon } from '@/components/icons/spinner';
+import { CornerArrowIcon } from '@/components/icons/corner-arrow';
 import { slugToAssetPath, inferAssetType, fundLabel, COMMODITY_TYPES } from '@/lib/assets/asset-type';
 import type { PublicUser } from '@/app/api/users/search/route';
 
@@ -57,7 +60,7 @@ function getQuickActions(t: TFunction) {
   return [
     { id: 'ai', label: t('quickActionAskBull'), href: '/tools/ai-chat', icon: AskBullIcon, opensAIPanel: true },
     { id: 'holdings', label: t('quickActionHoldings'), href: '/holdings', icon: Briefcase },
-    { id: 'screener', label: t('quickActionScreener'), href: '/tools/screener', icon: Filter },
+    { id: 'screener', label: t('quickActionScreener'), href: '/tools/screener', icon: FilterIcon },
     { id: 'discover', label: t('quickActionDiscover'), href: '/', icon: TrendingUp },
   ];
 }
@@ -75,7 +78,7 @@ function Kbd({ children }: { children: React.ReactNode }) {
 function ReturnHint() {
   return (
     <kbd className="ml-auto hidden h-[18px] items-center gap-0.5 rounded border border-border/70 bg-background/60 px-1 text-[11px] text-muted-foreground group-data-[selected=true]:flex">
-      <CornerDownLeft className="h-2.5 w-2.5" />
+      <CornerArrowIcon className="h-2.5 w-2.5" />
     </kbd>
   );
 }
@@ -244,7 +247,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
             />
             {/* Inline loading spinner — sits in the input row so the list never reflows */}
             {hasQuery && isSearching && (
-              <Loader2 className="absolute right-4 top-1/2 size-4 -translate-y-1/2 animate-spin text-muted-foreground" />
+              <SpinnerIcon className="absolute right-4 top-1/2 size-4 -translate-y-1/2 animate-spin text-muted-foreground" />
             )}
           </div>
 
@@ -466,7 +469,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
                   <CommandEmpty>
                     {isSearching ? (
                       <div className="flex flex-col items-center gap-2 py-12 text-sm text-muted-foreground">
-                        <Loader2 className="size-5 animate-spin text-muted-foreground" />
+                        <SpinnerIcon className="size-5 animate-spin text-muted-foreground" />
                         {t('searchingLabel')}
                       </div>
                     ) : searchError ? (
@@ -492,7 +495,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
               </span>
               <span className="flex items-center gap-1">
                 <Kbd>
-                  <CornerDownLeft className="h-2.5 w-2.5" />
+                  <CornerArrowIcon className="h-2.5 w-2.5" />
                 </Kbd>
                 <span className="ml-0.5">{t('openLabel')}</span>
               </span>

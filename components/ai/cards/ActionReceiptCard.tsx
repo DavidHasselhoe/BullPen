@@ -1,6 +1,9 @@
 'use client';
 
-import { Loader2, Check, AlertCircle, RotateCcw } from 'lucide-react';
+import { AlertCircle } from 'lucide-react';
+import { SpinnerIcon } from '@/components/icons/spinner';
+import { CheckIcon } from '@/components/icons/check';
+import { UndoIcon } from '@/components/icons/undo';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { cn } from '@/lib/utils';
@@ -147,9 +150,9 @@ export function ActionReceiptCard({ action, outcome, isHistorical, onRetry, onCo
 
   return (
     <div className="flex items-start gap-2 rounded-xl border border-border/60 bg-card/40 p-3 text-xs" role="status">
-      {status === 'pending' && <Loader2 className="mt-0.5 h-3.5 w-3.5 shrink-0 animate-spin text-muted-foreground" aria-hidden />}
+      {status === 'pending' && <SpinnerIcon className="mt-0.5 h-3.5 w-3.5 shrink-0 animate-spin text-muted-foreground" aria-hidden />}
       {/* Neutral check: emerald and red mean gain and loss in this app. */}
-      {status === 'success' && <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-foreground" aria-hidden />}
+      {status === 'success' && <CheckIcon className="mt-0.5 h-3.5 w-3.5 shrink-0 text-foreground" aria-hidden />}
       {status === 'error' && <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-destructive" aria-hidden />}
       <div className="min-w-0 flex-1">
         <div className={cn('text-foreground', status === 'error' && 'text-destructive')}>
@@ -165,7 +168,7 @@ export function ActionReceiptCard({ action, outcome, isHistorical, onRetry, onCo
             onClick={onRetry}
             className="mt-1.5 flex min-h-8 items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground"
           >
-            <RotateCcw className="h-3 w-3" aria-hidden />
+            <UndoIcon className="h-3 w-3" aria-hidden />
             {t('receiptRetry')}
           </button>
         )}

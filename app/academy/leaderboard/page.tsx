@@ -6,7 +6,8 @@ import type { TFunction } from 'i18next';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Trophy, GraduationCap, Flame } from 'lucide-react';
+import { Trophy, Flame } from 'lucide-react';
+import { AcademyIcon } from '@/components/icons/academy';
 import { cn } from '@/lib/utils';
 import { tierLabel } from '@/lib/billing/tier';
 import type { LeaderboardEntry } from '@/app/api/social/leaderboard/route';
@@ -149,7 +150,7 @@ export default function AcademyLeaderboardPage() {
                       {t('leaderboardLevel', { level: entry.level ?? 1 })}
                     </span>
                     <div className="flex items-center gap-1.5 text-sm">
-                      <GraduationCap className="h-3.5 w-3.5 text-muted-foreground" />
+                      <AcademyIcon className="h-3.5 w-3.5 text-muted-foreground" />
                       <span className="font-semibold text-foreground tabular-nums">{(entry.total_xp ?? 0).toLocaleString()}</span>
                       <span className="text-muted-foreground hidden sm:inline">{t('leaderboardXpUnit')}</span>
                     </div>

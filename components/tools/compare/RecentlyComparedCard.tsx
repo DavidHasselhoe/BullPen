@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
-import { History } from 'lucide-react';
+import { HistoryIcon } from '@/components/icons/history';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { CompanyLogo } from '@/components/company/CompanyLogo';
 import { useRecentlyCompared } from '@/hooks/use-recently-compared';
@@ -17,7 +17,7 @@ export function RecentlyComparedCard() {
     <Card className="mb-8 border-border/50">
       <CardHeader className="pb-2">
         <CardTitle className="flex items-center gap-2 text-base">
-          <History className="h-4 w-4 text-muted-foreground" />
+          <HistoryIcon className="h-4 w-4 text-muted-foreground" />
           {t('compareRecentlyCompared')}
         </CardTitle>
       </CardHeader>

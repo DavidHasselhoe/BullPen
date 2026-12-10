@@ -3,7 +3,9 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
-import { Check, Plus, Search } from 'lucide-react';
+import { CheckIcon } from '@/components/icons/check';
+import { PlusIcon } from '@/components/icons/plus';
+import { SearchIcon } from '@/components/icons/search';
 import { CompanyLogo } from '@/components/company/CompanyLogo';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -54,7 +56,7 @@ export function YearPicker({ companies }: { companies: Company[] }) {
 
       <label className="relative mt-6 block">
         <span className="sr-only">{t('searchLabel')}</span>
-        <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+        <SearchIcon className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
         <Input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('searchLabel')} autoComplete="off" className="h-11 pl-9" />
       </label>
 
@@ -100,7 +102,7 @@ export function YearPicker({ companies }: { companies: Company[] }) {
                   aria-hidden
                   className={cn('flex size-6 shrink-0 items-center justify-center rounded-full border', on ? 'border-foreground bg-foreground text-background' : 'border-border text-muted-foreground')}
                 >
-                  {on ? <Check className="size-3.5" strokeWidth={3} /> : <Plus className="size-3.5" />}
+                  {on ? <CheckIcon className="size-3.5" strokeWidth={3} /> : <PlusIcon className="size-3.5" />}
                 </span>
               </button>
             </li>

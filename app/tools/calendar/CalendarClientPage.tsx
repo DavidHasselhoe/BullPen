@@ -5,7 +5,9 @@ import Link from 'next/link';
 import * as Tabs from '@radix-ui/react-tabs';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'next/navigation';
-import { CalendarDays, Info, Loader2 } from 'lucide-react';
+import { CalendarIcon } from '@/components/icons/calendar';
+import { InfoIcon } from '@/components/icons/info';
+import { SpinnerIcon } from '@/components/icons/spinner';
 import { ToolPage, ToolHeader } from '@/components/tools/ToolHeader';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -184,7 +186,7 @@ export function CalendarClientPage() {
   return (
     <ToolPage width="wide">
         <ToolHeader
-          icon={<CalendarDays />}
+          icon={<CalendarIcon />}
           title={t('calendarTitle', 'Market Calendar')}
           description={t('calendarSubtitle', 'Earnings, dividends, splits, IPOs & economic releases')}
         />
@@ -243,7 +245,7 @@ export function CalendarClientPage() {
 
         {scopeIsEmpty && (
           <div className="mb-6 flex items-start gap-2 rounded-lg border border-border/50 bg-muted/30 px-3 py-2.5 text-xs text-muted-foreground">
-            <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
+            <InfoIcon className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
             <p>
               {scope === 'holdings' ? t('calendarScopeEmptyHoldings') : scope === 'watchlist' ? t('calendarScopeEmptyWatchlist') : t('calendarScopeEmptyMine')}{' '}
               <Link href={scope === 'watchlist' ? '/watchlist' : '/holdings'} className="font-medium text-foreground underline-offset-2 hover:underline">
@@ -256,7 +258,7 @@ export function CalendarClientPage() {
         {/* Still filling days outside the pre-warmed window. */}
         {isPartial && (
           <div className="mb-6 flex items-center gap-2 rounded-lg border border-border/50 bg-muted/30 px-3 py-2.5 text-xs text-muted-foreground">
-            <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin motion-reduce:animate-none" aria-hidden />
+            <SpinnerIcon className="h-3.5 w-3.5 shrink-0 animate-spin motion-reduce:animate-none" aria-hidden />
             <p>{t('calendarLoadingRange', 'Loading the rest of this range. Days will fill in as they arrive.')}</p>
           </div>
         )}
@@ -265,7 +267,7 @@ export function CalendarClientPage() {
             reads as broken, not "nothing confirmed yet". */}
         {showEarningsGap && (
           <div className="mb-6 flex items-start gap-2 rounded-lg border border-border/50 bg-muted/30 px-3 py-2.5 text-xs text-muted-foreground">
-            <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
+            <InfoIcon className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
             <p>
               {t(
                 'calendarEarningsGap',

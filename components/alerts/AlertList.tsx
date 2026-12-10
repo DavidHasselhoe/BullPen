@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { Plus } from 'lucide-react';
+import { PlusIcon } from '@/components/icons/plus';
 import { useTranslation } from 'react-i18next';
 import { AlertCard } from './AlertCard';
 import { CompanyLogo } from '@/components/company/CompanyLogo';
@@ -135,7 +135,7 @@ export function AlertList({ alerts, onToggle, onDelete, onAddCondition }: Props)
                   title={t('addConditionTo', { symbol: group.symbol })}
                   aria-label={t('addConditionTo', { symbol: group.symbol })}
                 >
-                  <Plus className="h-3.5 w-3.5" />
+                  <PlusIcon className="h-3.5 w-3.5" />
                 </button>
               </div>
 

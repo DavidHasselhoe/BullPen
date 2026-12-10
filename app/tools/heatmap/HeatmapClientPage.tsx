@@ -15,7 +15,9 @@ import { ControlSelect } from '@/components/ui/ControlSelect';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { CompanyLogo } from '@/components/company/CompanyLogo';
 import { StockMark } from '@/components/company/StockMark';
-import { Grid3X3, AlertCircle, Search, X, ListOrdered, ArrowUp, ArrowDown } from 'lucide-react';
+import { Grid3X3, AlertCircle, ListOrdered, ArrowUp, ArrowDown } from 'lucide-react';
+import { SearchIcon } from '@/components/icons/search';
+import { CloseIcon } from '@/components/icons/close';
 import { ToolPage, ToolHeader } from '@/components/tools/ToolHeader';
 import { useHeatmapStream } from '@/hooks/use-heatmap-stream';
 import { useHoldings } from '@/hooks/use-holdings';
@@ -1378,7 +1380,7 @@ export default function HeatmapClientPage() {
             </Tabs>
           )}
           <div className="relative flex w-full items-center sm:ml-auto sm:w-auto">
-            <Search className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-muted-foreground" aria-hidden />
+            <SearchIcon className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-muted-foreground" aria-hidden />
             <input
               type="text"
               value={searchQuery}
@@ -1400,7 +1402,7 @@ export default function HeatmapClientPage() {
                 className="absolute right-1 flex h-7 w-7 items-center justify-center rounded text-muted-foreground hover:text-foreground"
                 aria-label={t('heatmapClearSearch', 'Clear search')}
               >
-                <X className="h-3.5 w-3.5" />
+                <CloseIcon className="h-3.5 w-3.5" />
               </button>
             )}
           </div>

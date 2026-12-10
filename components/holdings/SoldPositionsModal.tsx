@@ -2,7 +2,12 @@
 
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Check, History, Loader2, Pencil, Trash2, Undo2 } from 'lucide-react';
+import { CheckIcon } from '@/components/icons/check';
+import { HistoryIcon } from '@/components/icons/history';
+import { SpinnerIcon } from '@/components/icons/spinner';
+import { EditIcon } from '@/components/icons/edit';
+import { TrashIcon } from '@/components/icons/trash';
+import { UndoIcon } from '@/components/icons/undo';
 import {
   Dialog,
   DialogContent,
@@ -137,8 +142,8 @@ function SoldPositionRow({ sale }: { sale: HoldingSale }) {
           </Button>
           <Button type="submit" size="sm" disabled={!canSave || updateSale.isPending}>
             {updateSale.isPending
-              ? <Loader2 className="h-3.5 w-3.5 animate-spin" />
-              : <Check className="h-3.5 w-3.5" />}
+              ? <SpinnerIcon className="h-3.5 w-3.5 animate-spin" />
+              : <CheckIcon className="h-3.5 w-3.5" />}
             {t('soldPositionsSave')}
           </Button>
         </div>
@@ -165,7 +170,7 @@ function SoldPositionRow({ sale }: { sale: HoldingSale }) {
             {t('soldPositionsCancel')}
           </Button>
           <Button type="button" variant="destructive" size="sm" onClick={handleRemove} disabled={removeSale.isPending}>
-            {removeSale.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Trash2 className="h-3.5 w-3.5" />}
+            {removeSale.isPending ? <SpinnerIcon className="h-3.5 w-3.5 animate-spin" /> : <TrashIcon className="h-3.5 w-3.5" />}
             {t('soldPositionsRemoveConfirm')}
           </Button>
         </div>
@@ -196,7 +201,7 @@ function SoldPositionRow({ sale }: { sale: HoldingSale }) {
             {isPos ? '+' : ''}${sale.realized_pl.toFixed(2)}
           </span>
           <Button variant="ghost" size="sm" onClick={startEdit} title={t('soldPositionsEditTitle')}>
-            <Pencil className="h-4 w-4" />
+            <EditIcon className="h-4 w-4" />
           </Button>
           {detached ? (
             <Button
@@ -206,7 +211,7 @@ function SoldPositionRow({ sale }: { sale: HoldingSale }) {
               title={t('soldPositionsRemoveTitle')}
               aria-label={t('soldPositionsRemoveTitle')}
             >
-              <Trash2 className="h-4 w-4" />
+              <TrashIcon className="h-4 w-4" />
             </Button>
           ) : (
             <Button
@@ -217,7 +222,7 @@ function SoldPositionRow({ sale }: { sale: HoldingSale }) {
               title={t('soldPositionsUndoTitle')}
               aria-label={t('soldPositionsUndoTitle')}
             >
-              {deleteSale.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Undo2 className="h-4 w-4" />}
+              {deleteSale.isPending ? <SpinnerIcon className="h-4 w-4 animate-spin" /> : <UndoIcon className="h-4 w-4" />}
             </Button>
           )}
         </div>
@@ -246,7 +251,7 @@ export function SoldPositionsModal() {
         onClick={() => setOpen(true)}
         className="flex items-center gap-1.5 h-8 rounded-lg border border-border/60 bg-muted/30 px-3 text-xs font-medium text-muted-foreground hover:text-foreground hover:border-border hover:bg-muted/60 transition-colors"
       >
-        <History className="h-3.5 w-3.5" />
+        <HistoryIcon className="h-3.5 w-3.5" />
         {t('soldPositionsHistoryButton')}
       </button>
       <Dialog open={open} onOpenChange={setOpen}>

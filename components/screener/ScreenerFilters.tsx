@@ -14,7 +14,8 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { SearchableSelect } from '@/components/ui/searchable-select';
-import { RotateCcw, HelpCircle } from 'lucide-react';
+import { UndoIcon } from '@/components/icons/undo';
+import { HelpIcon } from '@/components/icons/help';
 import { useAuth } from '@/hooks/use-auth';
 import { useAIPanel } from '@/components/ai/AIPanelProvider';
 import { BullAiIcon } from '@/components/ai/BullAiIcon';
@@ -221,7 +222,7 @@ function RangeFilter({
         {label}{unit ? <span className="ml-0.5 opacity-60">({unit})</span> : null}
         {hint && (
           <span title={hint} className="inline-flex shrink-0">
-            <HelpCircle className="h-3 w-3 opacity-60" />
+            <HelpIcon className="h-3 w-3 opacity-60" />
           </span>
         )}
       </Label>
@@ -297,7 +298,7 @@ export function ScreenerFilters({ filters, sectors, industries, onChange, onRese
         <h3 className="text-sm font-semibold">{t('screenerFiltersLabel')}</h3>
         {hasFilters && (
           <Button variant="ghost" size="sm" onClick={onReset} className="h-7 text-xs gap-1.5">
-            <RotateCcw className="h-3 w-3" />
+            <UndoIcon className="h-3 w-3" />
             {t('screenerColumnsReset')}
           </Button>
         )}

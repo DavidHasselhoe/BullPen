@@ -2,7 +2,9 @@
 
 import { useCallback, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Download, FileSpreadsheet, FileText, Loader2 } from 'lucide-react';
+import { FileSpreadsheet, FileText } from 'lucide-react';
+import { DownloadIcon } from '@/components/icons/download';
+import { SpinnerIcon } from '@/components/icons/spinner';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -100,7 +102,7 @@ export function ExportMenu({
         title={title}
         className={cn(TRIGGER_CLASS, className)}
       >
-        <Download className="h-3 w-3" />
+        <DownloadIcon className="h-3 w-3" />
         {label}
         <ProBadge className="ml-0.5" />
       </button>
@@ -116,7 +118,7 @@ export function ExportMenu({
           title={title}
           className={cn(TRIGGER_CLASS, className)}
         >
-          {isBuilding ? <Loader2 className="h-3 w-3 animate-spin" /> : <Download className="h-3 w-3" />}
+          {isBuilding ? <SpinnerIcon className="h-3 w-3 animate-spin" /> : <DownloadIcon className="h-3 w-3" />}
           <span className={cn(failed && 'text-destructive')}>{failed ? errorLabel : label}</span>
         </button>
       </DropdownMenuTrigger>

@@ -13,7 +13,11 @@ import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
-import { TrendingUp, TrendingDown, Minus, Trash2, Pencil, Loader2, MessageCircle, ChevronDown, ChevronUp, CornerDownRight } from 'lucide-react';
+import { TrendingUp, TrendingDown, Minus, MessageCircle, CornerDownRight } from 'lucide-react';
+import { TrashIcon } from '@/components/icons/trash';
+import { EditIcon } from '@/components/icons/edit';
+import { SpinnerIcon } from '@/components/icons/spinner';
+import { ChevronDownIcon, ChevronUpIcon } from '@/components/icons/chevron';
 import type { Thesis } from '@/app/api/social/thesis/[symbol]/route';
 import type { ThesisReply } from '@/app/api/social/thesis/[symbol]/replies/route';
 
@@ -180,7 +184,7 @@ function ThesisReplies({ thesisId, replyCount, defaultOpen = false }: ThesisRepl
             onClick={() => setOpen((v) => !v)}
             className="text-xs text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1"
           >
-            {open ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
+            {open ? <ChevronUpIcon className="h-3 w-3" /> : <ChevronDownIcon className="h-3 w-3" />}
             {t('thesisReplyCount', { count: liveCount })}
           </button>
         )}
@@ -230,7 +234,7 @@ function ThesisReplies({ thesisId, replyCount, defaultOpen = false }: ThesisRepl
                               disabled={!editContent.trim() || isBusy}
                               onClick={() => saveEdit(reply.id)}
                             >
-                              {isBusy ? <Loader2 className="h-3 w-3 animate-spin" /> : t('thesisSaveButton')}
+                              {isBusy ? <SpinnerIcon className="h-3 w-3 animate-spin" /> : t('thesisSaveButton')}
                             </Button>
                           </div>
                         </div>
@@ -247,7 +251,7 @@ function ThesisReplies({ thesisId, replyCount, defaultOpen = false }: ThesisRepl
                         className="p-0.5 rounded text-muted-foreground hover:text-foreground transition-colors disabled:opacity-50"
                         aria-label={t('thesisReplyEditAriaLabel')}
                       >
-                        <Pencil className="h-3 w-3" />
+                        <EditIcon className="h-3 w-3" />
                       </button>
                       <button
                         onClick={() => handleDelete(reply.id)}
@@ -255,7 +259,7 @@ function ThesisReplies({ thesisId, replyCount, defaultOpen = false }: ThesisRepl
                         className="p-0.5 rounded text-muted-foreground hover:text-destructive transition-colors disabled:opacity-50"
                         aria-label={t('thesisReplyDeleteAriaLabel')}
                       >
-                        {isBusy ? <Loader2 className="h-3 w-3 animate-spin" /> : <Trash2 className="h-3 w-3" />}
+                        {isBusy ? <SpinnerIcon className="h-3 w-3 animate-spin" /> : <TrashIcon className="h-3 w-3" />}
                       </button>
                     </div>
                   )}
@@ -289,7 +293,7 @@ function ThesisReplies({ thesisId, replyCount, defaultOpen = false }: ThesisRepl
                     disabled={!content.trim() || postReply.isPending}
                     onClick={() => postReply.mutate()}
                   >
-                    {postReply.isPending ? <Loader2 className="h-3 w-3 animate-spin" /> : isPublic ? t('thesisPostButton') : t('thesisMakePublicAndPost')}
+                    {postReply.isPending ? <SpinnerIcon className="h-3 w-3 animate-spin" /> : isPublic ? t('thesisPostButton') : t('thesisMakePublicAndPost')}
                   </Button>
                 </div>
               </div>
@@ -341,7 +345,7 @@ function ThesisCard({ thesis, onDelete, onEdit, isDeleting }: ThesisCardProps) {
               className="p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
               aria-label={t('thesisEditAriaLabel')}
             >
-              <Pencil className="h-3.5 w-3.5" />
+              <EditIcon className="h-3.5 w-3.5" />
             </button>
             <button
               onClick={() => onDelete(thesis.id)}
@@ -349,7 +353,7 @@ function ThesisCard({ thesis, onDelete, onEdit, isDeleting }: ThesisCardProps) {
               className="p-1 rounded-md text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors disabled:opacity-50"
               aria-label={t('thesisDeleteAriaLabel')}
             >
-              {isDeleting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Trash2 className="h-3.5 w-3.5" />}
+              {isDeleting ? <SpinnerIcon className="h-3.5 w-3.5 animate-spin" /> : <TrashIcon className="h-3.5 w-3.5" />}
             </button>
           </div>
         )}
@@ -368,7 +372,7 @@ function ThesisCard({ thesis, onDelete, onEdit, isDeleting }: ThesisCardProps) {
             disabled={goPublic.isPending}
             onClick={() => goPublic.mutate()}
           >
-            {goPublic.isPending ? <Loader2 className="h-3 w-3 animate-spin" /> : t('thesisMakePublicButton')}
+            {goPublic.isPending ? <SpinnerIcon className="h-3 w-3 animate-spin" /> : t('thesisMakePublicButton')}
           </Button>
           {goPublic.isError && <span role="alert" className="text-destructive">{t('thesisPostFailed')}</span>}
         </div>
@@ -561,7 +565,7 @@ export function ThesisSection({ symbol }: { symbol: string }) {
                 onClick={() => submitMutation.mutate()}
                 disabled={!formContent.trim() || submitMutation.isPending}
               >
-                {submitMutation.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : !isPublic ? t('thesisMakePublicAndPost') : editingThesis ? t('thesisUpdateButton') : t('thesisPostButton')}
+                {submitMutation.isPending ? <SpinnerIcon className="h-3.5 w-3.5 animate-spin" /> : !isPublic ? t('thesisMakePublicAndPost') : editingThesis ? t('thesisUpdateButton') : t('thesisPostButton')}
               </Button>
             </div>
           </div>

@@ -12,7 +12,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';
-import { Calendar as CalendarIcon } from 'lucide-react';
+import { CalendarIcon } from '@/components/icons/calendar';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { useExperienceLevel } from '@/hooks/use-experience-level';

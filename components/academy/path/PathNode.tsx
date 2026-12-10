@@ -3,7 +3,9 @@
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
-import { Check, Lock, Play } from 'lucide-react';
+import { CheckIcon } from '@/components/icons/check';
+import { LockIcon } from '@/components/icons/lock';
+import { PlayIcon } from '@/components/icons/play';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
@@ -59,7 +61,7 @@ export function PathNode({ course, isCurrent, offset, align, circleRef }: Props)
       {/* A locked course keeps its own icon, with the lock as a badge: 21 of
           23 nodes rendering the same grey padlock made the path one wall. */}
       {course.isCompleted ? (
-        <Check className="h-6 w-6 text-background" strokeWidth={2.5} aria-hidden />
+        <CheckIcon className="h-6 w-6 text-background" strokeWidth={2.5} aria-hidden />
       ) : (
         <CourseIcon
           name={course.icon}
@@ -68,7 +70,7 @@ export function PathNode({ course, isCurrent, offset, align, circleRef }: Props)
       )}
       {isProgressionLocked && (
         <span className="absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full border border-card bg-muted text-muted-foreground">
-          <Lock className="h-3 w-3" aria-hidden />
+          <LockIcon className="h-3 w-3" aria-hidden />
         </span>
       )}
       {isProLocked && (
@@ -112,7 +114,7 @@ export function PathNode({ course, isCurrent, offset, align, circleRef }: Props)
       </div>
       {isCurrent && (
         <div className={cn('mt-1.5 inline-flex items-center gap-1 text-xs font-semibold text-foreground', align === 'left' && 'flex-row-reverse')}>
-          <Play className="h-2.5 w-2.5 fill-current" />
+          <PlayIcon className="h-2.5 w-2.5 fill-current" />
           {course.completedLessons > 0 ? t('pathNodeContinue') : t('pathNodeStart')}
         </div>
       )}

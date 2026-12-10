@@ -7,7 +7,12 @@ import type { TFunction } from 'i18next';
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
-import { X, ArrowUpRight, ChevronLeft, ChevronRight, ChevronDown, ExternalLink, Globe, History } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
+import { CloseIcon } from '@/components/icons/close';
+import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon } from '@/components/icons/chevron';
+import { LinkOutIcon } from '@/components/icons/link-out';
+import { GlobeIcon } from '@/components/icons/globe';
+import { HistoryIcon } from '@/components/icons/history';
 import { cn } from '@/lib/utils';
 import { Sparkline } from '@/components/viz/Sparkline';
 import { TickerPreview } from '@/components/company/TickerPreview';
@@ -273,7 +278,7 @@ function Favicon({ domain, size = 16, className }: { domain: string; size?: numb
         className={cn('inline-flex shrink-0 items-center justify-center rounded-full bg-muted', className)}
         style={{ width: size, height: size }}
       >
-        <Globe className="text-muted-foreground" style={{ width: size * 0.6, height: size * 0.6 }} />
+        <GlobeIcon className="text-muted-foreground" style={{ width: size * 0.6, height: size * 0.6 }} />
       </span>
     );
   }
@@ -329,7 +334,7 @@ function BriefSourcesFooter({ sources }: { sources: BriefSource[] }) {
           <span className="text-[11px] font-medium text-muted-foreground">
             {t('briefSourceCount', { count: sources.length })}
           </span>
-          <ChevronDown
+          <ChevronDownIcon
             className={cn(
               'h-3 w-3 text-muted-foreground transition-transform duration-150 motion-reduce:transition-none',
               open && 'rotate-180'
@@ -356,7 +361,7 @@ function BriefSourcesFooter({ sources }: { sources: BriefSource[] }) {
                     <Favicon domain={s.domain} size={14} />
                     <span className="truncate flex-1">{s.title}</span>
                     <span className="hidden sm:inline shrink-0 text-[11px] text-muted-foreground">{s.domain}</span>
-                    <ExternalLink className="h-3 w-3 shrink-0 text-muted-foreground" />
+                    <LinkOutIcon className="h-3 w-3 shrink-0 text-muted-foreground" />
                   </a>
                 </li>
               ))}
@@ -629,7 +634,7 @@ function BriefReader({
                       title={t('briefOlderLabel')}
                       className="text-muted-foreground hover:text-foreground transition-all duration-150 p-1.5 rounded-lg hover:bg-muted/40 active:scale-95 disabled:opacity-30 disabled:pointer-events-none disabled:hover:bg-transparent"
                     >
-                      <ChevronLeft className="h-4 w-4" />
+                      <ChevronLeftIcon className="h-4 w-4" />
                     </button>
                     <button
                       type="button"
@@ -639,7 +644,7 @@ function BriefReader({
                       title={t('briefNewerLabel')}
                       className="text-muted-foreground hover:text-foreground transition-all duration-150 p-1.5 rounded-lg hover:bg-muted/40 active:scale-95 disabled:opacity-30 disabled:pointer-events-none disabled:hover:bg-transparent"
                     >
-                      <ChevronRight className="h-4 w-4" />
+                      <ChevronRightIcon className="h-4 w-4" />
                     </button>
                     <button
                       type="button"
@@ -654,7 +659,7 @@ function BriefReader({
                           : 'text-muted-foreground hover:text-foreground hover:bg-muted/40'
                       )}
                     >
-                      <History className="h-4 w-4" />
+                      <HistoryIcon className="h-4 w-4" />
                     </button>
                   </>
                 )}
@@ -662,7 +667,7 @@ function BriefReader({
                   className="text-muted-foreground hover:text-foreground transition-all duration-150 p-1.5 rounded-lg hover:bg-muted/40 active:scale-95"
                   aria-label={t('briefCloseLabel')}
                 >
-                  <X className="h-4 w-4" />
+                  <CloseIcon className="h-4 w-4" />
                 </DialogPrimitive.Close>
               </div>
             </div>

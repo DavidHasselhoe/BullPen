@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Check } from 'lucide-react';
+import { CheckIcon } from '@/components/icons/check';
 import {
   Dialog,
   DialogContent,
@@ -155,7 +155,7 @@ export function EditHoldingModal({ open, onOpenChange, holding }: EditHoldingMod
               className={saved ? 'bg-emerald-600 hover:bg-emerald-600 text-white' : ''}
             >
               {saved
-                ? <><Check className="h-4 w-4 mr-1.5" />{t('editHoldingSaved')}</>
+                ? <><CheckIcon className="h-4 w-4 mr-1.5" />{t('editHoldingSaved')}</>
                 : updateHolding.isPending ? t('editHoldingUpdating') : t('editHoldingSubmit')}
             </Button>
           </div>

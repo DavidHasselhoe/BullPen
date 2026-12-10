@@ -9,7 +9,7 @@ import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { PasswordInput } from './PasswordInput';
-import { Loader2 } from 'lucide-react';
+import { SpinnerIcon } from '@/components/icons/spinner';
 import { motion } from 'framer-motion';
 import { signUp } from '@/lib/auth/auth';
 import { getPasswordStrengthError } from '@/lib/auth/password-strength';
@@ -332,7 +332,7 @@ export function AuthFormSignup({
       >
         {isLoading ? (
           <>
-            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+            <SpinnerIcon className="mr-2 h-4 w-4 animate-spin" />
             {resolvedSubmitLoadingLabel}
           </>
         ) : (

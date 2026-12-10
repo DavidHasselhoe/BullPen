@@ -2,7 +2,11 @@
 
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Bookmark, BookmarkCheck, ChevronDown, Check, Plus } from 'lucide-react';
+import { WatchlistIcon } from '@/components/icons/watchlist';
+import { WatchlistOnIcon } from '@/components/icons/watchlist-on';
+import { ChevronDownIcon } from '@/components/icons/chevron';
+import { CheckIcon } from '@/components/icons/check';
+import { PlusIcon } from '@/components/icons/plus';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem,
@@ -56,7 +60,7 @@ export function AddToListPicker({ symbol, companyName }: AddToListPickerProps) {
         className="gap-2"
         onClick={() => openGate({ source: 'watch', context: t('watchlistSignInPrompt', { ticker: symUp }), resume: `watch:${symUp}` })}
       >
-        <Bookmark className="h-4 w-4" />
+        <WatchlistIcon className="h-4 w-4" />
         {t('watchlistWatch')}
       </Button>
     );
@@ -73,7 +77,7 @@ export function AddToListPicker({ symbol, companyName }: AddToListPickerProps) {
         disabled={isPending}
         onClick={() => addTo()}
       >
-        <Bookmark className="h-4 w-4" />
+        <WatchlistIcon className="h-4 w-4" />
         {t('watchlistWatch')}
       </Button>
     );
@@ -85,7 +89,7 @@ export function AddToListPicker({ symbol, companyName }: AddToListPickerProps) {
       <DropdownMenu modal={false}>
         <DropdownMenuTrigger asChild>
           <Button variant={isWatched ? 'default' : 'outline'} size="sm" className="gap-2">
-            {isWatched ? <BookmarkCheck className="h-4 w-4" /> : <Bookmark className="h-4 w-4" />}
+            {isWatched ? <WatchlistOnIcon className="h-4 w-4" /> : <WatchlistIcon className="h-4 w-4" />}
             {isWatched ? t('watchlistWatching') : t('watchlistWatch')}
             {memberLists.some((l) => l.color) && (
               <span className="flex -space-x-0.5" aria-hidden>
@@ -94,7 +98,7 @@ export function AddToListPicker({ symbol, companyName }: AddToListPickerProps) {
                 ))}
               </span>
             )}
-            <ChevronDown className="h-3.5 w-3.5 opacity-70" aria-hidden />
+            <ChevronDownIcon className="h-3.5 w-3.5 opacity-70" aria-hidden />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-60">
@@ -124,7 +128,7 @@ export function AddToListPicker({ symbol, companyName }: AddToListPickerProps) {
             onSelect={() => (canCreateList ? setCreateOpen(true) : setPaywallOpen(true))}
             className="gap-2 py-2"
           >
-            <Plus className="h-4 w-4" aria-hidden />
+            <PlusIcon className="h-4 w-4" aria-hidden />
             {t('watchlistPickerNewList')}
           </DropdownMenuItem>
         </DropdownMenuContent>
@@ -148,7 +152,7 @@ export function ListRowContent({ list, selected }: { list: WatchlistList; select
         )}
         aria-hidden
       >
-        {selected && <Check className="h-3 w-3 text-primary-foreground" />}
+        {selected && <CheckIcon className="h-3 w-3 text-primary-foreground" />}
       </span>
       <span
         className={cn('h-2 w-2 shrink-0 rounded-full', !list.color && 'border border-muted-foreground/50')}

@@ -4,7 +4,8 @@ import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowLeft, AlertCircle } from 'lucide-react';
+import { AlertCircle } from 'lucide-react';
+import { ArrowLeftIcon } from '@/components/icons/arrow';
 import { ScreenerResults } from '@/components/screener/ScreenerResults';
 import { getScreenerColumns } from '@/components/screener/screener-columns';
 import { humanizeError } from '@/lib/errors/humanize';
@@ -99,7 +100,7 @@ export function ThemeDetailClient({ slug }: { slug: string }) {
         href="/discover"
         className="mb-6 inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
       >
-        <ArrowLeft className="h-4 w-4" aria-hidden />
+        <ArrowLeftIcon className="h-4 w-4" aria-hidden />
         {t('ideasThemeBackToDiscover')}
       </Link>
 

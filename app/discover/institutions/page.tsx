@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeftIcon } from '@/components/icons/arrow';
 import { InstitutionalHoldingsSection } from '@/components/institutions/InstitutionalHoldingsSection';
 import { SITE_URL } from '@/lib/site';
 import { loadFundSummaries } from '@/lib/institutions/fund-summaries';
@@ -27,7 +27,7 @@ export default async function InstitutionsPage() {
         href="/discover"
         className="mb-2 inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
       >
-        <ArrowLeft className="h-4 w-4" aria-hidden />
+        <ArrowLeftIcon className="h-4 w-4" aria-hidden />
         Back to Discover
       </Link>
       <h1 className="sr-only">Institutional holdings</h1>

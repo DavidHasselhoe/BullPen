@@ -3,7 +3,8 @@
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { ArrowUpRight, GraduationCap } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
+import { AcademyIcon } from '@/components/icons/academy';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
@@ -417,7 +418,7 @@ export function CommodityAboutCard({ commodity }: { commodity: Commodity }) {
           href={BIG_FOUR_LESSON}
           className="mt-5 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-foreground underline-offset-4 hover:underline"
         >
-          <GraduationCap className="h-4 w-4 text-muted-foreground" aria-hidden />
+          <AcademyIcon className="h-4 w-4 text-muted-foreground" aria-hidden />
           {t('commodityLearn')}
           <ArrowUpRight className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />
         </Link>

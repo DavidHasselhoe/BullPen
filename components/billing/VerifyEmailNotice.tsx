@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { MailCheck } from 'lucide-react';
+import { EmailSentIcon } from '@/components/icons/email-sent';
 import { cn } from '@/lib/utils';
 
 /**
@@ -57,7 +57,7 @@ export function VerifyEmailNotice({ email, onVerified, className }: {
   return (
     <div role="status" className={cn('rounded-xl border border-border bg-muted/40 p-4 text-left', className)}>
       <div className="flex items-start gap-3">
-        <MailCheck className="mt-0.5 h-5 w-5 shrink-0 text-foreground" aria-hidden />
+        <EmailSentIcon className="mt-0.5 h-5 w-5 shrink-0 text-foreground" aria-hidden />
         <div className="min-w-0">
           <p className="text-sm font-semibold text-foreground">{t('verifyEmailTitle')}</p>
           <p className="mt-1 text-sm text-muted-foreground">

@@ -6,7 +6,9 @@ import { useRouter } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
 import { useTheme } from 'next-themes';
 import { motion } from 'framer-motion';
-import { AlertCircle, Loader2, X } from 'lucide-react';
+import { AlertCircle } from 'lucide-react';
+import { SpinnerIcon } from '@/components/icons/spinner';
+import { CloseIcon } from '@/components/icons/close';
 import { useTranslation } from 'react-i18next';
 import type { AdvancedChartType, ChartRange } from '@/hooks/use-chart-prefs';
 import { useStockQuote } from '@/hooks/use-stock-price';
@@ -364,7 +366,7 @@ export function AdvancedChartModal({
         <div className="relative min-w-0 flex-1">
           {isLoading && !hasData && (
             <div className="flex h-full items-center justify-center gap-2 text-sm text-muted-foreground">
-              <Loader2 className="h-4 w-4 animate-spin" />
+              <SpinnerIcon className="h-4 w-4 animate-spin" />
               {t('advancedChartLoading')}
             </div>
           )}
@@ -402,7 +404,7 @@ export function AdvancedChartModal({
               className="absolute right-20 top-2 z-10 inline-flex min-h-8 items-center gap-1.5 rounded-full border border-border/60 bg-background/90 px-3 text-xs text-muted-foreground backdrop-blur transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               {t('advancedChartClearLevels')}
-              <X className="h-3.5 w-3.5" aria-hidden />
+              <CloseIcon className="h-3.5 w-3.5" aria-hidden />
             </button>
           )}
         </div>

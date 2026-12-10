@@ -1,6 +1,6 @@
 'use client';
 
-import { HelpCircle } from 'lucide-react';
+import { HelpIcon } from '@/components/icons/help';
 import {
   Tooltip,
   TooltipContent,
@@ -50,7 +50,7 @@ export function TermTooltip({ term, className, ticker, onAskAI }: TermTooltipPro
           )}
         >
           {displayLabel}
-          <HelpCircle
+          <HelpIcon
             className={cn(
               'h-3 w-3 text-muted-foreground shrink-0 transition-opacity',
               isSimplified

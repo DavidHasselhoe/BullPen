@@ -3,7 +3,10 @@
 import { useRef, useState } from 'react';
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
-import { Bell, BellRing, Loader2, Plus, X } from 'lucide-react';
+import { Bell, BellRing } from 'lucide-react';
+import { SpinnerIcon } from '@/components/icons/spinner';
+import { PlusIcon } from '@/components/icons/plus';
+import { CloseIcon } from '@/components/icons/close';
 import { cn } from '@/lib/utils';
 import {
   useScreenerFilterPresets,
@@ -140,7 +143,7 @@ export function SavedScreens({
                   className={cn(iconBtn, preset.alert_enabled && 'text-foreground')}
                 >
                   {busy && updatePreset.isPending
-                    ? <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    ? <SpinnerIcon className="h-3.5 w-3.5 animate-spin" />
                     : preset.alert_enabled
                       ? <BellRing className="h-3.5 w-3.5 fill-current" />
                       : <Bell className="h-3.5 w-3.5" />}
@@ -154,7 +157,7 @@ export function SavedScreens({
                   title={t('screenerDeleteSavedScreen', { name: preset.name })}
                   className={iconBtn}
                 >
-                  {busy && deletePreset.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <X className="h-3.5 w-3.5" />}
+                  {busy && deletePreset.isPending ? <SpinnerIcon className="h-3.5 w-3.5 animate-spin" /> : <CloseIcon className="h-3.5 w-3.5" />}
                 </button>
                 {confirmId === preset.id && (
                   <div
@@ -207,7 +210,7 @@ export function SavedScreens({
           disabled={createPreset.isPending}
           className="inline-flex h-10 lg:h-8 items-center gap-1 rounded-md border border-dashed border-border px-2.5 text-xs font-medium text-muted-foreground transition-colors hover:border-foreground/40 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-          {createPreset.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Plus className="h-3.5 w-3.5" />}
+          {createPreset.isPending ? <SpinnerIcon className="h-3.5 w-3.5 animate-spin" /> : <PlusIcon className="h-3.5 w-3.5" />}
           {t('screenerSaveScreen')}
         </button>
       ) : (
@@ -215,7 +218,7 @@ export function SavedScreens({
           href="/upgrade?from=screener_saved_screens"
           className="inline-flex h-10 lg:h-8 items-center gap-1 rounded-md border border-dashed border-border px-2.5 text-xs font-medium text-muted-foreground transition-colors hover:border-foreground/40 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-          <Plus className="h-3.5 w-3.5" />
+          <PlusIcon className="h-3.5 w-3.5" />
           {t('screenerSaveScreenUpgrade')}
         </Link>
       ))}

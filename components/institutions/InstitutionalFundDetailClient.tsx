@@ -3,7 +3,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { ArrowLeft, Lock } from 'lucide-react';
+import { ArrowLeftIcon } from '@/components/icons/arrow';
+import { LockIcon } from '@/components/icons/lock';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/hooks/use-auth';
 import { AiPaywallDialog } from '@/components/billing/AiPaywallDialog';
@@ -166,7 +167,7 @@ export function InstitutionalFundDetailClient({
         href="/discover"
         className="mb-6 inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
       >
-        <ArrowLeft className="h-4 w-4" aria-hidden />
+        <ArrowLeftIcon className="h-4 w-4" aria-hidden />
         {t('backToDiscover')}
       </Link>
 
@@ -241,7 +242,7 @@ export function InstitutionalFundDetailClient({
 
       {locked && (
         <div className="rounded-xl border border-border/50 bg-card/40 p-8 text-center">
-          <Lock className="mx-auto mb-3 h-6 w-6 text-muted-foreground" aria-hidden />
+          <LockIcon className="mx-auto mb-3 h-6 w-6 text-muted-foreground" aria-hidden />
           <p className="mb-1 font-medium text-foreground">{t('fundLockedTitle')}</p>
           <p className="mb-4 text-sm text-muted-foreground">
             {fundSummary?.lastFiledDate
@@ -295,7 +296,7 @@ export function InstitutionalFundDetailClient({
                 onClick={() => setPaywallOpen(true)}
                 className="inline-flex min-h-10 shrink-0 items-center justify-center gap-1.5 rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 active:scale-[0.97]"
               >
-                <Lock className="h-3.5 w-3.5" aria-hidden />
+                <LockIcon className="h-3.5 w-3.5" aria-hidden />
                 {t('fundChangesUnlock')}
               </button>
             </div>

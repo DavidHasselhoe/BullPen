@@ -21,7 +21,8 @@ import { Badge } from '@/components/ui/badge';
 import { ProBadge } from '@/components/billing/ProBadge';
 import { useExperienceLevel } from '@/hooks/use-experience-level';
 import { useEntitlements } from '@/hooks/use-entitlements';
-import { TrendingUp, TrendingDown, Minus, Users } from 'lucide-react';
+import { TrendingUp, TrendingDown, Minus } from 'lucide-react';
+import { MembersIcon } from '@/components/icons/members';
 import { cn } from '@/lib/utils';
 import { FlowBar } from '@/components/viz/FlowBar';
 import type { InsiderTransaction } from '@/lib/twelvedata/twelvedata-client';
@@ -175,7 +176,7 @@ export function InsiderTransactionsCard({ ticker }: { ticker: string }) {
       <Card className="mb-8">
         <CardContent className="flex items-center justify-between gap-4 py-4">
           <div className="flex items-center gap-2.5 min-w-0">
-            <Users className="h-4 w-4 text-muted-foreground shrink-0" />
+            <MembersIcon className="h-4 w-4 text-muted-foreground shrink-0" />
             <div className="min-w-0">
               <p role="heading" aria-level={2} className="flex items-center gap-1.5 text-sm font-medium text-foreground">
                 {t('insiderCardTitle')}
@@ -228,7 +229,7 @@ export function InsiderTransactionsCard({ ticker }: { ticker: string }) {
       <Card className="mb-8">
         <CardHeader className="pb-2">
           <CardTitle role="heading" aria-level={2} className="text-base font-semibold flex items-center gap-2">
-            <Users className="h-4 w-4" />
+            <MembersIcon className="h-4 w-4" />
             {t('insiderCardTitle')}
           </CardTitle>
         </CardHeader>
@@ -294,7 +295,7 @@ export function InsiderTransactionsCard({ ticker }: { ticker: string }) {
         <div className="flex items-start justify-between gap-2 flex-wrap">
           <div>
             <CardTitle role="heading" aria-level={2} className="text-base font-semibold flex items-center gap-2">
-              <Users className="h-4 w-4 text-muted-foreground" />
+              <MembersIcon className="h-4 w-4 text-muted-foreground" />
               {t('insiderCardTitle')}
             </CardTitle>
             {isSimplified ? (

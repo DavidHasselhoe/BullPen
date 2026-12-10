@@ -1,18 +1,21 @@
 'use client';
 
 import { useTranslation } from 'react-i18next';
-import { Bookmark, Calendar, Check, type LucideIcon } from 'lucide-react';
+import type { IconComponent } from '@/components/icons/create-icon';
+import { WatchlistOnIcon } from '@/components/icons/watchlist-on';
+import { CalendarIcon } from '@/components/icons/calendar';
+import { CheckIcon } from '@/components/icons/check';
 import { cn } from '@/lib/utils';
 
 export type StockRelation = 'owned' | 'watched';
 /** 'yours' counts owned and watched together, so it has no icon of its own. */
 export type StockMarkKind = StockRelation | 'yours' | 'earnings';
 
-const ICONS: Record<StockMarkKind, LucideIcon | null> = {
-  owned: Check,
-  watched: Bookmark,
+const ICONS: Record<StockMarkKind, IconComponent | null> = {
+  owned: CheckIcon,
+  watched: WatchlistOnIcon,
   yours: null,
-  earnings: Calendar,
+  earnings: CalendarIcon,
 };
 
 /**
@@ -40,8 +43,6 @@ export function StockMark({ kind, size, label }: { kind: StockMarkKind; size: nu
         <Icon
           aria-hidden
           style={{ width: icon, height: icon }}
-          strokeWidth={size < 16 ? 3.5 : 2.75}
-          fill={kind === 'watched' ? 'currentColor' : 'none'}
         />
       )}
       {label}

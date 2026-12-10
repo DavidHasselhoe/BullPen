@@ -23,7 +23,11 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { ArrowUpDown, ArrowUp, ArrowDown, ChevronLeft, ChevronRight, Bell, Scale, ListPlus, X, Loader2 } from 'lucide-react';
+import { ArrowUp, ArrowDown, Bell, Scale, ListPlus } from 'lucide-react';
+import { SortIcon } from '@/components/icons/sort';
+import { ChevronLeftIcon, ChevronRightIcon } from '@/components/icons/chevron';
+import { CloseIcon } from '@/components/icons/close';
+import { SpinnerIcon } from '@/components/icons/spinner';
 import { CompanyLogo } from '@/components/company/CompanyLogo';
 import { TickerPreview } from '@/components/company/TickerPreview';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -337,7 +341,7 @@ export function ScreenerResults({
   };
 
   const sortIcon = (col: string) => {
-    if (sortKey !== col) return <ArrowUpDown className="h-3 w-3 opacity-30" />;
+    if (sortKey !== col) return <SortIcon className="h-3 w-3 opacity-30" />;
     return sortDir === 'asc'
       ? <ArrowUp className="h-3 w-3 text-primary" />
       : <ArrowDown className="h-3 w-3 text-primary" />;
@@ -398,7 +402,7 @@ export function ScreenerResults({
               disabled={isBulkAdding}
               onClick={addSelectedToWatchlist}
             >
-              {isBulkAdding ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <ListPlus className="h-3.5 w-3.5" />}
+              {isBulkAdding ? <SpinnerIcon className="h-3.5 w-3.5 animate-spin" /> : <ListPlus className="h-3.5 w-3.5" />}
               {t('screenerAddSelectedToWatchlist')}
             </Button>
             <button
@@ -407,7 +411,7 @@ export function ScreenerResults({
               className="flex h-7 w-7 items-center justify-center rounded text-muted-foreground hover:bg-muted hover:text-foreground"
               aria-label={t('screenerClearSelection')}
             >
-              <X className="h-3.5 w-3.5" />
+              <CloseIcon className="h-3.5 w-3.5" />
             </button>
           </div>
         </div>
@@ -514,7 +518,7 @@ export function ScreenerResults({
                 className="pointer-events-auto inline-flex h-8 items-center gap-1 whitespace-nowrap rounded-full border bg-background px-3 text-xs font-medium text-foreground shadow-sm transition-colors hover:bg-muted"
               >
                 {t('screenerMoreColumns', { count: hiddenRight })}
-                <ChevronRight className="h-3.5 w-3.5" />
+                <ChevronRightIcon className="h-3.5 w-3.5" />
               </button>
             </div>
           </div>
@@ -715,7 +719,7 @@ export function ScreenerResults({
               disabled={page <= 1}
               onClick={() => changePage(page - 1)}
             >
-              <ChevronLeft className="h-3.5 w-3.5" />
+              <ChevronLeftIcon className="h-3.5 w-3.5" />
             </Button>
             <span className="text-xs tabular-nums min-w-[60px] text-center">
               {page} / {totalPages}
@@ -727,7 +731,7 @@ export function ScreenerResults({
               disabled={page >= totalPages}
               onClick={() => changePage(page + 1)}
             >
-              <ChevronRight className="h-3.5 w-3.5" />
+              <ChevronRightIcon className="h-3.5 w-3.5" />
             </Button>
           </div>
         </div>

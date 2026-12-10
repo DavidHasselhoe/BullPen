@@ -2,7 +2,11 @@
 
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Check, Copy, ExternalLink, Loader2, Share2 } from 'lucide-react';
+import { CheckIcon } from '@/components/icons/check';
+import { CopyIcon } from '@/components/icons/copy';
+import { LinkOutIcon } from '@/components/icons/link-out';
+import { SpinnerIcon } from '@/components/icons/spinner';
+import { ShareIcon } from '@/components/icons/share';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -58,7 +62,7 @@ export function ShareListDialog({ list }: { list: WatchlistList }) {
           title={t('shareButtonTitle', { name: list.name })}
           aria-label={t('shareButtonTitle', { name: list.name })}
         >
-          <Share2 className={cn('h-4 w-4', token && 'text-primary')} />
+          <ShareIcon className={cn('h-4 w-4', token && 'text-primary')} />
           <span className="sr-only sm:not-sr-only">{token ? t('shareButtonShared') : t('shareButtonLabel')}</span>
         </button>
       </DialogTrigger>
@@ -75,17 +79,17 @@ export function ShareListDialog({ list }: { list: WatchlistList }) {
             <div className="flex gap-2">
               <Input id="share-list-url" readOnly value={url} onFocus={(e) => e.currentTarget.select()} aria-label={t('shareLinkLabel')} className="font-mono text-xs" />
               <Button type="button" variant="outline" onClick={copy} className="shrink-0 gap-1.5">
-                {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+                {copied ? <CheckIcon className="h-4 w-4" /> : <CopyIcon className="h-4 w-4" />}
                 {copied ? t('shareCopied') : t('shareCopy')}
               </Button>
             </div>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <a href={url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-sm text-primary hover:text-primary/80">
-                <ExternalLink className="h-3.5 w-3.5" aria-hidden />
+                <LinkOutIcon className="h-3.5 w-3.5" aria-hidden />
                 {t('shareOpenPage')}
               </a>
               <Button type="button" variant="ghost" size="sm" disabled={share.isPending} onClick={() => toggle(false)} className="text-destructive hover:bg-destructive/10 hover:text-destructive">
-                {share.isPending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                {share.isPending && <SpinnerIcon className="h-3.5 w-3.5 animate-spin" />}
                 {t('shareStop')}
               </Button>
             </div>
@@ -93,7 +97,7 @@ export function ShareListDialog({ list }: { list: WatchlistList }) {
           </div>
         ) : (
           <Button type="button" disabled={share.isPending} onClick={() => toggle(true)} className="w-fit gap-2">
-            {share.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Share2 className="h-4 w-4" />}
+            {share.isPending ? <SpinnerIcon className="h-4 w-4 animate-spin" /> : <ShareIcon className="h-4 w-4" />}
             {t('shareCreate')}
           </Button>
         )}

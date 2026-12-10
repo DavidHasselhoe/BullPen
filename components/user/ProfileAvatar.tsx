@@ -12,7 +12,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from '@/components/ui/tooltip';
-import { Crown } from 'lucide-react';
+import { ProIcon } from '@/components/icons/pro';
 import { cn } from '@/lib/utils';
 import { type ClassValue } from 'clsx';
 
@@ -127,7 +127,7 @@ export function ProfileAvatar({
             size === 'xl' ? "p-1.5" : "p-0.5"
           )}
         >
-          <Crown className={cn(
+          <ProIcon className={cn(
             "text-black fill-black",
             size === 'xl' ? "h-4 w-4" : "h-3 w-3"
           )} />

@@ -6,7 +6,12 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
-import { ArrowLeft, Check, Crown, Info, Loader2, Minus } from 'lucide-react';
+import { Minus } from 'lucide-react';
+import { ArrowLeftIcon } from '@/components/icons/arrow';
+import { CheckIcon } from '@/components/icons/check';
+import { ProIcon } from '@/components/icons/pro';
+import { InfoIcon } from '@/components/icons/info';
+import { SpinnerIcon } from '@/components/icons/spinner';
 import { Button } from '@/components/ui/button';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { BullAiIcon } from '@/components/ai/BullAiIcon';
@@ -51,7 +56,7 @@ function PlanCell({ value, pro, t }: { value: ComparisonRow['free']; pro?: boole
   if (value === true) {
     return (
       <span className="inline-flex justify-center">
-        <Check className={cn('h-4 w-4', pro ? 'text-foreground' : 'text-muted-foreground')} aria-hidden />
+        <CheckIcon className={cn('h-4 w-4', pro ? 'text-foreground' : 'text-muted-foreground')} aria-hidden />
         <span className="sr-only">{t('upgradeIncluded')}</span>
       </span>
     );
@@ -254,7 +259,7 @@ function UpgradeContent() {
     <div className="min-h-screen bg-background">
       <main className="mx-auto max-w-6xl px-4 pb-20 pt-8 sm:px-6 sm:pt-12">
         <Link href="/dashboard" className="group mb-8 inline-flex min-h-9 items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground">
-          <ArrowLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-0.5" aria-hidden />
+          <ArrowLeftIcon className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-0.5" aria-hidden />
           {t('upgradeBackHome')}
         </Link>
 
@@ -265,14 +270,14 @@ function UpgradeContent() {
 
         {cameBackCancelled && !isPro && (
           <p role="status" className="mb-8 flex items-start gap-2 rounded-xl border bg-card/50 px-4 py-3 text-sm text-foreground">
-            <Info className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+            <InfoIcon className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
             {t('upgradeCheckoutCancelled')}
           </p>
         )}
 
         {isPro && !justSubscribed && (
           <p className="mb-8 flex items-center gap-2 rounded-xl border bg-card/50 px-4 py-3 text-sm font-medium text-foreground">
-            <Crown className="h-4 w-4" aria-hidden /> {t('upgradeAlreadyProBanner')}
+            <ProIcon className="h-4 w-4" aria-hidden /> {t('upgradeAlreadyProBanner')}
           </p>
         )}
 
@@ -320,7 +325,7 @@ function UpgradeContent() {
               <ul className="mt-5 space-y-2.5 max-sm:order-1">
                 {benefits.map((b) => (
                   <li key={b} className="flex items-start gap-2.5 text-sm text-foreground">
-                    <Check className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+                    <CheckIcon className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
                     <span>{b}</span>
                   </li>
                 ))}
@@ -341,7 +346,7 @@ function UpgradeContent() {
               ) : (
                 <Button onClick={handleUpgrade} disabled={status === 'loading'} className="btn-brand-solid mt-6 h-11 w-full text-sm font-semibold">
                   {status === 'loading'
-                    ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden />{t('upgradeOneSec')}</>
+                    ? <><SpinnerIcon className="mr-2 h-4 w-4 animate-spin" aria-hidden />{t('upgradeOneSec')}</>
                     : t('upgradeStartTrial', { trialDays })}
                 </Button>
               )}

@@ -4,7 +4,10 @@ import { useCallback, useEffect, useRef, useState, type Dispatch, type ReactNode
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
-import { Bookmark, BookmarkCheck, Loader2, Plus } from 'lucide-react';
+import { WatchlistIcon } from '@/components/icons/watchlist';
+import { WatchlistOnIcon } from '@/components/icons/watchlist-on';
+import { SpinnerIcon } from '@/components/icons/spinner';
+import { PlusIcon } from '@/components/icons/plus';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { CompanyLogo } from '@/components/company/CompanyLogo';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -333,11 +336,11 @@ function PreviewCard({ ticker, listsOpen, setListsOpen, cancelTimer, closeSoon }
               )}
             >
               {!hasLists && membership.isPending ? (
-                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                <SpinnerIcon className="h-3.5 w-3.5 animate-spin" />
               ) : isWatched ? (
-                <BookmarkCheck className="h-3.5 w-3.5" />
+                <WatchlistOnIcon className="h-3.5 w-3.5" />
               ) : (
-                <Bookmark className="h-3.5 w-3.5" />
+                <WatchlistIcon className="h-3.5 w-3.5" />
               )}
             </button>
           )}
@@ -368,7 +371,7 @@ function PreviewCard({ ticker, listsOpen, setListsOpen, cancelTimer, closeSoon }
               onClick={() => (canCreateList ? setCreateOpen(true) : setPaywallOpen(true))}
               className="mt-0.5 flex w-full items-center gap-2 rounded-md px-1 py-1.5 text-left text-sm text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
-              <Plus className="h-4 w-4" aria-hidden />
+              <PlusIcon className="h-4 w-4" aria-hidden />
               {tw('watchlistPickerNewList')}
             </button>
           </div>

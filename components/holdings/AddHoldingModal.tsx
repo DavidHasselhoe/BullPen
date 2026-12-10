@@ -27,7 +27,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { CompanyLogo } from '@/components/company/CompanyLogo';
 import { useAddHolding, useAddOrUpdateHolding } from '@/hooks/use-holdings';
 import { useAuth } from '@/hooks/use-auth';
-import { CheckCircle2 } from 'lucide-react';
+import { SuccessIcon } from '@/components/icons/success';
 import type { AddHoldingInput } from '@/app/actions/holdings';
 import { inferAssetType, fundLabel } from '@/lib/assets/asset-type';
 import type { CurrencyCode } from '@/lib/currency/currency-conversion';
@@ -379,7 +379,7 @@ export function AddHoldingModal({ open, onOpenChange, initialTicker }: AddHoldin
                                 {result.name}
                               </div>
                             </div>
-                            {isActive && <CheckCircle2 className="h-4 w-4 shrink-0 text-foreground" aria-hidden />}
+                            {isActive && <SuccessIcon className="h-4 w-4 shrink-0 text-foreground" aria-hidden />}
                           </CommandItem>
                         );
                       })}

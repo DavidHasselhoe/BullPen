@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Plus } from 'lucide-react';
+import { PlusIcon } from '@/components/icons/plus';
 import { AddHoldingModal } from '@/components/holdings/AddHoldingModal';
 import { cn } from '@/lib/utils';
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from '@/components/ui/accordion';
@@ -180,7 +180,7 @@ export function AllocationBars({ holdings, logoMap, isSimplified }: Props) {
                           'transition-colors duration-150 hover:border-border hover:bg-muted/40 hover:text-foreground',
                         )}
                       >
-                        <Plus className="h-3 w-3" aria-hidden />
+                        <PlusIcon className="h-3 w-3" aria-hidden />
                         {owned.has(h.ticker.toUpperCase())
                           ? t('portfolioBuilderAddToPosition')
                           : t('portfolioBuilderAddToPortfolio')}

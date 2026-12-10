@@ -12,20 +12,9 @@
  * the ticker plus coloured initials.
  */
 
-import type { LucideIcon } from 'lucide-react';
-import {
-  Cpu,
-  Radio,
-  ShoppingBag,
-  Landmark,
-  HeartPulse,
-  Factory,
-  Apple,
-  Flame,
-  Lightbulb,
-  Building2,
-  Mountain,
-} from 'lucide-react';
+import type { IconComponent } from '@/components/icons/create-icon';
+import { Cpu, Radio, ShoppingBag, Landmark, HeartPulse, Factory, Apple, Flame, Building2, Mountain } from 'lucide-react';
+import { IdeaIcon } from '@/components/icons/idea';
 
 export interface SectorEntry {
   /** Stable key used in the feed payload, the drill-down route, and as the React key */
@@ -34,7 +23,7 @@ export interface SectorEntry {
   label: string;
   /** Optional one-line tagline, shown in the expanded panel */
   tagline: string;
-  icon: LucideIcon;
+  icon: IconComponent;
   /**
    * The SPDR sector ETF used to price this sector's performance. One quote per
    * sector gives a real, tradeable read on the sector rather than an unweighted
@@ -114,7 +103,7 @@ export const SECTOR_DISPLAY_ORDER: SectorEntry[] = [
     key: 'utilities',
     label: 'Utilities',
     tagline: 'Power, water, renewables',
-    icon: Lightbulb,
+    icon: IdeaIcon,
     etf: 'XLU',
     tickers: ['NEE', 'DUK', 'SO', 'SRE', 'AEP', 'EXC', 'D', 'PCG', 'XEL', 'ED', 'PEG', 'WEC'],
   },

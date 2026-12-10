@@ -4,7 +4,10 @@ import { Fragment, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
-import { ArrowRight, Check, ChevronDown, MessageSquare, Sparkles } from 'lucide-react';
+import { MessageSquare, Sparkles } from 'lucide-react';
+import { ArrowRightIcon } from '@/components/icons/arrow';
+import { CheckIcon } from '@/components/icons/check';
+import { ChevronDownIcon } from '@/components/icons/chevron';
 import type { CompareCompany } from '@/lib/compare/fetch-compare-company';
 import { buildVerdict } from '@/lib/compare/verdict';
 import { pairSlug } from '@/lib/compare/popular-pairs';
@@ -308,7 +311,7 @@ export function CompareResults({
                         {v.unit && <span className="text-xs text-muted-foreground">{v.unit}</span>}
                         {v.leads && (
                           <>
-                            <Check className="h-3.5 w-3.5 self-center text-foreground" aria-hidden />
+                            <CheckIcon className="h-3.5 w-3.5 self-center text-foreground" aria-hidden />
                             <span className="sr-only">{t('compareVerdictAhead')}</span>
                           </>
                         )}
@@ -395,7 +398,7 @@ export function CompareResults({
                 className="group mt-auto inline-flex min-h-11 items-center gap-1.5 pt-3 text-sm font-medium text-foreground underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
               >
                 {t('compareOpenStockPage', { name: c.name })}
-                <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden />
+                <ArrowRightIcon className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden />
               </Link>
             </div>
           ))}
@@ -453,7 +456,7 @@ export function CompareResults({
                               className="flex min-h-11 w-full min-w-[7rem] items-center gap-1.5 rounded-md px-2 text-left sm:min-w-[9rem] text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                             >
                               <span>{row.label}</span>
-                              <ChevronDown className={cn('h-3.5 w-3.5 shrink-0 transition-transform duration-200', open && 'rotate-180')} aria-hidden />
+                              <ChevronDownIcon className={cn('h-3.5 w-3.5 shrink-0 transition-transform duration-200', open && 'rotate-180')} aria-hidden />
                               <span className="sr-only">{t('compareShowExplanation', { label: row.label })}</span>
                             </button>
                           </th>
@@ -468,7 +471,7 @@ export function CompareResults({
                               <span className="inline-flex items-center justify-end gap-1">
                                 {ahead === i && (
                                   <>
-                                    <Check className="h-3.5 w-3.5" aria-hidden />
+                                    <CheckIcon className="h-3.5 w-3.5" aria-hidden />
                                     <span className="sr-only">{t('compareHigherMarker')}:</span>
                                   </>
                                 )}
@@ -583,7 +586,7 @@ export function CompareResults({
           className="mt-4 inline-flex min-h-11 items-center gap-1.5 rounded text-sm font-medium text-foreground underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           {t('compareOtherCompanies')}
-          <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+          <ArrowRightIcon className="h-3.5 w-3.5" aria-hidden />
         </Link>
       </nav>
 

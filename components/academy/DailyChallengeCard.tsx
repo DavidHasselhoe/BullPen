@@ -3,7 +3,9 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Check, X, Flame, CalendarClock, Zap } from 'lucide-react';
+import { Flame, CalendarClock, Zap } from 'lucide-react';
+import { CheckIcon } from '@/components/icons/check';
+import { CloseIcon } from '@/components/icons/close';
 import { cn } from '@/lib/utils';
 import { useDailyChallenge, type DailySubmitResult } from '@/hooks/use-daily-challenge';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -114,7 +116,7 @@ export function DailyChallengeCard() {
             'flex h-8 w-8 shrink-0 items-center justify-center rounded-full',
             wasCorrect ? 'bg-emerald-500/15' : 'bg-amber-400/15',
           )}>
-            {wasCorrect ? <Check className="h-4 w-4 text-emerald-500" /> : <X className="h-4 w-4 text-amber-400" />}
+            {wasCorrect ? <CheckIcon className="h-4 w-4 text-emerald-500" /> : <CloseIcon className="h-4 w-4 text-amber-400" />}
           </span>
           <div className="min-w-0">
             <p className="text-sm font-medium text-foreground">
@@ -159,8 +161,8 @@ export function DailyChallengeCard() {
                   )}
                 >
                   <span className="flex-1">{option}</span>
-                  {showCorrect && <Check className="h-4 w-4 text-emerald-500 shrink-0" />}
-                  {showWrong && <X className="h-4 w-4 text-amber-500 shrink-0" />}
+                  {showCorrect && <CheckIcon className="h-4 w-4 text-emerald-500 shrink-0" />}
+                  {showWrong && <CloseIcon className="h-4 w-4 text-amber-500 shrink-0" />}
                 </motion.button>
               );
             })}

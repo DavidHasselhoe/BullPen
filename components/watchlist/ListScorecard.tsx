@@ -2,7 +2,8 @@
 
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Info, LineChart as LineChartIcon } from 'lucide-react';
+import { LineChart as LineChartIcon } from 'lucide-react';
+import { InfoIcon } from '@/components/icons/info';
 import { ListScoreChart } from './ListScoreChart';
 import { gradeColor } from './WatchlistCard';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -93,7 +94,7 @@ export function ListScorecard({ listId, today, score, scoreLoading, allNew, grad
                     className="-m-2 rounded-full p-2 text-muted-foreground transition-colors hover:text-foreground"
                     aria-label={t('scorecardExplainAriaLabel')}
                   >
-                    <Info className="h-3.5 w-3.5" />
+                    <InfoIcon className="h-3.5 w-3.5" />
                   </button>
                 </PopoverTrigger>
                 <PopoverContent className="w-72 text-sm leading-relaxed">

@@ -17,7 +17,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { TermTooltip } from '@/components/ui/TermTooltip';
 import { useExperienceLevel } from '@/hooks/use-experience-level';
 import { useAIPanel } from '@/components/ai/AIPanelProvider';
-import { ChevronDown, ChevronUp } from 'lucide-react';
+import { ChevronDownIcon, ChevronUpIcon } from '@/components/icons/chevron';
 import { cn } from '@/lib/utils';
 import { MetricCard } from '@/components/viz/MetricCard';
 import { RangeBar } from '@/components/viz/RangeBar';
@@ -588,7 +588,7 @@ export function StatisticsGrid({
               className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
               aria-expanded={showAll}
             >
-              {showAll ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
+              {showAll ? <ChevronUpIcon className="h-3.5 w-3.5" /> : <ChevronDownIcon className="h-3.5 w-3.5" />}
               {showAll ? t('statisticsGridHideDetailed') : t('statisticsGridAllStatistics')}
             </button>
             {showAll && (

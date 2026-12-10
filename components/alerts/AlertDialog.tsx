@@ -2,7 +2,13 @@
 
 import { PushPrompt } from '@/components/pwa/PushPrompt';
 import { useState } from 'react';
-import { Bell, Plus, ExternalLink, Pause, Play, Trash2, Loader2 } from 'lucide-react';
+import { Bell } from 'lucide-react';
+import { PlusIcon } from '@/components/icons/plus';
+import { LinkOutIcon } from '@/components/icons/link-out';
+import { PauseIcon } from '@/components/icons/pause';
+import { PlayIcon } from '@/components/icons/play';
+import { TrashIcon } from '@/components/icons/trash';
+import { SpinnerIcon } from '@/components/icons/spinner';
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
@@ -142,9 +148,9 @@ export function AlertDialog({ symbol, companyName, trigger }: Props) {
                           title={alert.isActive ? t('actionPause') : t('actionResume')}
                         >
                           {alert.isActive ? (
-                            <Pause className="h-3 w-3" />
+                            <PauseIcon className="h-3 w-3" />
                           ) : (
-                            <Play className="h-3 w-3" />
+                            <PlayIcon className="h-3 w-3" />
                           )}
                         </button>
                         <button
@@ -155,9 +161,9 @@ export function AlertDialog({ symbol, companyName, trigger }: Props) {
                           title={t('actionDelete')}
                         >
                           {isBusy && busy === `del-${alert.id}` ? (
-                            <Loader2 className="h-3 w-3 animate-spin" />
+                            <SpinnerIcon className="h-3 w-3 animate-spin" />
                           ) : (
-                            <Trash2 className="h-3 w-3" />
+                            <TrashIcon className="h-3 w-3" />
                           )}
                         </button>
                       </div>
@@ -182,7 +188,7 @@ export function AlertDialog({ symbol, companyName, trigger }: Props) {
                 className="w-full gap-2 border-dashed"
                 onClick={() => setComposerOpen(true)}
               >
-                <Plus className="h-3.5 w-3.5" />
+                <PlusIcon className="h-3.5 w-3.5" />
                 {tickerAlerts.length === 0 ? t('createAlertButton') : t('addAnotherAlertButton')}
               </Button>
             )}
@@ -195,7 +201,7 @@ export function AlertDialog({ symbol, companyName, trigger }: Props) {
                   href="/tools/alerts"
                   className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors"
                 >
-                  <ExternalLink className="h-3 w-3" />
+                  <LinkOutIcon className="h-3 w-3" />
                   {t('manageAllAlertsLink')}
                 </Link>
               </div>

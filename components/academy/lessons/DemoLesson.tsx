@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
-import { PlayCircle } from 'lucide-react';
+import { PlayIcon } from '@/components/icons/play';
 import { Button } from '@/components/ui/button';
 import type { DemoContent } from '@/types/academy';
 import { DemoTour } from './DemoTour';
@@ -76,7 +76,7 @@ export function DemoLesson({ content, onComplete, courseHref }: Props) {
               setActive(true);
             }}
           >
-            <PlayCircle className="h-4 w-4" aria-hidden />
+            <PlayIcon className="h-4 w-4" aria-hidden />
             {t('demoLessonRestart')}
           </Button>
           <Button asChild size="sm" variant="ghost" className="text-muted-foreground">

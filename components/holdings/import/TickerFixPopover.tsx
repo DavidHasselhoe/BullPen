@@ -5,7 +5,9 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
 import { Command, CommandInput, CommandList, CommandEmpty, CommandGroup, CommandItem } from '@/components/ui/command';
-import { Search, Loader2, AlertCircle } from 'lucide-react';
+import { AlertCircle } from 'lucide-react';
+import { SearchIcon } from '@/components/icons/search';
+import { SpinnerIcon } from '@/components/icons/spinner';
 
 interface Candidate {
   symbol: string;
@@ -100,13 +102,13 @@ export function TickerFixPopover({ defaultQuery, onResolved, children }: Props) 
           <CommandList>
             {isFetching && (
               <div className="flex items-center justify-center py-4 text-muted-foreground">
-                <Loader2 className="h-4 w-4 animate-spin" />
+                <SpinnerIcon className="h-4 w-4 animate-spin" />
               </div>
             )}
             {!isFetching && (data?.candidates.length ?? 0) === 0 && (
               <CommandEmpty>
                 <div className="flex items-center gap-2 px-2 py-1.5 text-xs text-muted-foreground">
-                  <Search className="h-3.5 w-3.5" />
+                  <SearchIcon className="h-3.5 w-3.5" />
                   {t('tickerFixNoMatches')}
                 </div>
               </CommandEmpty>
@@ -126,7 +128,7 @@ export function TickerFixPopover({ defaultQuery, onResolved, children }: Props) 
                       <span className="truncate text-[11px] text-muted-foreground">{c.instrument_name}</span>
                     </div>
                     <div className="flex shrink-0 items-center gap-1.5 text-[11px] text-muted-foreground">
-                      {verifying === c.symbol ? <Loader2 className="h-3 w-3 animate-spin" /> : null}
+                      {verifying === c.symbol ? <SpinnerIcon className="h-3 w-3 animate-spin" /> : null}
                       <span>{c.exchange}</span>
                       <span className="font-mono">{c.currency}</span>
                     </div>

@@ -2,7 +2,11 @@
 
 import { Reorder, useDragControls } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
-import { SlidersHorizontal, GripVertical, Eye, EyeOff, RotateCcw } from 'lucide-react';
+import { SlidersHorizontal } from 'lucide-react';
+import { DragIcon } from '@/components/icons/drag';
+import { EyeIcon } from '@/components/icons/eye';
+import { EyeOffIcon } from '@/components/icons/eye-off';
+import { UndoIcon } from '@/components/icons/undo';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { SCREENER_COLUMNS, getGroupLabels, type ColumnGroup, type ScreenerColumn } from './screener-columns';
@@ -35,7 +39,7 @@ function ShownItem({ col, onToggle }: { col: ScreenerColumn; onToggle: () => voi
         className="cursor-grab active:cursor-grabbing text-muted-foreground touch-none"
         aria-label={t('screenerReorderColumnAriaLabel', { label: col.label })}
       >
-        <GripVertical className="h-3.5 w-3.5" />
+        <DragIcon className="h-3.5 w-3.5" />
       </button>
       <button
         type="button"
@@ -44,7 +48,7 @@ function ShownItem({ col, onToggle }: { col: ScreenerColumn; onToggle: () => voi
         className="flex flex-1 items-center justify-between gap-2 text-left"
       >
         <span className="text-xs text-foreground">{col.label}</span>
-        <Eye className="h-3.5 w-3.5 text-primary shrink-0" />
+        <EyeIcon className="h-3.5 w-3.5 text-primary shrink-0" />
       </button>
     </Reorder.Item>
   );
@@ -98,7 +102,7 @@ export function ColumnChooser({ columns, onOpenChange }: Props) {
               onClick={reset}
               className="inline-flex items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground transition-colors"
             >
-              <RotateCcw className="h-3 w-3" />
+              <UndoIcon className="h-3 w-3" />
               {t('screenerColumnsReset')}
             </button>
           </div>
@@ -138,7 +142,7 @@ export function ColumnChooser({ columns, onOpenChange }: Props) {
                     className="flex w-full items-center justify-between gap-2 rounded-md py-1.5 pl-7 pr-1.5 text-left hover:bg-muted/50"
                   >
                     <span className="text-xs text-muted-foreground">{col.label}</span>
-                    <EyeOff className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
+                    <EyeOffIcon className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
                   </button>
                 ))}
               </div>

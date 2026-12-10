@@ -16,7 +16,11 @@ const REMARK_PLUGINS: PluggableList = [[remarkGfm, { singleTilde: false }]];
 import Link from 'next/link';
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
-import { ArrowDown, Check, Copy, RotateCcw, Send, Square } from 'lucide-react';
+import { ArrowDown, Square } from 'lucide-react';
+import { CheckIcon } from '@/components/icons/check';
+import { CopyIcon } from '@/components/icons/copy';
+import { UndoIcon } from '@/components/icons/undo';
+import { SendIcon } from '@/components/icons/send';
 import { cn } from '@/lib/utils';
 import { trackEvent } from '@/lib/analytics/track';
 import type { AuthUser } from '@/lib/auth/auth';
@@ -901,11 +905,11 @@ export const BullpenChat = forwardRef<BullpenChatHandle, BullpenChatProps>(funct
                   )}
                 >
                   <button type="button" onClick={() => copyReply(message)} className={actionClass} aria-label={t('chatCopyReply')} title={t('chatCopyReply')}>
-                    {copiedId === message.id ? <Check className="h-3.5 w-3.5" aria-hidden /> : <Copy className="h-3.5 w-3.5" aria-hidden />}
+                    {copiedId === message.id ? <CheckIcon className="h-3.5 w-3.5" aria-hidden /> : <CopyIcon className="h-3.5 w-3.5" aria-hidden />}
                   </button>
                   {isLatest && (
                     <button type="button" onClick={regenerateReply} className={actionClass} aria-label={t('chatRegenerate')} title={t('chatRegenerate')}>
-                      <RotateCcw className="h-3.5 w-3.5" aria-hidden />
+                      <UndoIcon className="h-3.5 w-3.5" aria-hidden />
                     </button>
                   )}
                   {copiedId === message.id && (
@@ -1075,7 +1079,7 @@ export const BullpenChat = forwardRef<BullpenChatHandle, BullpenChatProps>(funct
             aria-label={t('chatSendMessage')}
             title={t('chatSendMessage')}
           >
-            <Send className="h-4 w-4" aria-hidden />
+            <SendIcon className="h-4 w-4" aria-hidden />
           </Button>
         )}
       </form>

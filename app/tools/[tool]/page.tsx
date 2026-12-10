@@ -4,7 +4,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeftIcon } from '@/components/icons/arrow';
 import { TOOLS } from '@/lib/tools/tools-config';
 import { useBackground } from '@/hooks/use-background';
 import { cn } from '@/lib/utils';
@@ -41,7 +41,7 @@ export default function ToolPage() {
           className="mb-6 -ml-2 group"
           onClick={() => router.push('/tools')}
         >
-          <ArrowLeft className="h-4 w-4 mr-2 group-hover:-translate-x-1 transition-transform" />
+          <ArrowLeftIcon className="h-4 w-4 mr-2 group-hover:-translate-x-1 transition-transform" />
           {t('toolBackToTools', 'Back to Tools')}
         </Button>
 

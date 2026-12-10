@@ -4,7 +4,8 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
-import { Landmark, Lock, Trophy } from 'lucide-react';
+import { Landmark, Trophy } from 'lucide-react';
+import { LockIcon } from '@/components/icons/lock';
 import { CompanyLogo } from '@/components/company/CompanyLogo';
 import { getRows, sessionRank } from '@/components/dashboard/ComingUp';
 import { useIntlLocale } from '@/hooks/use-intl-locale';
@@ -123,7 +124,7 @@ export function ListEvents({ listId, symbols }: { listId: string; symbols: strin
           <li>
             <Link href="/upgrade" className={rowClass}>
               <span className="w-20 shrink-0 text-xs font-medium text-muted-foreground">{t('eventsThisWeek')}</span>
-              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground"><Lock className="h-3.5 w-3.5" aria-hidden /></span>
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground"><LockIcon className="h-3.5 w-3.5" aria-hidden /></span>
               <span className="min-w-0 flex-1 text-sm text-foreground">{t('eventsCongressLocked', { count: data.congressLocked })}</span>
             </Link>
           </li>

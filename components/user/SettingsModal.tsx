@@ -25,7 +25,21 @@ import {
 } from '@/components/ui/select';
 import { SearchableSelect } from '@/components/ui/searchable-select';
 import Link from 'next/link';
-import { Loader2, Globe, Bell, Shield, AlertCircle, Trash2, Download, Check, Settings2, Eye, EyeOff, Home, Search, Bot, LineChart, Wrench, ChevronDown, Sparkles, Crown, CreditCard, type LucideIcon } from 'lucide-react';
+import { Bell, Shield, AlertCircle, Bot, LineChart, Wrench, Sparkles } from 'lucide-react';
+import type { IconComponent } from '@/components/icons/create-icon';
+import { SpinnerIcon } from '@/components/icons/spinner';
+import { GlobeIcon } from '@/components/icons/globe';
+import { TrashIcon } from '@/components/icons/trash';
+import { DownloadIcon } from '@/components/icons/download';
+import { CheckIcon } from '@/components/icons/check';
+import { SettingsIcon } from '@/components/icons/settings';
+import { EyeIcon } from '@/components/icons/eye';
+import { EyeOffIcon } from '@/components/icons/eye-off';
+import { HomeIcon } from '@/components/icons/home';
+import { SearchIcon } from '@/components/icons/search';
+import { ChevronDownIcon } from '@/components/icons/chevron';
+import { ProIcon } from '@/components/icons/pro';
+import { BillingIcon } from '@/components/icons/billing';
 import { useEntitlements } from '@/hooks/use-entitlements';
 import { UpgradeCTA } from '@/components/billing/UpgradeCTA';
 import { startPortal } from '@/lib/billing/checkout';
@@ -166,9 +180,9 @@ export function SettingsModal({ open, onOpenChange, initialTab }: SettingsModalP
   };
 
   const currentHomepageOption = findHomepageOption(defaultHomepage);
-  const HomepageIcon: LucideIcon = stockMode
+  const HomepageIcon: IconComponent = stockMode
     ? LineChart
-    : currentHomepageOption?.icon ?? Home;
+    : currentHomepageOption?.icon ?? HomeIcon;
   const homepageLabel = stockMode
     ? homepageStockPick
       ? homepageStockPick.name && homepageStockPick.name !== homepageStockPick.ticker
@@ -557,14 +571,14 @@ export function SettingsModal({ open, onOpenChange, initialTab }: SettingsModalP
     id: SettingsSection;
     label: string;
     description: string;
-    icon: LucideIcon;
+    icon: IconComponent;
   }
   const sectionGroups: Array<{ heading?: string; items: SectionMeta[] }> = [
     {
       items: [
-        { id: 'preferences', label: t('preferences'), icon: Globe, description: t('sectionPreferencesDescription') },
+        { id: 'preferences', label: t('preferences'), icon: GlobeIcon, description: t('sectionPreferencesDescription') },
         { id: 'notifications', label: t('notifications'), icon: Bell, description: t('sectionNotificationsDescription') },
-        { id: 'customize', label: t('customize'), icon: Settings2, description: t('sectionCustomizeDescription') },
+        { id: 'customize', label: t('customize'), icon: SettingsIcon, description: t('sectionCustomizeDescription') },
         { id: 'ai', label: t('sectionAiLabel'), icon: Bot, description: t('sectionAiDescription') },
       ],
     },
@@ -573,7 +587,7 @@ export function SettingsModal({ open, onOpenChange, initialTab }: SettingsModalP
       items: [
         { id: 'plan', label: t('sectionPlanLabel'), icon: Sparkles, description: t('sectionPlanDescription') },
         { id: 'privacy', label: t('privacy'), icon: Shield, description: t('sectionPrivacyDescription') },
-        { id: 'danger', label: t('danger'), icon: Trash2, description: t('sectionDangerDescription') },
+        { id: 'danger', label: t('danger'), icon: TrashIcon, description: t('sectionDangerDescription') },
       ],
     },
   ];
@@ -587,9 +601,9 @@ export function SettingsModal({ open, onOpenChange, initialTab }: SettingsModalP
   const statusLine = (
     <p aria-live="polite" className="flex shrink-0 items-center gap-1.5 text-xs text-muted-foreground">
       {saveStatus === 'saving' ? (
-        <><Loader2 className="h-3 w-3 animate-spin" aria-hidden />{t('savingEllipsis')}</>
+        <><SpinnerIcon className="h-3 w-3 animate-spin" aria-hidden />{t('savingEllipsis')}</>
       ) : saveStatus === 'saved' ? (
-        <><Check className="h-3 w-3 text-foreground" aria-hidden />{t('allChangesSaved')}</>
+        <><CheckIcon className="h-3 w-3 text-foreground" aria-hidden />{t('allChangesSaved')}</>
       ) : saveStatus === 'error' ? (
         <span className="flex items-center gap-1.5 text-destructive"><AlertCircle className="h-3 w-3" aria-hidden />{t('saveFailed')}</span>
       ) : (
@@ -606,7 +620,7 @@ export function SettingsModal({ open, onOpenChange, initialTab }: SettingsModalP
       aria-pressed={shown}
       className="absolute right-1 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
-      {shown ? <EyeOff className="h-4 w-4" aria-hidden /> : <Eye className="h-4 w-4" aria-hidden />}
+      {shown ? <EyeOffIcon className="h-4 w-4" aria-hidden /> : <EyeIcon className="h-4 w-4" aria-hidden />}
     </button>
   );
 
@@ -809,7 +823,7 @@ export function SettingsModal({ open, onOpenChange, initialTab }: SettingsModalP
                           {/* clamp-ok: a page or company name in a one-line field */}
                           <span className="truncate">{homepageLabel}</span>
                         </span>
-                        <ChevronDown
+                        <ChevronDownIcon
                           className={cn(
                             'h-4 w-4 shrink-0 opacity-50 transition-transform duration-200',
                             homepageMenuOpen && 'rotate-180'
@@ -833,7 +847,7 @@ export function SettingsModal({ open, onOpenChange, initialTab }: SettingsModalP
                           >
                             <Icon className="h-4 w-4" />
                             <span>{page.label}</span>
-                            {selected && <Check className="ml-auto h-4 w-4" />}
+                            {selected && <CheckIcon className="ml-auto h-4 w-4" />}
                           </DropdownMenuItem>
                         );
                       })}
@@ -858,7 +872,7 @@ export function SettingsModal({ open, onOpenChange, initialTab }: SettingsModalP
                               >
                                 <Icon className="h-4 w-4" />
                                 <span>{tool.label}</span>
-                                {selected && <Check className="ml-auto h-4 w-4" />}
+                                {selected && <CheckIcon className="ml-auto h-4 w-4" />}
                               </DropdownMenuItem>
                             );
                           })}
@@ -870,7 +884,7 @@ export function SettingsModal({ open, onOpenChange, initialTab }: SettingsModalP
                             <Wrench className="h-4 w-4" />
                             <span>{ALL_TOOLS_OPTION.label}</span>
                             {!stockMode && defaultHomepage === ALL_TOOLS_OPTION.value && (
-                              <Check className="ml-auto h-4 w-4" />
+                              <CheckIcon className="ml-auto h-4 w-4" />
                             )}
                           </DropdownMenuItem>
                         </DropdownMenuSubContent>
@@ -884,7 +898,7 @@ export function SettingsModal({ open, onOpenChange, initialTab }: SettingsModalP
                       >
                         <LineChart className="h-4 w-4" />
                         <span>{t('homepageStock')}</span>
-                        {stockMode && <Check className="ml-auto h-4 w-4" />}
+                        {stockMode && <CheckIcon className="ml-auto h-4 w-4" />}
                       </DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
@@ -894,7 +908,7 @@ export function SettingsModal({ open, onOpenChange, initialTab }: SettingsModalP
                   {stockMode && (
                     <div className="space-y-1.5 rounded-md border border-border/60 bg-muted/20 p-3">
                       <Label className="flex items-center gap-2 text-xs">
-                        <Search className="h-3.5 w-3.5" aria-hidden />
+                        <SearchIcon className="h-3.5 w-3.5" aria-hidden />
                         {t('homepageStockTickerLabel')}
                       </Label>
                       <TickerSelector
@@ -1065,7 +1079,7 @@ export function SettingsModal({ open, onOpenChange, initialTab }: SettingsModalP
                   <div className="flex flex-wrap items-center justify-between gap-4">
                     <div className="flex items-center gap-3">
                       {ent.isPro
-                        ? <Crown className="h-5 w-5 shrink-0 text-foreground" aria-hidden />
+                        ? <ProIcon className="h-5 w-5 shrink-0 text-foreground" aria-hidden />
                         : <Sparkles className="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden />}
                       <div>
                         <p className="text-sm font-semibold text-foreground">{ent.isPro ? t('planProLabel') : t('planFreeLabel')}</p>
@@ -1093,8 +1107,8 @@ export function SettingsModal({ open, onOpenChange, initialTab }: SettingsModalP
                     </div>
                     <Button variant="outline" size="sm" onClick={handleManageSubscription} disabled={portalLoading}>
                       {portalLoading
-                        ? <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" aria-hidden />
-                        : <CreditCard className="mr-2 h-3.5 w-3.5" aria-hidden />}
+                        ? <SpinnerIcon className="mr-2 h-3.5 w-3.5 animate-spin" aria-hidden />
+                        : <BillingIcon className="mr-2 h-3.5 w-3.5" aria-hidden />}
                       {t('planManageSubscription')}
                     </Button>
                   </div>
@@ -1104,7 +1118,7 @@ export function SettingsModal({ open, onOpenChange, initialTab }: SettingsModalP
                     <ul className="mt-2.5 space-y-2 text-sm text-muted-foreground">
                       {(['planUnlockAiChat', 'planUnlockDailyBrief', 'planUnlockAlerts', 'planUnlockExports'] as const).map((key) => (
                         <li key={key} className="flex items-center gap-2">
-                          <Check className="h-4 w-4 shrink-0 text-foreground" aria-hidden />
+                          <CheckIcon className="h-4 w-4 shrink-0 text-foreground" aria-hidden />
                           {t(key)}
                         </li>
                       ))}
@@ -1171,9 +1185,9 @@ export function SettingsModal({ open, onOpenChange, initialTab }: SettingsModalP
                       <div className="flex gap-2">
                         <Button type="submit" size="sm" disabled={isChangingPassword || passwordSuccess}>
                           {isChangingPassword ? (
-                            <><Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" aria-hidden />{t('privacyUpdatingPassword')}</>
+                            <><SpinnerIcon className="mr-2 h-3.5 w-3.5 animate-spin" aria-hidden />{t('privacyUpdatingPassword')}</>
                           ) : passwordSuccess ? (
-                            <><Check className="mr-2 h-3.5 w-3.5" aria-hidden />{t('privacyPasswordUpdated')}</>
+                            <><CheckIcon className="mr-2 h-3.5 w-3.5" aria-hidden />{t('privacyPasswordUpdated')}</>
                           ) : (
                             t('privacyUpdatePasswordButton')
                           )}
@@ -1191,8 +1205,8 @@ export function SettingsModal({ open, onOpenChange, initialTab }: SettingsModalP
                 <SettingsGroup title={t('exportData')} hint={t('dangerExportDescription')}>
                   <Button variant="outline" size="sm" className="w-fit" onClick={handleExportData} disabled={isExportingData}>
                     {isExportingData
-                      ? <><Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" aria-hidden />{t('dangerExporting')}</>
-                      : <><Download className="mr-2 h-3.5 w-3.5" aria-hidden />{t('exportData')}</>}
+                      ? <><SpinnerIcon className="mr-2 h-3.5 w-3.5 animate-spin" aria-hidden />{t('dangerExporting')}</>
+                      : <><DownloadIcon className="mr-2 h-3.5 w-3.5" aria-hidden />{t('exportData')}</>}
                   </Button>
                 </SettingsGroup>
               </div>
@@ -1256,8 +1270,8 @@ export function SettingsModal({ open, onOpenChange, initialTab }: SettingsModalP
                 <div className="mt-4 flex flex-wrap justify-end gap-2">
                   <Button variant="outline" size="sm" onClick={handleExportData} disabled={isExportingData}>
                     {isExportingData
-                      ? <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" aria-hidden />
-                      : <Download className="mr-2 h-3.5 w-3.5" aria-hidden />}
+                      ? <SpinnerIcon className="mr-2 h-3.5 w-3.5 animate-spin" aria-hidden />
+                      : <DownloadIcon className="mr-2 h-3.5 w-3.5" aria-hidden />}
                     {t('exportData')}
                   </Button>
                   <Button variant="destructive" size="sm" onClick={() => setDeleteDialogOpen(true)}>

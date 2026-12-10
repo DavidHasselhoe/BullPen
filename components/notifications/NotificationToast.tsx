@@ -3,7 +3,10 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import Link from 'next/link';
-import { X, AlertTriangle, AlertCircle, Sparkles, Crown } from 'lucide-react';
+import { AlertCircle, Sparkles } from 'lucide-react';
+import { CloseIcon } from '@/components/icons/close';
+import { WarningIcon } from '@/components/icons/warning';
+import { ProIcon } from '@/components/icons/pro';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useMarkNotificationRead } from '@/hooks/use-notifications';
@@ -77,7 +80,7 @@ export function NotificationToast({ notification, onDismiss }: NotificationToast
   const linkUrl = getLinkUrl();
   const isAiInsight = notification.type === 'ai_insight';
   const isReferral = notification.type === 'referral';
-  const Icon = isAiInsight ? Sparkles : isReferral ? Crown : notification.severity === 'critical' ? AlertCircle : AlertTriangle;
+  const Icon = isAiInsight ? Sparkles : isReferral ? ProIcon : notification.severity === 'critical' ? AlertCircle : WarningIcon;
   const iconColor = isAiInsight ? 'text-violet-400' : isReferral ? 'text-amber-400' : notification.severity === 'critical' ? 'text-red-500' : 'text-amber-500';
 
   if (!isVisible) return null;
@@ -117,7 +120,7 @@ export function NotificationToast({ notification, onDismiss }: NotificationToast
               setTimeout(() => onDismiss(notification.id), 300);
             }}
           >
-            <X className="h-4 w-4" />
+            <CloseIcon className="h-4 w-4" />
           </Button>
         </div>
       </div>

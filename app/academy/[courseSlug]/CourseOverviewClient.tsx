@@ -6,7 +6,12 @@ import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import Link from 'next/link';
 import { useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, BookOpen, HelpCircle, Shuffle, GitFork, CandlestickChart, PlayCircle, Check, Zap, Lock } from 'lucide-react';
+import { BookOpen, Shuffle, GitFork, CandlestickChart, Zap } from 'lucide-react';
+import { ArrowLeftIcon } from '@/components/icons/arrow';
+import { HelpIcon } from '@/components/icons/help';
+import { PlayIcon } from '@/components/icons/play';
+import { CheckIcon } from '@/components/icons/check';
+import { LockIcon } from '@/components/icons/lock';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ProGate } from '@/components/billing/ProGate';
@@ -18,11 +23,11 @@ import type { LessonType, LessonWithCompletion } from '@/types/academy';
 function getTypeMeta(t: TFunction): Record<LessonType, { label: string; icon: React.ComponentType<{ className?: string }> }> {
   return {
     read:        { label: t('courseOverviewTypeRead'),       icon: BookOpen },
-    quiz:        { label: t('courseOverviewTypeQuiz'),       icon: HelpCircle },
+    quiz:        { label: t('courseOverviewTypeQuiz'),       icon: HelpIcon },
     match:       { label: t('courseOverviewTypeMatch'),      icon: Shuffle },
     scenario:    { label: t('courseOverviewTypeScenario'),   icon: GitFork },
     'chart-tour': { label: t('courseOverviewTypeChartTour'), icon: CandlestickChart },
-    demo:        { label: t('courseOverviewTypeDemo'),       icon: PlayCircle },
+    demo:        { label: t('courseOverviewTypeDemo'),       icon: PlayIcon },
   };
 }
 
@@ -88,7 +93,7 @@ export default function CourseOverviewPage() {
         onClick={() => router.push('/academy')}
         className="gap-1.5 -ml-2 text-muted-foreground hover:text-foreground"
       >
-        <ArrowLeft className="h-4 w-4" />
+        <ArrowLeftIcon className="h-4 w-4" />
         {t('courseOverviewAllCourses')}
       </Button>
 
@@ -168,7 +173,7 @@ export default function CourseOverviewPage() {
       {(!hasFinalQuiz || progress?.completed_at) && completedCount === lessons.length && lessons.length > 0 && (
         <div className="rounded-2xl border border-border bg-card p-4 text-center">
           <p className="mb-1 flex items-center justify-center gap-1.5 text-sm font-semibold text-foreground">
-            <Check className="h-4 w-4" aria-hidden />
+            <CheckIcon className="h-4 w-4" aria-hidden />
             {t('courseOverviewCourseComplete')}
           </p>
           <p className="text-sm text-muted-foreground">
@@ -183,7 +188,7 @@ export default function CourseOverviewPage() {
           // A Pro course's first lesson stays playable for everyone: the free sample.
           const rowLocked = locked && !lesson.isSample;
           const isNext = !locked && nextLesson?.id === lesson.id && !lesson.completed;
-          const Icon = rowLocked ? Lock : meta.icon;
+          const Icon = rowLocked ? LockIcon : meta.icon;
           const row = (
             <div
               className={cn(
@@ -194,7 +199,7 @@ export default function CourseOverviewPage() {
             >
               <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-muted/60">
                 {lesson.completed ? (
-                  <Check className="h-4 w-4 text-foreground" aria-label={t('courseOverviewLessonDone')} />
+                  <CheckIcon className="h-4 w-4 text-foreground" aria-label={t('courseOverviewLessonDone')} />
                 ) : (
                   <Icon className="h-4 w-4 text-muted-foreground" aria-hidden />
                 )}

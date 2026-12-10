@@ -19,7 +19,12 @@ import { SCENARIO_SHARES } from '@/lib/ai/risk-scenario-shares';
 import type { QuotaState } from '@/lib/billing/quotas';
 import { useAIPanel } from '@/components/ai/AIPanelProvider';
 import { useExperienceLevel } from '@/hooks/use-experience-level';
-import { Info, RefreshCw, ListPlus, Sparkles, Check, ExternalLink, HelpCircle, ShieldAlert } from 'lucide-react';
+import { ListPlus, Sparkles, ShieldAlert } from 'lucide-react';
+import { InfoIcon } from '@/components/icons/info';
+import { RefreshIcon } from '@/components/icons/refresh';
+import { CheckIcon } from '@/components/icons/check';
+import { LinkOutIcon } from '@/components/icons/link-out';
+import { HelpIcon } from '@/components/icons/help';
 import { cn } from '@/lib/utils';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import type { Portfolio } from '@/lib/ai/portfolio-builder/schema';
@@ -232,7 +237,7 @@ export function PortfolioResult({ generationId, portfolio, logoMap, replacedTick
     <div className="space-y-7">
       {replacedTickers.length > 0 && (
         <div className="flex items-start gap-2 rounded-lg border border-amber-500/20 bg-amber-500/5 px-3 py-2.5 text-xs">
-          <Info className="h-3.5 w-3.5 text-amber-400 shrink-0 mt-0.5" />
+          <InfoIcon className="h-3.5 w-3.5 text-amber-400 shrink-0 mt-0.5" />
           <span className="text-muted-foreground">
             <span className="text-amber-400 font-semibold">{replacedTickers.length}</span>{' '}
             {t('portfolioBuilderTickersReplaced', { count: replacedTickers.length, tickers: replacedTickers.join(', ') })}
@@ -253,7 +258,7 @@ export function PortfolioResult({ generationId, portfolio, logoMap, replacedTick
                   aria-label={t('portfolioBuilderTierLegendAriaLabel')}
                   className="text-muted-foreground hover:text-muted-foreground transition-colors"
                 >
-                  <HelpCircle className="h-3.5 w-3.5" />
+                  <HelpIcon className="h-3.5 w-3.5" />
                 </button>
               </TooltipTrigger>
               <TooltipContent side="top" className="max-w-[260px] space-y-1 text-left leading-snug bg-popover text-popover-foreground border border-border shadow-lg">
@@ -288,9 +293,9 @@ export function PortfolioResult({ generationId, portfolio, logoMap, replacedTick
           {saveState.kind === 'saved' ? (
             <Link href="/watchlist" className="inline-flex">
               <Button variant="default" size="sm" className="gap-1.5">
-                <Check className="h-3.5 w-3.5" />
+                <CheckIcon className="h-3.5 w-3.5" />
                 {t('portfolioBuilderSavedButton')}
-                <ExternalLink className="h-3 w-3 ml-1 opacity-70" />
+                <LinkOutIcon className="h-3 w-3 ml-1 opacity-70" />
               </Button>
             </Link>
           ) : (
@@ -309,7 +314,7 @@ export function PortfolioResult({ generationId, portfolio, logoMap, replacedTick
             <RiskScenarioAction generationId={generationId} open={scenarioOpen} onOpenChange={setScenarioOpen} />
           )}
           <Button variant="outline" size="sm" onClick={onReset} className="gap-2">
-            <RefreshCw className="h-3.5 w-3.5" />
+            <RefreshIcon className="h-3.5 w-3.5" />
             {t('portfolioBuilderNewThesisButton')}
           </Button>
         </div>

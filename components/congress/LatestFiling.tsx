@@ -10,7 +10,9 @@
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
-import { ArrowDownRight, ArrowUpRight, ChevronDown, Info } from 'lucide-react';
+import { ArrowDownRight, ArrowUpRight } from 'lucide-react';
+import { ChevronDownIcon } from '@/components/icons/chevron';
+import { InfoIcon } from '@/components/icons/info';
 import { CompanyLogo } from '@/components/company/CompanyLogo';
 import { StockRelationTag } from '@/components/company/StockMark';
 import { useHoldings } from '@/hooks/use-holdings';
@@ -134,7 +136,7 @@ function StockRow({ stock }: { stock: FilingStock }) {
               {formatAmountRange(stock.biggest.amountLow, stock.biggest.amountHigh, stock.biggest.amountRange)}
             </p>
           </div>
-          <ChevronDown
+          <ChevronDownIcon
             className="h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200 group-open/row:rotate-180 motion-reduce:transition-none"
             aria-hidden
           />
@@ -179,9 +181,9 @@ function Learn() {
   return (
     <details className="group/learn mt-1">
       <summary className="inline-flex cursor-pointer list-none items-center gap-1.5 rounded-sm py-2 text-xs text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
-        <Info className="h-3.5 w-3.5 shrink-0" aria-hidden />
+        <InfoIcon className="h-3.5 w-3.5 shrink-0" aria-hidden />
         {t('filingLearnTitle')}
-        <ChevronDown className="h-3.5 w-3.5 transition-transform duration-200 group-open/learn:rotate-180 motion-reduce:transition-none" aria-hidden />
+        <ChevronDownIcon className="h-3.5 w-3.5 transition-transform duration-200 group-open/learn:rotate-180 motion-reduce:transition-none" aria-hidden />
       </summary>
       <dl className="mt-2 max-w-prose space-y-2 text-xs leading-relaxed">
         {items.map(([q, a]) => (
@@ -313,7 +315,7 @@ function PagedStocks({ stocks, nested = false }: { stocks: FilingStock[]; nested
           className="mt-2 flex w-full cursor-pointer items-center gap-3 rounded-md px-2 py-2.5 text-left transition-colors hover:bg-muted/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-muted/60 text-muted-foreground">
-            <ChevronDown className="h-3.5 w-3.5" aria-hidden />
+            <ChevronDownIcon className="h-3.5 w-3.5" aria-hidden />
           </span>
           <span className="text-sm text-foreground/85">
             {t('filingShowMore', { count: Math.min(stocks.length - shown, REST_PAGE) })}
@@ -376,7 +378,7 @@ function EarlierFiling({
               {t('filingBuysSells', { buys: filing.buys, sells: filing.sells })}
             </p>
           </div>
-          <ChevronDown
+          <ChevronDownIcon
             className="h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200 group-open/filing:rotate-180 motion-reduce:transition-none"
             aria-hidden
           />

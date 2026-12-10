@@ -3,7 +3,10 @@
 import type { ElementType } from 'react';
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
-import { Briefcase, ShoppingCart, Factory, ClipboardList, Users, Landmark, BarChart3, Wallet, ArrowUpRight, GraduationCap, PlayCircle, ChartLine } from 'lucide-react';
+import { Briefcase, ShoppingCart, Factory, ClipboardList, Landmark, BarChart3, Wallet, ArrowUpRight, ChartLine } from 'lucide-react';
+import { MembersIcon } from '@/components/icons/members';
+import { AcademyIcon } from '@/components/icons/academy';
+import { PlayIcon } from '@/components/icons/play';
 import { CalendarResult } from '@/components/economy/CalendarResult';
 import { cn } from '@/lib/utils';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
@@ -23,7 +26,7 @@ export const ECONOMIC_ICONS: Record<EconomicKind, ElementType> = {
   cpi: ShoppingCart,
   ppi: Factory,
   jolts: ClipboardList,
-  claims: Users,
+  claims: MembersIcon,
   fomc: Landmark,
   gdp: BarChart3,
   pce: Wallet,
@@ -112,7 +115,7 @@ export function EconomicDetailRow({ event }: { event: EconomicEvent }) {
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1 text-foreground/85 hover:text-primary focus-visible:rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <PlayCircle className="h-3 w-3" aria-hidden />
+              <PlayIcon className="h-3 w-3" aria-hidden />
               {t('economicWatchLive')}
             </a>
           )}
@@ -129,7 +132,7 @@ export function EconomicDetailRow({ event }: { event: EconomicEvent }) {
             href={meta.lessonHref}
             className="inline-flex items-center gap-1 text-muted-foreground hover:text-primary focus-visible:rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            <GraduationCap className="h-3 w-3" aria-hidden />
+            <AcademyIcon className="h-3 w-3" aria-hidden />
             {t('economicLessonLink', { title: lessonTitle(meta.lessonHref) })}
           </Link>
           {meta.deeperLessonHref && (

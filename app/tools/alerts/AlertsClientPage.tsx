@@ -4,7 +4,8 @@ import { PushPrompt } from '@/components/pwa/PushPrompt';
 import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
-import { Bell, Plus, AlertCircle } from 'lucide-react';
+import { Bell, AlertCircle } from 'lucide-react';
+import { PlusIcon } from '@/components/icons/plus';
 import { ToolPage, ToolHeader, ToolSectionTitle } from '@/components/tools/ToolHeader';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -94,7 +95,7 @@ export default function AlertsClientPage() {
                 onClick={() => { setLockedTicker(null); setComposerOpen(true); }}
                 className="gap-1.5"
               >
-                <Plus className="h-3.5 w-3.5" />
+                <PlusIcon className="h-3.5 w-3.5" />
                 {t('alertsNewAlert', 'New alert')}
               </Button>
             )}
@@ -166,7 +167,7 @@ export default function AlertsClientPage() {
                     onClick={() => setComposerOpen(true)}
                     className="gap-1.5"
                   >
-                    <Plus className="h-3.5 w-3.5" />
+                    <PlusIcon className="h-3.5 w-3.5" />
                     {t('alertsCreateFirst', 'Create your first alert')}
                   </Button>
                 </div>

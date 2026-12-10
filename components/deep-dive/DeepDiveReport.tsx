@@ -4,7 +4,8 @@ import dynamic from 'next/dynamic';
 import { useTranslation } from 'react-i18next';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { RefreshCw, MessageSquare, Sparkles } from 'lucide-react';
+import { MessageSquare, Sparkles } from 'lucide-react';
+import { RefreshIcon } from '@/components/icons/refresh';
 import { cn } from '@/lib/utils';
 import { DeepDiveHero } from './DeepDiveHero';
 import { ThreeThings } from './ThreeThings';
@@ -72,7 +73,7 @@ export function DeepDiveReport({ report, createdAt, onRegenerate, regenerating, 
                   loudest thing in the header. */}
               {onRegenerate && (
                 <Button variant="outline" size="sm" onClick={onRegenerate} disabled={regenerating} className="h-8 gap-1.5 text-xs">
-                  <RefreshCw className={cn('h-3.5 w-3.5', regenerating && 'animate-spin')} aria-hidden /> {t('deepDiveRegenerateButton')}
+                  <RefreshIcon className={cn('h-3.5 w-3.5', regenerating && 'animate-spin')} aria-hidden /> {t('deepDiveRegenerateButton')}
                 </Button>
               )}
             </>

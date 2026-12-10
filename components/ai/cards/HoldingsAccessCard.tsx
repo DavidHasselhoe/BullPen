@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Loader2 } from 'lucide-react';
+import { SpinnerIcon } from '@/components/icons/spinner';
 import { useUserSettings } from '@/hooks/use-user-settings';
 
 /**
@@ -40,7 +40,7 @@ export function HoldingsAccessCard({ isHistorical, onEnabled }: { isHistorical: 
         disabled={state === 'saving'}
         className="inline-flex h-8 items-center justify-center gap-1.5 rounded-full bg-primary px-4 text-xs font-semibold text-primary-foreground shadow-sm transition-[background-color,box-shadow,transform] duration-150 hover:bg-primary/80 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-muted active:scale-[0.97] disabled:opacity-70"
       >
-        {state === 'saving' && <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />}
+        {state === 'saving' && <SpinnerIcon className="h-3.5 w-3.5 animate-spin" aria-hidden />}
         {t('holdingsAccessTurnOn')}
       </button>
       {state === 'error' && (

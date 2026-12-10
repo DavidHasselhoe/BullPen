@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeftIcon } from '@/components/icons/arrow';
 import { ScreenerResults } from '@/components/screener/ScreenerResults';
 import { getScreenerColumns, type ScreenerColumn } from '@/components/screener/screener-columns';
 import { cn } from '@/lib/utils';
@@ -83,7 +83,7 @@ export function IndexDetailClient({ id, rows, weights, events }: Props) {
         href="/discover"
         className="mb-6 inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
       >
-        <ArrowLeft className="h-4 w-4" aria-hidden />
+        <ArrowLeftIcon className="h-4 w-4" aria-hidden />
         {t('ideasThemeBackToDiscover')}
       </Link>
 

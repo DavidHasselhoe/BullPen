@@ -4,7 +4,10 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
-import { AlertCircle, Loader2, RotateCcw, X } from 'lucide-react';
+import { AlertCircle } from 'lucide-react';
+import { SpinnerIcon } from '@/components/icons/spinner';
+import { UndoIcon } from '@/components/icons/undo';
+import { CloseIcon } from '@/components/icons/close';
 
 interface RecentImport {
   id: string;
@@ -67,7 +70,7 @@ export function ImportUndoBanner() {
         role="status"
         className="flex items-center gap-2 rounded-xl border border-border/40 px-4 py-3 text-xs text-muted-foreground"
       >
-        <RotateCcw className="h-3.5 w-3.5 shrink-0" />
+        <UndoIcon className="h-3.5 w-3.5 shrink-0" />
         <span className="font-medium text-foreground">{t('importUndoneTitle')}</span>
         <span>{t('importUndoneBody', { count: undoneCount })}</span>
       </div>
@@ -117,7 +120,7 @@ export function ImportUndoBanner() {
         </div>
         <div className="flex shrink-0 items-center gap-2">
           <Button variant="outline" size="sm" className="gap-1.5" onClick={() => handleUndo(recent.id)} disabled={undoing}>
-            {undoing ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <RotateCcw className="h-3.5 w-3.5" />}
+            {undoing ? <SpinnerIcon className="h-3.5 w-3.5 animate-spin" /> : <UndoIcon className="h-3.5 w-3.5" />}
             {undoing ? t('importUndoing') : t('importUndoAction')}
           </Button>
           <button
@@ -126,7 +129,7 @@ export function ImportUndoBanner() {
             aria-label={t('importUndoDismiss')}
             className="rounded-md p-1.5 text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            <X className="h-3.5 w-3.5" />
+            <CloseIcon className="h-3.5 w-3.5" />
           </button>
         </div>
       </div>

@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRightIcon } from '@/components/icons/arrow';
 import { ToolSectionTitle } from '@/components/tools/ToolHeader';
 import { cn } from '@/lib/utils';
 import { HoldingsContextToggle } from '@/components/holdings/HoldingsContextToggle';
@@ -60,7 +60,7 @@ export function ThesisInput({ onSubmit, disabled }: Props) {
               className="gap-2 px-4 rounded-full animate-ai-pill-shine"
             >
               {t('portfolioBuilderConstructButton')}
-              <ArrowRight className="h-3.5 w-3.5" />
+              <ArrowRightIcon className="h-3.5 w-3.5" />
             </Button>
           </div>
         </div>

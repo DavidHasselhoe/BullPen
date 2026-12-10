@@ -2,7 +2,10 @@
 
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Plus, ChevronDown, Pencil, Trash2 } from 'lucide-react';
+import { PlusIcon } from '@/components/icons/plus';
+import { ChevronDownIcon } from '@/components/icons/chevron';
+import { EditIcon } from '@/components/icons/edit';
+import { TrashIcon } from '@/components/icons/trash';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -201,7 +204,7 @@ export function ScreenerViewBar({ activeView, onViewChange, totalCount }: Props)
             <DropdownMenuTrigger asChild>
               <button className={cn(pillBase, activeView.type === 'watchlist' ? pillActive : pillInactive)}>
                 {activeWatchlistLabel()}
-                <ChevronDown className="h-3 w-3 opacity-70" />
+                <ChevronDownIcon className="h-3 w-3 opacity-70" />
               </button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start" className="w-48">
@@ -284,7 +287,7 @@ export function ScreenerViewBar({ activeView, onViewChange, totalCount }: Props)
                     : 'text-muted-foreground hover:text-foreground hover:bg-muted'
                 )}
               >
-                <Pencil className="h-2.5 w-2.5" />
+                <EditIcon className="h-2.5 w-2.5" />
               </button>
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
@@ -298,19 +301,19 @@ export function ScreenerViewBar({ activeView, onViewChange, totalCount }: Props)
                         : 'text-muted-foreground hover:text-foreground hover:bg-muted'
                     )}
                   >
-                    <ChevronDown className="h-2.5 w-2.5" />
+                    <ChevronDownIcon className="h-2.5 w-2.5" />
                   </button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-32">
                   <DropdownMenuItem className="text-xs gap-2" onClick={() => setRenamingId(view.id)}>
-                    <Pencil className="h-3 w-3" /> {t('screenerRename')}
+                    <EditIcon className="h-3 w-3" /> {t('screenerRename')}
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem
                     className="text-xs gap-2 text-destructive focus:text-destructive"
                     onClick={(e) => handleDelete(e, view)}
                   >
-                    <Trash2 className="h-3 w-3" /> {t('deepDiveDeleteButton')}
+                    <TrashIcon className="h-3 w-3" /> {t('deepDiveDeleteButton')}
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
@@ -326,7 +329,7 @@ export function ScreenerViewBar({ activeView, onViewChange, totalCount }: Props)
           disabled={createView.isPending}
           className={cn(pillBase, pillInactive, 'border-dashed')}
         >
-          <Plus className="h-3 w-3" />
+          <PlusIcon className="h-3 w-3" />
           {createView.isPending ? t('screenerCreatingView') : t('screenerNewView')}
         </button>
       )}

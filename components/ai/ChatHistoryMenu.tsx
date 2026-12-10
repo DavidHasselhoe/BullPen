@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Trash2 } from 'lucide-react';
+import { TrashIcon } from '@/components/icons/trash';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { UIMessage } from 'ai';
@@ -141,7 +141,7 @@ export function ChatHistoryMenu({ conversationId, onSelect, onClose, onBeforeDel
               confirmId === c.id ? 'text-destructive hover:bg-destructive/10' : 'text-muted-foreground hover:text-foreground',
             )}
           >
-            {confirmId === c.id ? t('sidePanelHistoryDeleteConfirm') : <Trash2 className="h-4 w-4" aria-hidden />}
+            {confirmId === c.id ? t('sidePanelHistoryDeleteConfirm') : <TrashIcon className="h-4 w-4" aria-hidden />}
           </button>
         </div>
       ))}

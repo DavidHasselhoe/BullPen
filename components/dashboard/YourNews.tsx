@@ -3,7 +3,7 @@
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { Fragment, useMemo } from 'react';
-import { ExternalLink } from 'lucide-react';
+import { LinkOutIcon } from '@/components/icons/link-out';
 import { CompanyLogo } from '@/components/company/CompanyLogo';
 import { useWatchlist } from '@/hooks/use-watchlist';
 import { matchFollowed, type FollowedCompany } from '@/lib/dashboard/news-match';
@@ -104,7 +104,7 @@ export function YourNews() {
                       <span>{ago(a.datetime, tMarket)}</span>
                     </span>
                   </span>
-                  <ExternalLink
+                  <LinkOutIcon
                     className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
                     aria-hidden
                   />

@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Loader2 } from 'lucide-react';
+import { SpinnerIcon } from '@/components/icons/spinner';
 import { useAuth } from '@/hooks/use-auth';
 import { useEntitlements } from '@/hooks/use-entitlements';
 import { useTrialDays } from '@/hooks/use-trial-days';
@@ -196,7 +196,7 @@ export default function TrialOfferPage() {
               aria-busy={status === 'loading'}
               style={{ width: '100%', justifyContent: 'center', marginTop: 20 }}
             >
-              {status === 'loading' ? <><Loader2 size={16} className="animate-spin" aria-hidden /> One moment</> : 'Start my free week'}
+              {status === 'loading' ? <><SpinnerIcon size={16} className="animate-spin" aria-hidden /> One moment</> : 'Start my free week'}
             </button>
 
             {/* The auto-renewal disclosure is legally load-bearing: readable size, muted not dim. */}

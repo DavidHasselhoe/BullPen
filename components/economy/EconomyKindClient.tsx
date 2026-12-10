@@ -2,7 +2,9 @@
 
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, ArrowUpRight, GraduationCap } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
+import { ArrowLeftIcon } from '@/components/icons/arrow';
+import { AcademyIcon } from '@/components/icons/academy';
 import { ToolPage, ToolHeader, ToolSectionTitle } from '@/components/tools/ToolHeader';
 import { ECONOMIC_ICONS } from '@/components/tools/calendar/EconomicEvents';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
@@ -50,7 +52,7 @@ export function EconomyKindClient({ data }: { data: EconomyPageData }) {
         href="/tools/economy"
         className="group mb-5 inline-flex items-center gap-1.5 rounded text-xs text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
-        <ArrowLeft className="h-3 w-3 transition-transform group-hover:-translate-x-0.5" aria-hidden />
+        <ArrowLeftIcon className="h-3 w-3 transition-transform group-hover:-translate-x-0.5" aria-hidden />
         {t('backToEconomy')}
       </Link>
       <ToolHeader back={false} icon={<Icon />} title={t(`name_${kind}`)} description={t(`about_${kind}`)} />
@@ -96,7 +98,7 @@ export function EconomyKindClient({ data }: { data: EconomyPageData }) {
           <ToolSectionTitle><span id="economy-learn">{t('learnHeading')}</span></ToolSectionTitle>
           <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
             <Link href={ECONOMIC_KINDS[kind].lessonHref} className="rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring inline-flex min-h-11 items-center gap-1.5 text-foreground underline-offset-4 hover:underline">
-              <GraduationCap className="h-4 w-4 text-muted-foreground" aria-hidden />
+              <AcademyIcon className="h-4 w-4 text-muted-foreground" aria-hidden />
               {t('lessonLink')}
             </Link>
             <a

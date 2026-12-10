@@ -4,7 +4,8 @@ import { useState, useCallback } from 'react';
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
-import { ArrowUpDown, ArrowUp, ArrowDown, X, Target } from 'lucide-react';
+import { ArrowUpDown, ArrowUp, ArrowDown, Target } from 'lucide-react';
+import { CloseIcon } from '@/components/icons/close';
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from '@/components/ui/table';
@@ -307,7 +308,7 @@ export function WatchlistTable({ items, quotes, sinceAdded, enhancedData, onRemo
                       className="flex h-8 w-8 items-center justify-center rounded text-muted-foreground hover:text-destructive transition-colors"
                       aria-label={t('watchlistTableRemoveAriaLabel', { symbol: item.symbol })}
                     >
-                      <X className="h-3.5 w-3.5" />
+                      <CloseIcon className="h-3.5 w-3.5" />
                     </button>
                   </div>
                 </TableCell>

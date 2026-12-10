@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { cache } from 'react';
-import { Lock } from 'lucide-react';
+import { LockIcon } from '@/components/icons/lock';
 import { getDisplayNames } from '@/lib/market-data/display-names';
 import { getAvailableSubpages, getFundHolders, getSignificantSubpageCoverage, MIN_FUND_HOLDERS } from '@/lib/stock/subpage-data';
 import { SIGNIFICANT_TICKERS } from '@/lib/market-data/significant-tickers';
@@ -133,7 +133,7 @@ export default async function StockFundHoldersPage({ params, requireData = false
                 {/* A locked row says so; a blank right side read as missing data. */}
                 {!pro && i > 0 ? (
                   <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
-                    <Lock className="h-3 w-3" aria-hidden />
+                    <LockIcon className="h-3 w-3" aria-hidden />
                     {t('stock:fundsLockedValue')}
                   </span>
                 ) : (
@@ -153,7 +153,7 @@ export default async function StockFundHoldersPage({ params, requireData = false
               href={proHref}
               className="mt-4 flex items-start gap-3 rounded-xl border bg-card/50 p-4 transition-colors hover:bg-card"
             >
-              <Lock className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+              <LockIcon className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
               <span>
                 <span className="block text-sm font-medium text-foreground">{t('stock:fundsProTitle', { name })}</span>{' '}
                 <span className="block text-xs text-muted-foreground">

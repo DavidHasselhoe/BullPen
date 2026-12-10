@@ -12,10 +12,11 @@ import { useTheme } from 'next-themes';
 import {
   BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell, LabelList,
 } from 'recharts';
-import {
-  TrendingUp, TrendingDown, Minus, Check, X, AlertTriangle, ArrowUpRight, ArrowDownRight,
-  CircleCheck, CircleAlert,
-} from 'lucide-react';
+import { TrendingUp, TrendingDown, Minus, ArrowUpRight, ArrowDownRight, CircleAlert } from 'lucide-react';
+import { CheckIcon } from '@/components/icons/check';
+import { CloseIcon } from '@/components/icons/close';
+import { WarningIcon } from '@/components/icons/warning';
+import { SuccessIcon } from '@/components/icons/success';
 import { cn } from '@/lib/utils';
 import { tierBadgeClass, tierTextClass, type Tier } from '@/lib/ui/severity-tiers';
 import { RangeBar } from '@/components/viz/RangeBar';
@@ -108,7 +109,7 @@ function KpiGrid({ block }: { block: Extract<Block, { type: 'kpi_grid' }> }) {
             {(item.tone === 'positive' || item.tone === 'negative') && (
               <p className={cn('mt-auto flex items-center gap-1 pt-2 text-xs font-medium', toneText(item.tone))}>
                 {item.tone === 'positive'
-                  ? <CircleCheck className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                  ? <SuccessIcon className="h-3.5 w-3.5 shrink-0" aria-hidden />
                   : <CircleAlert className="h-3.5 w-3.5 shrink-0" aria-hidden />}
                 {t(item.tone === 'positive' ? 'deepDiveToneGood' : 'deepDiveToneConcern')}
               </p>
@@ -287,7 +288,7 @@ function PriceTargets({
           />
           {wideDisagreement && (
             <p className="mt-2 flex items-start gap-1.5 text-[11px] text-amber-600 dark:text-amber-400">
-              <AlertTriangle className="h-3 w-3 mt-0.5 shrink-0" />
+              <WarningIcon className="h-3 w-3 mt-0.5 shrink-0" />
               {t('deepDiveAnalystsDisagree')}
             </p>
           )}
@@ -379,7 +380,7 @@ function BullBear({ block }: { block: Extract<Block, { type: 'bull_bear' }> }) {
           </p>
           <ul className="space-y-1.5">
             {block.bull.map((point, i) => (
-              <BulletItem key={i} point={point} seen={seen} icon={Check} iconColor="text-emerald-500" />
+              <BulletItem key={i} point={point} seen={seen} icon={CheckIcon} iconColor="text-emerald-500" />
             ))}
           </ul>
         </div>
@@ -389,7 +390,7 @@ function BullBear({ block }: { block: Extract<Block, { type: 'bull_bear' }> }) {
           </p>
           <ul className="space-y-1.5">
             {block.bear.map((point, i) => (
-              <BulletItem key={i} point={point} seen={seen} icon={X} iconColor="text-red-500" />
+              <BulletItem key={i} point={point} seen={seen} icon={CloseIcon} iconColor="text-red-500" />
             ))}
           </ul>
         </div>
@@ -446,7 +447,7 @@ function Risks({ block }: { block: Extract<Block, { type: 'risks' }> }) {
       <div className="space-y-2.5">
         {block.items.map((item, i) => (
           <div key={i} className="flex gap-3">
-            <AlertTriangle className={cn('h-4 w-4 mt-0.5 shrink-0', item.severity ? tierTextClass(severityTier(item.severity)) : 'text-amber-500')} />
+            <WarningIcon className={cn('h-4 w-4 mt-0.5 shrink-0', item.severity ? tierTextClass(severityTier(item.severity)) : 'text-amber-500')} />
             <div className="min-w-0 flex-1">
               <p className="flex items-center gap-2 text-sm font-medium text-foreground">
                 {glossaryText(item.title, seen)}

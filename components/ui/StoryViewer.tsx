@@ -8,7 +8,8 @@
  */
 
 import { useState, useRef, type ReactNode, type KeyboardEvent, type PointerEvent, type MouseEvent } from 'react';
-import { ChevronLeft, ChevronRight, X } from 'lucide-react';
+import { ChevronLeftIcon, ChevronRightIcon } from '@/components/icons/chevron';
+import { CloseIcon } from '@/components/icons/close';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
@@ -84,7 +85,7 @@ export function StoryViewer({ slides, header, onEnd, endLabel, endVariant = 'def
               className="-mr-2 inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               aria-label={labels.close}
             >
-              <X className="size-5" aria-hidden />
+              <CloseIcon className="size-5" aria-hidden />
             </button>
           )}
         </div>
@@ -111,13 +112,13 @@ export function StoryViewer({ slides, header, onEnd, endLabel, endVariant = 'def
 
       <div className="flex items-center justify-between gap-3 border-t border-border/60 px-4 py-3" style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}>
         <Button type="button" variant="ghost" size="sm" className="h-11 gap-1" onClick={() => go(-1)} disabled={at === 0} aria-label={labels.prev}>
-          <ChevronLeft className="size-4" aria-hidden /> <span className="hidden sm:inline">{labels.prev}</span>
+          <ChevronLeftIcon className="size-4" aria-hidden /> <span className="hidden sm:inline">{labels.prev}</span>
         </Button>
         {last ? (
           <Button type="button" size="sm" variant={endVariant} className="h-11" onClick={onEnd}>{endLabel}</Button>
         ) : (
           <Button type="button" size="sm" className="h-11 gap-1" onClick={() => go(1)}>
-            {labels.next} <ChevronRight className="size-4" aria-hidden />
+            {labels.next} <ChevronRightIcon className="size-4" aria-hidden />
           </Button>
         )}
       </div>

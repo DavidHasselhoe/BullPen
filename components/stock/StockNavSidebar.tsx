@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRightIcon } from '@/components/icons/arrow';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
 
@@ -116,7 +116,7 @@ export function StockNavSidebar({ sections, links = [] }: { sections: StockNavSe
               className="group flex items-center gap-1 py-1.5 pl-4 pr-2 text-xs text-muted-foreground transition-colors duration-150 hover:text-foreground"
             >
               {label}
-              <ArrowRight className="h-3 w-3 opacity-60 transition-opacity group-hover:opacity-100" aria-hidden />
+              <ArrowRightIcon className="h-3 w-3 opacity-60 transition-opacity group-hover:opacity-100" aria-hidden />
             </Link>
           ))}
         </div>

@@ -3,7 +3,10 @@
 import { use, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, Bell, Check, Settings } from 'lucide-react';
+import { Bell } from 'lucide-react';
+import { ArrowLeftIcon } from '@/components/icons/arrow';
+import { CheckIcon } from '@/components/icons/check';
+import { SettingsIcon } from '@/components/icons/settings';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
@@ -82,7 +85,7 @@ export default function NotificationsPage({ searchParams }: { searchParams: Prom
           href="/dashboard"
           className="group mb-4 inline-flex items-center gap-1.5 text-xs text-muted-foreground transition-colors hover:text-foreground"
         >
-          <ArrowLeft className="h-3 w-3 transition-transform group-hover:-translate-x-0.5" />
+          <ArrowLeftIcon className="h-3 w-3 transition-transform group-hover:-translate-x-0.5" />
           {t('navHome')}
         </Link>
 
@@ -103,12 +106,12 @@ export default function NotificationsPage({ searchParams }: { searchParams: Prom
                 aria-label={t('notifMarkAllRead')}
                 className="h-9 gap-1.5"
               >
-                <Check className="h-3.5 w-3.5" />
+                <CheckIcon className="h-3.5 w-3.5" />
                 <span className="hidden sm:inline">{t('notifMarkAllRead')}</span>
               </Button>
             )}
             <Button variant="ghost" size="icon" onClick={openSettings} aria-label={t('notifSettingsLabel')} title={t('notifSettingsLabel')}>
-              <Settings className="h-4 w-4" />
+              <SettingsIcon className="h-4 w-4" />
             </Button>
           </div>
         </div>

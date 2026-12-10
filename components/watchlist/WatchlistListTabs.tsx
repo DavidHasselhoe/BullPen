@@ -2,7 +2,9 @@
 
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Plus, Pencil, Trash2 } from 'lucide-react';
+import { PlusIcon } from '@/components/icons/plus';
+import { EditIcon } from '@/components/icons/edit';
+import { TrashIcon } from '@/components/icons/trash';
 import { cn } from '@/lib/utils';
 import type { WatchlistList } from '@/hooks/use-watchlist';
 import { useDeleteWatchlistList } from '@/hooks/use-watchlist';
@@ -112,7 +114,7 @@ export function WatchlistListTabs({
                       : 'text-muted-foreground hover:text-foreground hover:bg-muted'
                   )}
                 >
-                  <Pencil className="h-3.5 w-3.5" aria-hidden />
+                  <EditIcon className="h-3.5 w-3.5" aria-hidden />
                 </button>
                 <button
                   type="button"
@@ -127,7 +129,7 @@ export function WatchlistListTabs({
                       : 'text-muted-foreground hover:text-destructive hover:bg-destructive/10'
                   )}
                 >
-                  <Trash2 className="h-3.5 w-3.5" aria-hidden />
+                  <TrashIcon className="h-3.5 w-3.5" aria-hidden />
                 </button>
               </div>
             </div>
@@ -139,7 +141,7 @@ export function WatchlistListTabs({
           className="flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-sm text-muted-foreground hover:bg-muted hover:text-foreground transition-colors whitespace-nowrap"
           aria-label={t('watchlistNewList')}
         >
-          <Plus className="h-3.5 w-3.5" />
+          <PlusIcon className="h-3.5 w-3.5" />
           {t('watchlistNewList')}
         </button>
       </div>

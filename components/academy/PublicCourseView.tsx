@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import type { TFunction } from 'i18next';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeftIcon } from '@/components/icons/arrow';
 import { buttonVariants } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import type { PublicCourse } from '@/lib/academy/public-course';
@@ -15,7 +15,7 @@ export function PublicCourseView({ course, t }: { course: PublicCourse; t: TFunc
   return (
     <article className="pt-2">
       <Link href="/academy" className="inline-flex min-h-11 items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground">
-        <ArrowLeft className="h-3.5 w-3.5" aria-hidden />
+        <ArrowLeftIcon className="h-3.5 w-3.5" aria-hidden />
         Academy
       </Link>
       <h1 className="mt-4 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">{course.title}</h1>

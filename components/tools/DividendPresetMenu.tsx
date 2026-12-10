@@ -3,7 +3,9 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
-import { Bookmark, Plus, Trash2 } from 'lucide-react';
+import { WatchlistIcon } from '@/components/icons/watchlist';
+import { PlusIcon } from '@/components/icons/plus';
+import { TrashIcon } from '@/components/icons/trash';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import type { DividendPreset } from '@/hooks/use-dividend-presets';
 
@@ -36,7 +38,7 @@ export function DividendPresetMenu({ presets, onApply, onSave, onDelete }: Props
           type="button"
           className="flex items-center gap-1.5 rounded-md border border-border bg-background px-2.5 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
         >
-          <Bookmark className="h-3.5 w-3.5" />
+          <WatchlistIcon className="h-3.5 w-3.5" />
           {t('dividendPresetsButton')}
           {presets.length > 0 && (
             <span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[11px] font-semibold text-primary-foreground">
@@ -68,7 +70,7 @@ export function DividendPresetMenu({ presets, onApply, onSave, onDelete }: Props
               disabled={!name.trim()}
               className="flex h-8 items-center gap-1 rounded-md bg-primary px-2.5 text-xs font-medium text-primary-foreground transition-opacity disabled:opacity-40"
             >
-              <Plus className="h-3.5 w-3.5" />
+              <PlusIcon className="h-3.5 w-3.5" />
               {t('dividendPresetSaveButton')}
             </button>
           </div>
@@ -102,7 +104,7 @@ export function DividendPresetMenu({ presets, onApply, onSave, onDelete }: Props
                     aria-label={t('dividendPresetDeleteAriaLabel', { name: p.name })}
                     className="flex h-6 w-6 shrink-0 items-center justify-center rounded text-muted-foreground opacity-0 transition-all hover:bg-red-500/10 hover:text-red-400 group-hover:opacity-100"
                   >
-                    <Trash2 className="h-3.5 w-3.5" />
+                    <TrashIcon className="h-3.5 w-3.5" />
                   </button>
                 </div>
               ))}

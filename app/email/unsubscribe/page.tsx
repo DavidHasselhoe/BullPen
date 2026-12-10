@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
-import { CheckCircle2, MailWarning, BellOff } from 'lucide-react';
+import { MailWarning, BellOff } from 'lucide-react';
+import { SuccessIcon } from '@/components/icons/success';
 import { Button } from '@/components/ui/button';
 import { readUnsubscribeToken } from '@/lib/email/alert-email';
 
@@ -25,7 +26,7 @@ export default async function EmailUnsubscribePage({
       <div className="w-full max-w-sm text-center">
         {done ? (
           <>
-            <CheckCircle2 className="mx-auto h-10 w-10 text-[var(--brand)]" aria-hidden />
+            <SuccessIcon className="mx-auto h-10 w-10 text-[var(--brand)]" aria-hidden />
             <h1 className="mt-4 text-xl font-semibold text-foreground">You won&apos;t get these emails anymore</h1>
             <p className="mt-2 text-sm text-muted-foreground">
               Your alerts still show up in BullPen. You can turn the email back on in Settings, under Notifications.

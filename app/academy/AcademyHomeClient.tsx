@@ -3,7 +3,9 @@
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import Link from 'next/link';
-import { GraduationCap, Trophy, ChevronRight } from 'lucide-react';
+import { Trophy } from 'lucide-react';
+import { AcademyIcon } from '@/components/icons/academy';
+import { ChevronRightIcon } from '@/components/icons/chevron';
 import { AcademyPath } from '@/components/academy/path/AcademyPath';
 import { DailyChallengeCard } from '@/components/academy/DailyChallengeCard';
 import { UpgradeCTA } from '@/components/billing/UpgradeCTA';
@@ -39,7 +41,7 @@ export function AcademyHomeClient() {
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-start gap-3">
           <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
-            <GraduationCap className="h-5 w-5 text-primary" />
+            <AcademyIcon className="h-5 w-5 text-primary" />
           </div>
           <div>
             <h1 className="text-2xl font-bold tracking-tight">{t('homePageTitle')}</h1>
@@ -57,7 +59,7 @@ export function AcademyHomeClient() {
           >
             <Trophy className="h-3.5 w-3.5" />
             <span className="hidden sm:inline">{t('homePageLeaderboard')}</span>
-            <ChevronRight className="h-3.5 w-3.5 opacity-50" />
+            <ChevronRightIcon className="h-3.5 w-3.5 opacity-50" />
           </Link>
         ) : (
           <Link

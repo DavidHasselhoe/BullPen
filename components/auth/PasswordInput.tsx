@@ -4,7 +4,8 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { Eye, EyeOff } from 'lucide-react';
+import { EyeIcon } from '@/components/icons/eye';
+import { EyeOffIcon } from '@/components/icons/eye-off';
 import { cn } from '@/lib/utils';
 
 interface PasswordInputProps extends React.ComponentProps<typeof Input> {
@@ -32,9 +33,9 @@ export function PasswordInput({ className, showToggle = true, ...props }: Passwo
           aria-label={showPassword ? t('passwordHide') : t('passwordShow')}
         >
           {showPassword ? (
-            <EyeOff className="h-4 w-4 text-muted-foreground" />
+            <EyeOffIcon className="h-4 w-4 text-muted-foreground" />
           ) : (
-            <Eye className="h-4 w-4 text-muted-foreground" />
+            <EyeIcon className="h-4 w-4 text-muted-foreground" />
           )}
         </Button>
       )}

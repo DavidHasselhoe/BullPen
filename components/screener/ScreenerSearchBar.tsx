@@ -2,7 +2,8 @@
 
 import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Search, X } from 'lucide-react';
+import { SearchIcon } from '@/components/icons/search';
+import { CloseIcon } from '@/components/icons/close';
 import { CompanyLogo } from '@/components/company/CompanyLogo';
 import { useInstantSearch } from '@/hooks/use-symbol-index';
 import { searchSymbols } from '@/lib/search/local-index';
@@ -162,7 +163,7 @@ export function ScreenerSearchBar({ universe, value, onChange }: Props) {
         )}
         onClick={() => inputRef.current?.focus()}
       >
-        <Search className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+        <SearchIcon className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
 
         {/* Chips */}
         {value.map((ticker) => {
@@ -180,7 +181,7 @@ export function ScreenerSearchBar({ universe, value, onChange }: Props) {
                 onClick={(e) => { e.stopPropagation(); onChange(value.filter((t) => t !== ticker)); }}
                 className="flex h-6 w-6 items-center justify-center rounded text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
               >
-                <X className="h-3.5 w-3.5" />
+                <CloseIcon className="h-3.5 w-3.5" />
               </button>
             </span>
           );

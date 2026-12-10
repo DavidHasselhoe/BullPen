@@ -6,7 +6,10 @@
 
 import { Suspense, useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { CheckCircle2, XCircle, Loader2, RefreshCw } from 'lucide-react';
+import { SuccessIcon } from '@/components/icons/success';
+import { ErrorIcon } from '@/components/icons/error';
+import { SpinnerIcon } from '@/components/icons/spinner';
+import { RefreshIcon } from '@/components/icons/refresh';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 
@@ -70,13 +73,13 @@ function BrokerageCallbackContent() {
         {/* Icon */}
         <div className="flex justify-center">
           {status === 'syncing' && (
-            <Loader2 className="h-16 w-16 text-muted-foreground animate-spin" />
+            <SpinnerIcon className="h-16 w-16 text-muted-foreground animate-spin" />
           )}
           {status === 'success' && (
-            <CheckCircle2 className="h-16 w-16 text-primary" />
+            <SuccessIcon className="h-16 w-16 text-primary" />
           )}
           {(status === 'error' || status === 'cancelled') && (
-            <XCircle className="h-16 w-16 text-destructive" />
+            <ErrorIcon className="h-16 w-16 text-destructive" />
           )}
         </div>
 
@@ -94,7 +97,7 @@ function BrokerageCallbackContent() {
         {/* Sync count badge */}
         {status === 'success' && syncedCount != null && syncedCount > 0 && (
           <div className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-sm font-medium text-primary">
-            <RefreshCw className="h-3.5 w-3.5" />
+            <RefreshIcon className="h-3.5 w-3.5" />
             {syncedCount} position{syncedCount === 1 ? '' : 's'} imported
           </div>
         )}
@@ -149,7 +152,7 @@ export default function BrokerageCallbackPage() {
     <Suspense
       fallback={
         <div className="min-h-screen flex items-center justify-center">
-          <Loader2 className="h-10 w-10 animate-spin text-muted-foreground" />
+          <SpinnerIcon className="h-10 w-10 animate-spin text-muted-foreground" />
         </div>
       }
     >

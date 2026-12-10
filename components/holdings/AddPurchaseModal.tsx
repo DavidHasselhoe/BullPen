@@ -3,7 +3,7 @@
 import { useEffect, useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
-import { Check } from 'lucide-react';
+import { CheckIcon } from '@/components/icons/check';
 import {
   Dialog,
   DialogContent,
@@ -196,7 +196,7 @@ export function AddPurchaseModal({ open, onOpenChange, holding, currentListingPr
               className={saved ? 'bg-emerald-600 hover:bg-emerald-600 text-white' : ''}
             >
               {saved
-                ? <><Check className="h-4 w-4 mr-1.5" />{t('addPurchaseAdded')}</>
+                ? <><CheckIcon className="h-4 w-4 mr-1.5" />{t('addPurchaseAdded')}</>
                 : addOrUpdateHolding.isPending ? t('addPurchaseAdding') : t('addPurchaseSubmit')}
             </Button>
           </div>

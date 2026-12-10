@@ -3,7 +3,8 @@
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
-import { Wrench, ArrowRight } from 'lucide-react';
+import { Wrench } from 'lucide-react';
+import { ArrowRightIcon } from '@/components/icons/arrow';
 import { TOOLS, type ToolConfig } from '@/lib/tools/tools-config';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/hooks/use-auth';
@@ -122,7 +123,7 @@ function ToolLink({ tool, featured }: { tool: ToolConfig; featured: boolean }) {
           </p>
         </div>
         {!featured && (
-          <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-foreground" aria-hidden />
+          <ArrowRightIcon className="h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-foreground" aria-hidden />
         )}
       </div>
       {tool.id === 'deep-dive' && <LatestDive />}
