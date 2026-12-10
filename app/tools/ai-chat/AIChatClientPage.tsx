@@ -3,7 +3,7 @@
 import { BullpenChat } from '@/components/ai/BullpenChat';
 import { AiTermsGate } from '@/components/ai/AiTermsGate';
 import { AuthGate } from '@/components/ai/AuthGate';
-import { BullAiIcon } from '@/components/ai/BullAiIcon';
+import { AskBullIcon } from '@/components/icons/ask-bull';
 import { useAuth } from '@/hooks/use-auth';
 import { useAiTerms } from '@/hooks/use-ai-terms';
 import { useTranslation } from 'react-i18next';
@@ -36,7 +36,7 @@ export default function AIChatClientPage() {
           lib/i18n/do-not-translate.ts), so it stays a string literal. The
           mascot replaces the icon tile: it is the feature's own mark. */}
       <ToolHeader
-        icon={<BullAiIcon pose="idle" size={24} />}
+        icon={<AskBullIcon />}
         title={'Ask Bull'}
         description={t('aiChatSubtitle', 'Investment research assistant. Ask about SEC filings, metrics, or concepts')}
       />
