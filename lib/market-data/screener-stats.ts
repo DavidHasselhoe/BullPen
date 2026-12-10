@@ -346,7 +346,9 @@ export async function fetchAndUpsertScreenerStats(symbols: string[]): Promise<Sc
       )
     );
 
-    // 1 credit per paying symbol on a miss, cached 2 days and shared with the holdings dividend hub.
+    // 20 credits per paying symbol on a miss, reserved 4 symbols (80 credits) at a time; a payer
+    // the budget turns away keeps TwelveData's yield until the next run. Cached 2 days and shared
+    // with the holdings dividend hub.
     const dividends = await payerSchedules(
       Object.fromEntries(group.map((sym) => [sym, raw[sym]?.statistics?.dividends_and_splits])),
       'cron',

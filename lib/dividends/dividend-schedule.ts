@@ -3,7 +3,7 @@
  * every user and cached for days: Redis, then Supabase market_data_cache.
  *
  * Two sources, both measured 2026-11-06:
- * - TwelveData /dividends (1 credit per symbol): ex-date and amount for every
+ * - TwelveData /dividends (20 credits per symbol, re-measured 2026-12-10): ex-date and amount for every
  *   US listing, ETFs included, and declared future ex-dates when asked for a
  *   future end date. No pay dates.
  * - Nasdaq's public quote API (free, unofficial, same as
@@ -21,9 +21,11 @@ import { tryReserveCredits, tryReserveOrganicCredits } from '@/lib/twelvedata/cr
 import type { DividendEvent } from './dividend-income';
 
 const TTL_SECONDS = 2 * 24 * 3600;
-/** A non-payer is cached too (TSLA would cost a credit on every load otherwise), for less time in case the empty answer was a blip. */
+/** A non-payer is cached too (TSLA would cost 20 credits on every load otherwise), for less time in case the empty answer was a blip. */
 const EMPTY_TTL_SECONDS = 24 * 3600;
 const CONCURRENCY = 4;
+/** /dividends cost per call (api-credits-used, 2026-12-10); a refused call is counted too. */
+const CREDITS_PER_CALL = 20;
 const NASDAQ_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36';
 
 const cacheKey = (sym: string) => `dividends:schedule:v1:${sym}`;
@@ -75,9 +77,12 @@ async function fetchSchedule(sym: string): Promise<DividendEvent[]> {
 }
 
 /**
- * Schedules for many symbols. Cache first; misses are fetched only when the
- * credit budget admits them (1 credit each), so under load a symbol can be
- * missing from the result. `missing` lists those, for the caller to say so.
+ * Schedules for many symbols. Cache first; misses are fetched a chunk at a
+ * time, each chunk reserved first (20 credits a symbol, 80 a chunk). Never the
+ * whole list up front: 30 payers would be 600 credits, over the 400 cron share,
+ * and would never be admitted. The first denied chunk ends the run, so under
+ * load the tail is missing from the result. `missing` lists those, for the
+ * caller to say so.
  */
 export async function getDividendSchedules(
   symbols: string[],
@@ -97,23 +102,26 @@ export async function getDividendSchedules(
   const toFetch = syms.filter((s) => !schedules.has(s));
   const missing: string[] = [];
   if (budget === 'cache-only') return { schedules, missing: toFetch };
-  if (toFetch.length) {
-    const admitted = budget === 'cron' ? await tryReserveCredits(toFetch.length) : await tryReserveOrganicCredits(toFetch.length);
-    if (!admitted) return { schedules, missing: toFetch };
-    for (let i = 0; i < toFetch.length; i += CONCURRENCY) {
-      await Promise.all(toFetch.slice(i, i + CONCURRENCY).map(async (s) => {
-        try {
-          const events = await fetchSchedule(s);
-          schedules.set(s, events);
-          const ttl = events.length ? TTL_SECONDS : EMPTY_TTL_SECONDS;
-          void rset(cacheKey(s), events, ttl);
-          void setCached(cacheKey(s), s, 'dividends', events, ttl);
-        } catch (err) {
-          console.error(`[dividend-schedule] ${s}:`, err);
-          missing.push(s);
-        }
-      }));
+  for (let i = 0; i < toFetch.length; i += CONCURRENCY) {
+    const chunk = toFetch.slice(i, i + CONCURRENCY);
+    const cost = chunk.length * CREDITS_PER_CALL;
+    const admitted = budget === 'cron' ? await tryReserveCredits(cost) : await tryReserveOrganicCredits(cost);
+    if (!admitted) {
+      missing.push(...toFetch.slice(i));
+      break;
     }
+    await Promise.all(chunk.map(async (s) => {
+      try {
+        const events = await fetchSchedule(s);
+        schedules.set(s, events);
+        const ttl = events.length ? TTL_SECONDS : EMPTY_TTL_SECONDS;
+        void rset(cacheKey(s), events, ttl);
+        void setCached(cacheKey(s), s, 'dividends', events, ttl);
+      } catch (err) {
+        console.error(`[dividend-schedule] ${s}:`, err);
+        missing.push(s);
+      }
+    }));
   }
   return { schedules, missing };
 }
