@@ -1,28 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { withAuth } from '@/lib/security/api-security';
-import { createServerClient } from '@supabase/ssr';
-import { cookies } from 'next/headers';
+import { createSessionClient } from '@/lib/auth/server-session';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-function makeSupabase(cookieStore: Awaited<ReturnType<typeof cookies>>) {
-  return createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    {
-      cookies: {
-        getAll: () => cookieStore.getAll(),
-        setAll: (list) => {
-          try { list.forEach(({ name, value, options }) => cookieStore.set(name, value, options)); } catch {}
-        },
-      },
-    }
-  );
-}
-
 /** Match /api/users/[username]: username first, then UUID → id (for members without a username). */
 async function resolveTargetUserId(
-  supabase: ReturnType<typeof makeSupabase>,
+  supabase: Awaited<ReturnType<typeof createSessionClient>>,
   slug: string
 ): Promise<string | null> {
   if (!slug || slug.length < 1 || slug.length > 60) return null;
@@ -50,8 +34,7 @@ async function getHandler(
   session: { userId: string }
 ): Promise<NextResponse> {
   const { username: slug } = await context.params;
-  const cookieStore = await cookies();
-  const supabase = makeSupabase(cookieStore);
+  const supabase = await createSessionClient();
 
   const targetId = await resolveTargetUserId(supabase, slug);
   if (!targetId) {
@@ -83,8 +66,7 @@ async function postHandler(
   session: { userId: string }
 ): Promise<NextResponse> {
   const { username: slug } = await context.params;
-  const cookieStore = await cookies();
-  const supabase = makeSupabase(cookieStore);
+  const supabase = await createSessionClient();
 
   const targetId = await resolveTargetUserId(supabase, slug);
   if (!targetId) {
@@ -119,8 +101,7 @@ async function deleteHandler(
   session: { userId: string }
 ): Promise<NextResponse> {
   const { username: slug } = await context.params;
-  const cookieStore = await cookies();
-  const supabase = makeSupabase(cookieStore);
+  const supabase = await createSessionClient();
 
   const targetId = await resolveTargetUserId(supabase, slug);
   if (!targetId) {

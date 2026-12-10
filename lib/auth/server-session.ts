@@ -6,7 +6,6 @@
 import { cache } from 'react';
 import { cookies } from 'next/headers';
 import { createServerClient } from '@supabase/ssr';
-import type { Database } from '@/lib/supabase/types';
 import type { AuthUser } from '@/lib/auth/auth';
 
 /**
@@ -23,7 +22,9 @@ export async function createSessionClient() {
 
   const cookieStore = await cookies();
 
-  return createServerClient<Database>(
+  // Untyped on purpose: lib/supabase/types.ts covers only a few tables, so a
+  // Database-typed client reads every other table (stock_theses, follows...) as never.
+  return createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
     {

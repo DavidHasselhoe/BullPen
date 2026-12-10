@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { withAuth } from '@/lib/security/api-security';
-import { createServerClient } from '@supabase/ssr';
-import { cookies } from 'next/headers';
+import { createSessionClient } from '@/lib/auth/server-session';
 
 /** DELETE /api/social/thesis/delete/[id] — delete own thesis */
 async function handler(
@@ -10,19 +9,7 @@ async function handler(
   session: { userId: string }
 ): Promise<NextResponse> {
   const { id } = await context.params;
-  const cookieStore = await cookies();
-  const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    {
-      cookies: {
-        getAll: () => cookieStore.getAll(),
-        setAll: (list) => {
-          try { list.forEach(({ name, value, options }) => cookieStore.set(name, value, options)); } catch {}
-        },
-      },
-    }
-  );
+  const supabase = await createSessionClient();
 
   // RLS enforces ownership, but double-check user_id to return proper 403
   const { data: existing } = await supabase

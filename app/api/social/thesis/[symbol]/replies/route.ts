@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { withAuth } from '@/lib/security/api-security';
-import { createServerClient } from '@supabase/ssr';
-import { cookies } from 'next/headers';
+import { createSessionClient } from '@/lib/auth/server-session';
 import { loadAuthorLabels, canPost } from '@/lib/social/authors';
 
 export interface ThesisReply {
@@ -16,21 +15,6 @@ export interface ThesisReply {
   is_own: boolean;
 }
 
-function makeSupabase(cookieStore: Awaited<ReturnType<typeof cookies>>) {
-  return createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    {
-      cookies: {
-        getAll: () => cookieStore.getAll(),
-        setAll: (list) => {
-          try { list.forEach(({ name, value, options }) => cookieStore.set(name, value, options)); } catch {}
-        },
-      },
-    }
-  );
-}
-
 /** GET /api/social/thesis/[symbol]/replies */
 async function getHandler(
   _req: NextRequest,
@@ -38,8 +22,7 @@ async function getHandler(
   session: { userId: string },
 ): Promise<NextResponse> {
   const { symbol: thesisId } = await context.params;
-  const cookieStore = await cookies();
-  const supabase = makeSupabase(cookieStore);
+  const supabase = await createSessionClient();
 
   const { data: rows, error } = await supabase
     .from('stock_thesis_replies')
@@ -94,8 +77,7 @@ async function postHandler(
     );
   }
 
-  const cookieStore = await cookies();
-  const supabase = makeSupabase(cookieStore);
+  const supabase = await createSessionClient();
 
   // Verify the parent thesis exists
   const { data: thesis } = await supabase

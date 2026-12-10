@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { withAuth } from '@/lib/security/api-security';
-import { createServerClient } from '@supabase/ssr';
-import { cookies } from 'next/headers';
+import { createSessionClient } from '@/lib/auth/server-session';
 import { loadAuthorLabels, canPost } from '@/lib/social/authors';
 
 export interface Thesis {
@@ -19,21 +18,6 @@ export interface Thesis {
   reply_count: number;
 }
 
-function makeSupabase(cookieStore: Awaited<ReturnType<typeof cookies>>) {
-  return createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    {
-      cookies: {
-        getAll: () => cookieStore.getAll(),
-        setAll: (list) => {
-          try { list.forEach(({ name, value, options }) => cookieStore.set(name, value, options)); } catch {}
-        },
-      },
-    }
-  );
-}
-
 /** GET /api/social/thesis/[symbol] — list theses for a stock */
 async function getHandler(
   req: NextRequest,
@@ -44,8 +28,7 @@ async function getHandler(
   const upperSymbol = symbol.toUpperCase();
   const sentiment = req.nextUrl.searchParams.get('sentiment'); // optional filter
 
-  const cookieStore = await cookies();
-  const supabase = makeSupabase(cookieStore);
+  const supabase = await createSessionClient();
 
   let query = supabase
     .from('stock_theses')
@@ -125,8 +108,7 @@ async function postHandler(
     );
   }
 
-  const cookieStore = await cookies();
-  const supabase = makeSupabase(cookieStore);
+  const supabase = await createSessionClient();
 
   // Upsert: one thesis per user per symbol
   const { data, error } = await supabase
