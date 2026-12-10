@@ -61,10 +61,11 @@ export function PathNode({ course, isCurrent, offset, align, circleRef }: Props)
       {/* A locked course keeps its own icon, with the lock as a badge: 21 of
           23 nodes rendering the same grey padlock made the path one wall. */}
       {course.isCompleted ? (
-        <CheckIcon className="h-6 w-6 text-background" strokeWidth={2.5} aria-hidden />
+        <CheckIcon className="h-6 w-6 text-background" aria-hidden />
       ) : (
         <CourseIcon
           name={course.icon}
+          slug={course.slug}
           className={cn('h-5 w-5', isCurrent ? 'text-foreground' : course.isLocked ? 'text-muted-foreground' : 'text-foreground/70')}
         />
       )}

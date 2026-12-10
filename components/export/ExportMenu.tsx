@@ -2,7 +2,7 @@
 
 import { useCallback, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { FileSpreadsheet, FileText } from 'lucide-react';
+import { FileIcon } from '@/components/icons/file';
 import { DownloadIcon } from '@/components/icons/download';
 import { SpinnerIcon } from '@/components/icons/spinner';
 import {
@@ -124,11 +124,11 @@ export function ExportMenu({
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" className="min-w-[9rem]">
         <DropdownMenuItem onSelect={handleCsv} className="gap-2 text-xs">
-          <FileSpreadsheet className="h-3.5 w-3.5" />
+          <FileIcon className="h-3.5 w-3.5" aria-hidden />
           {csvLabel}
         </DropdownMenuItem>
         <DropdownMenuItem onSelect={handlePdf} className="gap-2 text-xs">
-          <FileText className="h-3.5 w-3.5" />
+          <FileIcon className="h-3.5 w-3.5" aria-hidden />
           {pdfLabel}
         </DropdownMenuItem>
       </DropdownMenuContent>
