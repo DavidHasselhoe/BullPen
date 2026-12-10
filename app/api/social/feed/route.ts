@@ -95,8 +95,8 @@ async function fundFilings(supabase: Supabase, userId: string, lang: string): Pr
     .from('user_institution_follows')
     .select('institutional_investors(slug)')
     .eq('user_id', userId);
-  const slugs = (follows ?? [])
-    .map((f: { institutional_investors: { slug: string } | null }) => f.institutional_investors?.slug)
+  const slugs = ((follows ?? []) as unknown as { institutional_investors: { slug: string } | null }[])
+    .map((f) => f.institutional_investors?.slug)
     .filter((s): s is string => !!s);
 
   const results = await Promise.all(slugs.map((slug) => buildFundTeaser(slug, lang).catch(() => null)));
@@ -120,8 +120,8 @@ async function politicianTrades(supabase: Supabase, userId: string): Promise<Fee
     .select('congress_politicians(id, slug, display_name, party, state)')
     .eq('user_id', userId);
   const members = new Map(
-    (follows ?? [])
-      .map((f: { congress_politicians: { id: string; slug: string; display_name: string; party: string | null; state: string | null } | null }) => f.congress_politicians)
+    ((follows ?? []) as unknown as { congress_politicians: { id: string; slug: string; display_name: string; party: string | null; state: string | null } | null }[])
+      .map((f) => f.congress_politicians)
       .filter((p): p is NonNullable<typeof p> => !!p)
       .map((p) => [p.id, { slug: p.slug, displayName: p.display_name, party: p.party, state: p.state }])
   );

@@ -198,7 +198,7 @@ export async function groundCandidates(
   ]);
 
   const statsByTicker = new Map<string, ScreenerRow>();
-  for (const row of (statsRes.data ?? []) as ScreenerRow[]) {
+  for (const row of (statsRes.data ?? []) as unknown as ScreenerRow[]) {
     statsByTicker.set(row.ticker.toUpperCase(), row);
   }
 
@@ -258,7 +258,7 @@ export async function groundCandidates(
         rejected[symbol] = 'no stats row even after a live fetch';
         continue;
       }
-      row = refetched as ScreenerRow;
+      row = refetched as unknown as ScreenerRow;
     }
 
     if (price == null) {

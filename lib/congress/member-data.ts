@@ -225,7 +225,7 @@ export const loadCongressMember = cache(async (slug: string): Promise<CongressMe
     bioguideId: member.bioguide_id,
     holdingsSyncedAt: member.holdings_synced_at,
     holdingsDisclaimer: member.holdings_disclaimer,
-    holdings: ((holdings ?? []) as Record<string, never>[]).map((h) => ({
+    holdings: ((holdings ?? []) as unknown as Record<string, never>[]).map((h) => ({
       symbol: h.symbol as unknown as string,
       // An option keeps its filed name: the page tells options from shares by it (isOptionPosition).
       companyName: /\b(call|put)\s+option/i.test((h.company_name as unknown as string) ?? '')
@@ -241,7 +241,7 @@ export const loadCongressMember = cache(async (slug: string): Promise<CongressMe
       firstBuyDate: (h.first_buy_date as unknown as string) ?? null,
       lastActivityDate: (h.last_activity_date as unknown as string) ?? null,
     })),
-    trades: ((trades ?? []) as Record<string, never>[]).map((t) => {
+    trades: ((trades ?? []) as unknown as Record<string, never>[]).map((t) => {
       const transactionDate = t.transaction_date as unknown as string;
       const disclosureDate = (t.disclosure_date as unknown as string) ?? null;
       const plausible = isPlausibleTradeDate(transactionDate, disclosureDate);
