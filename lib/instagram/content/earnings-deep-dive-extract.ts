@@ -26,6 +26,7 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { z } from 'zod';
 import { logAiCall } from '@/lib/billing/log-ai-call';
+import { stripFences, extractJsonObject } from '@/lib/ai/portfolio-builder/schema';
 
 const MODEL = 'claude-sonnet-5-5';
 
@@ -136,8 +137,8 @@ export async function extractEarningsActuals(
     throw new Error('Claude returned no text content for earnings-deep-dive extraction');
   }
 
-  const stripped = textBlock.text.trim().replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/\s*```$/i, '');
-  const jsonStr = stripped.match(/\{[\s\S]*\}/)?.[0] ?? stripped;
+  const stripped = stripFences(textBlock.text);
+  const jsonStr = extractJsonObject(stripped);
 
   let parsed: unknown;
   try {

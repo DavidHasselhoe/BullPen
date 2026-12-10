@@ -24,6 +24,7 @@ import { z } from 'zod';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { todayInET } from '@/lib/academy/streak';
 import { logAiCall } from '@/lib/billing/log-ai-call';
+import { stripFences } from '@/lib/ai/portfolio-builder/schema';
 
 export const DAILY_CHALLENGE_MODEL = 'claude-haiku-5-5';
 export const DAYS_AHEAD = 14;
@@ -52,10 +53,6 @@ const SYSTEM_PROMPT =
   '("option B", "the second answer"); name its content instead. Keep all options similar in length ' +
   'so the correct one does not stand out. ' +
   'Never use an em dash or en dash in any string field; use a period, comma, or colon instead.';
-
-function stripFences(s: string): string {
-  return s.trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
-}
 
 export interface Topic {
   course: string;

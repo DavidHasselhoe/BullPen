@@ -18,6 +18,7 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { logAiCall } from '@/lib/billing/log-ai-call';
 import { checkAnthropicDailySpend } from '@/lib/billing/anthropic-spend-guard';
+import { stripFences, extractJsonObject } from '@/lib/ai/portfolio-builder/schema';
 
 const MODEL = 'claude-sonnet-5-5';
 const MAX_SEARCHES = 10;
@@ -70,8 +71,7 @@ function isFiniteOrNull(v: unknown): v is number | null {
 }
 
 function parseEstimates(raw: string): DeepDiveEstimates {
-  const stripped = raw.trim().replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/\s*```$/i, '');
-  const jsonStr = stripped.match(/\{[\s\S]*\}/)?.[0] ?? stripped;
+  const jsonStr = extractJsonObject(stripFences(raw));
   const parsed = JSON.parse(jsonStr) as Record<string, unknown>;
 
   const companyName = typeof parsed.companyName === 'string' ? parsed.companyName : null;

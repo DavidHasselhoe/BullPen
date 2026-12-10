@@ -23,6 +23,7 @@ import type { Database } from '@/lib/supabase/types';
 import { classifyAiError, parseFailure } from '@/lib/ai/provider-error';
 import { catLabel, HEALTH_CATEGORIES, type HealthGrade } from '@/lib/finance/health-score';
 import { buildRiskScenario, type RiskScenario } from '@/lib/ai/risk-scenario';
+import { stripFences } from '@/lib/ai/portfolio-builder/schema';
 import { parseScenarioShare } from '@/lib/ai/risk-scenario-shares';
 import { computePortfolioHealth, type TickerHealth } from '@/lib/finance/portfolio-health';
 import {
@@ -279,7 +280,7 @@ async function runRiskAnalysis(params: {
       metadata: { holdingsCount: holdings.length, currency },
     });
 
-    const cleaned = buffered.trim().replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/\s*```$/i, '');
+    const cleaned = stripFences(buffered);
 
     let analysis: Record<string, unknown>;
     try {

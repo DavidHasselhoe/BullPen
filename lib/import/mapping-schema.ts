@@ -1,3 +1,4 @@
+import { stripFences, extractJsonObject } from '@/lib/ai/portfolio-builder/schema';
 import { z } from 'zod';
 import { DATE_FORMATS } from './types';
 
@@ -54,19 +55,6 @@ export const MappingSpecSchema = z.object({
 export type MappingSpec = z.infer<typeof MappingSpecSchema>;
 
 export class MappingSpecError extends Error {}
-
-/** Strip markdown fences the model sometimes adds despite instructions. */
-export function stripFences(raw: string): string {
-  return raw.trim().replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/\s*```$/i, '');
-}
-
-/** Find the first {...} JSON object in a blob — last-resort recovery if the model adds prose. */
-export function extractJsonObject(raw: string): string {
-  const start = raw.indexOf('{');
-  const end = raw.lastIndexOf('}');
-  if (start === -1 || end === -1 || end < start) return raw;
-  return raw.slice(start, end + 1);
-}
 
 /**
  * Parses and validates the model's raw text output, then runs the

@@ -26,6 +26,7 @@ import { createServerClient } from '@/lib/supabase/client';
 import { fetchDeepDiveEstimates } from './earnings-deep-dive-estimates';
 import type { ExtractedEarnings } from './earnings-deep-dive-extract';
 import { logAiCall } from '@/lib/billing/log-ai-call';
+import { stripFences, extractJsonObject } from '@/lib/ai/portfolio-builder/schema';
 import { checkAnthropicDailySpend } from '@/lib/billing/anthropic-spend-guard';
 import { fetchRevenueGrowthHistory } from '@/lib/edgar/revenue-history';
 import { fetchNasdaqEarningsDay, fetchNasdaqEpsSurprises } from '@/lib/market-data/nasdaq-earnings-calendar';
@@ -348,8 +349,7 @@ ${CAPTION_RULES}`;
   if (!textBlock || textBlock.type !== 'text') {
     throw new Error('Claude returned no text content for earnings-deep-dive headline/caption');
   }
-  const stripped = textBlock.text.trim().replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/\s*```$/i, '');
-  const jsonStr = stripped.match(/\{[\s\S]*\}/)?.[0] ?? stripped;
+  const jsonStr = extractJsonObject(stripFences(textBlock.text));
   const parsed = JSON.parse(jsonStr) as { headline: string; caption: string };
 
   return { headline: parsed.headline, caption: `${parsed.caption}\n\n${DEEP_DIVE_DISCLAIMER}\n\n${deepDiveHashtags(data.companyName, data.ticker)}` };

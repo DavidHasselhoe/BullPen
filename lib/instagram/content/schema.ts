@@ -1,3 +1,4 @@
+import { stripFences, extractJsonObject } from '@/lib/ai/portfolio-builder/schema';
 import { z } from 'zod';
 
 /**
@@ -12,23 +13,6 @@ export const HookAndCaptionSchema = z.object({
 });
 
 export type HookAndCaption = z.infer<typeof HookAndCaptionSchema>;
-
-/** Strip markdown fences the model sometimes adds despite instructions. */
-export function stripFences(raw: string): string {
-  return raw
-    .trim()
-    .replace(/^```json\s*/i, '')
-    .replace(/^```\s*/i, '')
-    .replace(/\s*```$/i, '');
-}
-
-/** Find the first {...} JSON object in a blob — last-resort recovery if the model adds prose. */
-export function extractJsonObject(raw: string): string {
-  const start = raw.indexOf('{');
-  const end = raw.lastIndexOf('}');
-  if (start === -1 || end === -1 || end < start) return raw;
-  return raw.slice(start, end + 1);
-}
 
 /** Parse + validate the model's hook/caption output. Throws a descriptive error on failure. */
 export function parseHookAndCaption(raw: string): HookAndCaption {

@@ -20,6 +20,7 @@ import {
 import { GLOSSARY, getGlossaryEntry } from '@/lib/finance/glossary';
 import type { CourseOutline, GeneratedLessonSpec, GeneratableLessonType } from './course-outline-types';
 import { logAiCall, anthropicUsage } from '@/lib/billing/log-ai-call';
+import { stripFences } from '@/lib/ai/portfolio-builder/schema';
 
 const MODEL = 'claude-opus-5-5';
 const MAX_RETRIES = 3;
@@ -77,10 +78,6 @@ function systemPromptFor(type: GeneratableLessonType): string {
   };
 
   return `${base}\n\n${shapes[type]}`;
-}
-
-function stripFences(s: string): string {
-  return s.trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
 }
 
 /** Generate + validate one lesson's content, retrying on schema failure. */
