@@ -1,3 +1,4 @@
+import { secFetch } from '@/lib/edgar/sec-fetch';
 import { getCached, setCached } from '@/lib/cache/market-data-cache';
 
 /**
@@ -10,10 +11,6 @@ import { getCached, setCached } from '@/lib/cache/market-data-cache';
 
 const MAP_KEY = 'sec:ticker-cik-map';
 const MAP_TTL_SEC = 7 * 24 * 60 * 60;
-
-function userAgent(): string {
-  return process.env.SEC_EDGAR_USER_AGENT || 'BullPen contact@bullpeninvest.com';
-}
 
 // The cached row is ~800KB: read it once per instance, not once per ticker
 // (the SEC filing watcher resolves dozens in one run).
@@ -32,9 +29,7 @@ async function fetchMap(): Promise<Record<string, string>> {
   const cached = await getCached<Record<string, string>>(MAP_KEY);
   if (cached) return cached;
 
-  const res = await fetch('https://www.sec.gov/files/company_tickers.json', {
-    headers: { 'User-Agent': userAgent(), Accept: 'application/json' },
-  });
+  const res = await secFetch('https://www.sec.gov/files/company_tickers.json');
   if (!res.ok) throw new Error(`SEC ticker map ${res.status}`);
 
   const raw = (await res.json()) as Record<string, { cik_str: number; ticker: string }>;

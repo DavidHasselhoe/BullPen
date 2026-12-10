@@ -1,3 +1,4 @@
+import { secFetch } from '@/lib/edgar/sec-fetch';
 import { resolveCik } from '@/lib/segments/cik';
 
 /**
@@ -35,12 +36,8 @@ const REVENUE_TAGS = [
   'Revenues',
 ].join('|');
 
-function userAgent(): string {
-  return process.env.SEC_EDGAR_USER_AGENT || 'BullPen contact@bullpeninvest.com';
-}
-
-async function secFetch(url: string): Promise<string> {
-  const res = await fetch(url, { headers: { 'User-Agent': userAgent(), Accept: '*/*' } });
+async function secText(url: string): Promise<string> {
+  const res = await secFetch(url);
   if (!res.ok) throw new Error(`${url} -> ${res.status}`);
   return res.text();
 }
@@ -52,7 +49,7 @@ export async function fetchRevenueFacts(
   const cik = await resolveCik(ticker);
   if (!cik) return null;
 
-  const subs = JSON.parse(await secFetch(`https://data.sec.gov/submissions/CIK${cik}.json`)) as {
+  const subs = JSON.parse(await secText(`https://data.sec.gov/submissions/CIK${cik}.json`)) as {
     filings: { recent: { form: string[]; accessionNumber: string[]; primaryDocument: string[] } };
   };
   const recent = subs.filings?.recent;
@@ -62,7 +59,7 @@ export async function fetchRevenueFacts(
   const accession = recent.accessionNumber[idx];
   const folder = accession.replace(/-/g, '');
   const instance = recent.primaryDocument[idx].replace(/\.htm$/i, '_htm.xml');
-  const xml = await secFetch(
+  const xml = await secText(
     `https://www.sec.gov/Archives/edgar/data/${Number(cik)}/${folder}/${instance}`,
   );
 

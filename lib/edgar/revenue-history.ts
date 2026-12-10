@@ -1,3 +1,4 @@
+import { secFetch } from '@/lib/edgar/sec-fetch';
 import { resolveCik } from '@/lib/segments/cik';
 
 /**
@@ -29,14 +30,8 @@ const daysBetween = (a: string, b: string) => Math.round((Date.parse(b) - Date.p
 
 interface ConceptFact { start?: string; end: string; val: number; filed: string }
 
-function userAgent(): string {
-  return process.env.SEC_EDGAR_USER_AGENT || 'BullPen contact@bullpeninvest.com';
-}
-
 async function fetchConcept(cik: string, tag: string): Promise<ConceptFact[]> {
-  const res = await fetch(`https://data.sec.gov/api/xbrl/companyconcept/CIK${cik}/us-gaap/${tag}.json`, {
-    headers: { 'User-Agent': userAgent(), Accept: 'application/json' },
-  });
+  const res = await secFetch(`https://data.sec.gov/api/xbrl/companyconcept/CIK${cik}/us-gaap/${tag}.json`);
   if (res.status === 404) return [];
   if (!res.ok) throw new Error(`SEC companyconcept ${tag} -> ${res.status}`);
   const json = (await res.json()) as { units?: { USD?: ConceptFact[] } };

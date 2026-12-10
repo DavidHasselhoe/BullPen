@@ -1,3 +1,4 @@
+import { secFetch } from '@/lib/edgar/sec-fetch';
 import { createServerClient } from '@/lib/supabase/client';
 import { getCachedStale, setCached } from '@/lib/cache/market-data-cache';
 import { resolveCik } from '@/lib/segments/cik';
@@ -48,10 +49,6 @@ const isQuarter = (d: number) => d >= 80 && d <= 100;
 /** Stored for as long as a quarter can plausibly still be waiting on TwelveData. */
 const TTL_SEC = 120 * 24 * 60 * 60;
 export const secStatementsKey = (sym: string) => `sec:statements:${sym}`;
-
-function userAgent(): string {
-  return process.env.SEC_EDGAR_USER_AGENT || 'BullPen contact@bullpeninvest.com';
-}
 
 /** Latest-filed USD fact per (start, end) for a tag. Restatements and later comparatives win. */
 function latest(facts: Facts, tag: string, unit = 'USD'): Map<string, Fact> {
@@ -252,7 +249,7 @@ export async function withSecQuarters<T extends { fiscal_date: string }>(symbol:
 }
 
 async function secJson<T>(url: string): Promise<T | null> {
-  const res = await fetch(url, { headers: { 'User-Agent': userAgent(), Accept: 'application/json' } });
+  const res = await secFetch(url);
   if (res.status === 404) return null;
   if (!res.ok) throw new Error(`${url} -> ${res.status}`);
   return (await res.json()) as T;

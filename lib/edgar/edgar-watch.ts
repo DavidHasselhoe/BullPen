@@ -20,20 +20,10 @@
  * scraper/terminal ultimately reads from.
  */
 
-const DEFAULT_USER_AGENT = 'BullPen contact@bullpeninvest.com';
-
-function userAgent(): string {
-  return process.env.SEC_EDGAR_USER_AGENT || DEFAULT_USER_AGENT;
-}
+import { secFetch } from '@/lib/edgar/sec-fetch';
 
 function padCik(cik: string | number): string {
   return String(cik).replace(/\D/g, '').padStart(10, '0');
-}
-
-async function edgarFetch(url: string): Promise<Response> {
-  return fetch(url, {
-    headers: { 'User-Agent': userAgent(), Accept: 'application/json, text/html' },
-  });
 }
 
 export interface EdgarFiling {
@@ -79,13 +69,13 @@ interface SubmissionsResponse {
  * first electronic 13F on 1999-05-17.
  */
 export async function fetchFirst13FFiledDate(cik: string | number): Promise<string | null> {
-  const res = await edgarFetch(`https://data.sec.gov/submissions/CIK${padCik(cik)}.json`);
+  const res = await secFetch(`https://data.sec.gov/submissions/CIK${padCik(cik)}.json`);
   if (!res.ok) throw new Error(`SEC submissions fetch failed: ${res.status} for CIK ${padCik(cik)}`);
   const body = (await res.json()) as SubmissionsResponse;
 
   const pages: FilingColumns[] = [body.filings?.recent ?? {}];
   for (const file of body.filings?.files ?? []) {
-    const page = await edgarFetch(`https://data.sec.gov/submissions/${file.name}`);
+    const page = await secFetch(`https://data.sec.gov/submissions/${file.name}`);
     if (!page.ok) throw new Error(`SEC submissions archive fetch failed: ${page.status} for ${file.name}`);
     pages.push((await page.json()) as FilingColumns);
   }
@@ -103,7 +93,7 @@ export async function fetchFirst13FFiledDate(cik: string | number): Promise<stri
 /** Recent filings for a CIK, newest first (SEC's own order), plus its fiscal year end. */
 export async function fetchSubmissions(cik: string | number): Promise<{ fiscalYearEnd: string | null; filings: EdgarFiling[] }> {
   const paddedCik = padCik(cik);
-  const res = await edgarFetch(`https://data.sec.gov/submissions/CIK${paddedCik}.json`);
+  const res = await secFetch(`https://data.sec.gov/submissions/CIK${paddedCik}.json`);
   if (!res.ok) throw new Error(`SEC submissions fetch failed: ${res.status} for CIK ${paddedCik}`);
   const body = (await res.json()) as SubmissionsResponse;
   const r = body.filings?.recent;
@@ -132,7 +122,7 @@ export async function fetchFiscalTagsByAccession(cik: string | number): Promise<
   // 404 and an empty fiscal calendar, cached for a week. Total assets is on
   // every 10-Q/10-K balance sheet with no dimension.
   for (const concept of ['dei/EntityCommonStockSharesOutstanding', 'us-gaap/Assets']) {
-    const res = await edgarFetch(`https://data.sec.gov/api/xbrl/companyconcept/CIK${padCik(cik)}/${concept}.json`);
+    const res = await secFetch(`https://data.sec.gov/api/xbrl/companyconcept/CIK${padCik(cik)}/${concept}.json`);
     if (!res.ok) continue;
     const body = (await res.json()) as { units?: Record<string, { accn: string; fy?: number; fp?: string }[]> };
     const tags = new Map<string, { fy: number; fp: string }>();
@@ -192,7 +182,7 @@ function stripTags(html: string): string {
 export async function fetchFilingIndex(cik: string | number, accessionNumber: string): Promise<EdgarFilingFile[]> {
   const paddedCik = padCik(cik);
   const accNoDash = accessionNumber.replace(/-/g, '');
-  const res = await edgarFetch(
+  const res = await secFetch(
     `https://www.sec.gov/Archives/edgar/data/${Number(paddedCik)}/${accNoDash}/${accessionNumber}-index.htm`
   );
   if (!res.ok) throw new Error(`SEC filing index fetch failed: ${res.status} for ${accessionNumber}`);
@@ -263,7 +253,7 @@ export function pickCommentaryFile(files: EdgarFilingFile[]): EdgarFilingFile | 
 export async function fetchFilingDocument(cik: string | number, accessionNumber: string, fileName: string): Promise<string> {
   const paddedCik = padCik(cik);
   const accNoDash = accessionNumber.replace(/-/g, '');
-  const res = await edgarFetch(`https://www.sec.gov/Archives/edgar/data/${Number(paddedCik)}/${accNoDash}/${fileName}`);
+  const res = await secFetch(`https://www.sec.gov/Archives/edgar/data/${Number(paddedCik)}/${accNoDash}/${fileName}`);
   if (!res.ok) throw new Error(`SEC filing document fetch failed: ${res.status} for ${fileName}`);
   return res.text();
 }
@@ -279,7 +269,7 @@ export async function fetchFilingDocument(cik: string | number, accessionNumber:
 export async function fetchExhibitText(cik: string | number, accessionNumber: string, fileName: string): Promise<string> {
   const paddedCik = padCik(cik);
   const accNoDash = accessionNumber.replace(/-/g, '');
-  const res = await edgarFetch(`https://www.sec.gov/Archives/edgar/data/${Number(paddedCik)}/${accNoDash}/${fileName}`);
+  const res = await secFetch(`https://www.sec.gov/Archives/edgar/data/${Number(paddedCik)}/${accNoDash}/${fileName}`);
   if (!res.ok) throw new Error(`SEC exhibit fetch failed: ${res.status} for ${fileName}`);
   const html = await res.text();
   return html
