@@ -120,7 +120,8 @@
     "test-fund-overlap": "tsx scripts/test-fund-overlap.ts",
     "test-extended-hours-spikes": "tsx scripts/test-extended-hours-spikes.ts",
     "test-instagram-weekly-insights": "tsx scripts/test-instagram-weekly-insights.ts",
-    "test-period-return": "tsx scripts/test-period-return.ts"
+    "test-period-return": "tsx scripts/test-period-return.ts",
+    "build-icons": "tsx scripts/build-icons.ts"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^3.0.135",

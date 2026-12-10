@@ -1,6 +1,10 @@
-import type { LucideIcon } from 'lucide-react';
+import type { IconComponent } from '@/components/icons/create-icon';
 import type { TFunction } from 'i18next';
-import { Home, Compass, GraduationCap, Briefcase, Bookmark } from 'lucide-react';
+import { HomeIcon } from '@/components/icons/home';
+import { DiscoverIcon } from '@/components/icons/discover';
+import { AcademyIcon } from '@/components/icons/academy';
+import { HoldingsIcon } from '@/components/icons/holdings';
+import { WatchlistIcon } from '@/components/icons/watchlist';
 
 /**
  * Single source of truth for the primary destinations, shared by the desktop
@@ -9,16 +13,16 @@ import { Home, Compass, GraduationCap, Briefcase, Bookmark } from 'lucide-react'
 export interface NavItem {
   name: string;
   href: string;
-  icon: LucideIcon;
+  icon: IconComponent;
 }
 
 /** The app's primary top-level navigation, translated like any other UI copy. */
 export function getNavItems(t: TFunction): NavItem[] {
   return [
-    { name: t('navHome'), href: '/dashboard', icon: Home },
-    { name: t('navDiscover'), href: '/discover', icon: Compass },
-    { name: t('navAcademy'), href: '/academy', icon: GraduationCap },
-    { name: t('navMyHoldings'), href: '/holdings', icon: Briefcase },
-    { name: t('navWatchlist'), href: '/watchlist', icon: Bookmark },
+    { name: t('navHome'), href: '/dashboard', icon: HomeIcon },
+    { name: t('navDiscover'), href: '/discover', icon: DiscoverIcon },
+    { name: t('navAcademy'), href: '/academy', icon: AcademyIcon },
+    { name: t('navMyHoldings'), href: '/holdings', icon: HoldingsIcon },
+    { name: t('navWatchlist'), href: '/watchlist', icon: WatchlistIcon },
   ];
 }

@@ -14,7 +14,17 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Button } from '@/components/ui/button';
-import { User, Settings, LogOut, Loader2, Shield, CreditCard, Sparkles, MessageSquarePlus, Inbox, Gift, LifeBuoy } from 'lucide-react';
+import { ProfileIcon } from '@/components/icons/profile';
+import { SettingsIcon } from '@/components/icons/settings';
+import { SignOutIcon } from '@/components/icons/sign-out';
+import { SpinnerIcon } from '@/components/icons/spinner';
+import { AdminIcon } from '@/components/icons/admin';
+import { BillingIcon } from '@/components/icons/billing';
+import { ProIcon } from '@/components/icons/pro';
+import { BugIcon } from '@/components/icons/bug';
+import { ReportIcon } from '@/components/icons/report';
+import { InviteIcon } from '@/components/icons/invite';
+import { HelpIcon } from '@/components/icons/help';
 import { InviteDialog } from '@/components/navigation/InviteDialog';
 import { ProfileModal } from '@/components/user/ProfileModal';
 import { ProfileAvatar, getUserDisplayName, getUserInitials } from '@/components/user/ProfileAvatar';
@@ -155,7 +165,7 @@ export function UserMenu({ forceDark = false, forceLight = false, open, onOpenCh
           }}
           className="cursor-pointer"
         >
-          <User className="mr-2 h-4 w-4" />
+          <ProfileIcon className="mr-2 h-4 w-4" />
           <span>{t('navProfile')}</span>
         </DropdownMenuItem>
         {/* Settings was reachable only through the unlabelled gear in the nav. */}
@@ -163,11 +173,11 @@ export function UserMenu({ forceDark = false, forceLight = false, open, onOpenCh
           onClick={() => window.dispatchEvent(new CustomEvent('settings:open', { detail: {} }))}
           className="cursor-pointer"
         >
-          <Settings className="mr-2 h-4 w-4" />
+          <SettingsIcon className="mr-2 h-4 w-4" />
           <span>{t('navSettings')}</span>
         </DropdownMenuItem>
         <DropdownMenuItem onClick={() => setInviteOpen(true)} className="cursor-pointer items-start">
-          <Gift className="mr-2 mt-0.5 h-4 w-4" />
+          <InviteIcon className="mr-2 mt-0.5 h-4 w-4" />
           <span className="flex flex-col gap-0.5">
             <span>{t('navInviteFriends')}</span>
             <span className="text-xs text-muted-foreground">{t('navInviteFriendsSub')}</span>
@@ -181,9 +191,9 @@ export function UserMenu({ forceDark = false, forceLight = false, open, onOpenCh
             className="cursor-pointer"
           >
             {portalLoading ? (
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              <SpinnerIcon className="mr-2 h-4 w-4 animate-spin" />
             ) : (
-              <CreditCard className="mr-2 h-4 w-4" />
+              <BillingIcon className="mr-2 h-4 w-4" />
             )}
             <span>{t('navManageSubscription')}</span>
           </DropdownMenuItem>
@@ -192,7 +202,7 @@ export function UserMenu({ forceDark = false, forceLight = false, open, onOpenCh
             onClick={() => router.push('/upgrade')}
             className="cursor-pointer items-start"
           >
-            <Sparkles className="mr-2 mt-0.5 h-4 w-4 text-primary" />
+            <ProIcon className="mr-2 mt-0.5 h-4 w-4 text-primary" />
             <span className="flex flex-col gap-0.5">
               <span className="font-medium text-primary">{t('navTryProFree', { days: PRICING.trialDays })}</span>
               <span className="text-xs text-muted-foreground">{t('navTryProFreeSub')}</span>
@@ -210,14 +220,14 @@ export function UserMenu({ forceDark = false, forceLight = false, open, onOpenCh
               onClick={() => router.push('/admin/costs')}
               className="cursor-pointer"
             >
-              <Shield className="mr-2 h-4 w-4" />
+              <AdminIcon className="mr-2 h-4 w-4" />
               <span>{t('navAiCosts')}</span>
             </DropdownMenuItem>
             <DropdownMenuItem
               onClick={() => router.push('/admin/feedback')}
               className="cursor-pointer"
             >
-              <Inbox className="mr-2 h-4 w-4" />
+              <ReportIcon className="mr-2 h-4 w-4" />
               <span>{t('navFeedbackLabel')}</span>
             </DropdownMenuItem>
           </>
@@ -226,14 +236,14 @@ export function UserMenu({ forceDark = false, forceLight = false, open, onOpenCh
         <DropdownMenuSeparator />
         {/* Was linked only from the landing footer, so signed-in people never found it. */}
         <DropdownMenuItem onClick={() => router.push('/help')} className="cursor-pointer">
-          <LifeBuoy className="mr-2 h-4 w-4" />
+          <HelpIcon className="mr-2 h-4 w-4" />
           <span>{t('navHelpCenter')}</span>
         </DropdownMenuItem>
         <DropdownMenuItem
           onClick={() => setFeedbackOpen(true)}
           className="cursor-pointer"
         >
-          <MessageSquarePlus className="mr-2 h-4 w-4" />
+          <BugIcon className="mr-2 h-4 w-4" />
           <span>{t('navReportBugOrIdea')}</span>
         </DropdownMenuItem>
         <DropdownMenuSeparator />
@@ -243,9 +253,9 @@ export function UserMenu({ forceDark = false, forceLight = false, open, onOpenCh
           className="cursor-pointer"
         >
           {isSigningOut ? (
-            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+            <SpinnerIcon className="mr-2 h-4 w-4 animate-spin" />
           ) : (
-            <LogOut className="mr-2 h-4 w-4" />
+            <SignOutIcon className="mr-2 h-4 w-4" />
           )}
           <span>{t('navSignOut')}</span>
         </DropdownMenuItem>

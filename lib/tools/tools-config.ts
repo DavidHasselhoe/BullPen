@@ -1,24 +1,22 @@
-import type { LucideIcon } from 'lucide-react';
-import {
-  Calculator,
-  Wallet,
-  Grid3X3,
-  Bot,
-  Filter,
-  Scale,
-  CalendarDays,
-  Sparkles,
-  Bell,
-  Telescope,
-  ChartLine,
-} from 'lucide-react';
+import type { IconComponent } from '@/components/icons/create-icon';
+import { AskBullIcon } from '@/components/icons/ask-bull';
+import { DeepDiveIcon } from '@/components/icons/deep-dive';
+import { BuilderIcon } from '@/components/icons/builder';
+import { ScreenerIcon } from '@/components/icons/screener';
+import { CompareIcon } from '@/components/icons/compare';
+import { CalendarIcon } from '@/components/icons/calendar';
+import { IfYouBoughtHereIcon } from '@/components/icons/if-you-bought-here';
+import { DividendsIcon } from '@/components/icons/dividends';
+import { EconomyIcon } from '@/components/icons/economy';
+import { HeatmapIcon } from '@/components/icons/heatmap';
+import { PriceAlertIcon } from '@/components/icons/price-alert';
 
 export interface ToolConfig {
   id: string;
   name: string;
   description: string;
   href: string;
-  icon: LucideIcon;
+  icon: IconComponent;
   status?: 'available' | 'coming-soon';
 }
 
@@ -28,7 +26,7 @@ export const TOOLS: ToolConfig[] = [
     name: 'Ask Bull',
     description: 'Investment research assistant. Ask about SEC filings, financial metrics, and concepts.',
     href: '/tools/ai-chat',
-    icon: Bot,
+    icon: AskBullIcon,
     status: 'available',
   },
   {
@@ -36,7 +34,7 @@ export const TOOLS: ToolConfig[] = [
     name: 'AI Deep Dive',
     description: 'Analyst-grade report on any stock: latest results, guidance, valuation, bull vs bear, catalysts, and risks. Powered by Claude.',
     href: '/tools/deep-dive',
-    icon: Telescope,
+    icon: DeepDiveIcon,
     status: 'available',
   },
   {
@@ -44,7 +42,7 @@ export const TOOLS: ToolConfig[] = [
     name: 'Portfolio Builder',
     description: 'Type an investment thesis. Get a high-conviction thematic portfolio with allocations, rationale, and risk analysis.',
     href: '/tools/portfolio-builder',
-    icon: Sparkles,
+    icon: BuilderIcon,
     status: 'available',
   },
   {
@@ -52,7 +50,7 @@ export const TOOLS: ToolConfig[] = [
     name: 'Stock Screener',
     description: 'Filter companies by revenue, margins, EPS, cash flow, debt-to-equity, and more.',
     href: '/tools/screener',
-    icon: Filter,
+    icon: ScreenerIcon,
     status: 'available',
   },
   {
@@ -60,7 +58,7 @@ export const TOOLS: ToolConfig[] = [
     name: 'Company Compare',
     description: 'Side-by-side comparison of business profile, key metrics, and financial history for 2–5 companies.',
     href: '/tools/compare',
-    icon: Scale,
+    icon: CompareIcon,
     status: 'available',
   },
   {
@@ -68,7 +66,7 @@ export const TOOLS: ToolConfig[] = [
     name: 'Market Events Calendar',
     description: 'Upcoming earnings announcements, ex-dividend dates, stock splits, and IPOs in one view.',
     href: '/tools/calendar',
-    icon: CalendarDays,
+    icon: CalendarIcon,
     status: 'available',
   },
   {
@@ -76,7 +74,7 @@ export const TOOLS: ToolConfig[] = [
     name: 'If You Bought Here',
     description: 'Input an amount and years to see how the investment would perform based on historical data. Compare with S&P 500 or sector ETF.',
     href: '/tools/buy-here',
-    icon: Calculator,
+    icon: IfYouBoughtHereIcon,
     status: 'available',
   },
   {
@@ -84,7 +82,7 @@ export const TOOLS: ToolConfig[] = [
     name: 'Dividend Calculator',
     description: 'Annual income growth, reinvestment impact, and break-even year for dividend-paying stocks.',
     href: '/tools/dividend',
-    icon: Wallet,
+    icon: DividendsIcon,
     status: 'available',
   },
   {
@@ -92,7 +90,7 @@ export const TOOLS: ToolConfig[] = [
     name: 'Economy',
     description: 'The latest Fed rate decision, CPI, jobs report, GDP and more, with how each changed from the last one.',
     href: '/tools/economy',
-    icon: ChartLine,
+    icon: EconomyIcon,
     status: 'available',
   },
   {
@@ -100,7 +98,7 @@ export const TOOLS: ToolConfig[] = [
     name: 'S&P 500 Heatmap',
     description: 'Interactive heatmap by sector and stock. Size by market cap, color by performance.',
     href: '/tools/heatmap',
-    icon: Grid3X3,
+    icon: HeatmapIcon,
     status: 'available',
   },
   {
@@ -108,7 +106,7 @@ export const TOOLS: ToolConfig[] = [
     name: 'Price Alerts',
     description: 'Get notified when a stock hits a target price, daily move, 52-week extreme, or all-time high.',
     href: '/tools/alerts',
-    icon: Bell,
+    icon: PriceAlertIcon,
     status: 'available',
   },
 ];

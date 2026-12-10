@@ -1,5 +1,10 @@
-import type { LucideIcon } from 'lucide-react';
-import { Home, Compass, GraduationCap, Briefcase, Bookmark, Wrench } from 'lucide-react';
+import type { IconComponent } from '@/components/icons/create-icon';
+import { HomeIcon } from '@/components/icons/home';
+import { DiscoverIcon } from '@/components/icons/discover';
+import { AcademyIcon } from '@/components/icons/academy';
+import { HoldingsIcon } from '@/components/icons/holdings';
+import { WatchlistIcon } from '@/components/icons/watchlist';
+import { ToolsIcon } from '@/components/icons/tools';
 import { TOOLS } from '@/lib/tools/tools-config';
 
 /**
@@ -10,16 +15,16 @@ import { TOOLS } from '@/lib/tools/tools-config';
 export interface HomepageOption {
   value: string; // route
   label: string;
-  icon: LucideIcon;
+  icon: IconComponent;
 }
 
 /** Top-level destinations, mirroring the main nav. */
 export const HOMEPAGE_PAGES: HomepageOption[] = [
-  { value: '/dashboard', label: 'Home', icon: Home },
-  { value: '/discover', label: 'Discover', icon: Compass },
-  { value: '/academy', label: 'Academy', icon: GraduationCap },
-  { value: '/holdings', label: 'My Holdings', icon: Briefcase },
-  { value: '/watchlist', label: 'Watchlist', icon: Bookmark },
+  { value: '/dashboard', label: 'Home', icon: HomeIcon },
+  { value: '/discover', label: 'Discover', icon: DiscoverIcon },
+  { value: '/academy', label: 'Academy', icon: AcademyIcon },
+  { value: '/holdings', label: 'My Holdings', icon: HoldingsIcon },
+  { value: '/watchlist', label: 'Watchlist', icon: WatchlistIcon },
 ];
 
 /** Tools shown in the "Tools" sub-dropdown — sourced from the nav's tools config. */
@@ -28,7 +33,7 @@ export const HOMEPAGE_TOOL_OPTIONS: HomepageOption[] = TOOLS
   .map((t) => ({ value: t.href, label: t.name, icon: t.icon }));
 
 /** The "All tools" landing entry. */
-export const ALL_TOOLS_OPTION: HomepageOption = { value: '/tools', label: 'All tools', icon: Wrench };
+export const ALL_TOOLS_OPTION: HomepageOption = { value: '/tools', label: 'All tools', icon: ToolsIcon };
 
 const STOCK_HOMEPAGE_RE = /^\/stock\/[A-Za-z0-9.-]{1,10}$/;
 

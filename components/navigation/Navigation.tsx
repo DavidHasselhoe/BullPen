@@ -9,7 +9,9 @@ import { useAuth } from '@/hooks/use-auth';
 import { UserMenu } from './UserMenu';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { Wrench, ChevronDown, Pin } from 'lucide-react';
+import { ToolsIcon } from '@/components/icons/tools';
+import { ChevronDownIcon } from '@/components/icons/chevron';
+import { PinIcon } from '@/components/icons/pin';
 import { NotificationBell } from '@/components/notifications/NotificationBell';
 import type { SettingsModal as SettingsModalType } from '@/components/user/SettingsModal';
 import { useCommandPalette } from '@/components/command-palette/CommandPaletteProvider';
@@ -188,9 +190,9 @@ export function Navigation() {
                         : 'text-muted-foreground hover:bg-accent/50 hover:text-foreground border border-transparent'
                     )}
                   >
-                    <Wrench className="h-4 w-4 @max-[57rem]:hidden" />
+                    <ToolsIcon className="h-4 w-4 @max-[57rem]:hidden" />
                     {t('navToolsLabel')}
-                    <ChevronDown className={cn(
+                    <ChevronDownIcon className={cn(
                       'h-3.5 w-3.5 opacity-60 transition-transform duration-200',
                       toolsOpen && 'rotate-180 opacity-100'
                     )} />
@@ -263,7 +265,7 @@ export function Navigation() {
                       aria-label={t('navPinnedTickersLabel')}
                       title={t('navPinnedTickersLabel')}
                     >
-                      <Pin className="h-5 w-5" />
+                      <PinIcon className="h-5 w-5" />
                     </Button>
                   </PopoverTrigger>
                   <PopoverContent align="end">

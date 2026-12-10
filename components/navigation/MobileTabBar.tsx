@@ -4,7 +4,16 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
-import { Home, Compass, Briefcase, Bookmark, Menu, GraduationCap, Settings, ChevronRight, LayoutGrid } from 'lucide-react';
+import type { IconComponent } from '@/components/icons/create-icon';
+import { HomeIcon } from '@/components/icons/home';
+import { DiscoverIcon } from '@/components/icons/discover';
+import { HoldingsIcon } from '@/components/icons/holdings';
+import { WatchlistIcon } from '@/components/icons/watchlist';
+import { MenuIcon } from '@/components/icons/menu';
+import { AcademyIcon } from '@/components/icons/academy';
+import { SettingsIcon } from '@/components/icons/settings';
+import { ChevronRightIcon } from '@/components/icons/chevron';
+import { ToolsIcon } from '@/components/icons/tools';
 import { cn } from '@/lib/utils';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { MENU_TOOLS } from '@/lib/tools/tools-config';
@@ -22,10 +31,10 @@ export function MobileTabBar() {
   const { isOpen: aiPanelOpen } = useAIPanel();
 
   const TABS = [
-    { name: t('mobileTabHome'), href: '/dashboard', icon: Home },
-    { name: t('mobileTabDiscover'), href: '/discover', icon: Compass },
-    { name: t('mobileTabHoldings'), href: '/holdings', icon: Briefcase },
-    { name: t('mobileTabWatchlist'), href: '/watchlist', icon: Bookmark },
+    { name: t('mobileTabHome'), href: '/dashboard', icon: HomeIcon },
+    { name: t('mobileTabDiscover'), href: '/discover', icon: DiscoverIcon },
+    { name: t('mobileTabHoldings'), href: '/holdings', icon: HoldingsIcon },
+    { name: t('mobileTabWatchlist'), href: '/watchlist', icon: WatchlistIcon },
   ];
 
   // Reserve space at the bottom of the page only on routes where the bar shows
@@ -81,7 +90,7 @@ export function MobileTabBar() {
               moreActive ? 'text-primary' : 'text-muted-foreground hover:text-foreground'
             )}
           >
-            <Menu className="h-5 w-5" />
+            <MenuIcon className="h-5 w-5" />
             {t('mobileTabMore')}
           </button>
         </div>
@@ -99,13 +108,13 @@ export function MobileTabBar() {
             </MoreSection>
 
             {/* Academy */}
-            <MoreRow href="/academy" name={t('navAcademyRowName')} description={t('navAcademyRowDescription')} icon={GraduationCap} onClick={close} />
+            <MoreRow href="/academy" name={t('navAcademyRowName')} description={t('navAcademyRowDescription')} icon={AcademyIcon} onClick={close} />
 
             <MoreSection title={t('navSectionTools')}>
               {MENU_TOOLS.map((tool) => (
                 <MoreRow key={tool.id} href={tool.href} name={tool.name} icon={tool.icon} onClick={close} compact />
               ))}
-              <MoreRow href="/tools" name={t('navViewAllTools')} icon={LayoutGrid} onClick={close} compact />
+              <MoreRow href="/tools" name={t('navViewAllTools')} icon={ToolsIcon} onClick={close} compact />
             </MoreSection>
 
             <MoreSection title={t('navSectionAccount')}>
@@ -115,10 +124,10 @@ export function MobileTabBar() {
                 className="flex w-full items-center gap-3 rounded-lg px-2 py-2.5 text-left transition-colors hover:bg-accent/60"
               >
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-muted">
-                  <Settings className="h-4 w-4 text-muted-foreground" />
+                  <SettingsIcon className="h-4 w-4 text-muted-foreground" />
                 </span>
                 <span className="flex-1 text-sm font-medium text-foreground">{t('navSettings')}</span>
-                <ChevronRight className="h-4 w-4 text-muted-foreground" />
+                <ChevronRightIcon className="h-4 w-4 text-muted-foreground" />
               </button>
             </MoreSection>
           </div>
@@ -143,7 +152,7 @@ function MoreRow({
   href: string;
   name: string;
   description?: string;
-  icon: import('lucide-react').LucideIcon;
+  icon: IconComponent;
   onClick: () => void;
   compact?: boolean;
 }) {
@@ -160,7 +169,7 @@ function MoreRow({
         <span className="block text-sm font-medium text-foreground">{name}</span>
         {description && <span className="block truncate text-xs text-muted-foreground">{description}</span>}
       </span>
-      <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+      <ChevronRightIcon className="h-4 w-4 shrink-0 text-muted-foreground" />
     </Link>
   );
 }
