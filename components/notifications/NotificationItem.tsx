@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
-import { ArrowUpRight, ArrowDownRight, BarChart2, Sparkles, Bell, Coins, HeartPulse, Landmark, Star, Newspaper } from 'lucide-react';
+import { ArrowUpRight, ArrowDownRight, BarChart2, Sparkles, Bell, Coins, HeartPulse, Landmark, Star, Newspaper } from 'lucide-react';
 import type { IconComponent } from '@/components/icons/create-icon';
 import { ChevronRightIcon } from '@/components/icons/chevron';
 import { BillingIcon } from '@/components/icons/billing';

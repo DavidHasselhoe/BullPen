@@ -26,7 +26,7 @@
 
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
-import { BarChart3, CalendarClock, FileText, Scale, Target } from 'lucide-react';
+import { BarChart3, CalendarClock, FileText, Scale, Target } from 'lucide-react';
 import type { IconComponent } from '@/components/icons/create-icon';
 import { WarningIcon } from '@/components/icons/warning';
 import {

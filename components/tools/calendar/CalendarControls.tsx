@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslation } from 'react-i18next';
-import { CalendarRange } from 'lucide-react';
+import { CalendarRange } from 'lucide-react';
 import type { IconComponent } from '@/components/icons/create-icon';
 import { CalendarIcon } from '@/components/icons/calendar';
 import { ChevronLeftIcon, ChevronRightIcon } from '@/components/icons/chevron';

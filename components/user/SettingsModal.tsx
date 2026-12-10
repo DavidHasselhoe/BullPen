@@ -25,7 +25,7 @@ import {
 } from '@/components/ui/select';
 import { SearchableSelect } from '@/components/ui/searchable-select';
 import Link from 'next/link';
-import { Bell, Shield, AlertCircle, Bot, LineChart, Wrench, Sparkles } from 'lucide-react';
+import { Bell, Shield, AlertCircle, Bot, LineChart, Wrench, Sparkles } from 'lucide-react';
 import type { IconComponent } from '@/components/icons/create-icon';
 import { SpinnerIcon } from '@/components/icons/spinner';
 import { GlobeIcon } from '@/components/icons/globe';
