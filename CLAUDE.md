@@ -75,6 +75,8 @@ git push origin preview
 
 Never create feature branches. Work directly on `preview`.
 
+**Cloud sessions (Claude Code on the web) follow the same rule.** A cloud session may start on its own `claude/...` branch or on `main`. Before your first edit, switch to `preview` (`git fetch origin preview && git checkout preview`), commit there, and `git push origin preview`. Never leave work only on a `claude/...` branch, and never push to `main` from a cloud session: merging to `main` stays with the End Session Protocol. If `.env.local` keys are missing, the cloud environment's variables were not set; say so instead of guessing values.
+
 ## End Session Protocol
 
 When the user says **"end session"**, read `docs/agent/end-session.md` and follow it exactly, in order: uncommitted work from any session, lint, preview ahead of main, code review (plus security review on billing/auth/admin/migration changes), changelog (dated by each commit's UTC day), merge preview → main, confirm the Vercel deployment.
