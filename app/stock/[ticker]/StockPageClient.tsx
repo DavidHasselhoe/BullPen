@@ -454,14 +454,14 @@ export default function StockPageClient({ initialName, delisted = false, indices
                               <MoreIcon className="h-4 w-4" />
                             </Button>
                           </PopoverTrigger>
-                          <PopoverContent align="end" className="w-60 space-y-3 p-3">
+                          <PopoverContent align="end" className="w-max max-w-[min(20rem,calc(100vw-2rem))] space-y-3 p-3">
                             <div className="space-y-1.5">
                               <p className="text-xs font-medium text-muted-foreground">{t('stockViewMode')}</p>
                               <ExperienceLevelToggle className="w-fit" />
                             </div>
                             <div className="flex flex-col items-start gap-2">
                               <PinToggleButton symbol={ticker} />
-                              <Button asChild variant="outline" size="sm" className="gap-2">
+                              <Button asChild variant="outline" size="sm" className="h-auto min-h-8 gap-2 whitespace-normal py-1.5 text-left">
                                 <Link href={`/tools/buy-here?ticker=${encodeURIComponent(ticker)}&name=${encodeURIComponent(displayName)}`}>
                                   <Calculator className="h-4 w-4" aria-hidden />
                                   {t('stockBuyHereLink', { ticker })}
