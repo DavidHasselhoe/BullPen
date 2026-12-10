@@ -49,10 +49,9 @@ export default function CachedStockPage({ params }: { params: Promise<{ ticker: 
     <NamespaceBundle locale="en" ns="stock" resources={stockEn}>
       <NamespaceBundle locale="en" ns="alerts" resources={alertsEn}>
         <NamespaceBundle locale="en" ns="watchlist" resources={watchlistEn}>
-          {/* requireSnapshot: a failed snapshot throws, so a background regeneration
-              keeps serving the last good copy instead of caching one with no price
-              for every guest and crawler. buildSnapshot already falls back to stale
-              cached data, so this only fires when there is no quote at all. */}
+          {/* requireSnapshot: a snapshot that throws keeps a background regeneration
+              serving the last good copy. One that comes back with no quote at all
+              renders without it (the client fetches the price), not a 500. */}
           <StockPage params={params} requireSnapshot />
         </NamespaceBundle>
       </NamespaceBundle>

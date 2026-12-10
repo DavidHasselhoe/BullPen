@@ -26,7 +26,7 @@ Every TwelveData call costs API credits. The rules below are binding — violati
 | `/press_releases` | `getPressReleases()` | 1 per request | Next.js 1 h |
 | `/symbol_search` | `symbolSearch()` | 1 per request | no-store |
 | `/splits` | `getSplits()` | 20 per request | Next.js 24 h |
-| `/dividends` | `getDividends()` | 1 per request | Supabase 12 h |
+| `/dividends` | `getDividends()` | 20 per request (measured 2026-12-10; a refused call counts too) | Supabase 12 h |
 | `/dividends_calendar` | `getDividendsCalendar()` | 40 per request | Next.js 1 h |
 | `/splits_calendar` | `getSplitsCalendar()` | 40 per request | Next.js 1 h |
 | `/ipo_calendar` | `getIPOCalendar()` | 40 per request | Next.js 1 h |

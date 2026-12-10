@@ -1572,7 +1572,8 @@ export async function getDividends(symbol: string, endDate: Date = new Date()): 
   // `outputsize`; a date range is required to get real history. Fetch ~6y so
   // TTM yield and the dividend-history table both have enough data. An end
   // date in the future also returns declared, not yet paid, dividends
-  // (verified 2026-11-06: AAPL's Nov 12 ex-date came back). 1 credit either way.
+  // (verified 2026-11-06: AAPL's Nov 12 ex-date came back). 20 credits either way
+  // (measured 2026-12-10 from api-credits-used; a 429 is counted too).
   const end = new Date(endDate);
   const start = new Date(end);
   start.setFullYear(start.getFullYear() - 6);

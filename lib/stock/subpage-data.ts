@@ -10,7 +10,8 @@
 
 import { createServerClient } from '@/lib/supabase/client';
 import { getCached, getCachedStale, setCached } from '@/lib/cache/market-data-cache';
-import { getDividends, withRateLimitRetry, type DividendItem } from '@/lib/twelvedata/twelvedata-client';
+import { getDividends, TwelveDataRateLimitError, type DividendItem } from '@/lib/twelvedata/twelvedata-client';
+import { tryReserveOrganicCredits } from '@/lib/twelvedata/credit-budget';
 import { rget, rset } from '@/lib/cache/redis-cache';
 import { SIGNIFICANT_TICKERS } from '@/lib/market-data/significant-tickers';
 import { cache } from 'react';
@@ -134,9 +135,15 @@ export async function getDividendHistory(symbol: string): Promise<{ items: Divid
   // An expired copy beats an error page: a refetch that hits the per-minute
   // credit cap (GOOGL, 2026-11-27 16:55, 664/610 used) still has yesterday's
   // history, which is a day stale at most. Only a ticker never cached throws.
+  // /dividends costs 20 credits, and TwelveData counts a refused call too. On
+  // 2026-12-10 at 11:17 UTC a bot walked ~80 dividend pages with expired
+  // caches: each call 429'd, retried 9s later and 429'd again, 160 calls that
+  // took the minute to 3,847 of 610 and left every quote on the site failing.
+  // So: reserved like the snapshot's statistics, and no retry on a 429.
   let items: DividendItem[];
   try {
-    items = await withRateLimitRetry(() => getDividends(sym));
+    if (!(await tryReserveOrganicCredits(20))) throw new TwelveDataRateLimitError('dividends: credit budget full');
+    items = await getDividends(sym);
   } catch (err) {
     const stale = await getCachedStale<DividendItem[]>(cacheKey);
     if (stale?.length) return { items: stale, yieldPct };

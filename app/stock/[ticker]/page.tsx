@@ -42,7 +42,7 @@ export default async function StockPage({
   requireSnapshot = false,
 }: {
   params: Promise<{ ticker: string }>;
-  /** Rethrow a failed snapshot instead of rendering without it (the CDN-cached copy, app/cached-stock). */
+  /** Rethrow a snapshot that throws instead of rendering without it (the CDN-cached copy, app/cached-stock). */
   requireSnapshot?: boolean;
 }) {
   const { ticker: rawTicker } = await params;
@@ -70,13 +70,20 @@ export default async function StockPage({
   const extrasPromise = localePromise.then((l) => getGlanceExtras(ticker, l)).catch(() => null);
   // fetchQuery, not prefetchQuery: prefetchQuery swallows errors, so the
   // requireSnapshot rethrow below never fired and the CDN cached a copy with no
-  // price for 30 minutes. No quote at all (not even the last one kept) counts as failed.
+  // price for 30 minutes.
   try {
     const snap = await queryClient.fetchQuery({
       queryKey: ['stock-snapshot', ticker],
       queryFn: () => buildSnapshot(slugToSymbol(ticker)),
     });
-    if (requireSnapshot && !snap.quote && !snap.quoteConfirmedInvalid) throw new Error(`no quote for ${ticker}`);
+    // No quote at all (refused by the credit budget and none kept in the last
+    // week): render without the snapshot and let the client fetch it, rather
+    // than throw. The throw was meant to keep a regeneration serving the last
+    // good copy, but a regeneration almost always finds the week-old last
+    // quote; what it really did was 500 every first render of a cold ticker
+    // during a bot burst (14 real tickers, 2026-12-10 11:16 UTC), and an
+    // uncached 500 re-renders and re-spends on every retry.
+    if (requireSnapshot && !snap.quote && !snap.quoteConfirmedInvalid) queryClient.removeQueries({ queryKey: ['stock-snapshot', ticker] });
   } catch (err) {
     if (requireSnapshot) throw err;
     // A failed prefetch is not a failed page: the client hook will ask for it
