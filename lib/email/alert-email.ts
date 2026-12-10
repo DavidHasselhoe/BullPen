@@ -20,7 +20,7 @@
 import { createHmac, timingSafeEqual } from 'crypto';
 import { createServerClient } from '@/lib/supabase/client';
 import { sendEmail } from '@/lib/email/resend';
-import { EMAIL_FOOTER_MARKER } from '@/lib/email/footer';
+import { EMAIL_FOOTER_MARKER, escapeHtml } from '@/lib/email/footer';
 import { slugToAssetPath } from '@/lib/assets/asset-type';
 import { addDays, monthKeyOf, todayET } from '@/lib/dates/calendar-format';
 import { displayCompanyName } from '@/lib/market-data/company-name';
@@ -478,10 +478,6 @@ const C = {
   accentInk: '#06210f',
 };
 const FONT = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
-
-function escapeHtml(value: string): string {
-  return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-}
 
 function withUtm(href: string): string {
   return `${APP_URL}${href}${href.includes('?') ? '&' : '?'}${UTM}`;

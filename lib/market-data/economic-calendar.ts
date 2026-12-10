@@ -15,6 +15,7 @@
  * year ahead anyway) and is reported in the sync result, never thrown.
  */
 
+import { addDays } from '@/lib/dates/calendar-format';
 import { createServerClient } from '@/lib/supabase/client';
 import type { EconomicKind } from './economic-kinds';
 
@@ -71,12 +72,6 @@ export function etToIso(date: string, hhmm: string): string {
 /** YYYY-MM-DD of an instant in ET. */
 export function etDateOf(iso: string): string {
   return new Date(iso).toLocaleDateString('en-CA', { timeZone: ET });
-}
-
-function addDaysIso(date: string, n: number): string {
-  const d = new Date(`${date}T12:00:00Z`);
-  d.setUTCDate(d.getUTCDate() + n);
-  return d.toISOString().slice(0, 10);
 }
 
 // ─── ICS parsing ──────────────────────────────────────────────────────────────
@@ -165,9 +160,9 @@ function isThursdayHoliday(date: string): boolean {
 export function claimsRows(from: string, to: string): EconomicEventRow[] {
   const out: EconomicEventRow[] = [];
   let d = from;
-  while (new Date(`${d}T12:00:00Z`).getUTCDay() !== 4) d = addDaysIso(d, 1);
-  for (; d <= to; d = addDaysIso(d, 7)) {
-    const releaseDay = isThursdayHoliday(d) ? addDaysIso(d, -1) : d;
+  while (new Date(`${d}T12:00:00Z`).getUTCDay() !== 4) d = addDays(d, 1);
+  for (; d <= to; d = addDays(d, 7)) {
+    const releaseDay = isThursdayHoliday(d) ? addDays(d, -1) : d;
     out.push(row('claims', etToIso(releaseDay, '08:30'), 'rule'));
   }
   return out;
@@ -196,8 +191,8 @@ export interface SyncResult {
  * rows are left untouched.
  */
 export async function syncEconomicCalendar(today: string = etDateOf(new Date().toISOString())): Promise<SyncResult> {
-  const from = addDaysIso(today, -30);
-  const to = addDaysIso(today, 366);
+  const from = addDays(today, -30);
+  const to = addDays(today, 366);
   const sources = {} as SyncResult['sources'];
 
   const settled = await Promise.allSettled([fetchIcs(BLS_ICS), fetchIcs(BEA_ICS)]);
@@ -205,7 +200,7 @@ export async function syncEconomicCalendar(today: string = etDateOf(new Date().t
     ['bls', settled[0].status === 'fulfilled' ? blsRows(settled[0].value) : null, settled[0].status === 'rejected' ? String(settled[0].reason) : undefined],
     ['bea', settled[1].status === 'fulfilled' ? beaRows(settled[1].value) : null, settled[1].status === 'rejected' ? String(settled[1].reason) : undefined],
     ['fed', fomcRows()],
-    ['rule', claimsRows(from, addDaysIso(today, 120))],
+    ['rule', claimsRows(from, addDays(today, 120))],
   ];
 
   const supabase = createServerClient();

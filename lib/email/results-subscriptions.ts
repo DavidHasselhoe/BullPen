@@ -12,7 +12,7 @@
 
 import { createServerClient } from '@/lib/supabase/client';
 import { sendEmail } from '@/lib/email/resend';
-import { EMAIL_FOOTER_MARKER } from '@/lib/email/footer';
+import { EMAIL_FOOTER_MARKER, escapeHtml } from '@/lib/email/footer';
 import { isDeliverableEmail } from '@/lib/email/alert-email';
 import { getDisplayNames } from '@/lib/market-data/display-names';
 import { getCalendarRange, isNasdaqConfirmed } from '@/lib/market-data/calendar-days';
@@ -55,7 +55,6 @@ interface SubRow {
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const table = () => (createServerClient() as any).from('email_subscriptions');
 
-const escapeHtml = (v: string) => v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const withUtm = (href: string) => `${APP_URL}${href}${href.includes('?') ? '&' : '?'}${UTM}`;
 const subscriptionUrl = (action: 'confirm' | 'unsubscribe', token: string) => `${APP_URL}/api/subscribe/${action}?token=${token}`;
 

@@ -59,12 +59,14 @@ export class MissingPostalAddressError extends Error {
   }
 }
 
-function escapeHtml(value: string): string {
+/** For text and attribute values put into email HTML. */
+export function escapeHtml(value: string): string {
   return value
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 }
 
 export interface FooterOptions {

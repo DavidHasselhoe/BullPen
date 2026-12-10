@@ -19,6 +19,7 @@
  * tokens a question, about $0.0003 a day (~$0.005 for a full 15-day backfill).
  */
 
+import { addDays } from '@/lib/dates/calendar-format';
 import Anthropic from '@anthropic-ai/sdk';
 import { getAnthropic } from '@/lib/ai/anthropic-client';
 import { z } from 'zod';
@@ -72,12 +73,6 @@ export function topicForDate(isoDate: string, courses: { title: string; difficul
   const c = courses[n % courses.length];
   const lesson = c.lessons.length ? c.lessons[Math.floor(n / courses.length) % c.lessons.length] : c.title;
   return { course: c.title, lesson, difficulty: c.difficulty };
-}
-
-function addDays(iso: string, n: number): string {
-  const d = new Date(iso + 'T00:00:00Z');
-  d.setUTCDate(d.getUTCDate() + n);
-  return d.toISOString().slice(0, 10);
 }
 
 async function generateChallenge(

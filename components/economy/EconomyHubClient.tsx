@@ -1,5 +1,6 @@
 'use client';
 
+import { addDays } from '@/lib/dates/calendar-format';
 import { useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
@@ -55,8 +56,6 @@ const useNowMinute = () => useSyncExternalStore(subscribeMinute, () => Math.floo
 
 /** Length of one period, in months, for the span under each sparkline. The Fed's line runs to today. */
 const PERIOD_MONTHS: Record<ResultKind, number> = { fomc: 0, cpi: 1, pce: 1, jobs: 1, gdp: 3, claims: 0.25 };
-
-const addDays = (date: string, n: number) => new Date(Date.parse(`${date}T12:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
 
 /**
  * Where the US economy stands: a shared AI summary on top, this week's

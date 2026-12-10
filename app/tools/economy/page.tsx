@@ -1,3 +1,4 @@
+import { addDays } from '@/lib/dates/calendar-format';
 import type { Metadata } from 'next';
 import { getEconomyPage, RESULT_KINDS, type EconomyPageData, type HistoryRow } from '@/lib/market-data/economic-results';
 import { etDateOf, getEconomicEvents } from '@/lib/market-data/economic-calendar';
@@ -23,8 +24,6 @@ export const metadata: Metadata = {
 
 /** Points in each sparkline: two years of months, three of quarters, half a year of weeks. */
 const SPARK_POINTS = { cpi: 24, pce: 24, jobs: 24, gdp: 12, claims: 26 } as const;
-
-const addDays = (date: string, n: number) => new Date(Date.parse(`${date}T12:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
 
 /** The Fed's step series over the last five years, starting at the range in force then. */
 function fedSpark(history: HistoryRow[], today: string): HistoryRow[] {

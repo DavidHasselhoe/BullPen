@@ -5,17 +5,12 @@ import { OPEN_POSITION_FILTER } from '@/lib/holdings/open-position';
 import { listingMic } from '@/lib/assets/asset-type';
 import { TwelveDataRateLimitError } from '@/lib/twelvedata/twelvedata-client';
 import { getMonthCloses, monthClosesKey } from '@/lib/market-data/month-closes';
-import { sessionDateET, usMarketHolidays } from '@/lib/market-data/trading-day';
+import { isTradingDay, sessionDateET } from '@/lib/market-data/trading-day';
 import { addDays, monthKeyOf } from '@/lib/dates/calendar-format';
 import { closeOnOrBefore } from '@/lib/watchlist/scorecard';
 
 /** Bounds a cold call at this many credits (1 per symbol). Holdings come first. */
 const MAX_SYMBOLS = 60;
-
-const isTradingDay = (d: string) => {
-  const dow = new Date(`${d}T12:00:00Z`).getUTCDay();
-  return dow !== 0 && dow !== 6 && !usMarketHolidays(Number(d.slice(0, 4))).has(d);
-};
 
 export interface SinceResponse {
   /** The person's last active day before today (YYYY-MM-DD), or null: no card. */

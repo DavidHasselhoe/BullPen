@@ -10,6 +10,7 @@
  * fetch and the full changelog never reaches the client bundle.
  */
 
+import { addDays } from '@/lib/dates/calendar-format';
 import changelog from '@/content/changelog.json';
 import { createServerClient } from '@/lib/supabase/client';
 import type { ReleaseNotesParams } from './notifications-db';
@@ -21,12 +22,6 @@ export interface ChangelogDay { date: string; entries: { type: string; text: str
 const ORDER: ChangelogType[] = ['new', 'improved', 'fixed'];
 /** A curated week is two or three items; this only stops a mis-tagged week from flooding the modal. */
 const MAX_ITEMS = 12;
-
-const addDays = (date: string, n: number) => {
-  const d = new Date(`${date}T12:00:00Z`);
-  d.setUTCDate(d.getUTCDate() + n);
-  return d.toISOString().slice(0, 10);
-};
 
 /** The seven days before `runDate` (changelog dates are UTC commit days), highlights only, New then Improved then Fixed. */
 export function weeklyHighlights(days: ChangelogDay[], runDate: string): ReleaseNotesParams | null {
