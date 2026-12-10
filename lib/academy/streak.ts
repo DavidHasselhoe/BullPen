@@ -35,6 +35,13 @@ export function daysBetween(earlier: string, later: string): number {
   return Math.round((Date.parse(later) - Date.parse(earlier)) / 86_400_000);
 }
 
+/** The streak to SHOW. The stored current_streak only resets on the next
+ *  activity, so a streak whose last day is before yesterday has already
+ *  lapsed and reads as 0. Every reader of current_streak goes through this. */
+export function liveStreak(streak: number | null | undefined, lastActivityDate: string | null | undefined): number {
+  return lastActivityDate && lastActivityDate >= yesterdayInET() ? (streak ?? 0) : 0;
+}
+
 type StatsRow = {
   total_xp: number;
   current_streak: number;

@@ -12,7 +12,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { withAuth } from '@/lib/security/api-security';
 import { createServerClient } from '@/lib/supabase/client';
-import { applyActivityAndXp, todayInET } from '@/lib/academy/streak';
+import { applyActivityAndXp, liveStreak, todayInET } from '@/lib/academy/streak';
 import type { AcademyStats } from '@/types/academy';
 
 const XP_CORRECT = 15;
@@ -145,7 +145,7 @@ async function postHandler(
       }>();
     const stats: AcademyStats = {
       totalXp: statsRow?.total_xp ?? 0,
-      currentStreak: statsRow?.current_streak ?? 0,
+      currentStreak: liveStreak(statsRow?.current_streak, statsRow?.last_activity_date),
       longestStreak: statsRow?.longest_streak ?? 0,
       lastActivityDate: statsRow?.last_activity_date ?? null,
       level: statsRow?.level ?? 1,

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { withAuth } from '@/lib/security/api-security';
 import { createServerClient as createServiceClient } from '@/lib/supabase/client';
 import { isProfilePublic } from '@/lib/social/visibility';
+import { liveStreak } from '@/lib/academy/streak';
 
 export interface LeaderboardEntry {
   user_id: string;
@@ -38,7 +39,7 @@ async function handler(
   const service = createServiceClient();
   const { data: statRows, error } = await service
     .from('academy_user_stats')
-    .select('user_id, total_xp, level, current_streak')
+    .select('user_id, total_xp, level, current_streak, last_activity_date')
     .gt('total_xp', 0)
     .order('total_xp', { ascending: false })
     .limit(100);
@@ -49,7 +50,7 @@ async function handler(
     );
   }
 
-  const rows = (statRows ?? []) as { user_id: string; total_xp: number; level: number; current_streak: number }[];
+  const rows = (statRows ?? []) as { user_id: string; total_xp: number; level: number; current_streak: number; last_activity_date: string | null }[];
   if (rows.length === 0) {
     return NextResponse.json({ success: true, leaderboard: [] });
   }
@@ -72,7 +73,7 @@ async function handler(
         account_tier: p.account_tier,
         total_xp: s.total_xp,
         level: s.level,
-        current_streak: s.current_streak,
+        current_streak: liveStreak(s.current_streak, s.last_activity_date),
       };
     })
     .sort((a, b) => (b.total_xp ?? 0) - (a.total_xp ?? 0))

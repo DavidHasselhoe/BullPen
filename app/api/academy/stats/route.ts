@@ -7,6 +7,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { withAuth } from '@/lib/security/api-security';
 import { createServerClient } from '@/lib/supabase/client';
 import { levelForXp } from '@/types/academy';
+import { liveStreak } from '@/lib/academy/streak';
 import type { AcademyStats } from '@/types/academy';
 
 interface StatsRow {
@@ -41,7 +42,7 @@ async function handler(
   const stats: AcademyStats = data
     ? {
         totalXp: data.total_xp,
-        currentStreak: data.current_streak,
+        currentStreak: liveStreak(data.current_streak, data.last_activity_date),
         longestStreak: data.longest_streak,
         lastActivityDate: data.last_activity_date,
         level: data.level || levelForXp(data.total_xp),

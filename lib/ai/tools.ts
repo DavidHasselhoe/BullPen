@@ -48,7 +48,7 @@ import { getTier, isPro, tierFromUser } from '@/lib/billing/tier';
 import { renewalTerms } from '@/lib/billing/trial-copy';
 import { getStripe } from '@/lib/billing/stripe';
 import { listCoursesWithProgress } from '@/lib/academy/course-list';
-import { yesterdayInET } from '@/lib/academy/streak';
+import { liveStreak } from '@/lib/academy/streak';
 import { readRecap } from '@/lib/ai/earnings-recap';
 import { WHY_TODAY_DAILY_GENERATIONS, WHY_TODAY_MIN_MOVE, resolveWhyToday, whyTodayLanguage, whyTodayTeaser } from '@/lib/ai/why-today';
 import { AlertTypeSchema, alertTypeLabel, describeAlert, FREE_ACTIVE_ALERT_LIMIT, type AlertType } from '@/types/alerts';
@@ -1526,7 +1526,7 @@ export function accountTools(userId: string, holdingsAllowed: boolean) {
         xp: s?.total_xp ?? 0,
         level: s?.level ?? 1,
         // The stored streak is only reset on the next lesson; a gap of more than a day has already broken it.
-        streakDays: s?.last_activity_date && s.last_activity_date >= yesterdayInET() ? s.current_streak : 0,
+        streakDays: liveStreak(s?.current_streak, s?.last_activity_date),
         longestStreak: s?.longest_streak ?? 0,
         lastActive: s?.last_activity_date ?? null,
         coursesCompleted: courses.filter((c) => c.isCompleted).length,
