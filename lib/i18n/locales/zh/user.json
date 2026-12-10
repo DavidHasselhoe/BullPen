@@ -1,12 +1,8 @@
 {
   "activityClosed": "在 <symbolLink></symbolLink> 中平仓",
-  "activityDaysAgo": "{{d}}天前",
   "activityEmpty": "暂无活动。",
-  "activityHoursAgo": "{{h}}小时前",
   "activityIncreased": "增加 <symbolLink></symbolLink> 的持仓 {{pct}}%",
-  "activityJustNow": "刚刚",
   "activityLoadMore": "加载更多",
-  "activityMinsAgo": "{{m}}分钟前",
   "activityOpened": "在 <symbolLink></symbolLink> 中开仓",
   "activityReplied": "回复了 {{target}} 对 <symbolLink></symbolLink> 的观点：\"{{content}}\"",
   "activityReplyFallbackTarget": "某用户",

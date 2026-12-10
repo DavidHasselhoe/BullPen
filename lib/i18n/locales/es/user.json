@@ -1,12 +1,8 @@
 {
   "activityClosed": "Cerró su posición en <symbolLink></symbolLink>",
-  "activityDaysAgo": "hace {{d}}d",
   "activityEmpty": "Sin actividad aún.",
-  "activityHoursAgo": "hace {{h}}h",
   "activityIncreased": "Aumentó posición en <symbolLink></symbolLink> en {{pct}}%",
-  "activityJustNow": "justo ahora",
   "activityLoadMore": "Cargar más",
-  "activityMinsAgo": "hace {{m}}m",
   "activityOpened": "Abrió una nueva posición en <symbolLink></symbolLink>",
   "activityReplied": "Respondió a la perspectiva de {{target}} sobre <symbolLink></symbolLink>: \"{{content}}\"",
   "activityReplyFallbackTarget": "alguien",

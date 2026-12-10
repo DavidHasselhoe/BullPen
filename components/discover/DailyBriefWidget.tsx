@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useIntlLocale } from '@/hooks/use-intl-locale';
-import type { TFunction } from 'i18next';
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
@@ -22,7 +21,7 @@ import { ClampedText } from '@/components/ui/ClampedText';
 import { HomeSection, homePanel } from '@/components/dashboard/HomeSection';
 import { trackEvent } from '@/lib/analytics/track';
 
-import { fmtClockTime, type Clock } from '@/lib/dates/clock';
+import { fmtClockTime, fmtRelative, type Clock } from '@/lib/dates/clock';
 import { useClock } from '@/hooks/use-clock';
 interface BriefSource {
   url: string;
@@ -92,14 +91,6 @@ function parseSections(content: string): BriefSection[] {
   }
 
   return sections;
-}
-
-function formatRelativeTime(isoString: string, t: TFunction): string {
-  const diff = Date.now() - new Date(isoString).getTime();
-  const hours = Math.floor(diff / 3_600_000);
-  if (hours < 1) return t('briefRelativeLessThanHour');
-  if (hours < 24) return t('briefRelativeHours', { hours });
-  return t('briefRelativeDays', { days: Math.floor(hours / 24) });
 }
 
 function formatPublishedDate(dateStr: string, locale: string): string {
@@ -384,7 +375,7 @@ function BriefReader({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
-  const { t } = useTranslation('discover');
+  const { t, i18n } = useTranslation('discover');
   const locale = useIntlLocale();
   const { data: history } = useQuery({
     queryKey: ['daily-briefs-list'],
@@ -619,7 +610,7 @@ function BriefReader({
                   <span className="text-muted-foreground">·</span>
                   <span>{t('briefMinRead', { minutes: readingMinutes })}</span>
                   <span className="text-muted-foreground">·</span>
-                  <span>{t('briefGeneratedAt', { time: formatRelativeTime(displayedBrief.generated_at, t) })}</span>
+                  <span>{t('briefGeneratedAt', { time: fmtRelative(displayedBrief.generated_at, i18n.language) })}</span>
                 </div>
               </div>
 
@@ -747,7 +738,7 @@ function BriefReader({
  */
 export function DailyBriefWidget() {
   const clock = useClock();
-  const { t } = useTranslation('discover');
+  const { t, i18n } = useTranslation('discover');
   const known = useKnownTickers();
   const { isAuthenticated, isLoading: authLoading } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
@@ -814,7 +805,7 @@ export function DailyBriefWidget() {
     <HomeSection
       title={isToday ? t('briefWidgetLabel') : t('briefYesterdayLabel')}
       aside={
-        <span className="shrink-0 text-xs text-muted-foreground">{formatRelativeTime(brief.generated_at, t)}</span>
+        <span className="shrink-0 text-xs text-muted-foreground">{fmtRelative(brief.generated_at, i18n.language)}</span>
       }
     >
       <div className={cn(homePanel, 'p-5')}>

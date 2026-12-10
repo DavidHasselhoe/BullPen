@@ -6,8 +6,8 @@ import { PlayIcon } from '@/components/icons/play';
 import { TrashIcon } from '@/components/icons/trash';
 import { SpinnerIcon } from '@/components/icons/spinner';
 import { useTranslation } from 'react-i18next';
-import type { TFunction } from 'i18next';
 import { cn } from '@/lib/utils';
+import { fmtRelative } from '@/lib/dates/clock';
 import { ALERT_TYPE_ICON } from './AlertTypePicker';
 import { describeAlert, type UserAlert } from '@/types/alerts';
 
@@ -17,24 +17,9 @@ interface Props {
   onDelete: (id: string) => Promise<void>;
 }
 
-function formatRelativeTime(iso: string | null, t: TFunction): string {
-  if (!iso) return t('relativeNeverTriggered');
-  const ms = Date.now() - new Date(iso).getTime();
-  if (ms < 0) return t('relativeJustNow');
-  const minutes = Math.floor(ms / 60_000);
-  if (minutes < 1) return t('relativeJustNow');
-  if (minutes < 60) return t('relativeMinutesAgo', { count: minutes });
-  const hours = Math.floor(minutes / 60);
-  if (hours < 24) return t('relativeHoursAgo', { count: hours });
-  const days = Math.floor(hours / 24);
-  if (days === 1) return t('relativeYesterday');
-  if (days < 30) return t('relativeDaysAgo', { count: days });
-  return t('relativeMonthsAgo', { count: Math.floor(days / 30) });
-}
-
 /** Compact sub-row inside a grouped stock card. No logo/company — those live in the group header. */
 export function AlertCard({ alert, onToggle, onDelete }: Props) {
-  const { t } = useTranslation('alerts');
+  const { t, i18n } = useTranslation('alerts');
   const [busy, setBusy] = useState<'delete' | null>(null);
   const [failed, setFailed] = useState<string | null>(null);
 
@@ -89,7 +74,7 @@ export function AlertCard({ alert, onToggle, onDelete }: Props) {
       <div className="flex-1 min-w-0 flex items-center gap-2 flex-wrap">
         <span className="text-sm text-foreground/90 tabular-nums">{describeAlert(alert, t)}</span>
         <span className="text-[11px] text-muted-foreground">
-          {formatRelativeTime(alert.lastTriggeredAt, t)}
+          {alert.lastTriggeredAt ? fmtRelative(alert.lastTriggeredAt, i18n.language) : t('relativeNeverTriggered')}
         </span>
       </div>
 

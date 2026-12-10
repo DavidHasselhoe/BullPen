@@ -1,12 +1,8 @@
 {
   "activityClosed": "«Clooseed theeiir poosiitiioon iin <symboolLiink></symboolLiink>»",
-  "activityDaysAgo": "«{{d}}d aagoo»",
   "activityEmpty": "«Noo aactiiviity yeet.»",
-  "activityHoursAgo": "«{{h}}h aagoo»",
   "activityIncreased": "«IIncreeaaseed poosiitiioon iin <symboolLiink></symboolLiink> by {{pct}}%»",
-  "activityJustNow": "«juust noow»",
   "activityLoadMore": "«Looaad mooree»",
-  "activityMinsAgo": "«{{m}}m aagoo»",
   "activityOpened": "«OOpeeneed aa neew poosiitiioon iin <symboolLiink></symboolLiink>»",
   "activityReplied": "«Reepliieed too {{target}}'s taakee oon <symboolLiink></symboolLiink>: \"{{content}}\"»",
   "activityReplyFallbackTarget": "«soomeeoonee»",

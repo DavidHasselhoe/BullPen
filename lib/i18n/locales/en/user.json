@@ -1,12 +1,8 @@
 {
   "activityClosed": "Closed their position in <symbolLink></symbolLink>",
-  "activityDaysAgo": "{{d}}d ago",
   "activityEmpty": "No activity yet.",
-  "activityHoursAgo": "{{h}}h ago",
   "activityIncreased": "Increased position in <symbolLink></symbolLink> by {{pct}}%",
-  "activityJustNow": "just now",
   "activityLoadMore": "Load more",
-  "activityMinsAgo": "{{m}}m ago",
   "activityOpened": "Opened a new position in <symbolLink></symbolLink>",
   "activityReplied": "Replied to {{target}}'s take on <symbolLink></symbolLink>: \"{{content}}\"",
   "activityReplyFallbackTarget": "someone",

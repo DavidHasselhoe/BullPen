@@ -1,12 +1,8 @@
 {
   "activityClosed": "<symbolLink></symbolLink>のポジションをクローズしました",
-  "activityDaysAgo": "{{d}}日前",
   "activityEmpty": "まだアクティビティがありません。",
-  "activityHoursAgo": "{{h}}時間前",
   "activityIncreased": "<symbolLink></symbolLink>のポジションを{{pct}}%増やしました",
-  "activityJustNow": "たった今",
   "activityLoadMore": "もっと読み込む",
-  "activityMinsAgo": "{{m}}分前",
   "activityOpened": "<symbolLink></symbolLink>で新しいポジションをオープンしました",
   "activityReplied": "{{target}}の<symbolLink></symbolLink>に関するテーマへの返信：「{{content}}」",
   "activityReplyFallbackTarget": "ユーザー",

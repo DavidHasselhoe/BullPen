@@ -30,32 +30,11 @@ import { ClampedText } from '@/components/ui/ClampedText';
 import type { EarningsTodayParams, NotifMsg, Notification } from '@/lib/notifications/notifications-db';
 import { useQuery } from '@tanstack/react-query';
 import { useClock } from '@/hooks/use-clock';
-import { fmtClockDate } from '@/lib/dates/clock';
+import { fmtRelative } from '@/lib/dates/clock';
 import { intlLocale } from '@/lib/i18n/intl-locale';
 import { useCalendarPrefs } from '@/hooks/use-calendar-prefs';
 import { ECONOMIC_KINDS, economyHref, fmtReleaseTimeForViewer, type EconomicEvent } from '@/lib/market-data/economic-kinds';
 import { leadingTicker, notificationSource } from '@/lib/notifications/notification-href';
-
-function formatRelativeTime(dateString: string, language: string): string {
-  const date = new Date(dateString);
-  const diffMs = Date.now() - date.getTime();
-  const diffMin = Math.floor(diffMs / 60_000);
-  const diffHr = Math.floor(diffMin / 60);
-  // Calendar days, like groupByRecency, so a row under "Earlier" never says "6d ago".
-  const today = new Date(); today.setHours(0, 0, 0, 0);
-  const day = new Date(date); day.setHours(0, 0, 0, 0);
-  const diffDays = Math.round((today.getTime() - day.getTime()) / 86_400_000);
-
-  // Intl words it per language ("5h ago", "vor 5 Std.", "5 時間前"). Narrow only
-  // for English: Norwegian's narrow form is a bare "-5 t".
-  const locale = intlLocale(language);
-  const rtf = new Intl.RelativeTimeFormat(locale, { numeric: 'auto', style: locale === 'en-US' ? 'narrow' : 'short' });
-  if (diffMin < 1) return rtf.format(0, 'second');
-  if (diffMin < 60) return rtf.format(-diffMin, 'minute');
-  if (diffHr < 24) return rtf.format(-diffHr, 'hour');
-  if (diffDays < 7) return rtf.format(-diffDays, 'day');
-  return fmtClockDate(date, { month: 'short', day: 'numeric' });
-}
 
 /** Extract ticker symbols from a digest message like "AVGO +12.6%, MU -7.7%". */
 function parseTickersFromMessage(message: string): string[] {
@@ -309,7 +288,7 @@ function EconomicNotification({ notification, date, onRead }: { notification: No
             {title}
             {!notification.is_read && <span className="inline-block ml-1.5 h-1.5 w-1.5 rounded-full bg-primary align-middle" />}
           </p>
-          <span className="shrink-0 pt-px text-xs tabular-nums text-muted-foreground">{formatRelativeTime(notification.created_at, i18n.language)}</span>
+          <span className="shrink-0 pt-px text-xs tabular-nums text-muted-foreground">{fmtRelative(notification.created_at, i18n.language)}</span>
         </div>
         {events && events.some((e) => prefs.economicKinds.includes(e.kind)) ? (
           <ul className="space-y-0.5">
@@ -412,7 +391,7 @@ function StandardNotificationItem({ notification, onMarkRead }: NotificationItem
             {unread && <span aria-hidden className="ml-1.5 inline-block h-1.5 w-1.5 rounded-full bg-primary align-middle" />}
           </p>
           <span className="shrink-0 pt-px text-xs tabular-nums text-muted-foreground">
-            {formatRelativeTime(notification.created_at, i18n.language)}
+            {fmtRelative(notification.created_at, i18n.language)}
           </span>
         </div>
         {text.message && (

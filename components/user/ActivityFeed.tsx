@@ -3,7 +3,6 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { Trans, useTranslation } from 'react-i18next';
-import type { TFunction } from 'i18next';
 import { BoughtIcon } from '@/components/icons/bought';
 import { SoldIcon } from '@/components/icons/sold';
 import { ReportIcon } from '@/components/icons/report';
@@ -14,6 +13,7 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ClampedText } from '@/components/ui/ClampedText';
 import { slugToAssetPath } from '@/lib/assets/asset-type';
+import { fmtRelative } from '@/lib/dates/clock';
 import { useProfileActivity } from '@/hooks/use-profile-activity';
 import type { ActivityItem } from '@/app/api/users/[username]/activity/route';
 
@@ -28,16 +28,6 @@ const SENTIMENT_LABEL: Record<'bull' | 'bear' | 'neutral', string> = {
 // text is one click away. See CLAUDE.md, "Never cut off generated text".
 function fullContent(content: string | undefined): string {
   return content ?? '';
-}
-
-function timeAgo(dateStr: string, t: TFunction): string {
-  const diff = Date.now() - new Date(dateStr).getTime();
-  const m = Math.floor(diff / 60000);
-  if (m < 1) return t('activityJustNow');
-  if (m < 60) return t('activityMinsAgo', { m });
-  const h = Math.floor(m / 60);
-  if (h < 24) return t('activityHoursAgo', { h });
-  return t('activityDaysAgo', { d: Math.floor(h / 24) });
 }
 
 function SymbolLink({ symbol }: { symbol: string }) {
@@ -67,7 +57,7 @@ function portfolioSentence(item: ActivityItem): { icon: ReactNode; text: ReactNo
 }
 
 function ActivityRow({ item }: { item: ActivityItem }) {
-  const { t } = useTranslation('user');
+  const { t, i18n } = useTranslation('user');
 
   if (item.type === 'portfolio') {
     const { icon, text } = portfolioSentence(item);
@@ -76,7 +66,7 @@ function ActivityRow({ item }: { item: ActivityItem }) {
         <div className="mt-0.5 shrink-0">{icon}</div>
         <div className="flex-1 min-w-0">
           <p className="text-sm text-foreground">{text}</p>
-          <span className="text-xs text-muted-foreground">{timeAgo(item.created_at, t)}</span>
+          <span className="text-xs text-muted-foreground">{fmtRelative(item.created_at, i18n.language)}</span>
         </div>
       </div>
     );
@@ -102,7 +92,7 @@ function ActivityRow({ item }: { item: ActivityItem }) {
               }}
             />
           </ClampedText>
-          <span className="text-xs text-muted-foreground">{timeAgo(item.created_at, t)}</span>
+          <span className="text-xs text-muted-foreground">{fmtRelative(item.created_at, i18n.language)}</span>
         </div>
       </div>
     );
@@ -124,7 +114,7 @@ function ActivityRow({ item }: { item: ActivityItem }) {
             components={{ symbolLink: <SymbolLink symbol={item.symbol} /> }}
           />
         </ClampedText>
-        <span className="text-xs text-muted-foreground">{timeAgo(item.created_at, t)}</span>
+        <span className="text-xs text-muted-foreground">{fmtRelative(item.created_at, i18n.language)}</span>
       </div>
     </div>
   );

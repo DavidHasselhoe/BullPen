@@ -11,6 +11,8 @@
  * here: shifting them by a zone moves them a day.
  */
 
+import { intlLocale as dateLocale } from '@/lib/i18n/intl-locale';
+
 export const MARKET_TIME_ZONE = 'America/New_York';
 
 export interface Clock {
@@ -109,6 +111,29 @@ export function fmtClockTime(
 /** A date in the clock's zone, e.g. "Fri, Oct 16" for an intraday moment. */
 export function fmtClockDate(date: Date, opts: Intl.DateTimeFormatOptions, clock: Clock = current): string {
   return formatter(opts, clock).format(date);
+}
+
+/**
+ * "now" / "5m ago" / "3h ago" / "yesterday" for the past week, then "Oct 16".
+ * Days count calendar days, so a row under "Earlier" never says "6d ago".
+ * Intl words it per language ("vor 5 Std.", "5 時間前"); narrow only for
+ * English, since Norwegian's narrow form is a bare "-5 t".
+ */
+export function fmtRelative(when: string | Date, language: string, clock: Clock = current): string {
+  const date = new Date(when);
+  const diffMin = Math.floor((Date.now() - date.getTime()) / 60_000);
+  const diffHr = Math.floor(diffMin / 60);
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const day = new Date(date); day.setHours(0, 0, 0, 0);
+  const diffDays = Math.round((today.getTime() - day.getTime()) / 86_400_000);
+
+  const locale = dateLocale(language);
+  const rtf = new Intl.RelativeTimeFormat(locale, { numeric: 'auto', style: locale === 'en-US' ? 'narrow' : 'short' });
+  if (diffMin < 1) return rtf.format(0, 'second');
+  if (diffMin < 60) return rtf.format(-diffMin, 'minute');
+  if (diffHr < 24) return rtf.format(-diffHr, 'hour');
+  if (diffDays < 7) return rtf.format(-diffDays, 'day');
+  return fmtClockDate(date, { month: 'short', day: 'numeric' }, clock);
 }
 
 /**

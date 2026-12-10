@@ -1,12 +1,8 @@
 {
   "activityClosed": "Lukket posisjonen i <symbolLink></symbolLink>",
-  "activityDaysAgo": "{{d}}d siden",
   "activityEmpty": "Ingen aktivitet ennå.",
-  "activityHoursAgo": "{{h}}t siden",
   "activityIncreased": "Økt posisjonen i <symbolLink></symbolLink> med {{pct}}%",
-  "activityJustNow": "akkurat nå",
   "activityLoadMore": "Last inn mer",
-  "activityMinsAgo": "{{m}}m siden",
   "activityOpened": "Åpnet en ny posisjon i <symbolLink></symbolLink>",
   "activityReplied": "Svarte på {{target}}s analyse av <symbolLink></symbolLink>: \"{{content}}\"",
   "activityReplyFallbackTarget": "noen",
