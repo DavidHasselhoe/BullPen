@@ -1,5 +1,31 @@
 [
   {
+    "date": "2026-12-10",
+    "entries": [
+      {
+        "type": "improved",
+        "text": "BullPen has its own icon set. The menu, tab bar, tools, buttons, Academy courses and My Holdings now use icons drawn for BullPen",
+        "highlight": true
+      },
+      {
+        "type": "improved",
+        "text": "More actions on a stock page now opens as a proper menu, sits beside the company name on phones and fits its longest item"
+      },
+      {
+        "type": "improved",
+        "text": "Times like \"5 min ago\" on alerts, notifications, the Daily Brief and your activity now read in your app language, and show the date once they are over a week old"
+      },
+      {
+        "type": "fixed",
+        "text": "A lapsed Academy streak now shows 0 everywhere instead of the old number"
+      },
+      {
+        "type": "fixed",
+        "text": "Stock pages no longer fail to load when lots of visitors open them at once. If a price is not ready, the page loads and fetches it"
+      }
+    ]
+  },
+  {
     "date": "2026-12-09",
     "entries": [
       {
