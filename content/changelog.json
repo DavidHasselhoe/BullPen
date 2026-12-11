@@ -1,5 +1,36 @@
 [
   {
+    "date": "2026-12-11",
+    "entries": [
+      {
+        "type": "new",
+        "text": "Your path on Home: a short list of things to learn and try, based on what you came to BullPen for. Steps tick themselves as you do them, and you can change path or hide it any time. It replaces the first-week checklist",
+        "highlight": true
+      },
+      {
+        "type": "new",
+        "text": "Setting up BullPen now asks what brings you here and what you are into, then suggests well-known names from each to follow",
+        "highlight": true
+      },
+      {
+        "type": "improved",
+        "text": "Bull's first suggested questions now follow your path, always about stocks you already follow"
+      },
+      {
+        "type": "improved",
+        "text": "In the Academy, the course your path starts with is always open and shows as Next up"
+      },
+      {
+        "type": "fixed",
+        "text": "Company names added from a broker statement no longer show in all capitals"
+      },
+      {
+        "type": "fixed",
+        "text": "The Watchlist icon in the menu is now filled like the others, and the Discover compass needle no longer blends into the dial"
+      }
+    ]
+  },
+  {
     "date": "2026-12-10",
     "entries": [
       {
