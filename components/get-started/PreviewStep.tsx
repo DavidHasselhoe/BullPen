@@ -16,7 +16,10 @@ import { CalendarIcon } from '@/components/icons/calendar';
 import { CompanyLogo } from '@/components/company/CompanyLogo';
 import { getRows } from '@/components/dashboard/ComingUp';
 import { addDays, todayET } from '@/lib/dates/calendar-format';
-import type { AlertChoices, InvestAnswer, StockPick } from '@/lib/onboarding/pending-onboarding';
+import type { AlertChoices, InvestAnswer, OnboardingLevel, StockPick } from '@/lib/onboarding/pending-onboarding';
+import { useTranslation } from 'react-i18next';
+import { CheckIcon } from '@/components/icons/check';
+import { assignPath, PATH_BY_ID, stepKeys, visibleSteps, type GoalId, type PathId } from '@/lib/path/paths';
 import { GetStartedSignupForm } from './GetStartedSignupForm';
 import { StepHeadline, StepShell, StockLabel } from './StepShell';
 
@@ -64,6 +67,8 @@ export function PreviewStep({
   picks,
   alerts,
   invests,
+  goals,
+  level,
   stepIndex,
   totalSteps,
   onBack,
@@ -72,6 +77,8 @@ export function PreviewStep({
   picks: StockPick[];
   alerts: AlertChoices;
   invests?: InvestAnswer;
+  goals?: GoalId[];
+  level: OnboardingLevel;
   stepIndex: number;
   totalSteps: number;
   onBack: () => void;
@@ -216,8 +223,62 @@ export function PreviewStep({
         ))}
       </ul>
 
+      <PathPreview goals={goals} level={level} invests={invests} pickCount={picks.length} />
+
       {signedIn ? <SaveSetupButton /> : <GetStartedSignupForm />}
     </StepShell>
+  );
+}
+
+const PATH_NAME_KEY: Record<PathId, string> = {
+  learn: 'pathNameLearn',
+  keep_up: 'pathNameKeepUp',
+  research: 'pathNameResearch',
+  dividends: 'pathNameDividends',
+};
+const PREVIEW_STEPS = 2;
+
+/**
+ * The Home path this account will start with, from the same definitions and
+ * strings as Home's card, so the promise matches what Home shows. English,
+ * like every onboarding screen. A watchlist step the picks already cover shows
+ * ticked: the first step done before the account even exists.
+ */
+function PathPreview({ goals, level, invests, pickCount }: { goals?: GoalId[]; level: OnboardingLevel; invests?: InvestAnswer; pickCount: number }) {
+  const { t, ready } = useTranslation('discover', { lng: 'en' });
+  if (!ready) return null;
+  const path = PATH_BY_ID.get(assignPath(goals, level).id)!;
+  const steps = visibleSteps(path, invests);
+  return (
+    <div style={{ marginTop: 20, padding: '14px 16px', borderRadius: 14, border: '1px solid var(--border)', background: 'var(--surface)' }}>
+      <p style={{ margin: 0, fontSize: 14, fontWeight: 600, color: 'var(--fg)' }}>
+        Your path: {t(PATH_NAME_KEY[path.id])}
+      </p>
+      <ul style={{ listStyle: 'none', margin: '10px 0 0', padding: 0, display: 'grid', gap: 8 }}>
+        {steps.slice(0, PREVIEW_STEPS).map((s) => {
+          const done = s.signal.kind === 'watchlist' && pickCount >= s.signal.min;
+          return (
+            <li key={s.id} style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 14, color: done ? 'var(--fg-dim)' : 'var(--fg-muted)' }}>
+              <span
+                aria-hidden
+                style={{
+                  display: 'grid', placeItems: 'center', flexShrink: 0, width: 18, height: 18, borderRadius: 999,
+                  border: `1px solid ${done ? 'var(--accent)' : 'var(--border-strong)'}`,
+                  background: done ? 'var(--accent)' : 'transparent', color: 'var(--accent-ink)',
+                }}
+              >
+                {done && <CheckIcon size={11} />}
+              </span>
+              {t(stepKeys(s.id).label)}
+              {done && <span className="sr-only"> (done)</span>}
+            </li>
+          );
+        })}
+      </ul>
+      <p style={{ margin: '10px 0 0', fontSize: 13, color: 'var(--fg-dim)' }}>
+        {steps.length} steps, at your own pace. It&apos;s on Home.
+      </p>
+    </div>
   );
 }
 

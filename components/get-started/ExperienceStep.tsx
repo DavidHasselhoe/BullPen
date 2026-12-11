@@ -5,7 +5,7 @@ import type { OnboardingLevel } from '@/lib/onboarding/pending-onboarding';
 import { StepHeadline, StepShell } from './StepShell';
 
 /**
- * The first question, and the one that visibly changes the app. Each card
+ * The experience question, and the one that visibly changes the app. Each card
  * says who it is for, then how a metric will read at that level: the same
  * glossary entry TermTooltip uses, so it can't drift from the real UI.
  * Beginner and intermediate both get the plain label (useExperienceLevel);
@@ -15,11 +15,13 @@ import { StepHeadline, StepShell } from './StepShell';
 export function ExperienceStep({
   value,
   onSelect,
+  onBack,
   stepIndex,
   totalSteps,
 }: {
   value?: OnboardingLevel;
   onSelect: (level: OnboardingLevel) => void;
+  onBack?: () => void;
   stepIndex: number;
   totalSteps: number;
 }) {
@@ -49,7 +51,7 @@ export function ExperienceStep({
   ];
 
   return (
-    <StepShell stepIndex={stepIndex} totalSteps={totalSteps}>
+    <StepShell stepIndex={stepIndex} totalSteps={totalSteps} onBack={onBack}>
       <StepHeadline text="How much investing experience do you have?" />
       <p style={{ margin: '0 0 28px', textAlign: 'center', fontSize: 15, color: 'var(--fg-muted)', textWrap: 'balance' }}>
         BullPen matches its wording to you. Here is how one number will read.

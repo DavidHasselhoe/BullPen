@@ -22,15 +22,18 @@ import { FromFollows } from '@/components/dashboard/FromFollows';
 import { YourStockUpClose } from '@/components/dashboard/YourStockUpClose';
 import { DailyBriefWidget } from '@/components/discover/DailyBriefWidget';
 import { StarterPicker } from '@/components/dashboard/StarterPicker';
-import { FirstWeekChecklist } from '@/components/dashboard/FirstWeekChecklist';
+import { YourPath } from '@/components/dashboard/YourPath';
 import { SinceLastVisit } from '@/components/dashboard/SinceLastVisit';
 import { YearLink } from '@/components/dashboard/YearLink';
 import { TrialStartedModal } from '@/components/billing/TrialStartedModal';
 import { CancelledModal } from '@/components/billing/CancelledModal';
 import { resolveWidgetOrder } from '@/lib/dashboard/widgets';
 
-function WidgetSlot({ id }: { id: string }) {
+function WidgetSlot({ id, settingUp }: { id: string; settingUp: boolean }) {
   switch (id) {
+    case 'your_path':
+      // Not while the starter picker is up: an empty account picks stocks first.
+      return settingUp ? null : <YourPath />;
     case 'daily_brief':
       return <DailyBriefWidget />;
     case 'your_stock':
@@ -90,12 +93,11 @@ export default function DashboardClient({
             ) : (
               <PortfolioHero />
             )}
-            {isAuthenticated && !isNew && !picking && <FirstWeekChecklist />}
             {isAuthenticated && !isNew && !picking && <SinceLastVisit />}
             {isAuthenticated && !isNew && !picking && <YearLink />}
             {isAuthenticated && !isNew && !picking && <PushPrompt context="home" />}
             {order.map((id) => (
-              <WidgetSlot key={id} id={id} />
+              <WidgetSlot key={id} id={id} settingUp={!isAuthenticated || isNew || picking} />
             ))}
           </div>
 

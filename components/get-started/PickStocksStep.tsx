@@ -7,6 +7,7 @@ import { SearchIcon } from '@/components/icons/search';
 import { CompanyLogo } from '@/components/company/CompanyLogo';
 import { useInstantSearch } from '@/hooks/use-symbol-index';
 import { STARTER_STOCKS } from '@/lib/onboarding/starter-stocks';
+import { INTEREST_BY_ID } from '@/lib/onboarding/interests';
 import type { StockPick } from '@/lib/onboarding/pending-onboarding';
 import { StepHeadline, StepShell, StockLabel } from './StepShell';
 
@@ -14,6 +15,7 @@ const MAX_PICKS = 20;
 
 export function PickStocksStep({
   picks,
+  interests = [],
   onChange,
   onContinue,
   onBack,
@@ -21,6 +23,8 @@ export function PickStocksStep({
   totalSteps,
 }: {
   picks: StockPick[];
+  /** Chips from the step before: each adds a "Popular in ..." list above the general one. */
+  interests?: string[];
   onChange: (picks: StockPick[]) => void;
   onContinue: () => void;
   onBack: () => void;
@@ -37,14 +41,27 @@ export function PickStocksStep({
   };
 
   const searching = query.trim().length > 0;
-  // Stocks picked through search aren't in the suggestions, so they lead the
-  // list once the search is cleared. Otherwise a pick would vanish from view
-  // with no way to see or undo it.
-  const extraPicks = picks.filter((p) => !STARTER_STOCKS.some((s) => s.ticker === p.ticker));
-  const list: StockPick[] = searching
-    ? results.map((r) => ({ ticker: r.ticker, name: r.name }))
-    : [...extraPicks, ...STARTER_STOCKS];
-  const listLabel = searching ? 'Results' : extraPicks.length > 0 ? 'Your picks and popular choices' : 'Popular starting points';
+  // One list per interest chip, then the general starting points. A name
+  // shows once, in the first list that has it.
+  const seen = new Set<string>();
+  const once = (items: StockPick[]) => items.filter((s) => !seen.has(s.ticker) && seen.add(s.ticker));
+  const suggested = [
+    ...interests.flatMap((id) => {
+      const interest = INTEREST_BY_ID.get(id);
+      return interest ? [{ label: interest.listLabel, items: interest.picks }] : [];
+    }),
+    { label: interests.length > 0 ? 'More popular names' : 'Popular starting points', items: STARTER_STOCKS },
+  ];
+  const allSuggested = new Set(suggested.flatMap((g) => g.items.map((s) => s.ticker)));
+  // Stocks picked through search aren't in the suggestions, so they lead once
+  // the search is cleared. Otherwise a pick would vanish from view with no way
+  // to see or undo it.
+  const extraPicks = picks.filter((p) => !allSuggested.has(p.ticker));
+  const groups: { label: string; items: StockPick[] }[] = searching
+    ? [{ label: 'Results', items: results.map((r) => ({ ticker: r.ticker, name: r.name })) }]
+    : [{ label: 'Your picks', items: extraPicks }, ...suggested]
+        .map((g) => ({ ...g, items: once(g.items) }))
+        .filter((g) => g.items.length > 0);
 
   return (
     <StepShell stepIndex={stepIndex} totalSteps={totalSteps} onBack={onBack}>
@@ -69,19 +86,21 @@ export function PickStocksStep({
         />
       </label>
 
-      <p style={{ margin: '20px 0 10px', fontSize: 13, fontWeight: 600, color: 'var(--fg-dim)' }}>{listLabel}</p>
       {picks.length >= MAX_PICKS && (
         <p role="status" style={{ margin: '0 0 10px', fontSize: 13, color: 'var(--fg-muted)' }}>
           That&apos;s {MAX_PICKS}, the most for now. You can add more from your watchlist later.
         </p>
       )}
-      {searching && list.length === 0 && (
+      {searching && results.length === 0 && (
         <p role="status" style={{ margin: '0 0 10px', fontSize: 14, color: 'var(--fg-muted)' }}>
           No match for &ldquo;{query.trim()}&rdquo;. Try the company&apos;s name, like Apple or Coca-Cola.
         </p>
       )}
+      {groups.map((group) => (
+      <section key={group.label} aria-label={group.label}>
+      <h2 style={{ margin: '20px 0 10px', fontSize: 13, fontWeight: 600, color: 'var(--fg-dim)' }}>{group.label}</h2>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-        {list.map((s) => {
+        {group.items.map((s) => {
           const isPicked = picked.has(s.ticker);
           return (
             <button
@@ -107,6 +126,8 @@ export function PickStocksStep({
           );
         })}
       </div>
+      </section>
+      ))}
 
       {/* Pinned to the bottom of the screen: below eleven suggestions it sat
           ~320px under the fold on a phone, so its live count was the one

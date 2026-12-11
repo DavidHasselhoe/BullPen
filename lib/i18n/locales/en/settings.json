@@ -262,5 +262,6 @@
   "customizeHoldingsHeading": "My Holdings",
   "customizeShowDividendsLabel": "Show dividends",
   "customizeShowDividendsDescription": "Upcoming payments from your holdings on My Holdings.",
-  "homeWidget_your_stock": "Your stock up close"
+  "homeWidget_your_stock": "Your stock up close",
+  "homeWidget_your_path": "Your path"
 }

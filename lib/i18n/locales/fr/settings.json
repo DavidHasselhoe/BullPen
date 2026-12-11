@@ -1,5 +1,4 @@
 {
-  "aiHoldingsContextDescription": "Bull peut utiliser vos positions, votre liste de suivi, vos dates d'achat et vos transactions quand vous lui posez des questions sur votre portefeuille. Désactivé jusqu'à ce que vous l'activiez.",
   "aiHoldingsContextLabel": "Laisser Bull voir mes avoirs et ma liste de suivi",
   "aiHorizonHint": "Combien de temps vous prévoyez généralement de conserver. Bull s'appuie sur l'actualité à court terme ou les fondamentaux à long terme pour s'adapter.",
   "aiHorizonLabel": "Horizon temporel",
@@ -201,6 +200,7 @@
   "notifEconomicEventsDescription": "Une notification le matin des jours avec un communiqué économique américain que vous suivez. La Fed, le CPI, le rapport sur l'emploi, le PCE et le PIB envoient aussi le résultat dès sa publication. Choisissez les communiqués à suivre sous Économie dans le Calendrier de marché.",
   "deleteDialogTitle": "Supprimer votre compte ?",
   "deleteDialogIntro": "Cela supprime définitivement votre compte BullPen. Cette action ne peut pas être annulée.",
+  "deleteDialogDataPoint": "Vos positions, votre liste de suivi, vos alertes, vos notes, vos conversations avec Bull et vos paramètres seront supprimés définitivement.",
   "deleteDialogSubscriptionPoint": "Votre abonnement BullPen Pro est annulé immédiatement et vous ne serez plus facturé.",
   "deleteDialogExportPoint": "Vous voulez d'abord une copie ?",
   "deleteDialogConfirmWord": "SUPPRIMER",
@@ -228,8 +228,11 @@
   "experienceLabel": "Niveau d'expérience",
   "experienceHint": "Définit le niveau de terminologie financière que BullPen utilise, sur chaque page et dans les réponses de Bull.",
   "experienceBeginner": "Débutant",
+  "experienceBeginnerDescription": "Libellés en langage clair et chiffres clés, et Bull explique chaque terme",
   "experienceIntermediate": "Intermédiaire",
+  "experienceIntermediateDescription": "Libellés en langage clair et chiffres clés, avec moins d'explications de base de la part de Bull",
   "experienceAdvanced": "Avancé",
+  "experienceAdvancedDescription": "Termes du marché, toutes les métriques et tous les indicateurs graphiques, et des explications plus approfondies de la part de Bull",
   "saveFailed": "Non enregistré",
   "layoutShowWidget": "Afficher {{name}}",
   "layoutHideWidget": "Masquer {{name}}",
@@ -259,8 +262,6 @@
   "customizeShowDividendsLabel": "Afficher les dividendes",
   "customizeShowDividendsDescription": "Prochains versements de vos positions sur Mes positions.",
   "homeWidget_your_stock": "Votre action en détail",
-  "deleteDialogDataPoint": "Vos positions, votre liste de suivi, vos alertes, vos notes, vos conversations avec Bull et vos paramètres seront supprimés définitivement.",
-  "experienceBeginnerDescription": "Libellés en langage clair et chiffres clés, et Bull explique chaque terme",
-  "experienceIntermediateDescription": "Libellés en langage clair et chiffres clés, avec moins d'explications de base de la part de Bull",
-  "experienceAdvancedDescription": "Termes du marché, toutes les métriques et tous les indicateurs graphiques, et des explications plus approfondies de la part de Bull"
+  "aiHoldingsContextDescription": "Bull peut utiliser vos positions, votre liste de suivi, vos dates d'achat et vos transactions lorsque vous posez une question sur votre portefeuille. Désactivé tant que vous ne l'activez pas.",
+  "homeWidget_your_path": "Votre parcours"
 }

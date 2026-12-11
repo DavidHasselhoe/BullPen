@@ -1,5 +1,5 @@
 {
-  "aiHoldingsContextDescription": "«Buull caan uusee whaat yoouu oown aand waatch wheen yoouu aask aaboouut yoouur poortfooliioo. OOff uuntiil yoouu tuurn iit oon.»",
+  "aiHoldingsContextDescription": "«Buull caan uusee yoouur hooldiings, waatchliist, puurchaasee daatees aand traansaactiioons wheen yoouu aask aaboouut yoouur poortfooliioo. OOff uuntiil yoouu tuurn iit oon.»",
   "aiHoldingsContextLabel": "«Leet Buull seeee my hooldiings aand waatchliist»",
   "aiHorizonHint": "«Hoow loong yoouu uusuuaally plaan too hoold. Buull leeaans oon neeaar-teerm neews oor loong-teerm fuundaameentaals too maatch.»",
   "aiHorizonLabel": "«Tiimee hooriizoon»",
@@ -262,5 +262,6 @@
   "customizeHoldingsHeading": "«My Hooldiings»",
   "customizeShowDividendsLabel": "«Shoow diiviideends»",
   "customizeShowDividendsDescription": "«UUpcoomiing paaymeents froom yoouur hooldiings oon My Hooldiings.»",
-  "homeWidget_your_stock": "«Yoouur stoock uup cloosee»"
+  "homeWidget_your_stock": "«Yoouur stoock uup cloosee»",
+  "homeWidget_your_path": "«Yoouur paath»"
 }

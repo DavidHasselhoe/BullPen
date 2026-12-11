@@ -70,19 +70,21 @@ export function useUserSettings() {
     [user]
   );
 
-  // Home's first-week checklist, closed with its own Hide button.
-  const firstWeekHidden = settings.first_week_hidden === true;
-
-  /** Throws so the checklist can show the failure. */
-  const hideFirstWeek = useCallback(async () => {
+  /**
+   * A Home section's own Hide button. Same list Customize Home edits, so there
+   * is one way a section is hidden and one place to bring it back. Throws so
+   * the section can show the failure.
+   */
+  const hideHomeWidget = useCallback(async (id: string) => {
     if (!user?.id) throw new Error('not_signed_in');
     const supabase = createBrowserClient();
     const { data: row, error: fetchError } = await supabase.from('users').select('settings').eq('id', user.id).single();
     if (fetchError) throw fetchError;
     const existing = (row?.settings as Record<string, unknown>) || {};
+    const hidden = Array.isArray(existing.homepage_widget_hidden) ? (existing.homepage_widget_hidden as string[]) : [];
     const { error: updateError } = await supabase
       .from('users')
-      .update({ settings: { ...existing, first_week_hidden: true } })
+      .update({ settings: { ...existing, homepage_widget_hidden: [...new Set([...hidden, id])] } })
       .eq('id', user.id);
     if (updateError) throw updateError;
     window.dispatchEvent(new Event('auth:refresh'));
@@ -215,7 +217,6 @@ export function useUserSettings() {
     adjustCashBalance,
     dividendsHidden,
     setDividendsHidden,
-    firstWeekHidden,
-    hideFirstWeek,
+    hideHomeWidget,
   };
 }

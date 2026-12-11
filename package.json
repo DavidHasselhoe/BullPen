@@ -87,6 +87,7 @@
     "test-deep-dive-story": "tsx scripts/test-deep-dive-story.ts",
     "test-holdings-diff": "tsx scripts/test-holdings-diff.ts",
     "test-onboarding-trial": "tsx scripts/test-onboarding-trial.ts",
+    "test-paths": "tsx --env-file-if-exists=.env.local scripts/test-paths.ts",
     "test-movers-period": "tsx scripts/test-movers-period.ts",
     "test-risk-analysis-prompt": "tsx scripts/test-risk-analysis-prompt.ts",
     "test-risk-scenario": "tsx scripts/test-risk-scenario.ts",

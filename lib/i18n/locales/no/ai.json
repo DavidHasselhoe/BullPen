@@ -17,7 +17,6 @@
   "chatGenericError": "Noe gikk galt. Prøv igjen.",
   "chatImBull": "Jeg er Bull",
   "chatInputAriaLabel": "Meldingsinput",
-  "chatSuggestionKey": "Tab",
   "chatInputPlaceholder": "Spør om hva som helst…",
   "chatIntroDefault": "Din personlige analysestøtte. Analyser enhver aksje, håndter beholdningen din, eller sett prispåminnelser – alt fra chat.",
   "chatIntroWithContext": "Din personlige analysestøtte. Spør meg hva som helst om {{label}}.",
@@ -237,7 +236,17 @@
   "holdingsAccessTurnOn": "La Bull se beholdningen min",
   "holdingsAccessOn": "Ferdig. Bull kan nå se beholdningen og favorittlisten din.",
   "holdingsAccessError": "Kunne ikke skru det på. Prøv igjen, eller bruk Innstillinger > Ask Bull.",
+  "chatSuggestionKey": "Tab",
   "statisticsBeta": "Beta",
   "statisticsEvEbitda": "EV/EBITDA",
-  "termsGateBeta": "Beta"
+  "termsGateBeta": "Beta",
+  "pathPromptExplainPe": "Hva betyr P/E? Bruk {{name}} som eksempel.",
+  "pathPromptExplainPeAny": "Hva betyr P/E, med enkle ord?",
+  "pathPromptWhyMoveAny": "Hvorfor beveger aksjekurser seg?",
+  "pathPromptIndexFund": "Hva er et indeksfond?",
+  "pathPromptNextEarnings": "Når legger {{name}} frem neste resultat?",
+  "pathPromptHealthy": "Hvor sunn er {{name}} økonomisk?",
+  "pathPromptDividendCover": "Hvor godt er utbyttet til {{name}} dekket av resultatet?",
+  "pathPromptDividendCoverAny": "Hvordan kan jeg se om et selskaps utbytte er dekket av resultatet?",
+  "pathPromptDividendYield": "Hva er en utbytteavkastning?"
 }

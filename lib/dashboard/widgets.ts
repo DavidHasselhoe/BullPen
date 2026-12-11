@@ -14,6 +14,7 @@ export interface DashboardWidget {
  * keeping the id would have put this section above the Brief for all of them.
  */
 export const DASHBOARD_WIDGETS: DashboardWidget[] = [
+  { id: 'your_path',       label: 'Your path' },
   { id: 'daily_brief',     label: 'Daily Brief' },
   { id: 'your_stock',      label: 'Your stock up close' },
   { id: 'coming_up',       label: 'Coming up for your stocks' },

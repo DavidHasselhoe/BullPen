@@ -1,5 +1,4 @@
 {
-  "aiHoldingsContextDescription": "当你问到你的投资组合时，Bull 可以使用你的持仓、关注列表、买入日期和交易记录。关闭状态，需要你手动开启。",
   "aiHoldingsContextLabel": "让 Bull 查看我的持仓和关注列表",
   "aiHorizonHint": "你通常计划持有的时间。Bull 会根据这个调整关注近期新闻或长期基本面。",
   "aiHorizonLabel": "投资周期",
@@ -201,6 +200,7 @@
   "notifEconomicEventsDescription": "在有您关注的美国经济数据发布的日子，早上提醒您。美联储、CPI、就业报告、PCE 和国内生产总值的结果公布后还会通知您。您可以在Market Calendar中的Economic下选择要关注的数据发布。",
   "deleteDialogTitle": "删除您的账户？",
   "deleteDialogIntro": "这将永久删除您的 BullPen 账户，无法撤销。",
+  "deleteDialogDataPoint": "你的持仓、自选股、提醒、笔记、与 Bull 的聊天记录以及设置都将被永久删除。",
   "deleteDialogSubscriptionPoint": "您的 BullPen Pro 订阅将立即取消，我们不会再向您收费。",
   "deleteDialogExportPoint": "想要先导出一份副本吗？",
   "deleteDialogConfirmWord": "删除",
@@ -228,8 +228,11 @@
   "experienceLabel": "经验水平",
   "experienceHint": "设置 BullPen 在每个页面和 Bull 的答案中使用的财务术语数量。",
   "experienceBeginner": "初级",
+  "experienceBeginnerDescription": "通俗易懂的标签和关键数据，Bull 会解释每个术语",
   "experienceIntermediate": "中级",
+  "experienceIntermediateDescription": "通俗易懂的标签和关键数据，Bull 的基础讲解较少",
   "experienceAdvanced": "高级",
+  "experienceAdvancedDescription": "市场术语、所有指标和图表指标，以及 Bull 提供的更深入解读",
   "saveFailed": "未保存",
   "layoutShowWidget": "显示 {{name}}",
   "layoutHideWidget": "隐藏 {{name}}",
@@ -259,8 +262,6 @@
   "customizeShowDividendsLabel": "显示股息",
   "customizeShowDividendsDescription": "在我的持仓页显示持仓的即将到来的付款。",
   "homeWidget_your_stock": "近看你的股票",
-  "deleteDialogDataPoint": "你的持仓、自选股、提醒、笔记、与 Bull 的聊天记录以及设置都将被永久删除。",
-  "experienceBeginnerDescription": "通俗易懂的标签和关键数据，Bull 会解释每个术语",
-  "experienceIntermediateDescription": "通俗易懂的标签和关键数据，Bull 的基础讲解较少",
-  "experienceAdvancedDescription": "市场术语、所有指标和图表指标，以及 Bull 提供的更深入解读"
+  "aiHoldingsContextDescription": "Bull 在您询问投资组合相关问题时，可以使用您的持仓、自选股、买入日期和交易记录。默认关闭，需您手动开启。",
+  "homeWidget_your_path": "您的路径"
 }

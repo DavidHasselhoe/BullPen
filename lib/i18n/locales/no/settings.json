@@ -1,5 +1,4 @@
 {
-  "aiHoldingsContextDescription": "Bull kan bruke beholdningene dine, watchlisten, kjøpsdatoer og transaksjoner når du spør om porteføljen din. Av til du skrur det på.",
   "aiHoldingsContextLabel": "La Bull se beholdningen og favorittlisten min",
   "aiHorizonHint": "Hvor lenge du vanligvis planlegger å holde. Bull fokuserer på nyheter på kort sikt eller grunnleggende verdier på lang sikt.",
   "aiHorizonLabel": "Investeringshorisont",
@@ -201,6 +200,7 @@
   "notifEconomicEventsDescription": "Et morgenvarsel på dager med en amerikansk økonomisk rapport du følger. Fed, CPI, jobbrapporten, PCE og BNP sender også resultatet når det er ute. Velg hvilke rapporter under Økonomisk i Markedskalenderen.",
   "deleteDialogTitle": "Slette kontoen din?",
   "deleteDialogIntro": "Dette sletter BullPen-kontoen din permanent. Det kan ikke angres.",
+  "deleteDialogDataPoint": "Beholdningene, favorittlisten, varslene, notatene, samtalene med Bull og innstillingene dine slettes for godt.",
   "deleteDialogSubscriptionPoint": "BullPen Pro-abonnementet ditt blir kansellert umiddelbart, og du blir ikke belastet igjen.",
   "deleteDialogExportPoint": "Vil du ha en kopi først?",
   "deleteDialogConfirmWord": "SLETT",
@@ -228,8 +228,11 @@
   "experienceLabel": "Erfaringsnivå",
   "experienceHint": "Angir hvor mye finansiell terminologi BullPen bruker, på hver side og i Bulls svar.",
   "experienceBeginner": "Begynner",
+  "experienceBeginnerDescription": "Enkle forklaringer på norsk og de viktigste tallene, og Bull forklarer alle begreper",
   "experienceIntermediate": "Erfaren",
+  "experienceIntermediateDescription": "Enkle forklaringer på norsk og de viktigste tallene, med færre grunnleggende forklaringer fra Bull",
   "experienceAdvanced": "Avansert",
+  "experienceAdvancedDescription": "Markedsbegreper, alle nøkkeltall og grafindikatorer, og mer dybde fra Bull",
   "saveFailed": "Ikke lagret",
   "layoutShowWidget": "Vis {{name}}",
   "layoutHideWidget": "Skjul {{name}}",
@@ -259,8 +262,6 @@
   "customizeShowDividendsLabel": "Vis utbytte",
   "customizeShowDividendsDescription": "Kommende utbetalinger fra beholdningene dine på Min beholdning.",
   "homeWidget_your_stock": "Aksjen din på nært hold",
-  "deleteDialogDataPoint": "Beholdningene, favorittlisten, varslene, notatene, samtalene med Bull og innstillingene dine slettes for godt.",
-  "experienceBeginnerDescription": "Enkle forklaringer på norsk og de viktigste tallene, og Bull forklarer alle begreper",
-  "experienceIntermediateDescription": "Enkle forklaringer på norsk og de viktigste tallene, med færre grunnleggende forklaringer fra Bull",
-  "experienceAdvancedDescription": "Markedsbegreper, alle nøkkeltall og grafindikatorer, og mer dybde fra Bull"
+  "aiHoldingsContextDescription": "Bull kan bruke beholdningene, favorittlisten, kjøpsdatoene og transaksjonene dine når du spør om porteføljen din. Av til du slår det på.",
+  "homeWidget_your_path": "Din vei"
 }

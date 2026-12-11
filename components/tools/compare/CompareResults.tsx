@@ -3,6 +3,7 @@
 import { Fragment, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
+import { useMarkPath } from '@/hooks/use-mark-path';
 import type { TFunction } from 'i18next';
 import { AskBullIcon } from '@/components/icons/ask-bull';
 import { WhyTodayIcon } from '@/components/icons/why-today';
@@ -242,6 +243,7 @@ export function CompareResults({
 
   const { open: openAIPanel, setAIContext } = useAIPanel();
   const { add: addRecentComparison } = useRecentlyCompared();
+  const markPath = useMarkPath();
 
   // Keyed on the ticker string: `companies` is a fresh array on every render of the tool page.
   useEffect(() => {
@@ -252,6 +254,7 @@ export function CompareResults({
   useEffect(() => {
     if (companies.length >= 2) {
       addRecentComparison(companies.map((c) => ({ ticker: c.ticker, name: c.name, logo_url: c.logo_url })));
+      markPath('compare');
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tickersKey]);

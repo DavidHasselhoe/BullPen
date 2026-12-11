@@ -239,5 +239,14 @@
   "starterPromptCompare": "Compare {{a}} and {{b}}",
   "holdingsAccessTurnOn": "Let Bull see my holdings",
   "holdingsAccessOn": "Done. Bull can now see your holdings and watchlist.",
-  "holdingsAccessError": "Could not turn it on. Try again, or use Settings > Ask Bull."
+  "holdingsAccessError": "Could not turn it on. Try again, or use Settings > Ask Bull.",
+  "pathPromptExplainPe": "What does P/E mean? Use {{name}} as the example.",
+  "pathPromptExplainPeAny": "What does P/E mean, in plain English?",
+  "pathPromptWhyMoveAny": "Why do stock prices move?",
+  "pathPromptIndexFund": "What is an index fund?",
+  "pathPromptNextEarnings": "When does {{name}} report earnings next?",
+  "pathPromptHealthy": "How healthy is {{name}} financially?",
+  "pathPromptDividendCover": "How well is {{name}}'s dividend covered by its earnings?",
+  "pathPromptDividendCoverAny": "How do I tell whether a company's dividend is covered by its earnings?",
+  "pathPromptDividendYield": "What is a dividend yield?"
 }

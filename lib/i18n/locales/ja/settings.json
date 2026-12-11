@@ -1,5 +1,4 @@
 {
-  "aiHoldingsContextDescription": "ポートフォリオについて質問するとき、Bullはあなたの保有銘柄、ウォッチリスト、購入日、取引履歴を使うことができます。有効にするまではオフです。",
   "aiHoldingsContextLabel": "Bullにポートフォリオとウォッチリストを見させる",
   "aiHorizonHint": "通常、どのくらいの期間保有する予定かを指定します。Bullは近期のニュースまたは長期の基礎情報に基づいて対応します。",
   "aiHorizonLabel": "投資期間",
@@ -201,6 +200,7 @@
   "notifEconomicEventsDescription": "フォローしている米国経済指標が発表される日の朝に通知します。FRB、CPI、雇用統計、PCE、GDPは結果が出たらお知らせします。Market Calendarの「Economic」で通知する指標を選択できます。",
   "deleteDialogTitle": "アカウントを削除しますか？",
   "deleteDialogIntro": "BullPen アカウントが永久に削除されます。取り消すことはできません。",
+  "deleteDialogDataPoint": "保有銘柄、ウォッチリスト、アラート、メモ、Bullとのチャット、設定は完全に削除されます。",
   "deleteDialogSubscriptionPoint": "BullPen Pro のサブスクリプションは直ちにキャンセルされ、今後請求されることはありません。",
   "deleteDialogExportPoint": "先にコピーが必要ですか？",
   "deleteDialogConfirmWord": "削除",
@@ -228,8 +228,11 @@
   "experienceLabel": "経験レベル",
   "experienceHint": "BullPen がすべてのページと Bull の回答で使用する財務用語の多さを設定します。",
   "experienceBeginner": "初級者向け",
+  "experienceBeginnerDescription": "わかりやすい表記と重要な数字を表示し、Bullがすべての用語を説明します",
   "experienceIntermediate": "中級者向け",
+  "experienceIntermediateDescription": "わかりやすい表記と重要な数字を表示し、Bullの基本説明は控えめにします",
   "experienceAdvanced": "上級者向け",
+  "experienceAdvancedDescription": "市場用語、すべての指標とチャート指標を表示し、Bullからより詳しい解説を提供します",
   "saveFailed": "保存されていません",
   "layoutShowWidget": "{{name}}を表示",
   "layoutHideWidget": "{{name}}を非表示",
@@ -259,8 +262,6 @@
   "customizeShowDividendsLabel": "配当を表示",
   "customizeShowDividendsDescription": "保有銘柄に、保有銘柄の今後の支払いを表示します。",
   "homeWidget_your_stock": "あなたの銘柄を詳しく",
-  "deleteDialogDataPoint": "保有銘柄、ウォッチリスト、アラート、メモ、Bullとのチャット、設定は完全に削除されます。",
-  "experienceBeginnerDescription": "わかりやすい表記と重要な数字を表示し、Bullがすべての用語を説明します",
-  "experienceIntermediateDescription": "わかりやすい表記と重要な数字を表示し、Bullの基本説明は控えめにします",
-  "experienceAdvancedDescription": "市場用語、すべての指標とチャート指標を表示し、Bullからより詳しい解説を提供します"
+  "aiHoldingsContextDescription": "Bullがお質問いただいた際に、保有銘柄、ウォッチリスト、購入日、取引履歴を参照して、ポートフォリオについてお答えできます。オンにするまでは無効です。",
+  "homeWidget_your_path": "あなたの歩み"
 }

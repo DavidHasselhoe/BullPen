@@ -3,6 +3,9 @@
 // user touch their own row). This module stages them; lib/onboarding/flush.ts
 // writes them once the account exists.
 
+import { sanitizeGoals, type GoalId } from '@/lib/path/paths';
+import { sanitizeInterests } from './interests';
+
 /** Onboarding's first question. Beginner and intermediate get Simple mode, advanced gets the full view (useExperienceLevel). */
 export type OnboardingLevel = 'beginner' | 'intermediate' | 'advanced';
 
@@ -29,7 +32,7 @@ export const DEFAULT_ALERTS: AlertChoices = {
   email_alerts: true,
 };
 
-/** "Do you invest already?" Saved as users.settings.invests; Home's first-week checklist leads with holdings for 'yes'. */
+/** "Do you invest already?" Saved as users.settings.invests; the Home path shows "Add what you own" only for 'yes'. */
 export type InvestAnswer = 'yes' | 'not_yet';
 
 /** Everything chosen before signup, ready to be written. */
@@ -38,19 +41,32 @@ export interface PendingOnboarding {
   picks: StockPick[];
   alerts: AlertChoices;
   invests?: InvestAnswer;
+  /** "What brings you here?", up to 2 in pick order. Picks the Home path (lib/path/paths.ts). */
+  goals?: GoalId[];
+  /** "What are you into?" chip ids (lib/onboarding/interests.ts). Shapes the pick step's lists. */
+  interests?: string[];
 }
 
-/** In-progress flow state (level is unset until screen 1 is answered). */
+/** In-progress flow state (level is unset until the experience screen is answered). */
 export interface OnboardingDraft {
   level?: OnboardingLevel;
   picks: StockPick[];
   alerts: AlertChoices;
   invests?: InvestAnswer;
+  goals?: GoalId[];
+  interests?: string[];
 }
 
 /** Absent rather than undefined, so a payload without the answer parses to the same shape as before. */
 function investsField(value: unknown): { invests?: InvestAnswer } {
   return value === 'yes' || value === 'not_yet' ? { invests: value } : {};
+}
+
+/** Goals and interests, each absent when nothing valid was saved (payloads from before 12-11 have neither). */
+function choiceFields(raw: Record<string, unknown>): { goals?: GoalId[]; interests?: string[] } {
+  const goals = sanitizeGoals(raw.goals);
+  const interests = sanitizeInterests(raw.interests);
+  return { ...(goals.length > 0 && { goals }), ...(interests.length > 0 && { interests }) };
 }
 
 const PENDING_KEY = 'bp.pendingOnboarding.v2';
@@ -138,7 +154,7 @@ export function parsePendingOnboarding(raw: string | null, now: number): Pending
     if (!level) return null;
     const alerts = sanitizeAlerts(parsed.alerts);
     if (!alerts) return null;
-    return { level, picks: sanitizePicks(parsed.picks), alerts, ...investsField(parsed.invests) };
+    return { level, picks: sanitizePicks(parsed.picks), alerts, ...investsField(parsed.invests), ...choiceFields(parsed) };
   } catch {
     return null;
   }
@@ -182,30 +198,39 @@ export function clearPendingOnboarding(): void {
 
 // ── In-progress draft (sessionStorage: survives a refresh, not a closed tab) ─
 
-export function saveDraft(step: number, draft: OnboardingDraft): void {
+/** Screen order before the goal and interest screens (12-11): drafts saved then stored a number. */
+const LEGACY_STEP_KEYS = ['experience', 'pick_stocks', 'invests', 'alerts', 'preview'];
+
+/**
+ * Saves the screen by name, not position, so inserting a screen can't move a
+ * half-finished draft onto the wrong one (it did on 11-16).
+ */
+export function saveDraft(stepKey: string, draft: OnboardingDraft): void {
   if (!isBrowser()) return;
   try {
-    window.sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ version: 2, step, draft }));
+    window.sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ version: 2, stepKey, draft }));
   } catch {
     // ignore
   }
 }
 
-export function readDraft(): { step: number; draft: OnboardingDraft } | null {
+export function readDraft(): { stepKey: string; draft: OnboardingDraft } | null {
   if (!isBrowser()) return null;
   try {
     for (const key of LEGACY_SESSION_KEYS) window.sessionStorage.removeItem(key);
     const raw = window.sessionStorage.getItem(DRAFT_KEY);
     if (!raw) return null;
-    const parsed = JSON.parse(raw) as { version?: number; step?: unknown; draft?: Record<string, unknown> };
-    if (parsed.version !== 2 || typeof parsed.step !== 'number' || !parsed.draft) return null;
+    const parsed = JSON.parse(raw) as { version?: number; step?: unknown; stepKey?: unknown; draft?: Record<string, unknown> };
+    const stepKey = typeof parsed.stepKey === 'string' ? parsed.stepKey : typeof parsed.step === 'number' ? LEGACY_STEP_KEYS[parsed.step] : undefined;
+    if (parsed.version !== 2 || !stepKey || !parsed.draft) return null;
     return {
-      step: parsed.step,
+      stepKey,
       draft: {
         level: levelFrom(parsed.draft.level, parsed.draft.style),
         picks: sanitizePicks(parsed.draft.picks),
         alerts: sanitizeAlerts(parsed.draft.alerts) ?? DEFAULT_ALERTS,
         ...investsField(parsed.draft.invests),
+        ...choiceFields(parsed.draft),
       },
     };
   } catch {

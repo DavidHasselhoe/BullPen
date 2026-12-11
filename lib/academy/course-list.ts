@@ -8,6 +8,7 @@
 import { isProgressionLocked } from '@/lib/academy/unlock';
 import { createServerClient } from '@/lib/supabase/client';
 import { getTier, isPro } from '@/lib/billing/tier';
+import { assignPath, PATH_BY_ID, readStoredPath, sanitizeGoals } from '@/lib/path/paths';
 import type { CourseWithProgress } from '@/types/academy';
 
 interface CourseRow {
@@ -27,7 +28,7 @@ interface CourseRow {
 export async function listCoursesWithProgress(session: { userId: string } | null): Promise<CourseWithProgress[]> {
   const supabase = createServerClient();
 
-  const [coursesRes, lessonsRes, lessonProgressRes, courseProgressRes, tier, quizzesRes] = await Promise.all([
+  const [coursesRes, lessonsRes, lessonProgressRes, courseProgressRes, tier, quizzesRes, userRes] = await Promise.all([
     supabase
       .from('academy_courses')
       .select('id, slug, title, description, icon, color, order_index, difficulty, requires_pro, is_optional, unit_label')
@@ -46,7 +47,21 @@ export async function listCoursesWithProgress(session: { userId: string } | null
     supabase
       .from('academy_course_quizzes')
       .select('course_id'),
+    session
+      ? // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        (supabase as any).from('users').select('settings, experience_level').eq('id', session.userId).maybeSingle()
+      : Promise.resolve({ data: null }),
   ]);
+
+  // The Home path's first course is never locked by order: the path links
+  // straight to it, and a lock there would contradict the link.
+  const userRow = userRes.data as { settings?: Record<string, unknown> | null; experience_level?: string | null } | null;
+  const pathCourse = userRow
+    ? PATH_BY_ID.get(
+        readStoredPath(userRow.settings?.path)?.id ??
+          assignPath(sanitizeGoals(userRow.settings?.goals), userRow.experience_level).id,
+      )?.course
+    : undefined;
 
   const userIsPro = tier ? isPro(tier) : false;
 
@@ -80,7 +95,8 @@ export async function listCoursesWithProgress(session: { userId: string } | null
     const percentComplete = total > 0 ? Math.round((done / total) * 100) : 0;
 
     // Order locks chain within a chapter, not across the whole path (lib/academy/unlock.ts).
-    const progressionLocked = isProgressionLocked(courses, idx, completedCourseIds, done);
+    const isPathCourse = c.slug === pathCourse;
+    const progressionLocked = !isPathCourse && isProgressionLocked(courses, idx, completedCourseIds, done);
     const proLocked = c.requires_pro && !userIsPro;
     // 'pro' wins the messaging even if progression would also lock it — upgrading
     // is the action that actually unblocks the user, so that's what we tell them.
@@ -113,6 +129,7 @@ export async function listCoursesWithProgress(session: { userId: string } | null
       isCompleted,
       hasFinalQuiz,
       skipped: isCompleted && done < total,
+      ...(isPathCourse && { isPathCourse }),
     };
   });
 

@@ -15,6 +15,7 @@ import { HelpIcon } from '@/components/icons/help';
 import { CloseIcon } from '@/components/icons/close';
 import { ClockIcon } from '@/components/icons/clock';
 import { useTranslation } from 'react-i18next';
+import { useMarkWhenSeen } from '@/hooks/use-mark-path';
 import type { TFunction } from 'i18next';
 import { useAIPanel } from '@/components/ai/AIPanelProvider';
 import { HealthRing } from '@/components/finance/HealthRing';
@@ -230,6 +231,8 @@ export function HealthScoreCard({ ticker, onSignalsReady }: HealthScoreCardProps
   const { isSimplified } = useExperienceLevel();
   const { open: openAIPanel } = useAIPanel();
   const [showMethodology, setShowMethodology] = useState(false);
+  // The Home path's "Open the Health Score of a stock you follow" step.
+  const seenRef = useMarkWhenSeen('health_score');
   const [anchorRect, setAnchorRect] = useState<DOMRect | null>(null);
   const helpButtonRef = useRef<HTMLButtonElement>(null);
 
@@ -326,7 +329,7 @@ export function HealthScoreCard({ ticker, onSignalsReady }: HealthScoreCardProps
   const hs = data.data;
 
   return (
-    <Card className="mb-8">
+    <Card className="mb-8" ref={seenRef}>
       <CardHeader className="pb-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">

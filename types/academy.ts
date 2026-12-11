@@ -216,6 +216,8 @@ export interface CourseWithProgress extends Course {
   hasFinalQuiz: boolean;
   /** isCompleted is true but completedLessons < totalLessons — completed by passing the quiz cold, without doing every lesson. */
   skipped: boolean;
+  /** The first course of this user's Home path (lib/path/paths.ts): never locked by order, and "Next up" while unfinished. */
+  isPathCourse?: boolean;
 }
 
 export interface UserCourseProgress {

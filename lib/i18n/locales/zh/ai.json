@@ -17,7 +17,6 @@
   "chatGenericError": "出了点问题。请重试。",
   "chatImBull": "我是 Bull",
   "chatInputAriaLabel": "消息输入框",
-  "chatSuggestionKey": "Tab",
   "chatInputPlaceholder": "问任何问题…",
   "chatIntroDefault": "您的个人研究助手。研究任何股票、管理您的持仓或设置价格提醒，全部通过聊天完成。",
   "chatIntroWithContext": "您的个人研究助手。向我询问有关 {{label}} 的任何问题。",
@@ -238,5 +237,16 @@
   "holdingsAccessTurnOn": "让 Bull 查看我的持仓",
   "holdingsAccessOn": "已开启。Bull 现在可以查看你的持仓和关注列表。",
   "holdingsAccessError": "无法开启。请重试，或前往设置 > Ask Bull。",
-  "statisticsEvEbitda": "EV/EBITDA"
+  "chatSuggestionKey": "Tab",
+  "receiptSellHolding_one": "记录于{{date}}以${{price}}卖出{{ticker}}的{{count}}股",
+  "statisticsEvEbitda": "EV/EBITDA",
+  "pathPromptExplainPe": "P/E是什么意思？请以{{name}}为例。",
+  "pathPromptExplainPeAny": "用通俗的话解释一下P/E是什么意思？",
+  "pathPromptWhyMoveAny": "股价为什么会波动？",
+  "pathPromptIndexFund": "什么是指数基金？",
+  "pathPromptNextEarnings": "{{name}}下一次什么时候发布财报？",
+  "pathPromptHealthy": "{{name}}的财务状况怎么样？",
+  "pathPromptDividendCover": "{{name}}的股息由其盈利覆盖得如何？",
+  "pathPromptDividendCoverAny": "我怎么判断一家公司的股息是否有盈利覆盖？",
+  "pathPromptDividendYield": "什么是股息率？"
 }

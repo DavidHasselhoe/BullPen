@@ -17,7 +17,6 @@
   "chatGenericError": "エラーが発生しました。もう一度試してください。",
   "chatImBull": "私はBullです",
   "chatInputAriaLabel": "メッセージ入力",
-  "chatSuggestionKey": "Tab",
   "chatInputPlaceholder": "何でも質問してください…",
   "chatIntroDefault": "あなたの個人的なリサーチアシスタント。任意の株を調べたり、保有銘柄を管理したり、価格アラートを設定したりできます。すべてチャットから。",
   "chatIntroWithContext": "あなたの個人的なリサーチアシスタント。{{label}}についてなんでも聞いてください。",
@@ -238,5 +237,16 @@
   "holdingsAccessTurnOn": "Bullに保有銘柄を見せる",
   "holdingsAccessOn": "完了しました。Bullがあなたの保有銘柄とウォッチリストを見られるようになりました。",
   "holdingsAccessError": "オンにできませんでした。もう一度試すか、設定 > Ask Bull から変更してください。",
-  "statisticsEvEbitda": "EV/EBITDA"
+  "chatSuggestionKey": "Tab",
+  "receiptSellHolding_one": "{{ticker}}の株式{{count}}株を、{{date}}に${{price}}で売却として記録します",
+  "statisticsEvEbitda": "EV/EBITDA",
+  "pathPromptExplainPe": "P/Eとは何ですか？{{name}}を例に説明してください。",
+  "pathPromptExplainPeAny": "P/Eとは何か、わかりやすく教えてください。",
+  "pathPromptWhyMoveAny": "株価はなぜ動くのですか？",
+  "pathPromptIndexFund": "インデックスファンドとは何ですか？",
+  "pathPromptNextEarnings": "{{name}}の次回の決算発表はいつですか？",
+  "pathPromptHealthy": "{{name}}の財務状態はどのくらい健全ですか？",
+  "pathPromptDividendCover": "{{name}}の配当は、利益でどのくらいまかなわれていますか？",
+  "pathPromptDividendCoverAny": "企業の配当が決算によってカバーされているかどうかは、どうすればわかりますか？",
+  "pathPromptDividendYield": "配当利回りとは何ですか？"
 }

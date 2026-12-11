@@ -33,6 +33,8 @@ import { getMyHoldings } from '@/app/actions/holdings';
 import { isOpenPosition } from '@/lib/holdings/open-position';
 import { useAddToWatchlist, useRemoveFromWatchlist } from '@/hooks/use-watchlist';
 import { useMyStockNames } from '@/hooks/use-my-stock-names';
+import { useAuth } from '@/hooks/use-auth';
+import { assignPath, readStoredPath, sanitizeGoals } from '@/lib/path/paths';
 import { markAskedBull } from '@/lib/ai/asked-bull';
 import { useAlerts } from '@/hooks/use-alerts';
 import { QuotaIndicator } from '@/components/billing/QuotaIndicator';
@@ -62,14 +64,31 @@ function getDefaultStarterPrompts(t: TFunction): string[] {
  * empty state reads as their assistant rather than a demo about AAPL and NVDA.
  * Open holdings lead, then the watchlist. Null with nothing to name.
  */
+/**
+ * First questions about the person's own stocks, led by their Home path
+ * (lib/path/paths.ts): a Learn path asks what things mean, Research asks how
+ * healthy a company is. Every question is about a stock they chose, never
+ * which stock to buy (learning-path plan, section 5).
+ */
 function usePersonalStarterPrompts(t: TFunction): string[] | null {
   const names = useMyStockNames();
+  const { user } = useAuth();
   if (names.length === 0) return null;
-  return [
-    t('starterPromptWhyMoving', { name: names[0] }),
-    t('starterPromptExpensive', { name: names[0] }),
-    names.length >= 2 ? t('starterPromptCompare', { a: names[0], b: names[1] }) : t('starterPromptGrowthStocks'),
-  ];
+  const [a, b] = names;
+  const settings = (user?.settings ?? {}) as Record<string, unknown>;
+  const pathId = readStoredPath(settings.path)?.id ?? assignPath(sanitizeGoals(settings.goals), user?.experience_level).id;
+  const compareOr = (fallback: string) => (b ? t('starterPromptCompare', { a, b }) : fallback);
+  switch (pathId) {
+    case 'learn':
+      return [t('pathPromptExplainPe', { name: a }), t('pathPromptIndexFund'), t('starterPromptWhyMoving', { name: a })];
+    case 'research':
+      return [t('pathPromptHealthy', { name: a }), t('starterPromptExpensive', { name: a }), compareOr(t('pathPromptNextEarnings', { name: a }))];
+    case 'dividends':
+      return [t('pathPromptDividendCover', { name: a }), t('pathPromptDividendYield'), t('starterPromptWhyMoving', { name: a })];
+    case 'keep_up':
+    default:
+      return [t('starterPromptWhyMoving', { name: a }), t('pathPromptNextEarnings', { name: a }), compareOr(t('starterPromptExpensive', { name: a }))];
+  }
 }
 
 export interface AIContextProp {

@@ -2,6 +2,7 @@
 
 import { useRef, useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useMarkPath } from '@/hooks/use-mark-path';
 import { useTheme } from 'next-themes';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
@@ -184,6 +185,7 @@ export default function DividendClientPage({
   onCalculated,
 }: DividendClientPageProps = {}) {
   const { t } = useTranslation('tools');
+  const markPath = useMarkPath();
   const { user } = useAuth();
   const { roundNumbers } = useUserSettings();
 
@@ -344,7 +346,10 @@ export default function DividendClientPage({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ holdings: payload, years, drip }),
       });
-      setResult(await res.json());
+      const json = await res.json();
+      setResult(json);
+      // The Home path's "Work out a stock's yearly dividend" step. Not from an Academy demo.
+      if (json?.success && !embedded) markPath('dividend_calc');
     } catch (e) {
       setResult({ success: false, error: e instanceof Error ? e.message : t('dividendErrorRequestFailed', 'Request failed') });
     } finally {

@@ -12,14 +12,20 @@ import {
   savePendingOnboarding,
   type OnboardingDraft,
 } from '@/lib/onboarding/pending-onboarding';
+import { GoalStep } from './GoalStep';
 import { ExperienceStep } from './ExperienceStep';
+import { InterestsStep } from './InterestsStep';
 import { PickStocksStep } from './PickStocksStep';
 import { InvestStep } from './InvestStep';
 import { AlertsStep } from './AlertsStep';
 import { PreviewStep } from './PreviewStep';
 
-/** 5 screens here plus the trial offer at /get-started/trial, for the progress bar. */
-export const TOTAL_STEPS = 6;
+/** The screens here, in order. The trial offer at /get-started/trial is one more. */
+const STEP_KEYS = ['goals', 'experience', 'interests', 'pick_stocks', 'invests', 'alerts', 'preview'] as const;
+type StepKey = (typeof STEP_KEYS)[number];
+
+/** Screens here plus the trial offer, for the progress bar. */
+export const TOTAL_STEPS = STEP_KEYS.length + 1;
 
 /**
  * Root class for the onboarding screens (here and /get-started/trial). Light,
@@ -31,7 +37,6 @@ export const TOTAL_STEPS = 6;
 export function onboardingRootClass(settings: unknown): string {
   return `bullpen-landing-root ${isDarkTheme(settings) ? 'dark' : 'landing-light-preview landing-force-light'}`;
 }
-const STEP_KEYS = ['experience', 'pick_stocks', 'invests', 'alerts', 'preview'] as const;
 
 const noopSubscribe = () => () => {};
 
@@ -48,13 +53,19 @@ export function GetStartedFlow(props: { signedIn?: boolean }) {
 }
 
 function Flow({ signedIn = false }: { signedIn?: boolean }) {
-  const [step, setStep] = useState(() => readDraft()?.step ?? 0);
+  const [step, setStep] = useState<number>(() => {
+    const i = STEP_KEYS.indexOf(readDraft()?.stepKey as StepKey);
+    return i >= 0 ? i : 0;
+  });
   const [draft, setDraft] = useState<OnboardingDraft>(
     () => readDraft()?.draft ?? { picks: [], alerts: DEFAULT_ALERTS }
   );
+  const go = (key: StepKey) => setStep(STEP_KEYS.indexOf(key));
+  const answered = (key: StepKey, value: string) =>
+    trackEvent('get_started_step_answered', { step_key: key, step_number: STEP_KEYS.indexOf(key) + 1, value });
 
   useEffect(() => {
-    saveDraft(step, draft);
+    saveDraft(STEP_KEYS[step], draft);
   }, [step, draft]);
 
   useEffect(() => {
@@ -64,14 +75,27 @@ function Flow({ signedIn = false }: { signedIn?: boolean }) {
   // Reaching the preview means every choice is made: stage it for the
   // post-signup flush and drop the draft.
   useEffect(() => {
-    if (step !== 4 || !draft.level) return;
-    savePendingOnboarding({ level: draft.level, picks: draft.picks, alerts: draft.alerts, invests: draft.invests });
+    if (STEP_KEYS[step] !== 'preview' || !draft.level) return;
+    savePendingOnboarding({
+      level: draft.level,
+      picks: draft.picks,
+      alerts: draft.alerts,
+      invests: draft.invests,
+      ...(draft.goals?.length && { goals: draft.goals }),
+      ...(draft.interests?.length && { interests: draft.interests }),
+    });
     clearDraft();
   }, [step, draft]);
 
   // A resumed draft can predate a required choice: no level can't render the
-  // later screens, and no picks (once allowed) would preview an empty list.
-  const safeStep = step > 0 && !draft.level ? 0 : step > 1 && draft.picks.length === 0 ? 1 : step;
+  // later screens, and no picks would preview an empty list.
+  const at = (key: StepKey) => STEP_KEYS.indexOf(key);
+  const safeStep =
+    step > at('experience') && !draft.level ? at('experience')
+    : step > at('pick_stocks') && draft.picks.length === 0 ? at('pick_stocks')
+    : step;
+  const key = STEP_KEYS[safeStep];
+  const shared = { stepIndex: safeStep, totalSteps: TOTAL_STEPS };
 
   return (
     <div style={{ padding: '80px 0' }}>
@@ -88,70 +112,94 @@ function Flow({ signedIn = false }: { signedIn?: boolean }) {
             requestAnimationFrame(() => document.querySelector<HTMLElement>('[data-step-heading]')?.focus({ preventScroll: true }));
           }}
         >
-          {safeStep === 0 && (
+          {key === 'goals' && (
+            <GoalStep
+              key="goals"
+              {...shared}
+              value={draft.goals ?? []}
+              onChange={(goals) => setDraft((d) => ({ ...d, goals }))}
+              onContinue={() => {
+                answered('goals', (draft.goals ?? []).join(',') || 'skipped');
+                go('experience');
+              }}
+            />
+          )}
+          {key === 'experience' && (
             <ExperienceStep
               key="experience"
+              {...shared}
               value={draft.level}
-              stepIndex={0}
-              totalSteps={TOTAL_STEPS}
+              onBack={() => go('goals')}
               onSelect={(level) => {
-                trackEvent('get_started_step_answered', { step_key: 'experience', step_number: 1, value: level });
+                answered('experience', level);
                 setDraft((d) => ({ ...d, level }));
-                setStep(1);
+                go('interests');
               }}
             />
           )}
-          {safeStep === 1 && (
+          {key === 'interests' && (
+            <InterestsStep
+              key="interests"
+              {...shared}
+              value={draft.interests ?? []}
+              onChange={(interests) => setDraft((d) => ({ ...d, interests }))}
+              onBack={() => go('experience')}
+              onContinue={() => {
+                answered('interests', (draft.interests ?? []).join(',') || 'skipped');
+                go('pick_stocks');
+              }}
+            />
+          )}
+          {key === 'pick_stocks' && (
             <PickStocksStep
               key="pick_stocks"
+              {...shared}
               picks={draft.picks}
-              stepIndex={1}
-              totalSteps={TOTAL_STEPS}
+              interests={draft.interests}
               onChange={(picks) => setDraft((d) => ({ ...d, picks }))}
-              onBack={() => setStep(0)}
+              onBack={() => go('interests')}
               onContinue={() => {
                 trackEvent('stocks_picked', { count: draft.picks.length });
-                setStep(2);
+                go('invests');
               }}
             />
           )}
-          {safeStep === 2 && (
+          {key === 'invests' && (
             <InvestStep
               key="invests"
+              {...shared}
               value={draft.invests}
-              stepIndex={2}
-              totalSteps={TOTAL_STEPS}
-              onBack={() => setStep(1)}
+              onBack={() => go('pick_stocks')}
               onSelect={(invests) => {
-                trackEvent('get_started_step_answered', { step_key: 'invests', step_number: 3, value: invests });
+                answered('invests', invests);
                 setDraft((d) => ({ ...d, invests }));
-                setStep(3);
+                go('alerts');
               }}
             />
           )}
-          {safeStep === 3 && (
+          {key === 'alerts' && (
             <AlertsStep
               key="alerts"
+              {...shared}
               alerts={draft.alerts}
-              stepIndex={3}
-              totalSteps={TOTAL_STEPS}
               onChange={(alerts) => setDraft((d) => ({ ...d, alerts }))}
-              onBack={() => setStep(2)}
+              onBack={() => go('invests')}
               onContinue={() => {
                 trackEvent('alerts_chosen', { ...draft.alerts });
-                setStep(4);
+                go('preview');
               }}
             />
           )}
-          {safeStep === 4 && draft.level && (
+          {key === 'preview' && draft.level && (
             <PreviewStep
               key="preview"
+              {...shared}
               picks={draft.picks}
               alerts={draft.alerts}
               invests={draft.invests}
-              stepIndex={4}
-              totalSteps={TOTAL_STEPS}
-              onBack={() => setStep(3)}
+              goals={draft.goals}
+              level={draft.level}
+              onBack={() => go('alerts')}
               signedIn={signedIn}
             />
           )}

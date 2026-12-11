@@ -5,9 +5,9 @@ import { StepHeadline, StepShell } from './StepShell';
 
 /**
  * "Do you invest already?" One tap moves on, like the explain-style screen.
- * Nothing is imported here: there is no account yet. The answer decides what
- * Home leads with afterwards (FirstWeekChecklist puts "Add what you own"
- * first for 'yes' and leaves it out for 'not_yet').
+ * Nothing is imported here: there is no account yet. For 'yes' the Home path
+ * adds "Add what you own" (lib/path/paths.ts) and the trial page goes on to
+ * /holdings; 'not_yet' leaves it out.
  */
 export function InvestStep({
   value,

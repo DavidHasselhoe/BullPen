@@ -25,12 +25,17 @@ export function groupIntoChapters(courses: CourseWithProgress[]): PathChapter[] 
 }
 
 /**
- * The single "next up" course: the first unlocked, incomplete course in
- * path order. Several chapters can be open at once; this picks the earliest,
+ * The single "next up" course: the Home path's course while it is unfinished
+ * (the person picked that goal), otherwise the first unlocked, incomplete
+ * course in path order. Several chapters can be open at once; this picks one,
  * so the path still has one obvious place to continue.
  */
 export function findCurrentCourse(courses: CourseWithProgress[]): CourseWithProgress | null {
-  return courses.find((c) => !c.isLocked && !c.isCompleted) ?? null;
+  return (
+    courses.find((c) => c.isPathCourse && !c.isLocked && !c.isCompleted) ??
+    courses.find((c) => !c.isLocked && !c.isCompleted) ??
+    null
+  );
 }
 
 /**

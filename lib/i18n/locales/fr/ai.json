@@ -17,7 +17,6 @@
   "chatGenericError": "Une erreur s'est produite. Veuillez réessayer.",
   "chatImBull": "Je suis Bull",
   "chatInputAriaLabel": "Champ de saisie des messages",
-  "chatSuggestionKey": "Tab",
   "chatInputPlaceholder": "Posez n'importe quelle question…",
   "chatIntroDefault": "Votre assistant de recherche personnel. Analysez n'importe quelle action, gérez vos positions ou définissez des alertes de prix, le tout par chat.",
   "chatIntroWithContext": "Votre assistant de recherche personnel. Posez-moi n'importe quelle question sur {{label}}.",
@@ -235,9 +234,19 @@
   "holdingsAccessTurnOn": "Laisser Bull voir mes avoirs",
   "holdingsAccessOn": "C'est fait. Bull peut maintenant voir vos avoirs et votre liste de suivi.",
   "holdingsAccessError": "Impossible de l'activer. Réessayez, ou passez par Paramètres > Ask Bull.",
+  "chatSuggestionKey": "Tab",
   "chatUnitMessage": "message",
   "chatUnitMessages": "messages",
   "financialsCapex": "CapEx",
   "insiderNet": "Net {{value}}",
-  "statisticsEvEbitda": "EV/EBITDA"
+  "statisticsEvEbitda": "EV/EBITDA",
+  "pathPromptExplainPe": "Que signifie le P/E ? Prends {{name}} comme exemple.",
+  "pathPromptExplainPeAny": "Que signifie le P/E, en termes simples ?",
+  "pathPromptWhyMoveAny": "Pourquoi les cours des actions bougent-ils ?",
+  "pathPromptIndexFund": "Qu'est-ce qu'un fonds indiciel ?",
+  "pathPromptNextEarnings": "Quand {{name}} publie-t-elle ses prochains résultats ?",
+  "pathPromptHealthy": "Quelle est la santé financière de {{name}} ?",
+  "pathPromptDividendCover": "Dans quelle mesure le dividende de {{name}} est-il couvert par ses bénéfices ?",
+  "pathPromptDividendCoverAny": "Comment savoir si le dividende d'une entreprise est couvert par ses bénéfices ?",
+  "pathPromptDividendYield": "Qu'est-ce que le rendement du dividende ?"
 }
