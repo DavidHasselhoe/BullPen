@@ -47,9 +47,12 @@ async function flush(userId: string): Promise<boolean> {
     };
 
     // The Home path is picked once, here. An account that already has one
-    // (a second device, a retry) keeps it and its progress.
+    // (a second device, a retry) keeps it and its progress, unless it was only
+    // Home's level default with nothing done yet: the goal just picked wins.
     const assigned = assignPath(pending.goals, pending.level);
-    const path = readStoredPath(settings.path) ?? {
+    const prior = readStoredPath(settings.path);
+    const keep = prior && !(prior.source === 'default' && assigned.source === 'goal' && Object.keys(prior.done).length === 0);
+    const path = (keep && prior) || {
       id: assigned.id,
       source: assigned.source,
       started_at: new Date().toISOString(),
@@ -70,7 +73,7 @@ async function flush(userId: string): Promise<boolean> {
       })
       .eq('id', userId);
     if (error) return false;
-    if (!settings.path) trackEvent('path_assigned', { path: path.id, source: path.source, level: pending.level });
+    if (!keep) trackEvent('path_assigned', { path: path.id, source: path.source, level: pending.level });
 
     // Sequential, not parallel: /api/watchlist lazily creates the user's first
     // list, and parallel first calls would race to create it twice.
