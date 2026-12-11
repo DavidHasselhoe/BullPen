@@ -27,6 +27,10 @@
       {
         "type": "fixed",
         "text": "The Watchlist icon in the menu is now filled like the others, and the Discover compass needle no longer blends into the dial"
+      },
+      {
+        "type": "fixed",
+        "text": "Answers from setting up BullPen that were left in a browser no longer change the account of the next person who signs in there"
       }
     ]
   },
