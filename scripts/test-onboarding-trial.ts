@@ -10,6 +10,7 @@ import { buildCancellationConfirmedEmailHtml, buildTrialEndingEmailHtml, buildTr
 import { checkoutReturnUrls, parseReturnTarget } from '../lib/billing/checkout-return';
 import {
   parsePendingOnboarding,
+  takesPendingOnboarding,
   levelFrom,
   notificationOverrides,
   DEFAULT_ALERTS,
@@ -103,7 +104,18 @@ assert.deepEqual(parsePendingOnboarding(good, now), {
   level: 'intermediate',
   picks: [{ ticker: 'NVDA', name: 'NVIDIA' }],
   alerts: { price_alerts: true, upcoming_earnings: false, dividend_reminder: true, learning: true, email_alerts: true },
+  savedAt: '2026-09-15T11:00:00Z',
 });
+// The automatic flush after sign-in: a fresh account takes the payload, an account
+// set up before it does not (12-11: a test run in a shared browser rewrote a real
+// account), and the retry of the same payload after a half-done flush still does.
+const staged = '2026-09-15T11:00:00Z';
+assert.equal(takesPendingOnboarding(null, staged), true, 'no row yet: take it');
+assert.equal(takesPendingOnboarding({ experience_level: null, settings: {} }, staged), true, 'never set up: take it');
+assert.equal(takesPendingOnboarding({ experience_level: 'advanced', settings: {} }, staged), false, 'set up before: leave it');
+assert.equal(takesPendingOnboarding({ experience_level: 'advanced', settings: { onboarding_staged_at: '2026-09-01T00:00:00Z' } }, staged), false, 'an older payload: leave it');
+assert.equal(takesPendingOnboarding({ experience_level: 'beginner', settings: { onboarding_staged_at: staged } }, staged), true, 'retry of this payload: take it');
+assert.equal(takesPendingOnboarding({ experience_level: 'beginner', settings: {} }, undefined), false, 'no stamp to match: leave it');
 assert.equal(
   parsePendingOnboarding(JSON.stringify({ ...JSON.parse(good), invests: 'yes' }), now)?.invests,
   'yes',

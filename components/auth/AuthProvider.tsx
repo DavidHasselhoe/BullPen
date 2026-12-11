@@ -90,7 +90,7 @@ async function loadUserFromSession(
     // Write any pre-signup quiz answers now that the account exists. Covers
     // both the email and Google OAuth paths, since both funnel through this
     // same SIGNED_IN handler. Never throws — a no-op when nothing is pending.
-    await flushPendingOnboardingData(session.user.id).catch(() => {});
+    await flushPendingOnboardingData(session.user.id, { auto: true }).catch(() => {});
   }
   return fetchUserProfile(supabase, stillWanted);
 }

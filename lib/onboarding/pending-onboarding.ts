@@ -45,6 +45,22 @@ export interface PendingOnboarding {
   goals?: GoalId[];
   /** "What are you into?" chip ids (lib/onboarding/interests.ts). Shapes the pick step's lists. */
   interests?: string[];
+  /** When the choices were staged (set by the parser). Stamped on the account so a retry is recognised. */
+  savedAt?: string;
+}
+
+/**
+ * Whether the automatic flush after sign-in may write a staged payload to this
+ * account. Only an account never set up (no level yet), or the retry of this
+ * same payload: choices left in a browser (a test run, someone else's signup)
+ * must not rewrite an account that was set up before them.
+ */
+export function takesPendingOnboarding(
+  account: { experience_level?: string | null; settings?: Record<string, unknown> | null } | null,
+  savedAt: string | undefined,
+): boolean {
+  if (!account || account.experience_level == null) return true;
+  return !!savedAt && account.settings?.onboarding_staged_at === savedAt;
 }
 
 /** In-progress flow state (level is unset until the experience screen is answered). */
@@ -154,7 +170,7 @@ export function parsePendingOnboarding(raw: string | null, now: number): Pending
     if (!level) return null;
     const alerts = sanitizeAlerts(parsed.alerts);
     if (!alerts) return null;
-    return { level, picks: sanitizePicks(parsed.picks), alerts, ...investsField(parsed.invests), ...choiceFields(parsed) };
+    return { level, picks: sanitizePicks(parsed.picks), alerts, ...investsField(parsed.invests), ...choiceFields(parsed), savedAt: parsed.savedAt };
   } catch {
     return null;
   }

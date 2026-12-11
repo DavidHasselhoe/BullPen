@@ -22,7 +22,7 @@ export function PendingOnboardingFlush() {
   useEffect(() => {
     if (isLoading || !user) return;
     if (!readPendingOnboarding()) return;
-    void flushPendingOnboardingData(user.id).then(() => refresh());
+    void flushPendingOnboardingData(user.id, { auto: true }).then(() => refresh());
   }, [isLoading, user, refresh]);
 
   return null;

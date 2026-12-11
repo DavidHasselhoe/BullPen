@@ -3,6 +3,7 @@ import { assignPath, readStoredPath } from '@/lib/path/paths';
 import { trackEvent } from '@/lib/analytics/track';
 import {
   clearPendingOnboarding,
+  takesPendingOnboarding,
   notificationOverrides,
   readPendingOnboarding,
 } from './pending-onboarding';
@@ -24,12 +25,13 @@ import {
 // Both callers fire at sign-in, so without this one pick was POSTed four times.
 let inFlight: Promise<boolean> | null = null;
 
-export function flushPendingOnboardingData(userId: string): Promise<boolean> {
-  inFlight ??= flush(userId).finally(() => { inFlight = null; });
+/** `auto`: the flush that runs on its own after sign-in, see takesPendingOnboarding. */
+export function flushPendingOnboardingData(userId: string, opts: { auto?: boolean } = {}): Promise<boolean> {
+  inFlight ??= flush(userId, !!opts.auto).finally(() => { inFlight = null; });
   return inFlight;
 }
 
-async function flush(userId: string): Promise<boolean> {
+async function flush(userId: string, auto: boolean): Promise<boolean> {
   const pending = readPendingOnboarding();
   if (!pending) return true;
 
@@ -39,7 +41,11 @@ async function flush(userId: string): Promise<boolean> {
     const usersTable = (supabase as any).from('users');
 
     // Fetch-merge-write settings so nothing already present is clobbered.
-    const { data: existing } = await usersTable.select('settings').eq('id', userId).single();
+    const { data: existing } = await usersTable.select('settings, experience_level').eq('id', userId).single();
+    if (auto && !takesPendingOnboarding(existing, pending.savedAt)) {
+      clearPendingOnboarding();
+      return true;
+    }
     const settings = (existing?.settings as Record<string, unknown>) ?? {};
     const notifications = {
       ...((settings.notifications as Record<string, boolean>) ?? {}),
@@ -69,6 +75,7 @@ async function flush(userId: string): Promise<boolean> {
           ...(pending.goals && { goals: pending.goals }),
           ...(pending.interests && { interests: pending.interests }),
           path,
+          ...(pending.savedAt && { onboarding_staged_at: pending.savedAt }),
         },
       })
       .eq('id', userId);
