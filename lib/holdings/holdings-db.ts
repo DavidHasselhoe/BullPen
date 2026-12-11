@@ -222,6 +222,19 @@ async function recordHoldingPurchase(
 /**
  * Add a new holding for a user
  */
+/**
+ * A broker statement's "MICRON TECHNOLOGY INC" becomes the catalogue's
+ * "Micron Technology Inc.": an all-caps name shouts in every sentence it lands
+ * in (Bull's first questions, Home's movers). A name that is all caps in the
+ * catalogue too (AECOM) stays as it is.
+ */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+async function unshoutName(supabase: any, symbol: string, name: string): Promise<string> {
+  if (/[a-z]/.test(name) || !/[A-Z]{4}/.test(name)) return name;
+  const { data } = await supabase.from('search_index').select('name').eq('ticker', symbol.toUpperCase()).limit(1).maybeSingle();
+  return data?.name && /[a-z]/.test(data.name) ? data.name : name;
+}
+
 export async function addHolding(
   userId: string,
   holding: Omit<InsertUserHolding, 'user_id'>,
@@ -238,6 +251,7 @@ export async function addHolding(
         error: 'Symbol and company name are required',
       };
     }
+    holding = { ...holding, company_name: await unshoutName(supabase, holding.symbol, holding.company_name) };
 
     // Check if holding already exists (unique constraint on user_id, symbol)
     const { data: existing } = await supabase
@@ -345,6 +359,7 @@ export async function addOrUpdateHolding(
         error: 'Symbol and company name are required',
       };
     }
+    holding = { ...holding, company_name: await unshoutName(supabase, holding.symbol, holding.company_name) };
 
     const { data: existing } = await supabase
       .from('user_holdings')
