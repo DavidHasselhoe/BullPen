@@ -8,7 +8,7 @@ import type { IconComponent } from '@/components/icons/create-icon';
 import { HomeIcon } from '@/components/icons/home';
 import { DiscoverIcon } from '@/components/icons/discover';
 import { HoldingsIcon } from '@/components/icons/holdings';
-import { WatchlistIcon } from '@/components/icons/watchlist';
+import { WatchlistOnIcon } from '@/components/icons/watchlist-on';
 import { MenuIcon } from '@/components/icons/menu';
 import { AcademyIcon } from '@/components/icons/academy';
 import { SettingsIcon } from '@/components/icons/settings';
@@ -34,7 +34,7 @@ export function MobileTabBar() {
     { name: t('mobileTabHome'), href: '/dashboard', icon: HomeIcon },
     { name: t('mobileTabDiscover'), href: '/discover', icon: DiscoverIcon },
     { name: t('mobileTabHoldings'), href: '/holdings', icon: HoldingsIcon },
-    { name: t('mobileTabWatchlist'), href: '/watchlist', icon: WatchlistIcon },
+    { name: t('mobileTabWatchlist'), href: '/watchlist', icon: WatchlistOnIcon },
   ];
 
   // Reserve space at the bottom of the page only on routes where the bar shows

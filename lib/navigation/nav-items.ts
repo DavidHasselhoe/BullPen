@@ -4,7 +4,7 @@ import { HomeIcon } from '@/components/icons/home';
 import { DiscoverIcon } from '@/components/icons/discover';
 import { AcademyIcon } from '@/components/icons/academy';
 import { HoldingsIcon } from '@/components/icons/holdings';
-import { WatchlistIcon } from '@/components/icons/watchlist';
+import { WatchlistOnIcon } from '@/components/icons/watchlist-on';
 
 /**
  * Single source of truth for the primary destinations, shared by the desktop
@@ -23,6 +23,6 @@ export function getNavItems(t: TFunction): NavItem[] {
     { name: t('navDiscover'), href: '/discover', icon: DiscoverIcon },
     { name: t('navAcademy'), href: '/academy', icon: AcademyIcon },
     { name: t('navMyHoldings'), href: '/holdings', icon: HoldingsIcon },
-    { name: t('navWatchlist'), href: '/watchlist', icon: WatchlistIcon },
+    { name: t('navWatchlist'), href: '/watchlist', icon: WatchlistOnIcon },
   ];
 }

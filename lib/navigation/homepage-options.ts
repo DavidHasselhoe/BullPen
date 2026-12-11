@@ -3,7 +3,7 @@ import { HomeIcon } from '@/components/icons/home';
 import { DiscoverIcon } from '@/components/icons/discover';
 import { AcademyIcon } from '@/components/icons/academy';
 import { HoldingsIcon } from '@/components/icons/holdings';
-import { WatchlistIcon } from '@/components/icons/watchlist';
+import { WatchlistOnIcon } from '@/components/icons/watchlist-on';
 import { ToolsIcon } from '@/components/icons/tools';
 import { TOOLS } from '@/lib/tools/tools-config';
 
@@ -24,7 +24,7 @@ export const HOMEPAGE_PAGES: HomepageOption[] = [
   { value: '/discover', label: 'Discover', icon: DiscoverIcon },
   { value: '/academy', label: 'Academy', icon: AcademyIcon },
   { value: '/holdings', label: 'My Holdings', icon: HoldingsIcon },
-  { value: '/watchlist', label: 'Watchlist', icon: WatchlistIcon },
+  { value: '/watchlist', label: 'Watchlist', icon: WatchlistOnIcon },
 ];
 
 /** Tools shown in the "Tools" sub-dropdown — sourced from the nav's tools config. */
