@@ -5,7 +5,7 @@ Second run of `docs/agent/health-check.md`. Window: 2026-12-05 to 2026-12-12 (86
 ## Summary
 
 - **Worst risk, resolved the same day: the GitHub repo had become private**, which would have put the nightly data jobs on metered Actions minutes (about 22,400 a month against 2,000 included). David had not meant it to be private and made it public again at about 19:13 UTC on 12-12, before the next job at 22:00.
-- **Worst open risk: two nightly jobs overlap at 07:00 UTC** and push TwelveData over its per-minute cap on most days (item 2).
+- **Fixed after review: two nightly jobs overlapped at 07:00 UTC** and pushed TwelveData over its per-minute cap on most days (item 2). What remains open are the missing rate limits (item 3).
 - **Fixed: stock pages loaded everything below the fold without a scroll.** A layout collapse ran down the page and triggered each section in turn, including the statements that cost about 303 TwelveData credits on an uncached ticker. The same bug caused the layout shift that real visitors were getting.
 - **Security holds.** No vulnerable production dependencies, no committed secrets, all security headers present, and every cron, admin and user-data route checks who is calling. Seven routes lack a rate limit, and two AI routes have one that doesn't cap spend (item 3).
 - **Trend: better.** Vercel error lines fell from 2,027 to 364 in 7 days, type errors from 606 to 120, and ponytail items from 13 to about 7. The TwelveData cap was still passed in 8 minutes this week.
@@ -57,7 +57,7 @@ Both are on `preview`. Nothing was merged to `main`, so production still has the
 
 1. ~~**The repo is private, and the nightly jobs depend on free Actions minutes.**~~ Resolved: public again on 12-12. While it was private, the API and the web page answered 404 and the public changelog stopped getting commits after 12-09. The changelog corrects itself at its next daily fetch. The measured use is 746 minutes a day, which would cost about $120 a month on a private repo at [$0.006 a minute](https://docs.github.com/en/billing/reference/actions-runner-pricing) after the [included minutes](https://docs.github.com/en/billing/reference/product-usage-included). So the loops have to move off GitHub-hosted runners before the repo can ever go private. A pattern scan of the full git history (2,304 commits) for live keys, private keys and env files found nothing.
 
-2. **Market Data starts before Extended has finished, which breaks the TwelveData cap around 07:00.**
+2. ~~**Market Data starts before Extended has finished, which breaks the TwelveData cap around 07:00.**~~ Done (`01c3ac58`, option a). It takes effect when `preview` is merged to `main`.
    - *Evidence:* four of the eight minutes over the cap were between 07:03 and 07:09 UTC on 12-07, 12-09, 12-10 and 12-12, and two more at 07:17-07:18. The highest of those on a normal day was 1,033 credits. Extended starts at 02:40 and finished at 07:19, 07:06 and 07:06 on 12-10 to 12-12, after Market Data had started at 07:00, because its first tier grew from 2,011 to 2,127 tickers since 11-17. That is about 25 more minutes. The 3,847-credit minute on 12-10 was a bot burst, already fixed and live.
    - *Options:* (a) move Market Data from 07:00 to 07:30 and Financials from 09:30 to 10:00; (b) leave it, since the jobs retry.
    - *Recommendation:* (a). The trade-off is that on a backlog day Financials reaches half an hour further into US market hours.
