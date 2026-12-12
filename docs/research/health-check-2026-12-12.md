@@ -4,7 +4,8 @@ Second run of `docs/agent/health-check.md`. Window: 2026-12-05 to 2026-12-12 (86
 
 ## Summary
 
-- **Worst open risk: the GitHub repo is no longer public, so the nightly data jobs now use metered Actions minutes.** They need roughly 23,000 minutes a month. A private repo on GitHub Free includes 2,000. If GitHub blocks the runs, market data stops refreshing, and our cron alerts would miss part of it. The next of these jobs starts at 22:00 UTC on 12-12.
+- **Worst risk, resolved the same day: the GitHub repo had become private**, which would have put the nightly data jobs on metered Actions minutes (about 22,400 a month against 2,000 included). David had not meant it to be private and made it public again at about 19:13 UTC on 12-12, before the next job at 22:00.
+- **Worst open risk: two nightly jobs overlap at 07:00 UTC** and push TwelveData over its per-minute cap on most days (item 2).
 - **Fixed: stock pages loaded everything below the fold without a scroll.** A layout collapse ran down the page and triggered each section in turn, including the statements that cost about 303 TwelveData credits on an uncached ticker. The same bug caused the layout shift that real visitors were getting.
 - **Security holds.** No vulnerable production dependencies, no committed secrets, all security headers present, and every cron, admin and user-data route checks who is calling. Seven routes lack a rate limit, and two AI routes have one that doesn't cap spend (item 3).
 - **Trend: better.** Vercel error lines fell from 2,027 to 364 in 7 days, type errors from 606 to 120, and ponytail items from 13 to about 7. The TwelveData cap was still passed in 8 minutes this week.
@@ -22,7 +23,8 @@ Second run of `docs/agent/health-check.md`. Window: 2026-12-05 to 2026-12-12 (86
 | Vercel function timeouts, 7 days | 1 | 0 | +1 |
 | Vercel 5xx, 7 days | not measured | not measured | |
 | Minutes over the 610-credit cap, 7 days | 8 (max 3,847) | not measured | new measure |
-| GitHub Actions failures | unavailable (repo private) | 4 of 321 | |
+| GitHub Actions failures since the last report | 3 of 90 runs (all 12-10) | 4 of 321 (30 days) | explained below |
+| GitHub Actions minutes a day | 746 | not measured | new measure |
 | `cron_completed` failures | 1 of ~3,600 | 2 of ~4,000 | -1 |
 | Lighthouse `/` (best of 2) | 97, LCP 1.3 s, CLS 0, TBT 180 ms | 99, LCP 1.4 s, CLS 0, TBT 120 ms | -2 |
 | Lighthouse `/stock/AAPL` (best of 2) | 74, LCP 6.3 s, CLS 0, TBT 190 ms | 71, LCP 12.6 s, CLS 0, TBT 210 ms | +3, LCP halved |
@@ -53,19 +55,12 @@ Both are on `preview`. Nothing was merged to `main`, so production still has the
 
 ## Needs a decision
 
-1. **The repo is private, and the nightly jobs depend on free Actions minutes.** Urgent.
-   - *Evidence:* `api.github.com/repos/DavidHasselhoe/BullPen` and the web page answer 404, while the account answers 200 and git still works. The public changelog stopped getting commits after 12-09, so the change was probably made around 12-10. The long loops add up to about 750-850 minutes a day: Stats ~195, Discovery ~77, Extended ~260, Calendar ~45, Market Data ~137, Financials ~35 or more.
-   - *Cost:* about 23,000 minutes a month at [$0.006 a minute](https://docs.github.com/en/billing/reference/actions-runner-pricing), after the [2,000 included](https://docs.github.com/en/billing/reference/product-usage-included) on GitHub Free: roughly $125-140 a month. At this rate the included minutes last under three days.
-   - *Not known:* which GitHub plan and Actions budget the account has. The jobs ran normally through 10:02 UTC on 12-12.
-   - *If it is blocked:* `dispatch-workflow` still reports success, because GitHub accepts the request before it refuses the run, and `/api/screener/refresh` sends no `cron_completed`.
-   - *Also affected:* the public changelog shows "No commits" for 12-10 to 12-12, when there were 29 on 12-10 and 7 on 12-11.
-   - *Options:* (a) make the repo public again, which restores everything at no cost; (b) keep it private and set an Actions budget of about $150 a month; (c) keep it private and move the loops to a self-hosted runner or QStash, which is a project of its own.
-   - *Recommendation:* (a) if nothing needs it to be private. No secrets were found in the current files; git history was not scanned. Otherwise (b) today, then (c).
+1. ~~**The repo is private, and the nightly jobs depend on free Actions minutes.**~~ Resolved: public again on 12-12. While it was private, the API and the web page answered 404 and the public changelog stopped getting commits after 12-09. The changelog corrects itself at its next daily fetch. The measured use is 746 minutes a day, which would cost about $120 a month on a private repo at [$0.006 a minute](https://docs.github.com/en/billing/reference/actions-runner-pricing) after the [included minutes](https://docs.github.com/en/billing/reference/product-usage-included). So the loops have to move off GitHub-hosted runners before the repo can ever go private. A pattern scan of the full git history (2,304 commits) for live keys, private keys and env files found nothing.
 
 2. **Market Data starts before Extended has finished, which breaks the TwelveData cap around 07:00.**
-   - *Evidence:* four of the eight minutes over the cap were between 07:03 and 07:09 UTC on 12-07, 12-09, 12-10 and 12-12, and two more at 07:17-07:18. The highest of those on a normal day was 1,033 credits. Extended starts at 02:40 and now runs past 07:00, because its first tier grew from 2,011 to 2,127 tickers since 11-17. That is about 25 more minutes. The 3,847-credit minute on 12-10 was a bot burst, already fixed and live.
+   - *Evidence:* four of the eight minutes over the cap were between 07:03 and 07:09 UTC on 12-07, 12-09, 12-10 and 12-12, and two more at 07:17-07:18. The highest of those on a normal day was 1,033 credits. Extended starts at 02:40 and finished at 07:19, 07:06 and 07:06 on 12-10 to 12-12, after Market Data had started at 07:00, because its first tier grew from 2,011 to 2,127 tickers since 11-17. That is about 25 more minutes. The 3,847-credit minute on 12-10 was a bot burst, already fixed and live.
    - *Options:* (a) move Market Data from 07:00 to 07:30 and Financials from 09:30 to 10:00; (b) leave it, since the jobs retry.
-   - *Recommendation:* (a). The trade-off is that on a backlog day Financials reaches half an hour further into US market hours. It depends on item 1.
+   - *Recommendation:* (a). The trade-off is that on a backlog day Financials reaches half an hour further into US market hours.
 
 3. **Rate limits that are missing or don't cap spend.** Found by the route sweep and then read in the code. Bot protection challenges scripted visitors since 12-10, which lowers the risk of the signed-out ones.
    - `app/api/logo/[ticker]/route.ts:103`: signed-out, and any made-up ticker costs 1 credit with no reservation and no length limit.
@@ -93,11 +88,13 @@ Both are on `preview`. Nothing was merged to `main`, so production still has the
 
 Closed from last time: the 12-24 half day (handled since `52ac1f82`), the weekly pick's first Monday run (12-07 succeeded), and the screener refresh going over the cap (now explained by item 2).
 
+**The three Actions failures on 12-10** are all explained. Extended (17:13) and Calendar (18:59) were backup runs refused by Vercel's new bot challenge; the bypass rule published at 21:43 UTC fixed that. Extended (02:40) ran to the end and reported failure at 07:19. The workflow does that when a batch is skipped after its retries, but the log needs a sign-in, so I couldn't see which one. Every run since has passed.
+
 ## Over-engineering and deferred shortcuts
 
 - Done since 12-05: shared JSON extraction, `fmtRelative`, `createSessionClient`, one Anthropic client, `secFetch`, and the duplicated date and HTML helpers.
 - Still open: the three in item 5, recharts (11 files, was 9), hand-written "T/B/M" number ladders (`1e12` in 45 places), the 26-line re-export in `lib/market-data/index.ts`, and six generated icons nothing imports (community, history, logo, new-chat, preset, track-record).
-- About 70 `ponytail:` notes. One has passed its limit: `lib/github/commit-activity.ts` assumes a public repo (item 1).
+- About 70 `ponytail:` notes. None has passed its limit now that the repo is public again (`lib/github/commit-activity.ts` depends on that).
 
 ## Dependencies a major version behind
 
@@ -124,5 +121,4 @@ Carried forward. Next run won't raise these unless something about them changes.
 ## Skipped or not checked
 
 - **Vercel cost:** the browser pane isn't signed in to Vercel (also skipped last time).
-- **GitHub Actions failures:** needs a public repo or a token.
 - **Migration 206 (`holding_insights`), rejected insert:** reading was tested as a signed-in user (5 own rows, 0 of anyone else's). The insert is denied by having no insert policy, but I didn't run it.
