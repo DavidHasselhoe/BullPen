@@ -1,6 +1,6 @@
 name: Cron — Prefetch Market Data
 
-# Daily at 07:00 UTC, after Screener Extended ends (~06:50). Pre-caches stats + earnings for all S&P 500 + NASDAQ 100
+# Daily at 07:30 UTC, after Screener Extended ends (07:06-07:19 on 12-10 to 12-12). Pre-caches stats + earnings for all S&P 500 + NASDAQ 100
 # tickers (market_data_cache + screener_stats).
 #
 # Stats+earnings are paced one batch (5 symbols, ~350 credits) every 75s —
@@ -17,7 +17,7 @@ name: Cron — Prefetch Market Data
 # phase can't eat the financials phase's runtime.
 on:
   schedule:
-    - cron: '0 7 * * *'
+    - cron: '30 7 * * *'
   workflow_dispatch:
 
 # The gate reads this workflow's own runs; without actions: read, gh run list gets
@@ -57,7 +57,7 @@ jobs:
     if: needs.gate.outputs.run == 'true'
     # ~2h16m alone (11-21, 11-23), ~3h20m while it overlapped Extended from
     # 05:00 (11-24 to 11-30, with the minute at 720-760/610). 330 is margin for
-    # credit waits and still ends by 12:30 UTC, before the US open.
+    # credit waits and still ends by 13:00 UTC, before the US open.
     timeout-minutes: 330
     steps:
       - name: Refresh stats + earnings (paced batches)

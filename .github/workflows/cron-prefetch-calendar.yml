@@ -16,7 +16,7 @@ name: Cron — Prefetch Market Calendar
 # Timing: 04:00 UTC finishes (~04:20) before the Vercel generate-daily-brief
 # cron at 06:30 and check-earnings-upcoming at 08:00, so both of those become
 # free cache hits rather than paying for their own fetches. It runs next to
-# Screener Extended (02:40-~06:50); the two measured under 610 together. GitHub's scheduler routinely drifts by
+# Screener Extended (02:40-~07:15); the two measured under 610 together. GitHub's scheduler routinely drifts by
 # hours, so this ordering is an optimisation, not a correctness requirement —
 # the shared credit-budget guard is what actually keeps overlapping runs safe.
 #

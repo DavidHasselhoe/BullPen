@@ -1,6 +1,6 @@
 name: Cron — Refresh Screener (Extended)
 
-# Daily at 02:40 UTC (~249 min, ends ~06:50), after Discovery and before
+# Daily at 02:40 UTC (~265 min, ends 07:05-07:20), after Discovery and before
 # Market Data at 07:00: one heavy cron at a time (docs/agent/scheduled-work.md).
 # Complements the 22:00 "Refresh Screener Financial Data"
 # job, which covers roughly the first half (A-Z) of the active universe (batches

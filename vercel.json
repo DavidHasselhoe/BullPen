@@ -120,11 +120,11 @@
     },
     {
       "path": "/api/cron/dispatch-workflow?workflow=cron-prefetch-market-data.yml",
-      "schedule": "0 7 * * *"
+      "schedule": "30 7 * * *"
     },
     {
       "path": "/api/cron/dispatch-workflow?workflow=cron-prefetch-financials.yml",
-      "schedule": "30 9 * * *"
+      "schedule": "0 10 * * *"
     }
   ]
 }
