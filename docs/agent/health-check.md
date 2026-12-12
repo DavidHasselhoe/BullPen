@@ -30,7 +30,7 @@ npm run test-paging
 npm run test-age-gate
 npm run test-email-footer
 ```
-None of these call TwelveData or a model. Each one guards a rule that shipped broken before. A failure means a regression: fix it before you continue. If the ratchet's error count dropped, commit the lowered baseline. Record the tsc error count.
+Compare `node_modules` with the lockfile first (`npm ls --depth=0` prints `invalid` when they differ) and run `npm ci` if it is stale: on 2026-12-12 the first pass ran against packages a major version old. None of these call TwelveData or a model. Each one guards a rule that shipped broken before. A failure means a regression: fix it before you continue. If the ratchet's error count dropped, commit the lowered baseline. Record the tsc error count.
 
 ## 2. Security
 
@@ -74,13 +74,12 @@ Most hits only read caches or import a type. For each of the rest, follow the ca
 git grep -nE "(sk_live_|sk-ant-[a-z0-9]+-|whsec_)[A-Za-z0-9_-]{16,}" -- ':!*.md' ':!.env.example'
 git grep -l "SUPABASE_SERVICE_ROLE_KEY" -- '*.ts' '*.tsx' | xargs grep -l "use client"
 git grep -ohE "NEXT_PUBLIC_[A-Z0-9_]+" -- '*.ts' '*.tsx' | sort -u
-curl -sI https://bullpeninvest.com | grep -iE "strict-transport|content-security|x-frame|x-content-type|referrer-policy|permissions-policy"
 ```
-The first two should print nothing. The third lists every variable that ships to the browser. On 2026-12-05 these were `APP_URL`, `GOOGLE_CLIENT_ID`, `POSTHOG_HOST`, `POSTHOG_KEY`, `SUPABASE_ANON_KEY`, `SUPABASE_URL` and `VAPID_PUBLIC_KEY`, all of which are meant to be public. A new one needs a reason. A committed key gets rotated at the provider, not just deleted from the file, because git history keeps it. Report any security header that is missing.
+Read the headers (`strict-transport-security`, `content-security-policy`, `x-frame-options`, `x-content-type-options`, `referrer-policy`, `permissions-policy`) from a real browser on the live site, for example `fetch('/').then((r) => [...r.headers])` in the page: since 2026-12-10 Vercel's bot challenge answers `curl` with a 429. The first two commands should print nothing. The third lists every variable that ships to the browser. On 2026-12-05 these were `APP_URL`, `GOOGLE_CLIENT_ID`, `POSTHOG_HOST`, `POSTHOG_KEY`, `SUPABASE_ANON_KEY`, `SUPABASE_URL` and `VAPID_PUBLIC_KEY`, all of which are meant to be public. A new one needs a reason. A committed key gets rotated at the provider, not just deleted from the file, because git history keeps it. Report any security header that is missing.
 
 ## 3. Performance
 
-**a. Production errors.** Use the Vercel MCP `get_runtime_errors`, then `get_runtime_logs` for the top groups, over the window (team `team_WADpWhyieR8hWCfrZRdUG3TB`, project `prj_vEwnmFwacDFUk31DlDe43uB9AWky`, environment production). Record the top 10 by count, the function timeout count and the 5xx count. A timeout on a crawler-heavy stock route points at the DB or TwelveData, not the JS.
+**a. Production errors.** Use the Vercel MCP `get_runtime_errors`, then `get_runtime_logs` for the top groups, over the window (team `team_WADpWhyieR8hWCfrZRdUG3TB`, project `prj_vEwnmFwacDFUk31DlDe43uB9AWky`, environment production). Record the top 10 by count, the function timeout count and the 5xx count. Text searches over 7 days time out, so use `group_by` or windows of a few hours. A timeout on a crawler-heavy stock route points at the DB or TwelveData, not the JS.
 
 **b. Database.** `get_advisors` with type `performance`, then:
 ```sql
@@ -89,9 +88,9 @@ from pg_stat_statements order by total_exec_time desc limit 15;
 ```
 Missing FK indexes and `auth_rls_initplan` fixes are clear-cut. "Unused index" notices are not: the stats may not cover real usage, so never drop an index on that alone. Note any query whose share of total time grew since the last report.
 
-**c. TwelveData credits.** Check whether any cron or route ran up against the 610/min cap in the window (Vercel logs for `TwelveDataRateLimitError` / `plan_restricted`, and the PostHog `cron_completed` events). Any new fan-out over symbols in the window must reserve against `lib/twelvedata/credit-budget.ts`.
+**c. TwelveData credits.** Check whether any cron or route ran up against the 610/min cap in the window (Vercel logs for `TwelveDataRateLimitError` / `plan_restricted`, and the PostHog `cron_completed` events). PostHog's `twelvedata_hot_call` shows which minutes passed the cap and which route did it. Any new fan-out over symbols in the window must reserve against `lib/twelvedata/credit-budget.ts`.
 
-**d. Page speed.** Run `npx lighthouse <url> --only-categories=performance --output=json --quiet` (mobile, default throttling) twice each on `https://bullpeninvest.com/`, `/stock/AAPL` and `/discover`. Record the better run's score, LCP, CLS and TBT. A drop of more than 10 points or 0.1 CLS against the last report gets investigated, starting with what shipped in the window. The LCP element is in `audits['lcp-breakdown-insight'].details.items[1]` (`snippet`, `nodeLabel`). On `/stock/*` it has been the cookie banner text since at least 11-15, which only renders after hydration.
+**d. Page speed.** Run `npx lighthouse <url> --only-categories=performance --output=json --quiet` (mobile, default throttling) twice each on `https://bullpeninvest.com/`, `/stock/AAPL` and `/discover`. Record the better run's score, LCP, CLS and TBT. A drop of more than 10 points or 0.1 CLS against the last report gets investigated, starting with what shipped in the window. The LCP element is in `audits['lcp-breakdown-insight'].details.items[1]` (`snippet`, `nodeLabel`). On `/stock/*` it has been the cookie banner text since at least 11-15. Two lab runs can miss a layout shift that real visitors get, so also read the field data: PostHog `$web_vitals`, p75 of CLS and LCP by path, before and after the last report.
 
 **e. Cost.** Look at Vercel's Usage page (Active CPU, function invocations, Observability events) and compare with the last report. Overages cost real money. The browser pane needs a Vercel sign-in for this. If it isn't signed in, ask the user to sign in on the pane, or report the step as skipped.
 
@@ -107,7 +106,7 @@ npm outdated
 ```
 Report majors that are behind for `next`, `react`, `@supabase/*`, `@anthropic-ai/sdk`, `stripe` and `@tanstack/*`. Do not upgrade majors here. Each one is its own task.
 
-**d. Scheduled work.** The repo is public, so the GitHub API needs no token (`gh` is not installed):
+**d. Scheduled work.** This only works while the repo is public, because `gh` is not installed and there is no read token here. A 404 means it is private (it was on 2026-12-12): report the step as skipped, and check that the Actions minutes are paid for.
 ```bash
 curl -s "https://api.github.com/repos/DavidHasselhoe/BullPen/actions/runs?status=failure&per_page=100&created=%3E<window start>"
 ```
