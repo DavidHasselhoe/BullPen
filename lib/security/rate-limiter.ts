@@ -94,7 +94,7 @@ async function checkRateLimitUpstash(
       return {
         allowed: result.success,
         remaining: result.remaining,
-        resetTime: result.reset * 1000,
+        resetTime: result.reset, // already milliseconds
       };
     })();
   } catch {
