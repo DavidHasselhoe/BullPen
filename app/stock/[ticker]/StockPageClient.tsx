@@ -53,29 +53,40 @@ const StockPricePanel = dynamic(
   { ssr: false, loading: () => <div className="mb-8 h-[340px] animate-shimmer rounded-2xl" /> }
 );
 
+/**
+ * Holds a section's height while its code chunk loads. Without it the section is
+ * 0px tall for that moment, which pulls the next LazySection into view, which
+ * collapses too: the whole page loaded (and spent credits) without a scroll.
+ * Heights match each section's LazySection `minHeight` below.
+ */
+const sectionPlaceholder = (height: number) => {
+  const SectionPlaceholder = () => <div className="mb-8 animate-shimmer rounded-2xl" style={{ height }} aria-hidden="true" />;
+  return SectionPlaceholder;
+};
+
 const StatisticsGrid = dynamic(
   () => import('@/components/stock/StatisticsGrid').then((m) => ({ default: m.StatisticsGrid })),
-  { ssr: false }
+  { ssr: false, loading: sectionPlaceholder(600) }
 );
 
 const FinancialsSection = dynamic(
   () => import('@/components/stock/FinancialsSection').then((m) => ({ default: m.FinancialsSection })),
-  { ssr: false }
+  { ssr: false, loading: sectionPlaceholder(400) }
 );
 
 const CompanyProfileCard = dynamic(
   () => import('@/components/stock/CompanyProfileCard').then((m) => ({ default: m.CompanyProfileCard })),
-  { ssr: false }
+  { ssr: false, loading: sectionPlaceholder(300) }
 );
 
 const InsiderTransactionsCard = dynamic(
   () => import('@/components/stock/InsiderTransactionsCard').then((m) => ({ default: m.InsiderTransactionsCard })),
-  { ssr: false }
+  { ssr: false, loading: sectionPlaceholder(300) }
 );
 
 const HealthScoreCard = dynamic(
   () => import('@/components/stock/HealthScoreCard').then((m) => ({ default: m.HealthScoreCard })),
-  { ssr: false }
+  { ssr: false, loading: sectionPlaceholder(220) }
 );
 
 const WashingtonActivityCard = dynamic(
@@ -84,7 +95,7 @@ const WashingtonActivityCard = dynamic(
 );
 const SankeyCard = dynamic(
   () => import('@/components/stock/SankeyCard').then((m) => ({ default: m.SankeyCard })),
-  { ssr: false }
+  { ssr: false, loading: sectionPlaceholder(300) }
 );
 
 const CompetitorPills = dynamic(
