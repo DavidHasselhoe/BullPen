@@ -8,6 +8,11 @@ import type { CreateAlertPayload, UserAlert } from '@/types/alerts';
 
 export const ALERTS_QUERY_KEY = ['user-alerts'] as const;
 
+/** True when toggle() was refused because resuming would pass the free plan's stock limit. */
+export function isAlertLimitError(err: unknown): boolean {
+  return (err as { code?: string } | null)?.code === 'free_limit_reached';
+}
+
 interface AlertsResponse {
   success: boolean;
   alerts: UserAlert[];
@@ -48,8 +53,9 @@ export function useAlerts() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ isActive }),
       });
-      if (!res.ok) throw new Error('Failed to update alert');
-      return res.json();
+      const body = await res.json().catch(() => null);
+      if (!res.ok) throw Object.assign(new Error(body?.error ?? 'Failed to update alert'), { code: body?.code });
+      return body;
     },
     onMutate: ({ id, isActive }) => optimistic((alerts) => alerts.map((a) => (a.id === id ? { ...a, isActive } : a))),
     onError: rollback,

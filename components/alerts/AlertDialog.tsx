@@ -21,8 +21,9 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { CreateAlertForm } from './CreateAlertForm';
+import { AlertLimitDialog } from './AlertLimitDialog';
 import { describeAlert } from '@/types/alerts';
-import { useAlerts } from '@/hooks/use-alerts';
+import { isAlertLimitError, useAlerts } from '@/hooks/use-alerts';
 import { useAuth } from '@/hooks/use-auth';
 import { cn } from '@/lib/utils';
 import { Slot } from '@radix-ui/react-slot';
@@ -60,9 +61,13 @@ export function AlertDialog({ symbol, companyName, trigger }: Props) {
   // Optimistic (hooks/use-alerts.ts): pause/resume flips at once and a delete
   // leaves at once; either comes back with a message if the server refuses.
   const [failed, setFailed] = useState<string | null>(null);
+  const [limitReached, setLimitReached] = useState(false);
   const handleToggle = async (id: string, isActive: boolean) => {
     setFailed(null);
-    try { await toggle(id, isActive); } catch { setFailed(t('alertUpdateFailed')); }
+    try { await toggle(id, isActive); } catch (err) {
+      if (isAlertLimitError(err)) setLimitReached(true);
+      else setFailed(t('alertUpdateFailed'));
+    }
   };
 
   const handleDelete = async (id: string) => {
@@ -111,6 +116,11 @@ export function AlertDialog({ symbol, companyName, trigger }: Props) {
 
           <div className="space-y-4">
             {failed && <p role="alert" className="text-xs text-red-500 dark:text-red-400">{failed}</p>}
+            <AlertLimitDialog
+              open={limitReached}
+              onOpenChange={setLimitReached}
+              previewContext={{ ticker: symbol, companyName }}
+            />
             {/* Existing alerts for this ticker */}
             {!isLoading && tickerAlerts.length > 0 && (
               <div className="space-y-2">

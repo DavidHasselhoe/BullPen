@@ -3,13 +3,13 @@
 import { useMemo, useState } from 'react';
 import { SpinnerIcon } from '@/components/icons/spinner';
 import { useTranslation } from 'react-i18next';
-import { AiPaywallDialog } from '@/components/billing/AiPaywallDialog';
+import { AlertLimitDialog } from './AlertLimitDialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { CompanyLogo } from '@/components/company/CompanyLogo';
 import { TickerSelector, type SearchResult } from '@/components/tools/buy-here/TickerSelector';
 import { AlertTypePicker } from './AlertTypePicker';
-import { describeAlert, FREE_ACTIVE_ALERT_LIMIT, type AlertType, type CreateAlertPayload } from '@/types/alerts';
+import { describeAlert, type AlertType, type CreateAlertPayload } from '@/types/alerts';
 
 interface Props {
   onCreated: () => void;
@@ -162,13 +162,9 @@ export function CreateAlertForm({ onCreated, onCancel, onCreate, initialTicker, 
         </div>
       )}
 
-      <AiPaywallDialog
+      <AlertLimitDialog
         open={limitReached}
         onOpenChange={setLimitReached}
-        featureName="Price Alerts"
-        preview="Price Alerts"
-        headline={t('limitReachedTitle', { limit: FREE_ACTIVE_ALERT_LIMIT })}
-        note={t('limitReachedNote')}
         previewContext={{
           ticker: ticker?.ticker,
           companyName: ticker?.name,

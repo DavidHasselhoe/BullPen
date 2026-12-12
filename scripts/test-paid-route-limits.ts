@@ -7,7 +7,7 @@
  *   npm run test-paid-route-limits
  */
 import assert from 'node:assert/strict';
-import Module from 'node:module';
+import { signInAsTestUser } from './lib/signed-in-stub';
 
 Object.assign(process.env, {
   NODE_ENV: 'test', // checkRateLimit is skipped in development
@@ -20,21 +20,7 @@ Object.assign(process.env, {
   ANTHROPIC_API_KEY: 'test',
 });
 
-// A script has no request cookies, so hand the real session check a signed-in one
-// (the Supabase stub below answers its user lookup).
-const b64 = (v: unknown) => Buffer.from(JSON.stringify(v)).toString('base64url');
-const expires = Math.floor(Date.now() / 1000) + 3600;
-const session = JSON.stringify({
-  access_token: `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64({ sub: 'user-1', exp: expires })}.c2ln`,
-  refresh_token: 'test', token_type: 'bearer', expires_in: 3600, expires_at: expires, user: { id: 'user-1' },
-});
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const mod = Module as any;
-const realLoad = mod._load;
-mod._load = function (request: string, ...rest: unknown[]) {
-  if (request === 'next/headers') return { cookies: async () => ({ getAll: () => [{ name: 'sb-supabase-auth-token', value: session }], set: () => {} }) };
-  return realLoad.call(this, request, ...rest);
-};
+signInAsTestUser();
 
 let creditsUsed = 0; // the shared minute bucket
 let limiterAllows = true;

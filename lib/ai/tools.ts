@@ -45,6 +45,7 @@ import type { CategoryScore } from '@/lib/finance/health-score';
 import { computeTechnicals, etDate } from '@/lib/finance/technicals';
 import { sma } from '@/lib/finance/indicators';
 import { getTier, isPro, tierFromUser } from '@/lib/billing/tier';
+import { canActivateAlert } from '@/lib/alerts/limit';
 import { renewalTerms } from '@/lib/billing/trial-copy';
 import { getStripe } from '@/lib/billing/stripe';
 import { listCoursesWithProgress } from '@/lib/academy/course-list';
@@ -1248,25 +1249,14 @@ export function createAlertTool(userId: string) {
       const symbol = ticker.toUpperCase();
       const companyName = await resolveCompanyName(symbol);
 
-      const tier = await getTier(userId);
-      if (!isPro(tier)) {
-        const db = supabase();
-        const { data: activeRows } = await db
-          .from('user_alerts')
-          .select('symbol')
-          .eq('user_id', userId)
-          .eq('is_active', true);
-        const activeSymbols = new Set(((activeRows ?? []) as { symbol: string }[]).map((r) => r.symbol));
-        const isNewSymbol = !activeSymbols.has(symbol);
-        if (isNewSymbol && activeSymbols.size >= FREE_ACTIVE_ALERT_LIMIT) {
-          return {
-            limitReached: true,
-            error:
-              `Cannot create this alert — the user's free plan is limited to ${FREE_ACTIVE_ALERT_LIMIT} stocks with ` +
-              'active alerts, and they are already at that limit. Tell them plainly, suggest pausing/removing an alert ' +
-              'on another stock to free a slot (or upgrading to Pro for unlimited alerts), and do NOT say the alert was created.',
-          };
-        }
+      if (!(await canActivateAlert(userId, symbol))) {
+        return {
+          limitReached: true,
+          error:
+            `Cannot create this alert — the user's free plan is limited to ${FREE_ACTIVE_ALERT_LIMIT} stocks with ` +
+            'active alerts, and they are already at that limit. Tell them plainly, suggest pausing/removing an alert ' +
+            'on another stock to free a slot (or upgrading to Pro for unlimited alerts), and do NOT say the alert was created.',
+        };
       }
 
       return {
@@ -1480,12 +1470,8 @@ export function accountTools(userId: string, holdingsAllowed: boolean) {
       }
       if (hits.length > 1) return { ambiguous: true, note: 'Ask which one, then call again with alertType (and threshold).', alerts: hits.map(describe) };
       const hit = hits[0];
-      if (action === 'resume' && !hit.is_active && !isPro(await getTier(userId))) {
-        const { data: active } = await supabase().from('user_alerts').select('symbol').eq('user_id', userId).eq('is_active', true);
-        const symbols = new Set(((active ?? []) as { symbol: string }[]).map((r) => r.symbol));
-        if (!symbols.has(symbol) && symbols.size >= FREE_ACTIVE_ALERT_LIMIT) {
-          return { limitReached: true, error: `Free plans can have active alerts on ${FREE_ACTIVE_ALERT_LIMIT} stocks and they are at that limit. Do NOT say it was resumed.` };
-        }
+      if (action === 'resume' && !hit.is_active && !(await canActivateAlert(userId, symbol))) {
+        return { limitReached: true, error: `Free plans can have active alerts on ${FREE_ACTIVE_ALERT_LIMIT} stocks and they are at that limit. Do NOT say it was resumed.` };
       }
       return {
         ...clientAction({ type: 'manageAlert', alertId: hit.id, op: action, ticker: symbol, alertType: hit.alert_type, threshold: Number(hit.threshold) }),

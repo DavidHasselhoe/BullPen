@@ -8,14 +8,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { withAuth } from '@/lib/security/api-security';
 import { createServerClient } from '@/lib/supabase/client';
-import { getTier, isPro } from '@/lib/billing/tier';
+import { ALERT_LIMIT_ERROR, canActivateAlert } from '@/lib/alerts/limit';
 import { getStockCandlesLongRange } from '@/lib/twelvedata/twelvedata-client';
 import { humanizeError } from '@/lib/errors/humanize';
-import {
-  CreateAlertPayloadSchema,
-  FREE_ACTIVE_ALERT_LIMIT,
-  type UserAlert,
-} from '@/types/alerts';
+import { CreateAlertPayloadSchema, type UserAlert } from '@/types/alerts';
 
 interface AlertRow {
   id: string;
@@ -93,29 +89,8 @@ async function createHandler(
 
   const supabase = createServerClient();
 
-  // Enforce free-tier cap on ACTIVE stocks (distinct symbols), not individual alert rows.
-  // Adding a second condition to an already-watched stock doesn't consume a new slot.
-  const tier = await getTier(session.userId);
-  if (!isPro(tier)) {
-    const { data: activeRows } = await supabase
-      .from('user_alerts')
-      .select('symbol')
-      .eq('user_id', session.userId)
-      .eq('is_active', true);
-    const activeSymbols = new Set((activeRows ?? []).map((r) => r.symbol as string));
-    const isNewSymbol = !activeSymbols.has(payload.symbol);
-    if (isNewSymbol && activeSymbols.size >= FREE_ACTIVE_ALERT_LIMIT) {
-      return (
-        NextResponse.json(
-          {
-            success: false,
-            code: 'free_limit_reached',
-            error: `Free accounts can have alerts on ${FREE_ACTIVE_ALERT_LIMIT} stocks. Pause alerts on a stock to free up a slot, or upgrade to Pro for unlimited.`,
-          },
-          { status: 402 }
-        )
-      );
-    }
+  if (!(await canActivateAlert(session.userId, payload.symbol))) {
+    return NextResponse.json(ALERT_LIMIT_ERROR, { status: 402 });
   }
 
   // Resolve the ATH baseline once at creation time. This is the only alert

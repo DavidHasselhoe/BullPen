@@ -9,6 +9,8 @@ import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
 import { fmtRelative } from '@/lib/dates/clock';
 import { ALERT_TYPE_ICON } from './AlertTypePicker';
+import { AlertLimitDialog } from './AlertLimitDialog';
+import { isAlertLimitError } from '@/hooks/use-alerts';
 import { describeAlert, type UserAlert } from '@/types/alerts';
 
 interface Props {
@@ -22,6 +24,7 @@ export function AlertCard({ alert, onToggle, onDelete }: Props) {
   const { t, i18n } = useTranslation('alerts');
   const [busy, setBusy] = useState<'delete' | null>(null);
   const [failed, setFailed] = useState<string | null>(null);
+  const [limitReached, setLimitReached] = useState(false);
 
   const triggeredRecently =
     alert.lastTriggeredAt !== null &&
@@ -31,7 +34,10 @@ export function AlertCard({ alert, onToggle, onDelete }: Props) {
   // with a message if the server refuses. Never a silent failure.
   const handleToggle = async () => {
     setFailed(null);
-    try { await onToggle(alert.id, !alert.isActive); } catch { setFailed(t('alertUpdateFailed')); }
+    try { await onToggle(alert.id, !alert.isActive); } catch (err) {
+      if (isAlertLimitError(err)) setLimitReached(true);
+      else setFailed(t('alertUpdateFailed'));
+    }
   };
   const handleDelete = async () => {
     setFailed(null);
@@ -103,6 +109,11 @@ export function AlertCard({ alert, onToggle, onDelete }: Props) {
       </div>
     </div>
     {failed && <p role="alert" className="px-3 pb-2 text-xs text-red-500 dark:text-red-400">{failed}</p>}
+    <AlertLimitDialog
+      open={limitReached}
+      onOpenChange={setLimitReached}
+      previewContext={{ ticker: alert.symbol, companyName: alert.companyName ?? undefined, alertCondition: describeAlert(alert, t) }}
+    />
     </div>
   );
 }

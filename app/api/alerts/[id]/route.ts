@@ -4,12 +4,14 @@
  *  PATCH  /api/alerts/[id]   → toggle pause/resume (body: { isActive: boolean })
  *  DELETE /api/alerts/[id]   → permanently remove
  *
- * Ownership is enforced by RLS in addition to the user_id eq() filter below.
+ * These write with the service role, which skips RLS: the user_id filter is the
+ * ownership check, and resuming has to check the free limit itself.
  */
 
 import { NextRequest, NextResponse } from 'next/server';
 import { withAuth } from '@/lib/security/api-security';
 import { createServerClient } from '@/lib/supabase/client';
+import { ALERT_LIMIT_ERROR, canActivateAlert } from '@/lib/alerts/limit';
 import { humanizeError } from '@/lib/errors/humanize';
 import { PatchAlertPayloadSchema } from '@/types/alerts';
 
@@ -32,6 +34,21 @@ async function patchHandler(
   const supabase = createServerClient();
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const db = supabase as any;
+
+  if (payload.isActive) {
+    const { data: alert, error: readError } = await db
+      .from('user_alerts')
+      .select('symbol')
+      .eq('id', id)
+      .eq('user_id', session.userId)
+      .maybeSingle();
+    if (readError) return NextResponse.json({ success: false, error: humanizeError(readError) }, { status: 500 });
+    if (!alert) return NextResponse.json({ success: false, error: 'This alert no longer exists.' }, { status: 404 });
+    if (!(await canActivateAlert(session.userId, alert.symbol))) {
+      return NextResponse.json(ALERT_LIMIT_ERROR, { status: 402 });
+    }
+  }
+
   const { error } = await db
     .from('user_alerts')
     // Resuming re-arms a level alert, so it can fire on the next check if the price is already past the level.

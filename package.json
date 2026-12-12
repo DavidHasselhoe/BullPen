@@ -44,6 +44,7 @@
     "test-no-sold-as-owned": "tsx scripts/test-no-sold-as-owned.ts",
     "test-guest-cache-only": "tsx scripts/test-guest-cache-only.ts",
     "test-paid-route-limits": "tsx scripts/test-paid-route-limits.ts",
+    "test-alert-limit": "tsx scripts/test-alert-limit.ts",
     "test-release-notes": "tsx scripts/test-release-notes.ts",
     "smoke-writes": "tsx scripts/smoke-writes.ts",
     "test-quota-race": "tsx scripts/test-quota-race.ts",
