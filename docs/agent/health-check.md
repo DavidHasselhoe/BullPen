@@ -30,6 +30,7 @@ npm run test-paging
 npm run test-age-gate
 npm run test-email-footer
 npm run test-paid-route-limits
+npm run test-alert-limit
 ```
 Compare `node_modules` with the lockfile first (`npm ls --depth=0` prints `invalid` when they differ) and run `npm ci` if it is stale: on 2026-12-12 the first pass ran against packages a major version old. None of these call TwelveData or a model. Each one guards a rule that shipped broken before. A failure means a regression: fix it before you continue. If the ratchet's error count dropped, commit the lowered baseline. Record the tsc error count.
 

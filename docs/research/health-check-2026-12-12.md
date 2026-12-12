@@ -70,7 +70,7 @@ Both are on `preview`. Nothing was merged to `main`, so production still has the
    - Low risk: `stock/[ticker]/earnings` and `earnings-calendar` (both reserve credits), `brokerage/accounts` and `brokerage/disconnect`.
 
 4. **Two smaller gate gaps.**
-   - `app/api/alerts/[id]/route.ts:41`: resuming a paused alert doesn't check the free limit of 5 stocks, so a free user can go past it by pausing, adding and resuming. *Recommendation: use the same check as creating an alert.*
+   - **Done 12-12 (`52b167db`).** Resuming a paused alert now checks the free limit of 5 stocks, with the same check and the same dialog as creating one. Anyone already over it keeps their active alerts. Guardrail: `npm run test-alert-limit`.
    - `app/api/auth/report-failed-login/route.ts`: trusts the result the browser sends. Eight fake reports lock any email address out for 15 minutes, and real attackers can skip the report. *Recommendation: leave it. The lockout expires by itself, and it would need server-side login to do properly.*
 
 5. **Delete three things nothing calls** (carried over from the ponytail audit): `app/api/academy/explain`, `lib/discord/bot-message.ts` (67 lines) and `app/api/admin/refresh-fundamentals`. *Recommendation: delete the first and third. Keep the Discord file only if the publish button is still planned.*
