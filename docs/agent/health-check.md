@@ -29,6 +29,7 @@ npm run test-guest-cache-only
 npm run test-paging
 npm run test-age-gate
 npm run test-email-footer
+npm run test-paid-route-limits
 ```
 Compare `node_modules` with the lockfile first (`npm ls --depth=0` prints `invalid` when they differ) and run `npm ci` if it is stale: on 2026-12-12 the first pass ran against packages a major version old. None of these call TwelveData or a model. Each one guards a rule that shipped broken before. A failure means a regression: fix it before you continue. If the ratchet's error count dropped, commit the lowered baseline. Record the tsc error count.
 
@@ -67,7 +68,7 @@ Use one Explore subagent for the sweep. Read every hit yourself before you repor
 ```bash
 for f in $(grep -rlE "from '@/lib/twelvedata/twelvedata-client'" app/api --include=route.ts | grep -v "^app/api/stock/\|^app/api/cron/\|^app/api/admin/"); do auth=$(grep -cE "withAuth|getCurrentUserId|getUser\(|CRON_SECRET|isAdmin" $f); res=$(grep -cE "tryReserve|guestCacheOnly|runCacheOnly|spendAsGuest" $f); [ "$auth" = 0 ] && [ "$res" = 0 ] && echo "$f"; done
 ```
-Most hits only read caches or import a type. For each of the rest, follow the call into `lib/` to see whether the reservation happens there. On 2026-12-05 this found four unreserved routes and two with no rate limit. Note that `withRateLimit` does nothing in development, so a limit can't be tested on localhost.
+Most hits only read caches or import a type. For each of the rest, follow the call into `lib/` to see whether the reservation happens there. On 2026-12-05 this found four unreserved routes and two with no rate limit. `withRateLimit` counts per path, so on a `[ticker]` route every ticker gets its own allowance: a route that spends money needs its own per-user `checkRateLimit` or a reservation. Note that `withRateLimit` does nothing in development, so a limit can't be tested on localhost; add the route to `scripts/test-paid-route-limits.ts` instead.
 
 **e. Secrets and headers.**
 ```bash

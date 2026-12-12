@@ -5,7 +5,7 @@ Second run of `docs/agent/health-check.md`. Window: 2026-12-05 to 2026-12-12 (86
 ## Summary
 
 - **Worst risk, resolved the same day: the GitHub repo had become private**, which would have put the nightly data jobs on metered Actions minutes (about 22,400 a month against 2,000 included). David had not meant it to be private and made it public again at about 19:13 UTC on 12-12, before the next job at 22:00.
-- **Fixed after review: two nightly jobs overlapped at 07:00 UTC** and pushed TwelveData over its per-minute cap on most days (item 2). What remains open are the missing rate limits (item 3).
+- **Fixed after review: two nightly jobs overlapped at 07:00 UTC** and pushed TwelveData over its per-minute cap on most days (item 2). The missing spend limits (item 3) are fixed too.
 - **Fixed: stock pages loaded everything below the fold without a scroll.** A layout collapse ran down the page and triggered each section in turn, including the statements that cost about 303 TwelveData credits on an uncached ticker. The same bug caused the layout shift that real visitors were getting.
 - **Security holds.** No vulnerable production dependencies, no committed secrets, all security headers present, and every cron, admin and user-data route checks who is calling. Seven routes lack a rate limit, and two AI routes have one that doesn't cap spend (item 3).
 - **Trend: better.** Vercel error lines fell from 2,027 to 364 in 7 days, type errors from 606 to 120, and ponytail items from 13 to about 7. The TwelveData cap was still passed in 8 minutes this week.
@@ -62,13 +62,12 @@ Both are on `preview`. Nothing was merged to `main`, so production still has the
    - *Options:* (a) move Market Data from 07:00 to 07:30 and Financials from 09:30 to 10:00; (b) leave it, since the jobs retry.
    - *Recommendation:* (a). The trade-off is that on a backlog day Financials reaches half an hour further into US market hours.
 
-3. **Rate limits that are missing or don't cap spend.** Found by the route sweep and then read in the code. Bot protection challenges scripted visitors since 12-10, which lowers the risk of the signed-out ones.
+3. ~~**Rate limits that are missing or don't cap spend.**~~ The logo, sparkline and competitors routes are done (`50f86369`, with a free test: `npm run test-paid-route-limits`). The others in this list stay as they are: each is bounded or low risk. While testing, I also fixed the `Retry-After` header, which told refused callers to wait for thousands of years (`48fde4f5`). Found by the route sweep and then read in the code. Bot protection challenges scripted visitors since 12-10, which lowers the risk of the signed-out ones.
    - `app/api/logo/[ticker]/route.ts:103`: signed-out, and any made-up ticker costs 1 credit with no reservation and no length limit.
    - `app/api/holdings/sparklines/route.ts:61` (60 symbols a call) and `app/api/watchlist/sparklines/route.ts:46` (20 symbols a call, no server cache): any free account, with no limit and no reservation. About 10 holdings calls reach the account-wide cap.
    - `app/api/stock/[ticker]/competitors/route.ts:159`: one Haiku call per made-up ticker for any signed-in account. `withRateLimit` counts per path, so every ticker gets its own 20 a minute.
    - `app/api/stock/[ticker]/company-profile/route.ts:25`: the same per-path counting. Translation is cached, so the total is bounded.
    - Low risk: `stock/[ticker]/earnings` and `earnings-calendar` (both reserve credits), `brokerage/accounts` and `brokerage/disconnect`.
-   - *Recommendation:* fix the first four in one small batch: reserve credits on the logo and sparkline routes, and give the competitors route a fixed per-user limit. I didn't do it here because proving the refusal path needs a few paid credits.
 
 4. **Two smaller gate gaps.**
    - `app/api/alerts/[id]/route.ts:41`: resuming a paused alert doesn't check the free limit of 5 stocks, so a free user can go past it by pausing, adding and resuming. *Recommendation: use the same check as creating an alert.*
