@@ -4,6 +4,7 @@ import { resolveFromTwelveData, resolveFromLogoDev } from '@/lib/logos/resolve-l
 import { createServerClient } from '@/lib/supabase/client';
 import { getCached, setCached } from '@/lib/cache/market-data-cache';
 import { slugToSymbol } from '@/lib/assets/asset-type';
+import { tryReserveOrganicCredits } from '@/lib/twelvedata/credit-budget';
 import { withLogoVersion } from '@/lib/logos/logo-version';
 
 /**
@@ -69,7 +70,8 @@ export async function GET(
   if (!ticker) return notFound();
 
   const sym = slugToSymbol(ticker.trim()).toUpperCase();
-  if (!/^[A-Z0-9.\-/]+$/.test(sym)) return notFound();
+  // The longest real symbol is 9 characters (GPUS.PR.D, 2026-12-12).
+  if (!/^[A-Z0-9.\-/]{1,15}$/.test(sym)) return notFound();
 
   const cacheKey = `logo:${sym}`;
 
@@ -97,6 +99,12 @@ export async function GET(
     }
   } catch {
     // Non-fatal — fall through to TwelveData / logo.dev
+  }
+
+  // Open to signed-out callers, and every made-up symbol gets this far. Reserve
+  // the credit; with none left, answer 404 uncached so the logo is tried again.
+  if (!(await tryReserveOrganicCredits(1))) {
+    return new NextResponse(null, { status: 404, headers: { 'Cache-Control': 'no-store' } });
   }
 
   // ── 3. TwelveData first; stop here if it resolves to a real image ────────

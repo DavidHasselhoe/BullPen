@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { withAuth } from '@/lib/security/api-security';
 import { batchFetch, TwelveDataRateLimitError } from '@/lib/twelvedata/twelvedata-client';
+import { tryReserveOrganicCredits } from '@/lib/twelvedata/credit-budget';
 import { inferAssetType, has24hTrading } from '@/lib/assets/asset-type';
 import { strayExtendedPrints } from '@/lib/market-data/extended-hours-spikes';
 
@@ -24,6 +25,12 @@ async function handler(
 
   if (symbols.length === 0) {
     return NextResponse.json({ success: true, sparklines: {} });
+  }
+
+  // 1 credit per symbol. With none left, the cards render without a chart and
+  // the page asks again in five minutes.
+  if (!(await tryReserveOrganicCredits(symbols.length))) {
+    return NextResponse.json({ success: true, sparklines: {}, previousSession: [] }, { headers: { 'Cache-Control': 'no-store' } });
   }
 
   const apiKey = process.env.TWELVE_DATA_API_KEY ?? '';

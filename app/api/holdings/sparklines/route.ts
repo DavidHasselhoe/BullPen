@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { withAuth } from '@/lib/security/api-security';
 import { batchFetch, TwelveDataRateLimitError } from '@/lib/twelvedata/twelvedata-client';
+import { tryReserveOrganicCredits } from '@/lib/twelvedata/credit-budget';
 import { rget, rset } from '@/lib/cache/redis-cache';
 
 interface TsValue { datetime: string; close: string }
@@ -48,6 +49,12 @@ async function handler(
         headers: { 'Cache-Control': 'public, s-maxage=1200, stale-while-revalidate=300' },
       })
     );
+  }
+
+  // 1 credit per symbol, and made-up symbols never reach the cache. With no
+  // credits left, send the lines we have, uncached.
+  if (!(await tryReserveOrganicCredits(missing.length))) {
+    return NextResponse.json({ success: true, sparklines }, { headers: { 'Cache-Control': 'no-store' } });
   }
 
   const apiKey = process.env.TWELVE_DATA_API_KEY ?? '';

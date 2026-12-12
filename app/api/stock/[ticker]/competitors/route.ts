@@ -4,6 +4,7 @@ import { anthropic } from '@ai-sdk/anthropic';
 import { getCached, setCached } from '@/lib/cache/market-data-cache';
 import { createServerClient } from '@/lib/supabase/client';
 import { withRateLimit, getSessionForApiRoute } from '@/lib/security/api-security';
+import { checkRateLimit } from '@/lib/security/rate-limiter';
 import { logAiCall } from '@/lib/billing/log-ai-call';
 import { getCompanyProfile, filterQuotable, type CompanyProfile } from '@/lib/twelvedata/twelvedata-client';
 
@@ -79,6 +80,11 @@ async function handler(
     const session = await getSessionForApiRoute();
     if (!session) return NextResponse.json({ competitors: [] });
 
+    // withRateLimit below counts per path, so each ticker has its own allowance.
+    // This one counts every uncached list a user asks for, whatever the ticker.
+    const limit = await checkRateLimit(`competitors:${session.userId}`, { windowMs: 60 * 60_000, maxRequests: 30 });
+    if (!limit.allowed) return NextResponse.json({ competitors: [] });
+
     const context = await getCompanyContext(sym);
     const prompt = context
       ? `${context}\nTicker: ${sym}\n\nList this company's competitors.`
@@ -93,7 +99,7 @@ async function handler(
       providerOptions: { anthropic: { effort: 'low' } },
     });
 
-    // Log usage (no quota — this route is cached 30 days; cost is minimal)
+    // Log usage (no quota — cached 30 days, and 30 uncached lists an hour per user)
     void logAiCall({
       userId: session.userId,
       feature: 'competitors',
