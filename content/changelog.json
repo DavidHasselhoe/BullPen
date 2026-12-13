@@ -1,5 +1,14 @@
 [
   {
+    "date": "2026-12-13",
+    "entries": [
+      {
+        "type": "fixed",
+        "text": "If a price alert cannot be deleted, the alerts page now tells you instead of quietly putting it back"
+      }
+    ]
+  },
+  {
     "date": "2026-12-12",
     "entries": [
       {
