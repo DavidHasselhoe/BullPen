@@ -19,8 +19,9 @@ import { CreateAlertForm } from '@/components/alerts/CreateAlertForm';
 import { AlertList } from '@/components/alerts/AlertList';
 import { AuthGate } from '@/components/ui/AuthGate';
 import { AlertsPreview } from '@/components/billing/GatePreviews';
-import { FREE_ACTIVE_ALERT_LIMIT, type AlertType } from '@/types/alerts';
-import { useAlerts } from '@/hooks/use-alerts';
+import { describeAlert, FREE_ACTIVE_ALERT_LIMIT, type AlertType, type UserAlert } from '@/types/alerts';
+import { AlertLimitDialog } from '@/components/alerts/AlertLimitDialog';
+import { isAlertLimitError, useAlerts } from '@/hooks/use-alerts';
 
 export default function AlertsClientPage() {
   const { t } = useTranslation('tools');
@@ -63,6 +64,27 @@ export default function AlertsClientPage() {
   const initialThreshold = Number.isFinite(rawPrice) && rawPrice > 0 ? rawPrice : undefined;
 
   const { alerts, activeSymbolCount, isLoading, isError, error, refetch, create, toggle, remove } = useAlerts();
+
+  // Pause, resume and delete are optimistic, so a row can leave the list (the
+  // Paused filter, a delete) before the server refuses. The outcome lives here
+  // rather than in the row, which is a new one by the time it comes back.
+  const { t: tAlerts } = useTranslation('alerts');
+  const [failed, setFailed] = useState<{ id: string; message: string } | null>(null);
+  const [limited, setLimited] = useState<UserAlert | null>(null);
+  const [limitOpen, setLimitOpen] = useState(false);
+  const handleToggle = async (id: string, isActive: boolean) => {
+    setFailed(null);
+    try { await toggle(id, isActive); } catch (err) {
+      if (isAlertLimitError(err)) {
+        setLimited(alerts.find((a) => a.id === id) ?? null);
+        setLimitOpen(true);
+      } else setFailed({ id, message: tAlerts('alertUpdateFailed') });
+    }
+  };
+  const handleDelete = async (id: string) => {
+    setFailed(null);
+    try { await remove(id); } catch { setFailed({ id, message: tAlerts('alertDeleteFailed') }); }
+  };
 
   // ── Auth gate ──────────────────────────────────────────────────────────────
   if (!authLoading && !isAuthenticated) {
@@ -176,8 +198,14 @@ export default function AlertsClientPage() {
             </EmptyState>
           </div>
         ) : (
-          <AlertList alerts={alerts} onToggle={toggle} onDelete={remove} onAddCondition={openComposerFor} />
+          <AlertList alerts={alerts} failed={failed} onToggle={handleToggle} onDelete={handleDelete} onAddCondition={openComposerFor} />
         )}
+
+        <AlertLimitDialog
+          open={limitOpen}
+          onOpenChange={setLimitOpen}
+          previewContext={limited ? { ticker: limited.symbol, companyName: limited.companyName ?? undefined, alertCondition: describeAlert(limited, tAlerts) } : undefined}
+        />
 
         {/* About */}
         <div className="border-t border-border/40 pt-5">

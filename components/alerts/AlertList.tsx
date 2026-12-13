@@ -19,6 +19,7 @@ const FILTER_LABEL_KEYS: Record<Filter, 'filterAll' | 'filterActive' | 'filterPa
 
 interface Props {
   alerts: UserAlert[];
+  failed?: { id: string; message: string } | null;
   onToggle: (id: string, isActive: boolean) => Promise<void>;
   onDelete: (id: string) => Promise<void>;
   onAddCondition: (symbol: string, companyName: string | null) => void;
@@ -30,7 +31,7 @@ interface StockGroup {
   alerts: UserAlert[];
 }
 
-export function AlertList({ alerts, onToggle, onDelete, onAddCondition }: Props) {
+export function AlertList({ alerts, failed, onToggle, onDelete, onAddCondition }: Props) {
   const { t } = useTranslation('alerts');
   const [filter, setFilter] = useState<Filter>('all');
 
@@ -145,6 +146,7 @@ export function AlertList({ alerts, onToggle, onDelete, onAddCondition }: Props)
                   <AlertCard
                     key={alert.id}
                     alert={alert}
+                    failed={failed?.id === alert.id ? failed.message : undefined}
                     onToggle={onToggle}
                     onDelete={onDelete}
                   />

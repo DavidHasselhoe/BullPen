@@ -9,40 +9,29 @@ import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
 import { fmtRelative } from '@/lib/dates/clock';
 import { ALERT_TYPE_ICON } from './AlertTypePicker';
-import { AlertLimitDialog } from './AlertLimitDialog';
-import { isAlertLimitError } from '@/hooks/use-alerts';
 import { describeAlert, type UserAlert } from '@/types/alerts';
 
 interface Props {
   alert: UserAlert;
+  /** Why the last pause, resume or delete of this alert was refused. */
+  failed?: string;
   onToggle: (id: string, isActive: boolean) => Promise<void>;
   onDelete: (id: string) => Promise<void>;
 }
 
+const firedInLastDay = (at: string | null) => at !== null && Date.now() - new Date(at).getTime() < 24 * 60 * 60 * 1000;
+
 /** Compact sub-row inside a grouped stock card. No logo/company — those live in the group header. */
-export function AlertCard({ alert, onToggle, onDelete }: Props) {
+export function AlertCard({ alert, failed, onToggle, onDelete }: Props) {
   const { t, i18n } = useTranslation('alerts');
   const [busy, setBusy] = useState<'delete' | null>(null);
-  const [failed, setFailed] = useState<string | null>(null);
-  const [limitReached, setLimitReached] = useState(false);
 
-  const triggeredRecently =
-    alert.lastTriggeredAt !== null &&
-    Date.now() - new Date(alert.lastTriggeredAt).getTime() < 24 * 60 * 60 * 1000;
+  const triggeredRecently = firedInLastDay(alert.lastTriggeredAt);
 
-  // Optimistic (hooks/use-alerts.ts): the icon flips at once and flips back
-  // with a message if the server refuses. Never a silent failure.
-  const handleToggle = async () => {
-    setFailed(null);
-    try { await onToggle(alert.id, !alert.isActive); } catch (err) {
-      if (isAlertLimitError(err)) setLimitReached(true);
-      else setFailed(t('alertUpdateFailed'));
-    }
-  };
   const handleDelete = async () => {
-    setFailed(null);
     setBusy('delete');
-    try { await onDelete(alert.id); } catch { setFailed(t('alertDeleteFailed')); } finally { setBusy(null); }
+    await onDelete(alert.id);
+    setBusy(null);
   };
 
   const TypeIcon = ALERT_TYPE_ICON[alert.alertType];
@@ -88,7 +77,7 @@ export function AlertCard({ alert, onToggle, onDelete }: Props) {
       <div className="flex items-center gap-0.5 shrink-0">
         <button
           type="button"
-          onClick={handleToggle}
+          onClick={() => onToggle(alert.id, !alert.isActive)}
           disabled={busy !== null}
           className="h-6 w-6 rounded flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
           title={alert.isActive ? t('actionPause') : t('actionResume')}
@@ -109,11 +98,6 @@ export function AlertCard({ alert, onToggle, onDelete }: Props) {
       </div>
     </div>
     {failed && <p role="alert" className="px-3 pb-2 text-xs text-red-500 dark:text-red-400">{failed}</p>}
-    <AlertLimitDialog
-      open={limitReached}
-      onOpenChange={setLimitReached}
-      previewContext={{ ticker: alert.symbol, companyName: alert.companyName ?? undefined, alertCondition: describeAlert(alert, t) }}
-    />
     </div>
   );
 }
