@@ -73,7 +73,7 @@ Both are on `preview`. Nothing was merged to `main`, so production still has the
    - **Done 12-12 (`52b167db`).** Resuming a paused alert now checks the free limit of 5 stocks, with the same check and the same dialog as creating one. Anyone already over it keeps their active alerts. Guardrail: `npm run test-alert-limit`.
    - `app/api/auth/report-failed-login/route.ts`: trusts the result the browser sends. Eight fake reports lock any email address out for 15 minutes, and real attackers can skip the report. *Recommendation: leave it. The lockout expires by itself, and it would need server-side login to do properly.*
 
-5. **Delete three things nothing calls** (carried over from the ponytail audit): `app/api/academy/explain`, `lib/discord/bot-message.ts` (67 lines) and `app/api/admin/refresh-fundamentals`. *Recommendation: delete the first and third. Keep the Discord file only if the publish button is still planned.*
+5. **Done 12-13 (`7b33ac90`): deleted three things nothing calls.** `app/api/academy/explain`, `app/api/admin/refresh-fundamentals` and the Discord "Publish Now" button (`lib/discord/bot-message.ts` plus `app/api/discord/interactions`), with the `discord-interactions` package. This closes D4-D6 from the ponytail audit. The `academy_glossary_cache` table is still there, now unused.
 
 6. **Leaked-password protection looks turned on.** The advisor no longer lists it. *Please confirm, and it comes off the list.*
 
