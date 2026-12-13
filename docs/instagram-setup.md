@@ -59,10 +59,6 @@ INSTAGRAM_USER_ID=your-instagram-scoped-user-id
 
 Also set `DISCORD_INSTAGRAM_WEBHOOK_URL` (Discord channel → Integrations → Webhooks → New Webhook) so both the pre-publish preview and the post-publish confirmation/failure have somewhere to land — separate from `DISCORD_CHANGELOG_WEBHOOK_URL` so Instagram doesn't mix into the changelog channel. Every generation cron posts through this one plain webhook; without it set, they just skip the notification and publish anyway (the `webhookUrl` guard logs a warning, nothing more).
 
-## 5b. Discord bot infrastructure (currently unused)
-
-An earlier version of this pipeline posted the weekly previews through a Discord bot with a **Publish Now** button (`lib/discord/bot-message.ts`, `app/api/discord/interactions/route.ts`, `DISCORD_BOT_TOKEN`/`DISCORD_PUBLIC_KEY`/`DISCORD_INSTAGRAM_CHANNEL_ID`), so a staged post could be published early without opening a terminal. Now that every content type auto-publishes immediately on staging, that button is never useful — nothing is ever still "staged" by the time a human could click it. The code is left in place in case it's wanted again for something else later, but nothing in this pipeline calls it, and none of those three env vars are required for publishing to work.
-
 ## 6. App Review (only needed to go fully live)
 
 Development mode already covers publishing to any tester/admin account (step 4) — enough to run the real pipeline end-to-end. To publish without that restriction, Meta requires **App Review** approval for the `instagram_business_content_publish` permission. This is entirely on Meta's side and can take several days — submit it once the flow above is working, not as a blocker to testing.

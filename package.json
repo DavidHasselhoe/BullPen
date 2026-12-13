@@ -163,7 +163,6 @@
     "d3-array": "^3.2.4",
     "d3-sankey": "^0.12.3",
     "d3-shape": "^3.2.0",
-    "discord-interactions": "^4.4.0",
     "framer-motion": "^12.25.0",
     "i18next": "^26.7.2",
     "i18next-resources-to-backend": "^1.2.3",

@@ -73,7 +73,7 @@ WsManager (in-process, 0 ms) → Redis (shared, ~2 ms) → TwelveData (paid)
 ```
 
 **5. Use `getFundamentalsLastChange()` before re-fetching fundamentals.**
-Costs 5 credits (one `/last_change/{type}` call per data type) and tells you whether financials have updated since last cache, vs. ~303 credits to re-fetch all three statements. Used by the stock page's freshness check (`/api/stock/[ticker]/freshness`, throttled to once an hour per company) and `/api/admin/refresh-fundamentals`. The endpoint used to be called as `/fundamentals/last_changes`, which does not exist (plain-text 404): every check failed until 2026-09-24.
+Costs 5 credits (one `/last_change/{type}` call per data type) and tells you whether financials have updated since last cache, vs. ~303 credits to re-fetch all three statements. Used by the stock page's freshness check (`/api/stock/[ticker]/freshness`, throttled to once an hour per company). The endpoint used to be called as `/fundamentals/last_changes`, which does not exist (plain-text 404): every check failed until 2026-09-24.
 
 **6. Expensive endpoints need long cache TTLs.**
 | Endpoint | Why it's safe to cache long |

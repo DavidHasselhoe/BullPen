@@ -75,14 +75,6 @@ DISCORD_CHANGELOG_WEBHOOK_URL=https://discord.com/api/webhooks/your-changelog-we
 DISCORD_INSTAGRAM_WEBHOOK_URL=https://discord.com/api/webhooks/your-instagram-webhook
 DISCORD_INSIGHTS_WEBHOOK_URL=https://discord.com/api/webhooks/your-insights-webhook
 
-# Discord bot (optional, currently unused by the Instagram pipeline — every cron
-# auto-publishes immediately now, so there's nothing left for a "Publish Now" button
-# to do). Left documented in case it's wanted again for something else later; see
-# docs/instagram-setup.md §5b.
-DISCORD_BOT_TOKEN=your-bot-token
-DISCORD_PUBLIC_KEY=your-application-public-key
-DISCORD_INSTAGRAM_CHANNEL_ID=your-target-channel-id
-
 # Instagram automated posting (optional) — see docs/instagram-setup.md for full setup steps
 INSTAGRAM_APP_ID=your-instagram-app-id
 INSTAGRAM_APP_SECRET=your-instagram-app-secret
