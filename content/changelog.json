@@ -1,5 +1,19 @@
 [
   {
+    "date": "2026-12-12",
+    "entries": [
+      {
+        "type": "improved",
+        "text": "Stock pages are steadier while they load. Sections further down keep their place and wait until you scroll to them, so the page no longer jumps around",
+        "highlight": true
+      },
+      {
+        "type": "fixed",
+        "text": "The free plan limit of 5 stocks with active alerts now also applies when you resume a paused alert, and the app tells you how to free up a slot. Alerts you already have running stay on"
+      }
+    ]
+  },
+  {
     "date": "2026-12-11",
     "entries": [
       {
