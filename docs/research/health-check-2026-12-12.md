@@ -75,7 +75,7 @@ Both are on `preview`. Nothing was merged to `main`, so production still has the
 
 5. **Done 12-13 (`7b33ac90`): deleted three things nothing calls.** `app/api/academy/explain`, `app/api/admin/refresh-fundamentals` and the Discord "Publish Now" button (`lib/discord/bot-message.ts` plus `app/api/discord/interactions`), with the `discord-interactions` package. This closes D4-D6 from the ponytail audit. The `academy_glossary_cache` table is still there, now unused.
 
-6. **Leaked-password protection looks turned on.** The advisor no longer lists it. *Please confirm, and it comes off the list.*
+6. **Done 12-13: leaked-password protection is on.** David confirmed it, and the advisor no longer lists it.
 
 ## Watch next run
 
