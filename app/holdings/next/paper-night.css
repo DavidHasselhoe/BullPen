@@ -139,3 +139,131 @@ html.dark:has(.paper-night) {
 .dark .paper-grain::before {
   content: none;
 }
+
+/* ---- Phase 2: the top of the page ---------------------------------------- */
+
+/* The light behind the headline can be wider than a phone. */
+.paper-night { overflow-x: clip; }
+
+/* Grows a small control's tap area without changing how it looks. */
+.hn-hit, .hn-share button { position: relative; }
+.hn-hit::after, .hn-share button::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100%, 28px);
+  height: max(100%, 28px);
+  transform: translate(-50%, -50%);
+}
+@media (pointer: coarse), (max-width: 639px) {
+  .hn-hit::after, .hn-share button::after { width: max(100%, 44px); height: 44px; }
+}
+
+.hn-headline {
+  font-size: 40px;
+  font-weight: 500;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.dark .hn-headline { font-weight: 600; letter-spacing: -0.04em; }
+@media (min-width: 640px) {
+  .hn-headline { font-size: clamp(40px, 5.4vw, 66px); letter-spacing: -0.025em; }
+  .dark .hn-headline { font-size: clamp(40px, 5.4vw, 64px); letter-spacing: -0.05em; }
+}
+
+.hn-num { display: inline-flex; align-items: baseline; white-space: nowrap; font-variant-numeric: tabular-nums lining-nums; }
+.hn-arrow { align-self: center; margin-right: 0.12em; font-size: 0.5em; }
+.hn-digit { display: inline-block; height: 1.02em; overflow: hidden; line-height: 1.02em; vertical-align: bottom; }
+.hn-digit-col {
+  display: block;
+  transform: translateY(calc(var(--d) * -10%));
+  transition: transform 1.1s cubic-bezier(0.16, 1, 0.3, 1);
+  animation: hn-roll 1.1s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.hn-digit-col > span { display: block; height: 1.02em; }
+@keyframes hn-roll { from { transform: translateY(0); } }
+
+/* --m is 0 to 1, how big the day is (lightStrength in lib/holdings/day-move.ts). */
+.hn-light {
+  --r: calc(240px + 320px * var(--m));
+  --light: oklch(0.85 0.11 152 / calc(0.14 + 0.66 * var(--m)));
+  position: absolute;
+  z-index: -1;
+  left: calc(50% - var(--r));
+  top: calc(50% - var(--r));
+  width: calc(2 * var(--r));
+  height: calc(2 * var(--r));
+  pointer-events: none;
+  background: radial-gradient(circle closest-side, var(--light), transparent 72%);
+  animation: hn-fade 1.4s ease-out 0.9s backwards;
+}
+.hn-light-down { --light: oklch(0.86 0.07 30 / calc(0.1 + 0.4 * var(--m))); }
+/* Capped: past 0.48 the grey text on top of it drops under 4.5:1. Bigger days still get a wider light. */
+.dark .hn-light { --light: oklch(0.56 0.14 163 / min(0.48, calc(0.14 + 0.62 * var(--m)))); }
+.dark .hn-light-down { --light: oklch(0.5 0.12 25 / calc(0.1 + 0.36 * var(--m))); }
+.hn-light-dim { opacity: 0.4; }
+/* At full size it would tint a phone's whole screen. */
+@media (max-width: 639px) { .hn-light { --r: calc(150px + 170px * var(--m)); } }
+@keyframes hn-fade { from { opacity: 0; } }
+
+/* Bull's note: the ring turns once, then the words come into focus one by one. */
+.hn-badge {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--body);
+  box-shadow: 0 0 0 1px var(--border);
+}
+.hn-badge::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: 50%;
+  background: conic-gradient(transparent 40%, var(--gain));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 1.5px), #000 calc(100% - 1px));
+  opacity: 0;
+  animation: hn-ring 1.3s cubic-bezier(0.4, 0, 0.2, 1) 0.1s;
+}
+@keyframes hn-ring {
+  0% { opacity: 0; transform: rotate(0); }
+  20%, 75% { opacity: 1; }
+  100% { opacity: 0; transform: rotate(540deg); }
+}
+.hn-word { animation: hn-focus 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) var(--delay) backwards; }
+@keyframes hn-focus { from { opacity: 0; filter: blur(5px); } }
+.hn-after { animation: hn-fade 0.5s ease-out var(--delay) backwards; }
+.hn-pop { animation: hn-pop 0.2s ease-out; }
+@keyframes hn-pop { from { opacity: 0; transform: translateY(-4px); } }
+
+/* The numbers line: 2 by 2 on phones, four across from 1024px, rules between cells only. */
+.hn-cell { min-width: 0; container-type: inline-size; padding-block: 14px; }
+.hn-cell:nth-child(even) { border-left: 1px solid var(--border); padding-left: 14px; }
+.hn-cell:nth-child(odd) { padding-right: 14px; }
+.hn-cell:nth-child(n + 3) { border-top: 1px solid var(--border); }
+@media (min-width: 1024px) {
+  .hn-cell, .hn-cell:nth-child(n) { border-top: 0; padding: 18px 20px 18px 0; }
+  .hn-cell:nth-child(n + 2) { border-left: 1px solid var(--border); padding-left: 20px; }
+}
+/* --n is the figure's length, so a seven-figure amount in kroner shrinks to fit instead of spilling. */
+.hn-figure {
+  --size: 21px;
+  font-family: var(--font-display);
+  font-size: min(var(--size), calc(100cqi / (var(--n) * 0.56)));
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+@media (min-width: 640px) { .hn-figure { --size: 28px; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .hn-digit-col, .hn-light, .hn-badge::before, .hn-word, .hn-after, .hn-pop { animation: none; transition: none; }
+}

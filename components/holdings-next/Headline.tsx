@@ -1,178 +1,175 @@
 'use client';
 
+import { useSyncExternalStore, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LockIcon } from '@/components/icons/lock';
-import { AskBullIcon } from '@/components/icons/ask-bull';
-import Link from 'next/link';
+import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import { ClampedText } from '@/components/ui/ClampedText';
-import { OvernightBadge, OvernightNotice } from '@/components/market/OvernightNotice';
-import { factSentence, formatters } from '@/components/holdings/TodayInsightCard';
-import { useAIPanel } from '@/components/ai/AIPanelProvider';
-import { useHoldingInsight } from '@/hooks/use-holding-insight';
-import { useIntlLocale } from '@/hooks/use-intl-locale';
+import { OvernightNotice } from '@/components/market/OvernightNotice';
+import { useAuth } from '@/hooks/use-auth';
+import { useClock } from '@/hooks/use-clock';
 import type { TradingSession } from '@/hooks/use-trading-session';
-import type { TotalReturn } from '@/lib/holdings/total-return';
-import type { CurrencyCode } from '@/lib/currency/currency-conversion';
-import type { HoldingWithPrice } from '@/components/holdings/types';
+import { GREETING_KEY, greetingForHour, greetingName } from '@/lib/dashboard/greeting';
+import { addDays, todayET } from '@/lib/dates/calendar-format';
+import { fmtClockDate, fmtTradingDate } from '@/lib/dates/clock';
+import { direction, lightStrength, type DayMove } from '@/lib/holdings/day-move';
+import { previousTradingDay } from '@/lib/market-data/trading-day';
 import { cn } from '@/lib/utils';
-import { arrow, money, positionDayChange, signedMoney, signedPct, tone } from './format';
+import { glyph, toneClass } from './format';
 
-/** Small status pill beside the page title. Only Live pulses. */
-export function SessionPill({ session, overnight, live }: { session: TradingSession; overnight: boolean; live: boolean }) {
-  if (overnight) return <OvernightBadge />;
-  const base = 'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium';
-  if (session === 'regular') {
-    return (
-      <span className={cn(base, 'border-border text-foreground')}>
-        <span className="relative flex h-1.5 w-1.5">
-          {live && <span className="absolute inset-0 rounded-full bg-emerald-500 opacity-60 animate-ping motion-reduce:hidden" />}
-          <span className="relative h-1.5 w-1.5 rounded-full bg-emerald-500" />
-        </span>
-        {live ? 'Live' : 'Market open'}
-      </span>
-    );
-  }
-  if (session === 'pre-market') {
-    return (
-      <span className={cn(base, 'border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-400')}>
-        <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
-        Pre-market
-      </span>
-    );
-  }
+/** Small status pill beside the page title. The dot carries the colour, the words carry the state. */
+export function SessionPill({ session, overnight, live, delayed }: { session: TradingSession; overnight: boolean; live: boolean; delayed: boolean }) {
+  const { t } = useTranslation('holdings');
+  const { t: tCommon } = useTranslation('common');
+  const [label, dot] = delayed
+    ? [t('nextPillDelayed'), 'bg-(--neutral)']
+    : overnight
+      ? [tCommon('overnightBadge'), 'bg-(--info)']
+      : session === 'regular'
+        ? [t(live ? 'nextPillLive' : 'nextPillOpen'), 'bg-(--gain)']
+        : session === 'pre-market'
+          ? [t('nextPillPre'), 'bg-(--info)']
+          : [t(session === 'after-hours' ? 'nextPillAfter' : 'nextPillClosed'), 'bg-muted-foreground'];
   return (
-    <span className={cn(base, 'border-border text-muted-foreground')}>
-      <span className="h-1.5 w-1.5 rounded-full border border-muted-foreground" />
-      {session === 'after-hours' ? 'After hours' : 'Market closed'}
+    <span className="inline-flex h-[26px] items-center gap-[7px] whitespace-nowrap rounded-full border border-border px-[11px] text-xs font-medium text-(--body)">
+      <span aria-hidden className={cn('h-[7px] w-[7px] rounded-full', dot)} />
+      {label}
+    </span>
+  );
+}
+
+const noopSubscribe = () => () => {};
+
+function Greeting() {
+  const { t } = useTranslation('discover');
+  const { user } = useAuth();
+  const clock = useClock();
+  // The server doesn't know the reader's hour, so the line fills in after hydration.
+  const hydrated = useSyncExternalStore(noopSubscribe, () => true, () => false);
+  if (!hydrated || !user) return <p className="text-sm">&nbsp;</p>;
+  const now = new Date();
+  const hour = Number(new Intl.DateTimeFormat('en-US', { hour: 'numeric', hourCycle: 'h23', timeZone: clock.timeZone }).format(now));
+  return (
+    <p className="text-sm text-(--body)">
+      {t(GREETING_KEY[greetingForHour(hour)])}, {greetingName(user)}
+      <span aria-hidden className="mx-1.5">·</span>
+      <span className="whitespace-nowrap">{fmtClockDate(now, { weekday: 'long', month: 'long', day: 'numeric' }, clock)}</span>
+    </p>
+  );
+}
+
+/**
+ * The day's percent as a counter: each digit is a column of 0 to 9 that slides
+ * to its value, from 0 on mount (a CSS animation) and from the last value on a
+ * price update (a transition). Keyed from the right, so 9.98 to 10.02 keeps the
+ * decimals in place and adds a digit on the left.
+ */
+function RollingPercent({ pct, digits }: { pct: number; digits: number }) {
+  const dir = direction(pct, digits);
+  const text = `${Math.abs(pct).toFixed(digits)}%`;
+  return (
+    <span role="img" aria-label={text} className={cn('hn-num', toneClass(dir))}>
+      {dir !== 'flat' && <span aria-hidden className="hn-arrow">{glyph(dir)}</span>}
+      {[...text].map((c, i) =>
+        /\d/.test(c) ? (
+          <span key={text.length - i} aria-hidden className="hn-digit">
+            <span className="hn-digit-col" style={{ '--d': c } as CSSProperties}>
+              {[...'0123456789'].map((n) => <span key={n}>{n}</span>)}
+            </span>
+          </span>
+        ) : (
+          <span key={text.length - i} aria-hidden>{c}</span>
+        ),
+      )}
     </span>
   );
 }
 
 interface HeadlineProps {
-  holdings: HoldingWithPrice[];
-  cashValue: number;
-  total: TotalReturn;
-  currency: CurrencyCode;
-  fxRate: number;
+  move: DayMove;
   session: TradingSession;
+  lastSession: boolean;
   overnight: boolean;
+  live: boolean;
+  delayed: boolean;
   isLoading: boolean;
+  /** Prices never arrived. */
+  failed: boolean;
+  onRetry: () => void;
   roundNumbers: boolean;
-  insightEnabled: boolean;
 }
 
-/**
- * The page's answer to "how am I doing": one sentence with today's move in
- * money, then the portfolio's worth and both comparisons, each labelled.
- */
-export function Headline({ holdings, cashValue, total, currency, fxRate, session, overnight, isLoading, roundNumbers, insightEnabled }: HeadlineProps) {
+/** The page's answer to "how am I doing": one sentence, with the light behind its number. */
+export function Headline({ move, session, lastSession, overnight, live, delayed, isLoading, failed, onRetry, roundNumbers }: HeadlineProps) {
+  const { t } = useTranslation('holdings');
+  const clock = useClock();
+  const digits = roundNumbers ? 1 : 2;
+
+  if (failed) {
+    return (
+      <div>
+        <Greeting />
+        <div role="alert">
+          <p className="hn-headline mt-3">{t('nextPricesFailed')}</p>
+          <p className="mt-4 max-w-[60ch] text-sm leading-[1.55] text-(--body)">{t('nextPricesFailedBody')}</p>
+        </div>
+        <Button variant="outline" onClick={onRetry} className="mt-4 max-sm:min-h-11">{t('insightRetry')}</Button>
+      </div>
+    );
+  }
   if (isLoading) {
     return (
-      <div className="space-y-3" aria-hidden>
-        <Skeleton className="h-9 w-80" />
-        <Skeleton className="h-4 w-[28rem] max-w-full" />
+      <div aria-busy>
+        <Greeting />
+        <Skeleton className="mt-3 h-[82px] w-full max-w-[300px] rounded-lg sm:h-[67px] sm:max-w-[640px]" />
+        <p className="mt-4 text-sm leading-[1.55] text-(--body)">{t('nextSubLoading')}</p>
       </div>
     );
   }
 
-  let invested = 0;
-  let day = 0;
-  let valued = 0;
-  let held = 0;
-  for (const h of holdings) {
-    if (h.quantity != null && h.quantity > 0) held++;
-    if (h.marketValue !== undefined && h.marketValue > 0) {
-      invested += h.marketValue;
-      valued++;
-    }
-    day += positionDayChange(h) ?? 0;
-  }
-  const before = invested - day;
-  const dayPct = before > 0 ? (day / before) * 100 : 0;
-  const up = day >= 0;
-  const lastSession = session === 'closed' || overnight;
+  const dir = direction(move.pct, digits);
+  const when = lastSession ? 'last' : session === 'pre-market' ? 'open' : 'today';
+  const strength = lightStrength(move.pct);
+  // The sentence around the counter, split where the number goes: word order differs per language.
+  const [before, after] = t(`nextHeadline_${when}_${dir}`, { pct: '|' }).split('|');
 
-  const amount = (
-    <span className={cn('font-mono tabular-nums tracking-tight', tone(day))}>
-      <span aria-hidden className="mr-1 text-[0.7em] align-[0.15em]">{arrow(day)}</span>
-      {money(Math.abs(day), currency, roundNumbers)}
-    </span>
-  );
-
-  const sentence = lastSession ? (
-    <>You were {up ? 'up' : 'down'} {amount} last session.</>
-  ) : (
-    <>You&apos;re {up ? 'up' : 'down'} {amount} {session === 'pre-market' ? 'before the open.' : 'today.'}</>
-  );
-
-  const note =
-    session === 'pre-market'
-      ? 'Prices are from pre-market trading. They can still change before the market opens at 9:30 AM ET.'
+  // "Yesterday's close" is only true the day after a trading day. On a Monday it was Friday's.
+  const today = todayET();
+  const prior = previousTradingDay(today);
+  const since = prior === addDays(today, -1)
+    ? t('nextSinceYesterday')
+    : t('nextSinceWeekday', { weekday: fmtTradingDate(new Date(`${prior}T12:00:00-05:00`), { weekday: 'long' }, clock) });
+  const source = delayed
+    ? t('nextSubDelayed')
+    : session === 'pre-market'
+      ? t(live ? 'nextSubPreLive' : 'nextSubPre')
       : session === 'after-hours'
-        ? 'Includes after-hours trading since the 4:00 PM ET close.'
-        : session === 'closed' && !overnight
-          ? 'The market is closed. These are the last closing prices.'
-          : null;
+        ? t('nextSubAfter')
+        : t(live ? 'nextSubLive' : 'nextSubPlain');
 
   return (
-    <div className="space-y-2">
-      <p className="text-3xl font-bold tracking-tight text-foreground sm:text-[2rem] sm:leading-tight">{sentence}</p>
-      <p className="text-sm leading-relaxed text-muted-foreground">
-        Your portfolio is worth{' '}
-        <span className="font-mono tabular-nums text-foreground">{money(invested + cashValue, currency, roundNumbers)}</span>
-        ,{' '}
-        <span className={cn('font-mono tabular-nums', tone(day))}>
-          {arrow(day)} {signedPct(dayPct, roundNumbers)}
-        </span>{' '}
-        {lastSession ? 'in the last session' : "since yesterday's close"}.{' '}
-        <span className={cn('font-mono tabular-nums', tone(total.total))}>
-          {arrow(total.total)} {signedMoney(total.total, currency, roundNumbers)}
-        </span>{' '}
-        since you started.
-        {valued < held && <> {valued} of {held} holdings priced so far.</>}
+    <div>
+      <Greeting />
+      <p className="hn-headline mt-3">
+        {before}
+        <span className="relative inline-block">
+          {strength > 0 && (
+            <span
+              aria-hidden
+              className={cn('hn-light', dir === 'down' && 'hn-light-down', delayed && 'hn-light-dim')}
+              style={{ '--m': strength } as CSSProperties}
+            />
+          )}
+          <RollingPercent pct={move.pct} digits={digits} />
+        </span>
+        {after}
       </p>
-      {overnight ? <OvernightNotice className="max-w-[60ch]" /> : note && <p className="text-xs text-muted-foreground">{note}</p>}
-      <InsightLine enabled={insightEnabled} currency={currency} fxRate={fxRate} />
-    </div>
-  );
-}
-
-/** The day's insight (lib/holdings/insights) as one line under the headline. Quiet days show nothing. */
-function InsightLine({ enabled, currency, fxRate }: { enabled: boolean; currency: CurrencyCode; fxRate: number }) {
-  const { t } = useTranslation('holdings');
-  const locale = useIntlLocale();
-  const { open } = useAIPanel();
-  const { query } = useHoldingInsight(enabled);
-  const card = query.data?.cards.at(-1);
-  if (!card || card.kind === 'empty' || card.kind === 'quiet') return null;
-
-  if (card.kind === 'locked') {
-    return (
-      <p className="flex flex-wrap items-center gap-x-2 gap-y-1 pt-1 text-sm text-foreground">
-        <LockIcon className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />
-        {t(`insightTeaser_${card.type}`)}
-        <Link href="/upgrade" className="text-sm font-medium underline underline-offset-4 hover:text-muted-foreground">
-          See it with Pro
-        </Link>
-      </p>
-    );
-  }
-
-  const sentence = factSentence(card, t, formatters(locale, currency, fxRate));
-  return (
-    <div className="flex max-w-[75ch] flex-wrap items-start gap-x-3 gap-y-1 pt-1">
-      <ClampedText lines={2} className="min-w-0 flex-1" textClassName="text-sm leading-relaxed text-foreground">
-        {sentence}
-      </ClampedText>
-      <button
-        type="button"
-        onClick={() => open({ query: t('insightAskBullQuery', { fact: sentence }) })}
-        className="inline-flex min-h-8 items-center gap-1.5 text-sm font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
-      >
-        <AskBullIcon className="h-3.5 w-3.5" aria-hidden />
-        Ask Bull
-      </button>
+      {overnight ? (
+        <OvernightNotice className="mt-4 max-w-[70ch] text-sm" />
+      ) : (
+        <p className="mt-4 max-w-[70ch] text-sm leading-[1.55] text-(--body)">
+          {lastSession ? t('nextSubClosed') : `${since}${source}`}
+        </p>
+      )}
     </div>
   );
 }

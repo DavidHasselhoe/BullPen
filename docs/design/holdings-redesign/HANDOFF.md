@@ -23,6 +23,14 @@ The final design is **5a** (light, "Paper"), **5b** (dark, "Night") and **5f** (
 - **Phase 1 is done on that scope.** Tokens, font, grain and the theme fade are in `app/holdings/next/paper-night.css` and `layout.tsx`, not in `app/globals.css`. Moving them there, and checking Discover, a stock page and Academy, waits for approval.
 - The `DESIGN.md` rules are in its section 8, limited to the review page.
 - The board draws the big headline in Geist, not Newsreader (`.bp2 h1` wins over `.bp4-disp`). Follow the board.
+- **Phase 2 is done on that scope**, waiting for review: `Headline`, `BullNote`, `Ledger` and `HeaderControls` in `components/holdings-next/`, the numbers in `lib/holdings/day-move.ts` (`npx tsx scripts/test-day-move.ts`). Where it differs from the text below, and why:
+  - The trust line is the existing "Facts from your holdings and market data. Not investment advice." Today's insights are worked out by code, not written by AI, so "AI can get things wrong" and "the last 30 days" would be untrue.
+  - The line under the headline names the day ("Since Friday's close") when the last trading day was not yesterday.
+  - Dark mode's green light stops at alpha 0.48 (a day of about 1.4%); brighter than that, grey text on it falls under 4.5:1. On phones the light is smaller (150 to 320px).
+  - When no insight is open, the note says who moved the portfolio, from the prices on the page.
+  - "Read today's brief" shows for Pro only: a free account can't open the brief.
+  - The "?" opens on click or tap. `TermTooltip` is hover only.
+  - A day that rounds to 0.00% is neutral, with no arrow and no light.
 
 ## Ground rules
 

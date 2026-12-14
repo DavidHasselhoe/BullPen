@@ -2,26 +2,30 @@
 
 // Review copy of My Holdings (direction 2a from the Claude Design round, 2026-12-09).
 // Not linked from the nav; /holdings is unchanged. ponytail: the pricing memo below
-// is copied from app/holdings/page.tsx, and the copy is English only. When this
-// replaces /holdings, it becomes that page and its strings move into i18n.
+// is copied from app/holdings/page.tsx, and the sections below the numbers line
+// are still English only. When this replaces /holdings, it becomes that page.
 
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import { HoldingsIcon } from '@/components/icons/holdings';
+import { PlusIcon } from '@/components/icons/plus';
 import { RefreshIcon } from '@/components/icons/refresh';
 import { ConnectIcon } from '@/components/icons/connect';
 import { AuthGate } from '@/components/ui/AuthGate';
 import { HoldingsPreview } from '@/components/billing/HoldingsPreview';
-import { UpgradeCTA } from '@/components/billing/UpgradeCTA';
+import { ProBadge } from '@/components/billing/ProBadge';
 import { AddHoldingModal } from '@/components/holdings/AddHoldingModal';
 import { CSVImportModal } from '@/components/holdings/CSVImportModal';
 import { CashBalanceDialog } from '@/components/holdings/CashBalanceDialog';
 import { ImportUndoBanner } from '@/components/holdings/ImportUndoBanner';
 import { PortfolioPerformanceChart } from '@/components/holdings/PortfolioPerformanceChart';
 import { BrokerageConnect } from '@/components/brokerage/BrokerageConnect';
+import { BullNote, LockedFact } from '@/components/holdings-next/BullNote';
+import { CurrencySwitch, ThemeButton } from '@/components/holdings-next/HeaderControls';
 import { Headline, SessionPill } from '@/components/holdings-next/Headline';
+import { Ledger } from '@/components/holdings-next/Ledger';
 import { WhoMoved } from '@/components/holdings-next/WhoMoved';
 import { PositionsTable } from '@/components/holdings-next/PositionsTable';
 import { ComingUpHoldings } from '@/components/holdings-next/ComingUpHoldings';
@@ -30,6 +34,7 @@ import { EmptyHoldings } from '@/components/holdings-next/EmptyHoldings';
 import { liveDay } from '@/lib/holdings/daily-performance';
 import { todayET } from '@/lib/dates/calendar-format';
 import { useHoldings, useHoldingSales } from '@/hooks/use-holdings';
+import { dayMove } from '@/lib/holdings/day-move';
 import { isOpenPosition } from '@/lib/holdings/open-position';
 import { totalReturn } from '@/lib/holdings/total-return';
 import { useIsOvernight, useTradingSession } from '@/hooks/use-trading-session';
@@ -46,6 +51,9 @@ import { useExchangeRates } from '@/hooks/use-exchange-rates';
 import { useUserSettings } from '@/hooks/use-user-settings';
 import { listingMic } from '@/lib/assets/asset-type';
 import type { HoldingWithPrice } from '@/components/holdings/types';
+
+const connectButton =
+  'hn-hit inline-flex h-9 items-center justify-center gap-2 rounded-lg border border-border px-3.5 text-[13px] font-medium text-foreground transition-colors hover:border-muted-foreground disabled:opacity-50 max-sm:w-9 max-sm:px-0';
 
 export default function HoldingsNextPage() {
   const { t } = useTranslation('holdings');
@@ -68,12 +76,14 @@ export default function HoldingsNextPage() {
   const brokerageConfigured = brokerageData?.configured !== false;
   const canConnectBrokerage = useEntitlements().can('brokerage');
 
-  const userCurrency = useMemo((): CurrencyCode => {
+  const homeCurrency = useMemo((): CurrencyCode => {
     const settings = (user?.settings as Record<string, unknown>) ?? {};
     const c = settings.default_currency as string | undefined;
     if (!c || c === 'exchange') return 'USD';
     return c as CurrencyCode;
   }, [user]);
+  const [inUsd, setInUsd] = useState(false);
+  const userCurrency: CurrencyCode = inUsd ? 'USD' : homeCurrency;
 
   const { data: sales } = useHoldingSales();
   const hasForeignListings = [...holdings, ...(sales ?? [])].some((h) => (h.trading_currency ?? 'USD') !== 'USD');
@@ -194,7 +204,19 @@ export default function HoldingsNextPage() {
 
   const throttledHoldings = useThrottle(holdingsWithPrices, 3000);
   const hasPricedHoldings = throttledHoldings.some((h) => h.currentPrice !== undefined);
-  const statsLoading = holdingsLoading || quotesData.isLoading || (!!holdings.length && !hasPricedHoldings);
+  // Settled without a single price. Reads the unthrottled rows: the throttled copy trails by up to 3 seconds.
+  const pricesFailed =
+    !holdingsLoading && holdings.length > 0 && quotesData.isFetched && !quotesData.isFetching &&
+    !hasPricedHoldings && !holdingsWithPrices.some((h) => h.currentPrice !== undefined);
+  const statsLoading = !pricesFailed && (holdingsLoading || quotesData.isLoading || (!!holdings.length && !hasPricedHoldings));
+  const move = useMemo(() => dayMove(throttledHoldings), [throttledHoldings]);
+  // A market is open but every price on the page is a stored one, or the last refresh failed.
+  const priced = throttledHoldings.filter((h) => h.currentPrice !== undefined);
+  const delayed =
+    !lastSession && priced.length > 0 &&
+    (priced.every((h) => h.isPriceStale) || (quotesData.isError && livePrices.size === 0));
+  const live = livePrices.size > 0;
+  const insightEnabled = quotesData.isFetched && (userCurrency === 'USD' || !!exchangeRates.data);
   const total = useMemo(
     () => totalReturn(throttledHoldings, sales, currentFxRate, exchangeRates.data),
     [throttledHoldings, sales, currentFxRate, exchangeRates.data],
@@ -219,7 +241,7 @@ export default function HoldingsNextPage() {
   const empty = !holdingsLoading && holdings.length === 0;
 
   return (
-    <div className="container mx-auto max-w-7xl space-y-12 px-4 py-8 sm:px-6 lg:px-8">
+    <div className="container isolate mx-auto max-w-7xl space-y-12 px-4 py-8 sm:px-6 lg:px-8">
       <div className="space-y-6">
         <p className="rounded-lg border border-border bg-muted/40 px-4 py-2.5 text-sm text-muted-foreground">
           You&apos;re looking at a preview of the new My Holdings. Same data, new layout.{' '}
@@ -230,35 +252,43 @@ export default function HoldingsNextPage() {
 
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <h1 className="text-lg font-semibold tracking-tight">My Holdings</h1>
-            {!empty && <SessionPill session={session} overnight={overnight} live={livePrices.size > 0} />}
+            <h1 className="text-[15px] font-semibold">{t('nextTitle')}</h1>
+            {!empty && <SessionPill session={session} overnight={overnight} live={live} delayed={delayed} />}
           </div>
           {!empty && (
             <div className="flex flex-wrap items-center gap-2">
+              {homeCurrency !== 'USD' && (
+                <CurrencySwitch options={['USD', homeCurrency]} value={userCurrency} onChange={(c) => setInUsd(c === 'USD')} />
+              )}
+              <ThemeButton />
               {brokerageConfigured && !isBrokerageConnected && (canConnectBrokerage ? (
                 <button
                   type="button"
                   onClick={() => connectMutation.mutate()}
                   disabled={connectMutation.isPending}
-                  className="inline-flex h-9 items-center gap-2 rounded-md border border-border bg-background px-3.5 text-sm font-medium text-foreground transition-colors hover:bg-muted/60 disabled:opacity-50"
+                  className={connectButton}
                 >
                   {connectMutation.isPending ? <RefreshIcon className="h-3.5 w-3.5 animate-spin" aria-hidden /> : <ConnectIcon className="h-3.5 w-3.5" aria-hidden />}
-                  Connect brokerage
+                  <span className="max-sm:sr-only">{t('nextConnect')}</span>
                 </button>
               ) : (
-                <UpgradeCTA label="Connect brokerage with Pro" variant="outline" />
+                <Link href="/upgrade" className={connectButton} title={t('nextConnect')}>
+                  <ConnectIcon className="h-3.5 w-3.5 sm:hidden" aria-hidden />
+                  <span className="max-sm:sr-only">{t('nextConnect')}</span> <ProBadge className="max-sm:sr-only" />
+                </Link>
               ))}
               <button
                 type="button"
                 onClick={() => setIsAddModalOpen(true)}
-                className="inline-flex h-9 items-center rounded-md bg-primary px-3.5 text-sm font-medium text-primary-foreground transition-[background-color,transform] duration-150 hover:bg-primary/90 active:scale-[0.97]"
+                className="hn-hit inline-flex h-9 items-center justify-center rounded-lg bg-primary px-3.5 text-[13px] font-medium text-primary-foreground transition-[background-color,transform] duration-150 hover:bg-primary/90 active:scale-[0.97] max-sm:w-9 max-sm:px-0"
               >
-                Add holding
+                <PlusIcon className="h-4 w-4 sm:hidden" aria-hidden />
+                <span className="max-sm:sr-only">{t('nextAddHolding')}</span>
               </button>
             </div>
           )}
         </div>
-        {connectMutation.isError && <p role="alert" className="text-sm text-destructive">Could not start the brokerage connection. Try again in a moment.</p>}
+        {connectMutation.isError && <p role="alert" className="text-sm text-destructive">{t('nextConnectFailed')}</p>}
 
         <ImportUndoBanner />
         {brokerageConfigured && isBrokerageConnected && <BrokerageConnect />}
@@ -272,18 +302,42 @@ export default function HoldingsNextPage() {
             brokerageConfigured={brokerageConfigured}
           />
         ) : (
-          <Headline
-            holdings={throttledHoldings}
-            cashValue={cashValue}
-            total={total}
-            currency={userCurrency}
-            fxRate={currentFxRate}
-            session={session}
-            overnight={overnight}
-            isLoading={statsLoading}
-            roundNumbers={roundNumbers}
-            insightEnabled={quotesData.isFetched && (userCurrency === 'USD' || !!exchangeRates.data)}
-          />
+          <div className="pt-1 sm:pt-5">
+            <Headline
+              move={move}
+              session={session}
+              lastSession={lastSession}
+              overnight={overnight}
+              live={live}
+              delayed={delayed}
+              isLoading={statsLoading}
+              failed={pricesFailed}
+              onRetry={() => quotesData.refetch()}
+              roundNumbers={roundNumbers}
+            />
+            {!pricesFailed && (
+              <>
+                <BullNote
+                  holdings={throttledHoldings}
+                  lastSession={lastSession}
+                  enabled={insightEnabled}
+                  isLoading={statsLoading}
+                  currency={userCurrency}
+                  fxRate={currentFxRate}
+                />
+                <Ledger
+                  move={move}
+                  total={total}
+                  cashValue={cashBalance ? cashValue : null}
+                  currency={userCurrency}
+                  roundNumbers={roundNumbers}
+                  lastSession={lastSession}
+                  isLoading={statsLoading}
+                />
+                <LockedFact enabled={insightEnabled} />
+              </>
+            )}
+          </div>
         )}
       </div>
 
