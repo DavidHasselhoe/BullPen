@@ -73,11 +73,26 @@ The final design is **5a** (light, "Paper"), **5b** (dark, "Night") and **5f** (
   - A map box too thin for its figures shows its logo and ticker. Tapping it gives the rest.
   - Search and More are 44px high on touch screens, not 34.
 - **The final polish is done on that scope**, waiting for review before the swap. What it changed:
-  - Exchange rates that don't load used to show dollar amounts under the reader's own currency. The page now shows dollars, says so and offers a retry. Keep this at the swap: `app/holdings/page.tsx` has the same fault.
+  - Exchange rates that don't load used to show dollar amounts under the reader's own currency. The page now shows dollars, says so and offers a retry. Keep this at the swap: it also covers a listing in another currency (EUR), which `app/holdings/page.tsx` still counts 1 to 1 as dollars when the rates are missing.
   - The theme switch is a view transition. Animated colour tokens left every control with its own hover transition behind, with its text invisible for about a third of a second.
   - Keyboard focus has a solid 2px ring, selected text has the page's green, and the dark headline keeps to the app's -0.04em tracking (the board has -0.05em).
   - Room under the last card, so Ask Bull never covers "Run a new check". Rows in Your mix no longer take each other's taps on touch screens.
-- **Currency and the 3 second pace:** the rows are paced, the currency is not, so a switch used to show kroner amounts with a dollar sign for up to 3 seconds. The page now only uses paced rows worked out in the currency and rates on screen. Keep this when swapping into `/holdings`, which still has the fault on load for anyone not using dollars.
+- **Currency and the 3 second pace:** the rows are paced, the currency is not, so a switch used to show kroner amounts with a dollar sign for up to 3 seconds. The page now only uses paced rows worked out in the currency and rates on screen. Keep this when swapping into `/holdings` (fixed there its own way in 44928b81).
+
+## What is left (2026-12-14)
+
+Nothing below starts before David says yes to the swap.
+
+1. **David decides:** Paper and Night for the whole app, or only for Holdings at first? This sets the size of the swap. Holdings only: the tokens stay scoped to the page. Whole app: they replace `:root` and `.dark` in `app/globals.css`, and Discover, a stock page and Academy are checked in both themes.
+2. **The swap into `/holdings`, on `preview`:**
+   - Replace `app/holdings/page.tsx` with the new page. Keep the two currency rules above.
+   - Remove the preview banner, and send `/holdings/next` to `/holdings`.
+   - Move `DESIGN.md` section 8 into the main sections (or rescope it to Holdings).
+   - Check that links into the page still land: `#dividends` (payday notifications), `#portfolio-health`, `?riskAnalysisId=`.
+   - Delete the old components nothing else uses. Check each with grep first: the new page still imports parts of several, for example `DividendIncomeCard`, `HoldingsTable`, `TodayInsightCard` and `PortfolioRiskAnalysis`.
+3. **Not tested yet:** a real phone (dragging a finger along the chart above all), a real brokerage connection, and a Pro account clicked through from top to bottom.
+4. **At the next end session:** to `main`, with a changelog entry.
+5. **After that:** the stock page in the same family.
 
 ## Ground rules
 
