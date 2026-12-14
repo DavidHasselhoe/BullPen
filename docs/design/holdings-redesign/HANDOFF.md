@@ -31,6 +31,15 @@ The final design is **5a** (light, "Paper"), **5b** (dark, "Night") and **5f** (
   - "Read today's brief" shows for Pro only: a free account can't open the brief.
   - The "?" opens on click or tap. `TermTooltip` is hover only.
   - A day that rounds to 0.00% is neutral, with no arrow and no light.
+- **Phase 3 is done on that scope**, waiting for review: `Stage`, `GainChart` and `TodayMap` in `components/holdings-next/`, the numbers in `lib/holdings/performance-line.ts` and `map-boxes.ts` (`npx tsx scripts/test-performance-line.ts`). Where it differs from the text below, and why:
+  - The line and its readout are what the holdings made or lost, not what they were worth. No past portfolio value is stored, and a value line would jump up on every purchase.
+  - Every range ends on the live price, and so does the S&P 500, so "points ahead" compares the same moment.
+  - A range shows once the account is that old, so no button repeats "All". 3Y and 10Y are cut from longer history: the candles route doesn't know them and answers with one year.
+  - Percentages in the map mix in 30% ink. Plain gain and loss text falls to 3.7:1 on the strongest tint.
+  - Holdings too small to read share one "smaller holdings" box. A lone small one is drawn at the smallest readable size.
+  - The map's button reads "Last session" when the market is closed.
+  - The view is saved in `users.settings.holdings_view`.
+  - The review page's "Who moved your portfolio" list is gone: the map and Bull's note answer it, and the board has no such list.
 
 ## Ground rules
 

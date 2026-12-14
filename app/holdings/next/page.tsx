@@ -2,7 +2,7 @@
 
 // Review copy of My Holdings (direction 2a from the Claude Design round, 2026-12-09).
 // Not linked from the nav; /holdings is unchanged. ponytail: the pricing memo below
-// is copied from app/holdings/page.tsx, and the sections below the numbers line
+// is copied from app/holdings/page.tsx, and the sections below the stage
 // are still English only. When this replaces /holdings, it becomes that page.
 
 import { useMemo, useState } from 'react';
@@ -20,13 +20,12 @@ import { AddHoldingModal } from '@/components/holdings/AddHoldingModal';
 import { CSVImportModal } from '@/components/holdings/CSVImportModal';
 import { CashBalanceDialog } from '@/components/holdings/CashBalanceDialog';
 import { ImportUndoBanner } from '@/components/holdings/ImportUndoBanner';
-import { PortfolioPerformanceChart } from '@/components/holdings/PortfolioPerformanceChart';
 import { BrokerageConnect } from '@/components/brokerage/BrokerageConnect';
 import { BullNote, LockedFact } from '@/components/holdings-next/BullNote';
 import { CurrencySwitch, ThemeButton } from '@/components/holdings-next/HeaderControls';
 import { Headline, SessionPill } from '@/components/holdings-next/Headline';
 import { Ledger } from '@/components/holdings-next/Ledger';
-import { WhoMoved } from '@/components/holdings-next/WhoMoved';
+import { Stage } from '@/components/holdings-next/Stage';
 import { PositionsTable } from '@/components/holdings-next/PositionsTable';
 import { ComingUpHoldings } from '@/components/holdings-next/ComingUpHoldings';
 import { GoDeeper } from '@/components/holdings-next/GoDeeper';
@@ -343,16 +342,18 @@ export default function HoldingsNextPage() {
 
       {!empty && (
         <>
-          <PortfolioPerformanceChart
+          <Stage
             holdings={throttledHoldings}
+            cashValue={cashBalance ? cashValue : 0}
             currency={userCurrency}
             fxRate={currentFxRate}
-            rates={exchangeRates.data}
+            rates={exchangeRates.data ?? null}
             isLoading={statsLoading}
             liveTotal={total}
-            defaultRange="1W"
+            live={live && !delayed && !lastSession}
+            roundNumbers={roundNumbers}
+            lastSession={lastSession}
           />
-          {!statsLoading && <WhoMoved holdings={throttledHoldings} currency={userCurrency} roundNumbers={roundNumbers} lastSession={lastSession} />}
           <PositionsTable
             holdings={holdingsWithPrices}
             currency={userCurrency}

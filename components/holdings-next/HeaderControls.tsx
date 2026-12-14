@@ -4,8 +4,8 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/hooks/use-auth';
 import type { CurrencyCode } from '@/lib/currency/currency-conversion';
-import { createBrowserClient } from '@/lib/supabase/client';
 import { cn } from '@/lib/utils';
+import { saveSetting } from './save-setting';
 
 /** Dollars or the reader's own currency, for this visit. The saved setting is untouched. */
 export function CurrencySwitch({ options, value, onChange }: { options: CurrencyCode[]; value: CurrencyCode; onChange: (c: CurrencyCode) => void }) {
@@ -46,15 +46,7 @@ export function ThemeButton() {
     setFailed(false);
     setSaving(true);
     try {
-      const supabase = createBrowserClient();
-      const { data: row, error } = await supabase.from('users').select('settings').eq('id', user.id).single();
-      if (error) throw error;
-      const { error: saveError } = await supabase
-        .from('users')
-        .update({ settings: { ...((row?.settings as Record<string, unknown>) ?? {}), theme: dark ? 'dark' : 'light' } })
-        .eq('id', user.id);
-      if (saveError) throw saveError;
-      window.dispatchEvent(new Event('auth:refresh'));
+      await saveSetting(user.id, { theme: dark ? 'dark' : 'light' });
     } catch {
       root.classList.toggle('dark', !dark);
       setFailed(true);
