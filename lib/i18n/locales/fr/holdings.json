@@ -483,6 +483,7 @@
   "insightTeaser_milestone": "Une étape franchie dans votre portefeuille",
   "insightTeaser_vs_index": "Vos actions face au S&P 500",
   "insightTeaser_biggest_winner": "Votre plus forte hausse à ce jour",
+  "insightAsOf": "À {{time}} : {{fact}}",
   "insight_day_attribution": "{{symbol}} représentait {{share}} % du mouvement de {{portfolioPct}} de votre portefeuille aujourd'hui. Pris seul, il a varié de {{symbolPct}}.",
   "insight_twin_bet": "Depuis le {{date}}, {{a}} et {{b}} ont évolué dans le même sens à la clôture pendant {{pct}} % des {{days}} séances. Quand l'un a bougé, l'autre a généralement bougé de la même façon.",
   "insight_hidden_concentration": "{{pct}} % de l'argent investi dans vos actions se trouve dans un seul secteur, {{sector}}, réparti sur {{count}} entreprises.",

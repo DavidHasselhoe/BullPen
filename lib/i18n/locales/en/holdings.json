@@ -483,6 +483,7 @@
   "insightTeaser_milestone": "A milestone in your portfolio",
   "insightTeaser_vs_index": "Your stocks against the S&P 500",
   "insightTeaser_biggest_winner": "Your biggest gain so far",
+  "insightAsOf": "As of {{time}}: {{fact}}",
   "insight_day_attribution": "{{symbol}} made up {{share}}% of your portfolio's {{portfolioPct}} move today. On its own it moved {{symbolPct}}.",
   "insight_twin_bet": "Since {{date}}, {{a}} and {{b}} closed in the same direction on {{pct}}% of {{days}} trading days. When one moved, the other usually moved the same way.",
   "insight_hidden_concentration": "{{pct}}% of the money in your stocks is in one sector, {{sector}}, spread across {{count}} companies.",

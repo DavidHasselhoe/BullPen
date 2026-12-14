@@ -8,7 +8,7 @@ import { createServerClient } from '@/lib/supabase/client';
 import { logAiCall } from '@/lib/billing/log-ai-call';
 import { etWallToUnix } from '@/lib/market-data/trading-day';
 import { todayET } from '@/lib/dates/calendar-format';
-import { allCandidates, TYPE_WEIGHT, type Candidate, type FactType } from './facts';
+import { allCandidates, readsLivePrice, TYPE_WEIGHT, type Candidate, type FactNumbers, type FactType } from './facts';
 import { pickFact } from './picker';
 import { canSeeAnother, freeOpensToday } from './gate';
 import { etDate, loadInsightInput, recentShown, seenKeys, type ShownRow } from './load';
@@ -16,9 +16,12 @@ import type { InsightCard, InsightResponse } from './types';
 
 const PEEK_FEATURE = 'holdings_insight_peek';
 
+const factCard = (type: FactType, symbols: string[], numbers: FactNumbers, shownAt: string): InsightCard =>
+  ({ kind: 'fact', type, symbols, numbers, ...(readsLivePrice(type, numbers) ? { asOf: shownAt } : {}) });
+
 const toCard = (r: ShownRow): InsightCard => {
   const { symbols, ...numbers } = r.numbers as { symbols?: string[] } & Record<string, string | number | null>;
-  return { kind: 'fact', type: r.type, symbols: symbols ?? [], numbers };
+  return factCard(r.type, symbols ?? [], numbers, r.shown_at);
 };
 
 /** Free looks spent since Monday 00:00 New York. */
@@ -94,6 +97,6 @@ export async function respondInsight(userId: string, pro: boolean, another: bool
     const id = await logAiCall({ userId, feature: PEEK_FEATURE, model: 'none' });
     if (!id) console.error('[holdings/insight] could not record the free look for', userId);
   }
-  const shown = [...cards, { kind: 'fact' as const, type: pick.fact.type, symbols: pick.fact.symbols, numbers: pick.fact.numbers }];
+  const shown = [...cards, factCard(pick.fact.type, pick.fact.symbols, pick.fact.numbers, new Date().toISOString())];
   return body({ cards: shown, shownToday: shown.length });
 }

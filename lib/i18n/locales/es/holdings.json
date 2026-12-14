@@ -483,6 +483,7 @@
   "insightTeaser_milestone": "Un hito en tu cartera",
   "insightTeaser_vs_index": "Tus acciones frente al S&P 500",
   "insightTeaser_biggest_winner": "Tu mayor ganancia hasta ahora",
+  "insightAsOf": "A las {{time}}: {{fact}}",
   "insight_day_attribution": "{{symbol}} representó el {{share}}% del movimiento de {{portfolioPct}} de tu cartera hoy. Por sí solo se movió {{symbolPct}}.",
   "insight_twin_bet": "Desde el {{date}}, {{a}} y {{b}} cerraron en la misma dirección en el {{pct}}% de {{days}} días de negociación. Cuando una se movió, la otra solía moverse igual.",
   "insight_hidden_concentration": "El {{pct}}% del dinero en tus acciones está en un solo sector, {{sector}}, repartido entre {{count}} empresas.",

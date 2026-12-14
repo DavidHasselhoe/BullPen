@@ -483,6 +483,7 @@
   "insightTeaser_milestone": "«AA miileestoonee iin yoouur poortfooliioo»",
   "insightTeaser_vs_index": "«Yoouur stoocks aagaaiinst thee S&P 500»",
   "insightTeaser_biggest_winner": "«Yoouur biiggeest gaaiin soo faar»",
+  "insightAsOf": "«AAs oof {{time}}: {{fact}}»",
   "insight_day_attribution": "«{{symbol}} maadee uup {{share}}% oof yoouur poortfooliioo's {{portfolioPct}} moovee toodaay. OOn iits oown iit mooveed {{symbolPct}}.»",
   "insight_twin_bet": "«Siincee {{date}}, {{a}} aand {{b}} clooseed iin thee saamee diireectiioon oon {{pct}}% oof {{days}} traadiing daays. Wheen oonee mooveed, thee ootheer uusuuaally mooveed thee saamee waay.»",
   "insight_hidden_concentration": "«{{pct}}% oof thee mooneey iin yoouur stoocks iis iin oonee seectoor, {{sector}}, spreeaad aacrooss {{count}} coompaaniiees.»",

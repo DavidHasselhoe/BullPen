@@ -483,6 +483,7 @@
   "insightTeaser_milestone": "ポートフォリオの節目",
   "insightTeaser_vs_index": "あなたの銘柄と S&P 500 の比較",
   "insightTeaser_biggest_winner": "これまでで最も大きな利益",
+  "insightAsOf": "{{time}}時点: {{fact}}",
   "insight_day_attribution": "今日、{{symbol}} はあなたのポートフォリオの {{portfolioPct}} の値動きのうち {{share}}% を占めました。単独では {{symbolPct}} 動きました。",
   "insight_twin_bet": "{{date}} 以降、{{a}} と {{b}} は取引日 {{days}} 日のうち {{pct}}% の日に同じ方向で終えました。一方が動くと、もう一方も同じ方向に動くことが多いです。",
   "insight_hidden_concentration": "あなたの銘柄の資金の {{pct}}% が1つのセクター（{{sector}}）に集中しており、その中に {{count}} 社があります。",

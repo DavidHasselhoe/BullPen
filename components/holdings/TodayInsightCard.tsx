@@ -16,6 +16,7 @@ import { useAIPanel } from '@/components/ai/AIPanelProvider';
 import { useIntlLocale } from '@/hooks/use-intl-locale';
 import { useHoldingInsight } from '@/hooks/use-holding-insight';
 import { trackEvent } from '@/lib/analytics/track';
+import { fmtClockTime } from '@/lib/dates/clock';
 import { PRO_DAILY_INSIGHTS } from '@/lib/holdings/insights/gate';
 import type { InsightCard } from '@/lib/holdings/insights/types';
 import type { CurrencyCode } from '@/lib/currency/currency-conversion';
@@ -38,11 +39,22 @@ export function formatters(locale: string, currency: CurrencyCode, fxRate: numbe
     dateYear: (d: string) => day(d, { month: 'short', day: 'numeric', year: 'numeric' }),
     weekday: (d: string) => day(d, { weekday: 'long', month: 'short', day: 'numeric' }),
     month: (m: string) => day(`${m}-15`, { month: 'long', year: 'numeric' }),
+    time: (iso: string) => fmtClockTime(new Date(iso)),
   };
 }
 
-/** The fact as one sentence in the reader's language. Numbers come from the server; this only words them. */
-export function factSentence(card: Extract<InsightCard, { kind: 'fact' }>, t: TFunction, f: Fmt): string {
+type FactCard = Extract<InsightCard, { kind: 'fact' }>;
+
+/**
+ * The fact as one sentence in the reader's language. Numbers come from the server; this only words them.
+ * A price-based fact opens with its time: the live figures beside it move on, the stored card doesn't.
+ */
+export function factSentence(card: FactCard, t: TFunction, f: Fmt): string {
+  const fact = wordFact(card, t, f);
+  return card.asOf ? t('insightAsOf', { time: f.time(card.asOf), fact }) : fact;
+}
+
+function wordFact(card: FactCard, t: TFunction, f: Fmt): string {
   const n = card.numbers as Record<string, string | number | null>;
   const num = (k: string) => Number(n[k]);
   const str = (k: string) => String(n[k] ?? '');

@@ -483,6 +483,7 @@
   "insightTeaser_milestone": "En milepæl i porteføljen din",
   "insightTeaser_vs_index": "Aksjene dine mot S&P 500",
   "insightTeaser_biggest_winner": "Din største gevinst så langt",
+  "insightAsOf": "Per kl. {{time}}: {{fact}}",
   "insight_day_attribution": "{{symbol}} utgjorde {{share}} % av porteføljens bevegelse på {{portfolioPct}} i dag. Alene beveget den seg {{symbolPct}}.",
   "insight_twin_bet": "Siden {{date}} har {{a}} og {{b}} sluttet i samme retning på {{pct}} % av {{days}} handelsdager. Når den ene beveget seg, beveget den andre seg som regel likedan.",
   "insight_hidden_concentration": "{{pct}} % av pengene i aksjene dine er i én sektor, {{sector}}, fordelt på {{count}} selskaper.",

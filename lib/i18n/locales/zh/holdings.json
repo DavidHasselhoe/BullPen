@@ -483,6 +483,7 @@
   "insightTeaser_milestone": "你投资组合的一个里程碑",
   "insightTeaser_vs_index": "你的股票与 S&P 500 对比",
   "insightTeaser_biggest_winner": "你目前最大的涨幅",
+  "insightAsOf": "截至 {{time}}：{{fact}}",
   "insight_day_attribution": "今天 {{symbol}} 占你投资组合 {{portfolioPct}} 涨跌幅的 {{share}}%。单独来看，它涨跌了 {{symbolPct}}。",
   "insight_twin_bet": "自 {{date}} 以来，在 {{days}} 个交易日中，{{a}} 和 {{b}} 有 {{pct}}% 的日子收盘方向一致。一只股票波动时，另一只通常也朝同一方向波动。",
   "insight_hidden_concentration": "你股票中 {{pct}}% 的资金集中在同一个行业「{{sector}}」，分布在 {{count}} 家公司中。",

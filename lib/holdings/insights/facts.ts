@@ -90,6 +90,18 @@ export const TYPE_WEIGHT: Record<FactType, number> = {
   biggest_winner: 3,
 };
 
+/**
+ * Facts worked out from the live price. Stored at the first look and shown all
+ * day, they drift away from the figures beside them, so the card says what time
+ * they were true. scripts/test-insight-as-of.ts fails if a type is missing here.
+ */
+const LIVE_PRICE_TYPES: ReadonlySet<FactType> = new Set<FactType>([
+  'day_attribution', 'red_day_context', 'hidden_concentration', 'milestone', 'biggest_winner',
+]);
+export const readsLivePrice = (type: FactType, numbers: FactNumbers): boolean =>
+  // An anniversary with no known gain is only a date.
+  LIVE_PRICE_TYPES.has(type) && !(type === 'milestone' && numbers.gainPct == null);
+
 // ─── thresholds (each a judgement call; change freely) ─────────────────────
 /** A portfolio move this size is worth explaining. Smaller days are noise. */
 export const DAY_MOVE_PCT = 1;
