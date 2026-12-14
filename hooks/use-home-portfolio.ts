@@ -36,7 +36,7 @@ export function useHomePortfolio() {
   const { data: watchlist, isLoading: watchlistLoading } = useWatchlist();
   const session = useTradingSession();
 
-  const currency: CurrencyCode = (() => {
+  const homeCurrency: CurrencyCode = (() => {
     const c = (user?.settings as Record<string, unknown> | null)?.default_currency as string | undefined;
     return !c || c === 'exchange' ? 'USD' : (c as CurrencyCode);
   })();
@@ -47,7 +47,10 @@ export function useHomePortfolio() {
   );
 
   // A EUR listing needs EUR→USD even for a USD user, as on My Holdings.
-  const rates = useExchangeRates(currency, holdings.some((h) => (h.trading_currency ?? 'USD') !== 'USD'));
+  const rates = useExchangeRates(homeCurrency, holdings.some((h) => (h.trading_currency ?? 'USD') !== 'USD'));
+  // Without rates (still loading, or the request failed) the math runs at 1 to 1, so every
+  // amount is in dollars and says so, as on My Holdings.
+  const currency: CurrencyCode = homeCurrency === 'USD' || rates.data ? homeCurrency : 'USD';
   const usdRate = currency === 'USD' || !rates.data ? 1 : convertCurrency(1, 'USD', currency, rates.data);
   const cashValue = useCashValue(currency, usdRate, !!rates.data);
 
@@ -107,6 +110,7 @@ export function useHomePortfolio() {
   }, [quotes, symbols, meta]);
 
   return {
+    /** What the amounts are in: the user's currency, or USD while there is no rate for it. */
     currency,
     /** 1 USD in `currency`, for converting USD-denominated series. */
     usdRate,
@@ -121,7 +125,7 @@ export function useHomePortfolio() {
     hasWatchlist: (watchlist?.length ?? 0) > 0,
     /** Nothing tracked yet: the new-user state. Only true once both lists have loaded. */
     isNew: !holdingsLoading && !watchlistLoading && holdings.length === 0 && (watchlist?.length ?? 0) === 0,
-    isLoading: holdingsLoading || watchlistLoading || (symbols.length > 0 && quotesQuery.isLoading),
+    isLoading: holdingsLoading || watchlistLoading || rates.isLoading || (symbols.length > 0 && quotesQuery.isLoading),
     /** Holdings or watchlist still loading: `symbols` isn't final yet. Cards that need only the symbols wait on this, not on prices. */
     listsLoading: holdingsLoading || watchlistLoading,
     pricesFailed: quotesQuery.isError || (!!quotes && symbols.length > 0 && Object.keys(quotes).length === 0),
