@@ -251,3 +251,18 @@ Everything else that moves is a response to something the user did (hover lift, 
 - **Don't** set a headline word in an italic serif or the accent color for emphasis, on any surface.
 - **Don't** paint a visible shadow on a surface at rest outside the landing CTA — depth is earned on hover, not decorative.
 - **Don't** let the landing hero's `clamp(48px, 8vw, 104px)` display size grow further — it already sits above the general 6rem/96px display ceiling; treat that as the outer bound, not a floor to build on.
+
+## 8. In review: Paper and Night (`/holdings/next` only)
+
+A new look for My Holdings, being built in phases on the review route. The source is `docs/design/holdings-redesign/`. **Sections 1 to 7 still govern every other screen, the live `/holdings` included.** When David approves it, these rules move into the sections above and the tokens move into `app/globals.css`. Until then, don't copy them to another page.
+
+**Tokens.** `app/holdings/next/paper-night.css` is the only place they live. It re-values the existing shadcn tokens while `.paper-night` is on the page, so shared components and portaled menus follow without edits. Paper is a warm ivory page with a slightly lighter card and green-black ink. Night is a deep blue-black. Both are opaque at the page and card level; chips and dividers in Night are white at low alpha.
+
+**What it changes:**
+- **Display face.** Section and card titles, Bull's note and the large figures use `--font-display`: Newsreader, upright, weight 500, in Paper, and Geist in Night. The one big headline sentence stays in Geist in both, as the board draws it. The display face sets whole titles and whole figures. The No Serif Accent Rule still holds: never one word, never italic. Tables, prices in rows, labels and controls stay in Geist and Geist Mono.
+- **Pale tints on the map.** Today's map fills a holding's box with gain or loss mixed into the card color, 36% at most, always with ▲/▼ and the percentage in the box. This is financial direction, so the One Signal Rule still holds.
+- **A first-visit sequence.** The One-Entrance Rule gets one exception: on the first visit of the day the headline counts, the light comes up, the line draws and Bull's note resolves, once. Every later visit renders settled. Reduced motion always renders settled.
+
+**Text and mark are different steps.** `--gain` and `--loss` are for lines, bars and dots (3:1 and up). Text uses `--gain-text` and `--loss-text` (4.5:1 and up on the page, the card and a chip). `--neutral` and `--info` are dot colors in Paper and are too light for small text there.
+
+**A theme switch fades.** Page, card, text and border colors cross over 600ms together, because the tokens themselves are animated.
