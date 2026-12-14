@@ -23,6 +23,9 @@ export const signedMoney = (v: number, currency: CurrencyCode, round = false) =>
 export const signedPct = (v: number, round = false) =>
   `${sign(direction(v, round ? 1 : 2))}${Math.abs(v).toFixed(round ? 1 : 2)}%`;
 
+/** Shares or coins as they are: six decimals, so 0.0351 BTC never reads "0.04", or "0" with rounding on. */
+export const shareCount = (n: number) => n.toLocaleString('en-US', { maximumFractionDigits: 6 });
+
 export const holdingName = (h: Pick<HoldingWithPrice, 'display_name' | 'company_name' | 'symbol'>) =>
   h.display_name || displayCompanyName(h.company_name || h.symbol, h.symbol);
 

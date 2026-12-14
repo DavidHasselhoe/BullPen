@@ -16,6 +16,17 @@ import { previousTradingDay } from '@/lib/market-data/trading-day';
 import { cn } from '@/lib/utils';
 import { glyph, toneClass } from './format';
 
+/** What today's move is measured from. "Yesterday's close" is only true the day after a trading day: on a Monday it was Friday's. */
+export function useSinceClose() {
+  const { t } = useTranslation('holdings');
+  const clock = useClock();
+  const today = todayET();
+  const prior = previousTradingDay(today);
+  return prior === addDays(today, -1)
+    ? t('nextSinceYesterday')
+    : t('nextSinceWeekday', { weekday: fmtTradingDate(new Date(`${prior}T12:00:00-05:00`), { weekday: 'long' }, clock) });
+}
+
 /** Small status pill beside the page title. The dot carries the colour, the words carry the state. */
 export function SessionPill({ session, overnight, live, delayed }: { session: TradingSession; overnight: boolean; live: boolean; delayed: boolean }) {
   const { t } = useTranslation('holdings');
@@ -101,7 +112,7 @@ interface HeadlineProps {
 /** The page's answer to "how am I doing": one sentence, with the light behind its number. */
 export function Headline({ move, session, lastSession, overnight, live, delayed, isLoading, failed, onRetry, roundNumbers }: HeadlineProps) {
   const { t } = useTranslation('holdings');
-  const clock = useClock();
+  const since = useSinceClose();
   const digits = roundNumbers ? 1 : 2;
 
   if (failed) {
@@ -132,12 +143,6 @@ export function Headline({ move, session, lastSession, overnight, live, delayed,
   // The sentence around the counter, split where the number goes: word order differs per language.
   const [before, after] = t(`nextHeadline_${when}_${dir}`, { pct: '|' }).split('|');
 
-  // "Yesterday's close" is only true the day after a trading day. On a Monday it was Friday's.
-  const today = todayET();
-  const prior = previousTradingDay(today);
-  const since = prior === addDays(today, -1)
-    ? t('nextSinceYesterday')
-    : t('nextSinceWeekday', { weekday: fmtTradingDate(new Date(`${prior}T12:00:00-05:00`), { weekday: 'long' }, clock) });
   const source = delayed
     ? t('nextSubDelayed')
     : session === 'pre-market'

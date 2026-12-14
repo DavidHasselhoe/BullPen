@@ -1,396 +1,286 @@
 'use client';
 
-import { useCallback, useMemo, useState } from 'react';
-import Link from 'next/link';
-import { SearchIcon } from '@/components/icons/search';
-import { CloseIcon } from '@/components/icons/close';
-import { PlusIcon } from '@/components/icons/plus';
-import { UploadIcon } from '@/components/icons/upload';
-import { CashIcon as BpCashIcon } from '@/components/icons/cash';
-import { EditIcon } from '@/components/icons/edit';
-import { ChevronDownIcon } from '@/components/icons/chevron';
-import { MoreIcon } from '@/components/icons/more';
-import { BoughtIcon } from '@/components/icons/bought';
-import { SoldIcon } from '@/components/icons/sold';
-import { TrashIcon } from '@/components/icons/trash';
-import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-import { PriceFlash } from '@/components/ui/price-flash';
-import { CompanyLogo } from '@/components/company/CompanyLogo';
-import { CashIcon } from '@/components/holdings/CashIcon';
-import { ExportMenu } from '@/components/export/ExportMenu';
-import { SoldPositionsModal } from '@/components/holdings/SoldPositionsModal';
-import { EditHoldingModal } from '@/components/holdings/EditHoldingModal';
-import { SellHoldingModal } from '@/components/holdings/SellHoldingModal';
+import { useMemo, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { useTranslation } from 'react-i18next';
+import { ProBadge } from '@/components/billing/ProBadge';
 import { AddPurchaseModal } from '@/components/holdings/AddPurchaseModal';
+import { CashIcon } from '@/components/holdings/CashIcon';
 import { DeleteHoldingDialog } from '@/components/holdings/DeleteHoldingDialog';
+import { EditHoldingModal } from '@/components/holdings/EditHoldingModal';
 import { buildHoldingsTable } from '@/components/holdings/HoldingsTable';
-import { useAIPanel } from '@/components/ai/AIPanelProvider';
-import { useRemoveHolding } from '@/hooks/use-holdings';
+import { SellHoldingModal } from '@/components/holdings/SellHoldingModal';
+import { SoldPositionsModal } from '@/components/holdings/SoldPositionsModal';
+import type { HoldingWithPrice } from '@/components/holdings/types';
+import { CashIcon as AddCashIcon } from '@/components/icons/cash';
+import { ChevronDownIcon } from '@/components/icons/chevron';
+import { DownloadIcon } from '@/components/icons/download';
+import { SearchIcon } from '@/components/icons/search';
+import { UploadIcon } from '@/components/icons/upload';
+import {
+  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem,
+  DropdownMenuSeparator, DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { Skeleton } from '@/components/ui/skeleton';
 import { useEntitlements } from '@/hooks/use-entitlements';
+import { useRemoveHolding } from '@/hooks/use-holdings';
+import { useHoldingsSparklines } from '@/hooks/use-holdings-sparklines';
+import type { CurrencyCode } from '@/lib/currency/currency-conversion';
 import { buildCsv, downloadCsv, exportStem } from '@/lib/export/csv';
 import { downloadPdf } from '@/lib/export/pdf';
-import { slugToAssetPath } from '@/lib/assets/asset-type';
-import { formatNumber, type CurrencyCode } from '@/lib/currency/currency-conversion';
-import type { HoldingWithPrice } from '@/components/holdings/types';
+import { sortHoldings, type Sort, type SortKey } from '@/lib/holdings/sort-holdings';
 import type { UserHolding } from '@/lib/types/database';
 import { cn } from '@/lib/utils';
-import { arrow, holdingName, listingPrice, money, positionDayChange, signedMoney, signedPct, tone } from './format';
+import { money } from './format';
+import { useSinceClose } from './Headline';
+import { Segment } from './HeaderControls';
+import { menuPanel, outlineButton, PositionRow, rowGrid, rowGroup, solidButton } from './PositionRow';
+import { useSavedChoice } from './save-setting';
 
-type SortKey = 'value' | 'today' | 'gain' | 'az';
-const SORTS: { key: SortKey; label: string }[] = [
-  { key: 'value', label: 'Value' },
-  { key: 'today', label: 'Today' },
-  { key: 'gain', label: 'Total gain' },
-  { key: 'az', label: 'A to Z' },
-];
-
-/** Desktop columns: holding, value, today, since bought, chevron. Phones: holding and today. */
-const ROW_GRID = 'grid grid-cols-[minmax(0,1fr)_auto_1.25rem] lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_1.25rem] items-center gap-x-4';
+const DETAIL = ['simple', 'detailed'] as const;
 
 interface Props {
   holdings: HoldingWithPrice[];
   currency: CurrencyCode;
   roundNumbers: boolean;
+  /** The holdings themselves haven't arrived yet. */
+  isLoading: boolean;
   isPricesLoading: boolean;
+  /** Amounts can't be shown in the reader's currency yet. */
+  ratesPending: boolean;
   lastSession: boolean;
+  /** Null when the reader doesn't track cash. */
   cashValue: number | null;
   onAddClick: () => void;
   onImportClick: () => void;
   onCashClick: () => void;
 }
 
-export function PositionsTable({ holdings, currency, roundNumbers, isPricesLoading, lastSession, cashValue, onAddClick, onImportClick, onCashClick }: Props) {
+type Dialog = { kind: 'edit' | 'sell' | 'buy' | 'remove'; holding: HoldingWithPrice };
+
+export function PositionsTable({ holdings, currency, roundNumbers, isLoading, isPricesLoading, ratesPending, lastSession, cashValue, onAddClick, onImportClick, onCashClick }: Props) {
+  const { t } = useTranslation('holdings');
+  const router = useRouter();
   const { isPro } = useEntitlements();
   const removeHolding = useRemoveHolding();
+  const { value: detail, pick: pickDetail, failed: detailFailed } = useSavedChoice('holdings_table', DETAIL);
+  const since = useSinceClose();
   const [search, setSearch] = useState('');
-  const [sort, setSort] = useState<SortKey>('value');
+  const [sort, setSort] = useState<Sort>({ key: 'value', reversed: false });
   const [openId, setOpenId] = useState<string | null>(null);
-  const [editing, setEditing] = useState<UserHolding | null>(null);
-  const [selling, setSelling] = useState<UserHolding | null>(null);
-  const [buying, setBuying] = useState<UserHolding | null>(null);
-  const [deleting, setDeleting] = useState<HoldingWithPrice | null>(null);
-  const [removeError, setRemoveError] = useState<string | null>(null);
+  const [dialog, setDialog] = useState<Dialog | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
-  const sorted = useMemo(() => {
-    const by: Record<SortKey, (h: HoldingWithPrice) => number | string> = {
-      value: (h) => h.marketValue ?? 0,
-      today: (h) => positionDayChange(h) ?? 0,
-      gain: (h) => h.unrealizedPL ?? 0,
-      az: (h) => h.symbol,
-    };
-    const key = by[sort];
-    return [...holdings].sort((a, b) => {
-      const x = key(a), y = key(b);
-      return typeof x === 'string' ? x.localeCompare(y as string) : (y as number) - x;
-    });
-  }, [holdings, sort]);
-
+  const symbols = useMemo(() => holdings.map((h) => h.symbol), [holdings]);
+  const sparklines = useHoldingsSparklines(symbols);
+  const sorted = useMemo(() => sortHoldings(holdings, sort), [holdings, sort]);
   const q = search.trim().toLowerCase();
-  const visible = q ? sorted.filter((h) => h.symbol.toLowerCase().includes(q) || (h.company_name ?? '').toLowerCase().includes(q)) : sorted;
+  const visible = q ? sorted.filter((h) => `${h.symbol} ${h.display_name ?? ''} ${h.company_name ?? ''}`.toLowerCase().includes(q)) : sorted;
 
-  const exportMeta = useMemo(
-    () => ({ Exported: new Date().toISOString().slice(0, 10), Positions: String(sorted.length), Currency: currency }),
-    [sorted.length, currency],
-  );
-  const exportCsv = useCallback(() => {
-    const { headers, rows } = buildHoldingsTable(sorted, currency);
-    downloadCsv(`${exportStem('holdings')}.csv`, buildCsv({ headers, rows, meta: exportMeta }));
-  }, [sorted, currency, exportMeta]);
-  const exportPdf = useCallback(async () => {
-    const { headers, rows, numericColumns } = buildHoldingsTable(sorted, currency);
-    await downloadPdf(`${exportStem('holdings')}.pdf`, { title: 'Holdings', meta: exportMeta, headers, rows, numericColumns, orientation: 'landscape', maxRows: Number.POSITIVE_INFINITY });
-  }, [sorted, currency, exportMeta]);
+  const detailed = detail === 'detailed';
+  const worth = holdings.reduce((sum, h) => sum + (h.marketValue ?? 0), cashValue ?? 0);
+  const maxShare = Math.max(...holdings.map((h) => h.allocation ?? 0), 0.1);
+  const today = t(lastSession ? 'nextLedgerLast' : 'nextLedgerToday');
 
-  const invested = holdings.reduce((s, h) => s + (h.marketValue ?? 0), 0);
-  const toolbarButton = 'inline-flex h-9 items-center gap-1.5 rounded-md border border-border bg-background px-3 text-sm font-medium text-foreground transition-colors hover:bg-muted/60';
+  // Every holding, not just the ones the search shows.
+  const exportAs = async (kind: 'csv' | 'pdf') => {
+    setError(null);
+    try {
+      const { headers, rows, numericColumns } = buildHoldingsTable(sorted, currency);
+      const meta = { Exported: new Date().toISOString().slice(0, 10), Positions: String(sorted.length), Currency: currency };
+      const file = `${exportStem('holdings')}.${kind}`;
+      if (kind === 'csv') downloadCsv(file, buildCsv({ headers, rows, meta }));
+      else await downloadPdf(file, { title: 'Holdings', meta, headers, rows, numericColumns, orientation: 'landscape', maxRows: Number.POSITIVE_INFINITY });
+    } catch {
+      setError(t('nextExportFailed'));
+    }
+  };
+
+  // A second click on the same column turns it around.
+  const sortBy = (key: SortKey) => setSort((s) => ({ key, reversed: s.key === key && !s.reversed }));
+  const heading = (key: SortKey, label: string, className?: string) => {
+    const on = sort.key === key;
+    const ascending = (key === 'az') !== sort.reversed;
+    return (
+      <div role="columnheader" aria-sort={on ? (ascending ? 'ascending' : 'descending') : 'none'} className={className}>
+        <button type="button" onClick={() => sortBy(key)} className={cn('hn-hit group inline-flex items-center gap-1 rounded transition-colors hover:text-foreground', on && 'text-foreground')}>
+          {label}
+          {on && <ChevronDownIcon aria-hidden className={cn('h-3 w-3 transition-transform', ascending && 'rotate-180')} />}
+        </button>
+      </div>
+    );
+  };
+
+  const dialogProps = (kind: Dialog['kind']) => ({
+    open: dialog?.kind === kind,
+    onOpenChange: (open: boolean) => { if (!open) setDialog(null); },
+    holding: dialog?.kind === kind ? (dialog.holding as unknown as UserHolding) : null,
+  });
+  // The live price, not the one from when the dialog opened.
+  const priceNow = dialog ? holdings.find((h) => h.id === dialog.holding.id)?.currentPriceNative : undefined;
 
   return (
-    <section aria-labelledby="what-you-own-title" className="space-y-4">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h2 id="what-you-own-title" className="text-lg font-semibold tracking-tight">What you own</h2>
-        <span className="text-xs text-muted-foreground">
-          {holdings.length} {holdings.length === 1 ? 'holding' : 'holdings'}
-          {cashValue != null && <> and <span className="font-mono tabular-nums">{money(cashValue, currency, roundNumbers)}</span> in cash</>}
-        </span>
-      </div>
-
-      {/* Toolbar: search and sort first, the actions after; wraps on phones. */}
-      <div className="flex flex-wrap items-center gap-2">
-        <div className="relative min-w-[12rem] flex-1 sm:max-w-xs">
-          <SearchIcon className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-          <input
-            type="search"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search your holdings"
-            aria-label="Search your holdings"
-            className="h-9 w-full rounded-md border border-input bg-background pl-9 pr-8 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring/30"
-          />
-          {search && (
-            <button type="button" onClick={() => setSearch('')} aria-label="Clear search" className="absolute right-1 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded text-muted-foreground hover:text-foreground">
-              <CloseIcon className="h-3.5 w-3.5" />
-            </button>
-          )}
+    <section aria-labelledby="what-you-own-title">
+      <div className="mb-3 flex flex-wrap items-end justify-between gap-x-4 gap-y-3 lg:mb-3.5">
+        <div className="flex items-baseline justify-between gap-3 max-sm:w-full">
+          <h2 id="what-you-own-title" className="font-(family-name:--font-display) text-2xl font-medium leading-[1.1] tracking-[-0.025em] sm:text-[30px] dark:font-semibold">{t('nextOwnTitle')}</h2>
+          <span className="text-right text-xs text-muted-foreground sm:hidden">{lastSession ? today : since}</span>
         </div>
-        <label className="flex items-center gap-2 text-sm text-muted-foreground">
-          Sort by
-          <select
-            value={sort}
-            onChange={(e) => setSort(e.target.value as SortKey)}
-            className="h-9 rounded-md border border-input bg-background px-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring/30"
-          >
-            {SORTS.map((s) => <option key={s.key} value={s.key}>{s.label}</option>)}
-          </select>
-        </label>
-        <div className="flex flex-wrap items-center gap-2 sm:ml-auto">
-          <button type="button" onClick={onAddClick} className={toolbarButton}><PlusIcon className="h-4 w-4" aria-hidden />Add</button>
-          <button type="button" onClick={onImportClick} className={toolbarButton}><UploadIcon className="h-4 w-4" aria-hidden />Import CSV</button>
-          {cashValue == null && <button type="button" onClick={onCashClick} className={toolbarButton}><BpCashIcon className="h-4 w-4" aria-hidden />Add cash</button>}
-          <ExportMenu
-            onExportCsv={exportCsv}
-            onExportPdf={exportPdf}
-            isPro={isPro}
-            label="Export"
-            csvLabel="CSV"
-            pdfLabel="PDF"
-            errorLabel="Export failed. Try again."
-            title={isPro ? 'Download your holdings' : 'Export is part of Pro'}
-            className={toolbarButton}
-          />
-          <SoldPositionsModal />
-        </div>
-      </div>
-
-      {removeError && <p role="alert" className="text-sm text-destructive">{removeError}</p>}
-
-      <div>
-        <div className={cn(ROW_GRID, 'hidden border-b border-border px-3 pb-2 text-xs text-muted-foreground lg:grid')}>
-          <span>Holding</span>
-          <span className="text-right">Value</span>
-          <span className="text-right">{lastSession ? 'Last session' : "Since yesterday's close"}</span>
-          <span className="text-right">Since you bought</span>
-          <span />
-        </div>
-        {q && visible.length === 0 && <p className="py-8 text-center text-sm text-muted-foreground">No holding matches &ldquo;{search}&rdquo;.</p>}
-        <ul className="divide-y divide-border">
-          {visible.map((h) => (
-            <PositionRow
-              key={h.id}
-              h={h}
-              currency={currency}
-              round={roundNumbers}
-              loading={isPricesLoading && h.currentPrice === undefined}
-              open={openId === h.id}
-              onToggle={() => setOpenId((id) => (id === h.id ? null : h.id))}
-              onEdit={() => setEditing(h as unknown as UserHolding)}
-              onSell={() => setSelling(h as unknown as UserHolding)}
-              onBuy={() => setBuying(h as unknown as UserHolding)}
-              onRemove={() => setDeleting(h)}
-              lastSession={lastSession}
+        <div className="flex items-center gap-2 max-sm:w-full">
+          <div className="relative flex-1 sm:w-[200px] sm:flex-none">
+            <SearchIcon className="pointer-events-none absolute left-[11px] top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" aria-hidden />
+            <input
+              type="search"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder={t('nextOwnSearchShort')}
+              aria-label={t('nextOwnSearch')}
+              className="h-9 w-full rounded-lg border border-input bg-card pl-8 pr-2.5 text-[13px] placeholder:text-muted-foreground focus-visible:border-ring focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/30 max-sm:text-base pointer-coarse:h-11"
             />
-          ))}
-          {cashValue != null && !q && (
-            <li className={cn(ROW_GRID, 'px-3 py-3.5')}>
-              <span className="flex min-w-0 items-center gap-3">
-                <CashIcon size={36} />
-                <span className="min-w-0">
-                  <span className="block text-sm font-semibold">Cash</span>
-                  <span className="block text-xs text-muted-foreground">
-                    Ready to invest
-                    <span className="lg:hidden"> · <span className="font-mono tabular-nums">{invested + cashValue > 0 ? ((cashValue / (invested + cashValue)) * 100).toFixed(1) : '0'}%</span></span>
-                  </span>
-                </span>
-              </span>
-              <span className="text-right font-mono text-sm tabular-nums lg:order-none">{money(cashValue, currency, roundNumbers)}</span>
-              <span className="hidden lg:block" />
-              <span className="hidden text-right lg:block">
-                <Button variant="outline" size="sm" onClick={onCashClick}>Edit</Button>
-              </span>
-              <button type="button" onClick={onCashClick} aria-label="Edit cash" className="flex h-9 w-9 items-center justify-center justify-self-end rounded-md text-muted-foreground hover:bg-muted/60 hover:text-foreground lg:hidden">
-                <EditIcon className="h-4 w-4" />
-              </button>
-            </li>
-          )}
-        </ul>
+            <span role="status" className="sr-only">{q && t('holdingsTableSearchSummary', { filtered: visible.length, count: sorted.length })}</span>
+          </div>
+          <div className="max-lg:hidden">
+            <Segment label={t('nextOwnDetail')} options={DETAIL} names={{ simple: t('nextOwnSimple'), detailed: t('nextOwnDetailed') }} value={detail} onChange={pickDetail} />
+          </div>
+          <DropdownMenu modal={false}>
+            <DropdownMenuTrigger className={cn(outlineButton, 'pointer-coarse:h-11')}>{t('nextOwnMore')}</DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className={menuPanel}>
+              <DropdownMenuItem onSelect={onImportClick}><UploadIcon />{t('holdingsTableImportCsv')}</DropdownMenuItem>
+              {isPro ? (
+                <>
+                  <DropdownMenuItem disabled={!holdings.length} onSelect={() => void exportAs('csv')}><DownloadIcon />{t('nextOwnExportCsv')}</DropdownMenuItem>
+                  <DropdownMenuItem disabled={!holdings.length} onSelect={() => void exportAs('pdf')}><DownloadIcon />{t('nextOwnExportPdf')}</DropdownMenuItem>
+                </>
+              ) : (
+                <DropdownMenuItem onSelect={() => router.push('/upgrade')}><DownloadIcon />{t('holdingsTableExport')}<ProBadge className="ml-auto" /></DropdownMenuItem>
+              )}
+              <DropdownMenuItem onSelect={onCashClick}><AddCashIcon />{t(cashValue == null ? 'holdingsTableAddCash' : 'holdingsTableEditCash')}</DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuLabel className="text-xs text-muted-foreground">{t('nextOwnSort')}</DropdownMenuLabel>
+              <DropdownMenuRadioGroup value={sort.key} onValueChange={(key) => setSort({ key: key as SortKey, reversed: false })}>
+                {([['value', t('nextColValue')], ['today', today], ['gain', t('nextLedgerGain')], ['az', t('nextOwnSortName')]] as const).map(([key, label]) => (
+                  <DropdownMenuRadioItem key={key} value={key} className="max-sm:min-h-11 max-sm:text-base">{label}</DropdownMenuRadioItem>
+                ))}
+              </DropdownMenuRadioGroup>
+            </DropdownMenuContent>
+          </DropdownMenu>
+          <button type="button" onClick={onAddClick} className={cn(solidButton, 'max-sm:hidden pointer-coarse:h-11')}>{t('nextAddHolding')}</button>
+        </div>
       </div>
 
-      <EditHoldingModal open={!!editing} onOpenChange={(o) => !o && setEditing(null)} holding={editing} />
-      <SellHoldingModal
-        open={!!selling}
-        onOpenChange={(o) => !o && setSelling(null)}
-        holding={selling}
-        currentListingPrice={selling ? holdings.find((x) => x.id === selling.id)?.currentPriceNative : undefined}
-      />
-      <AddPurchaseModal
-        open={!!buying}
-        onOpenChange={(o) => !o && setBuying(null)}
-        holding={buying}
-        currentListingPrice={buying ? holdings.find((x) => x.id === buying.id)?.currentPriceNative : undefined}
-      />
-      {deleting && (
+      {(error || detailFailed) && <p role="alert" className="mb-3 text-sm text-destructive">{error ?? t('nextViewFailed')}</p>}
+
+      <div
+        role="table"
+        aria-labelledby="what-you-own-title"
+        aria-busy={isLoading}
+        className={cn('lg:grid', detailed ? 'lg:grid-cols-[minmax(0,1fr)_repeat(8,auto)] lg:gap-x-4 xl:gap-x-6' : 'lg:grid-cols-[minmax(0,1fr)_repeat(6,auto)] lg:gap-x-6 xl:gap-x-9')}
+      >
+        <div role="rowgroup" className="max-lg:hidden lg:col-span-full lg:grid lg:grid-cols-subgrid">
+          <div role="row" className={cn(rowGrid, 'pb-2.5 text-right text-xs text-muted-foreground')}>
+            {heading('az', t('nextColHolding'), 'text-left')}
+            {detailed && (
+              <>
+                <div role="columnheader">{t('nextColOwned')}</div>
+                <div role="columnheader">{t('nextColPaid')}</div>
+                <div role="columnheader">{t('nextColPrice')}</div>
+              </>
+            )}
+            {heading('value', t('nextColValue'))}
+            {!detailed && heading('today', today)}
+            {heading('gain', t('nextLedgerGain'))}
+            <div role="columnheader">{t('nextColShare')}</div>
+            <div role="columnheader" className="text-left">{t('holdingsTableColTrend30d')}</div>
+            <div role="columnheader"><span className="sr-only">{t('holdingsTableColActions')}</span></div>
+          </div>
+        </div>
+
+        {isLoading && [0, 1, 2, 3, 4].map((i) => (
+          <div key={i} className={cn(rowGroup, 'py-3')} aria-hidden>
+            <div className="flex items-center justify-between gap-4 px-1 lg:col-span-full lg:px-3">
+              <div className="flex items-center gap-3.5"><Skeleton className="h-10 w-10 rounded-full" /><div className="space-y-1.5"><Skeleton className="h-4 w-14" /><Skeleton className="h-3 w-28" /></div></div>
+              <div className="space-y-1.5"><Skeleton className="h-4 w-16" /><Skeleton className="h-3 w-16" /></div>
+            </div>
+          </div>
+        ))}
+
+        {visible.map((h) => (
+          <PositionRow
+            key={h.id}
+            h={h}
+            currency={currency}
+            round={roundNumbers}
+            detailed={detailed}
+            loading={ratesPending || (isPricesLoading && h.currentPrice === undefined)}
+            lastSession={lastSession}
+            maxShare={maxShare}
+            closes={sparklines[h.symbol]}
+            open={openId === h.id}
+            onToggle={() => setOpenId((id) => (id === h.id ? null : h.id))}
+            onBuy={() => setDialog({ kind: 'buy', holding: h })}
+            onSell={() => setDialog({ kind: 'sell', holding: h })}
+            onEdit={() => setDialog({ kind: 'edit', holding: h })}
+            onRemove={() => setDialog({ kind: 'remove', holding: h })}
+          />
+        ))}
+
+        {cashValue != null && !q && !isLoading && (
+          <div role="rowgroup" className={rowGroup}>
+            <div role="row" className={cn(rowGrid, 'py-3')}>
+              <div role="cell" className="flex min-w-0 items-center gap-3 lg:gap-3.5">
+                <CashIcon size={40} className="bg-muted text-(--body) ring-1 ring-inset ring-(--border-subtle)" />
+                <div className="min-w-0">
+                  <div className="text-sm font-semibold">{t('holdingsCash')}</div>
+                  <div className="text-[13px] text-muted-foreground max-lg:hidden">{t('nextOwnCashReady')}</div>
+                  <div className="mt-0.5 font-mono text-sm tabular-nums lg:hidden">{ratesPending ? <Skeleton className="h-4 w-20" /> : money(cashValue, currency, roundNumbers)}</div>
+                </div>
+              </div>
+              <div role="cell" className={cn('text-right font-mono text-sm font-medium tabular-nums max-lg:hidden', detailed ? 'lg:col-start-5' : 'lg:col-start-2')}>
+                {ratesPending ? <Skeleton className="ml-auto h-4 w-20" /> : money(cashValue, currency, roundNumbers)}
+              </div>
+              <div role="cell" className={cn('text-right font-mono text-xs tabular-nums text-(--body) max-lg:hidden', detailed ? 'lg:col-start-7' : 'lg:col-start-5')}>
+                {!ratesPending && worth > 0 && `${((cashValue / worth) * 100).toFixed(roundNumbers ? 0 : 1)}%`}
+              </div>
+              <div role="cell" className="text-right lg:-col-end-1">
+                <button type="button" onClick={onCashClick} aria-label={t('holdingsTableEditCash')} className="hn-hit text-[13px] font-medium underline decoration-border underline-offset-[3px] hover:decoration-muted-foreground">{t('nextEdit')}</button>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {q && !visible.length && <p className="border-t border-(--border-subtle) px-1 py-5 text-sm text-muted-foreground lg:px-3">{t('holdingsTableNoMatch', { search: search.trim() })}</p>}
+
+      <div className="flex items-center justify-between gap-4 border-t border-(--border-subtle) px-1 py-3.5 lg:px-3">
+        <button type="button" onClick={onAddClick} className="hn-hit group inline-flex items-center gap-2 text-[13px] font-medium">
+          <span aria-hidden className="flex h-7 w-7 items-center justify-center rounded-full border border-dashed border-muted-foreground text-base text-muted-foreground transition-colors group-hover:border-foreground group-hover:text-foreground">+</span>
+          {t('nextAddHolding')}
+        </button>
+        <div className="hn-share"><SoldPositionsModal /></div>
+      </div>
+
+      <EditHoldingModal {...dialogProps('edit')} />
+      <SellHoldingModal {...dialogProps('sell')} currentListingPrice={priceNow} />
+      <AddPurchaseModal {...dialogProps('buy')} currentListingPrice={priceNow} />
+      {dialog?.kind === 'remove' && (
         <DeleteHoldingDialog
           open
-          onOpenChange={(o) => !o && setDeleting(null)}
+          onOpenChange={(open) => { if (!open) setDialog(null); }}
           onConfirm={async () => {
-            setRemoveError(null);
+            setError(null);
             try {
-              await removeHolding.mutateAsync(deleting.id);
+              await removeHolding.mutateAsync(dialog.holding.id);
             } catch {
-              setRemoveError(`Could not remove ${deleting.symbol}. Check your connection and try again.`);
+              setError(t('nextRemoveFailed', { symbol: dialog.holding.symbol }));
             }
-            setDeleting(null);
+            setDialog(null);
           }}
-          symbol={deleting.symbol}
-          companyName={deleting.company_name}
+          symbol={dialog.holding.symbol}
+          companyName={dialog.holding.company_name}
           isLoading={removeHolding.isPending}
-          hasShares={(deleting.quantity ?? 0) > 0}
+          hasShares={(dialog.holding.quantity ?? 0) > 0}
         />
       )}
     </section>
-  );
-}
-
-interface RowProps {
-  h: HoldingWithPrice;
-  currency: CurrencyCode;
-  round: boolean;
-  loading: boolean;
-  open: boolean;
-  lastSession: boolean;
-  onToggle: () => void;
-  onEdit: () => void;
-  onSell: () => void;
-  onBuy: () => void;
-  onRemove: () => void;
-}
-
-function PositionRow({ h, currency, round, loading, open, lastSession, onToggle, onEdit, onSell, onBuy, onRemove }: RowProps) {
-  const { open: openBull } = useAIPanel();
-  const day = positionDayChange(h);
-  const panelId = `holding-${h.id}`;
-  const foreign = h.trading_currency && h.trading_currency !== 'USD' ? h.trading_currency : null;
-  const unit = h.asset_type === 'crypto' ? h.symbol.split('/')[0] : h.quantity === 1 ? 'share' : 'shares';
-  const perUnit = h.asset_type === 'crypto' ? 'a coin' : 'a share';
-  const stale = h.isPriceStale ? 'Last close. A fresh price has not arrived yet.' : undefined;
-
-  const todayCell = loading ? (
-    <span className="flex flex-col items-end gap-1"><Skeleton className="h-4 w-14" /><Skeleton className="h-3 w-12" /></span>
-  ) : h.dayChangePercent !== undefined ? (
-    <span className={cn('text-right font-mono tabular-nums', tone(h.dayChangePercent), h.isPriceStale && 'opacity-60')} title={stale}>
-      <span className="block text-sm">{arrow(h.dayChangePercent)} {signedPct(h.dayChangePercent, round)}</span>
-      {day !== undefined && <span className="block text-xs">{signedMoney(day, currency, round)}</span>}
-    </span>
-  ) : <span className="text-right text-sm text-muted-foreground">-</span>;
-
-  const gainCell = h.unrealizedPL !== undefined ? (
-    <span className={cn('text-right font-mono tabular-nums', tone(h.unrealizedPL))}>
-      <span className="block text-sm">{arrow(h.unrealizedPL)} {signedMoney(h.unrealizedPL, currency, round)}</span>
-      {h.unrealizedPLPercent !== undefined && <span className="block text-xs">{signedPct(h.unrealizedPLPercent, round)}</span>}
-    </span>
-  ) : <span className="text-right text-sm text-muted-foreground">-</span>;
-
-  return (
-    <li>
-      <button
-        type="button"
-        onClick={onToggle}
-        aria-expanded={open}
-        aria-controls={panelId}
-        className={cn(ROW_GRID, 'w-full rounded-lg px-3 py-3.5 text-left transition-colors hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40')}
-      >
-        <span className="flex min-w-0 items-center gap-3">
-          <CompanyLogo name={h.company_name} ticker={h.symbol} logoUrl={h.logoUrl || null} size={36} />
-          <span className="min-w-0">
-            <span className="flex items-center gap-1.5">
-              <span className="font-mono text-sm font-semibold">{h.symbol}</span>
-              {foreign && <span className="rounded border border-border px-1 text-[10px] font-medium leading-4 text-muted-foreground">{foreign}</span>}
-              {h.source === 'snaptrade' && <span className="rounded border border-border px-1 text-[10px] font-medium leading-4 text-muted-foreground">Synced</span>}
-            </span>
-            {/* clamp-ok: a company name is a short label; the full name is on hover. */}
-            <span className="block truncate text-xs text-muted-foreground" title={h.company_name ?? undefined}>{holdingName(h)}</span>
-            <span className="block font-mono text-sm tabular-nums lg:hidden">
-              {loading ? <Skeleton className="mt-1 h-4 w-20" /> : h.marketValue !== undefined ? money(h.marketValue, currency, round) : '-'}
-            </span>
-          </span>
-        </span>
-        <span className="hidden text-right font-mono tabular-nums lg:block">
-          {loading ? (
-            <span className="flex flex-col items-end gap-1"><Skeleton className="h-4 w-20" /><Skeleton className="h-3 w-16" /></span>
-          ) : (
-            <>
-              <span className="block text-sm">{h.marketValue !== undefined ? money(h.marketValue, currency, round) : '-'}</span>
-              {h.currentPriceNative !== undefined && (
-                <span className={cn('block text-xs text-muted-foreground')} title={stale}>
-                  <PriceFlash value={h.currentPriceNative}>{listingPrice(h.currentPriceNative, h.trading_currency, round)}</PriceFlash> {perUnit}
-                </span>
-              )}
-            </>
-          )}
-        </span>
-        {todayCell}
-        <span className="hidden lg:block">{gainCell}</span>
-        <ChevronDownIcon className={cn('h-4 w-4 justify-self-end text-muted-foreground transition-transform duration-200', open && 'rotate-180')} aria-hidden />
-      </button>
-
-      {open && (
-        <div id={panelId} className="mx-3 mb-3 grid grid-cols-2 gap-x-6 gap-y-4 rounded-xl bg-muted/50 p-4 sm:grid-cols-4 lg:ml-14">
-          <Fact label="You own">{h.quantity != null ? `${formatNumber(h.quantity, round)} ${unit}` : 'Not set'}</Fact>
-          <Fact label="You paid on average">{h.avg_price != null ? listingPrice(h.avg_price, h.trading_currency, round) : 'Not set'}</Fact>
-          {/* On phones the table has no "Since you bought" column, so the gain lives here. */}
-          <div className="lg:hidden">
-            <Fact label="Since you bought">{gainCell}</Fact>
-          </div>
-          <Fact label="First bought">
-            {h.date_purchased ? new Date(`${h.date_purchased}T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }) : 'Not set'}
-          </Fact>
-          <div className="space-y-1.5">
-            <span className="block text-xs text-muted-foreground">
-              Share of portfolio <span className="font-mono tabular-nums text-foreground">{h.allocation !== undefined ? `${h.allocation.toFixed(1)}%` : '-'}</span>
-            </span>
-            <span className="block h-1 rounded-full bg-border" aria-hidden>
-              <span className="block h-1 rounded-full bg-foreground" style={{ width: `${Math.min(h.allocation ?? 0, 100)}%` }} />
-            </span>
-          </div>
-          <div className="col-span-2 flex flex-wrap items-center gap-2 sm:col-span-4">
-            <Button size="sm" onClick={() => openBull({ query: `Why did ${h.symbol} move ${lastSession ? 'in the last session' : 'today'}?` })}>
-              Why did it move?
-            </Button>
-            <Button size="sm" variant="outline" asChild>
-              <Link href={slugToAssetPath(h.symbol)}>Open {h.symbol}</Link>
-            </Button>
-            <DropdownMenu modal={false}>
-              <DropdownMenuTrigger asChild>
-                <Button size="sm" variant="ghost" aria-label={`More actions for ${h.symbol}`}>
-                  <MoreIcon className="h-4 w-4" />
-                  More
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="start" className="w-48">
-                {h.source === 'manual' && (
-                  <>
-                    <DropdownMenuItem onSelect={onBuy}><BoughtIcon />Add a purchase</DropdownMenuItem>
-                    <DropdownMenuItem onSelect={onSell}><SoldIcon />Sell shares</DropdownMenuItem>
-                  </>
-                )}
-                <DropdownMenuItem onSelect={onEdit}><EditIcon />Edit holding</DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem variant="destructive" onSelect={onRemove}><TrashIcon />Remove</DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </div>
-        </div>
-      )}
-    </li>
-  );
-}
-
-function Fact({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div className="space-y-1">
-      <span className="block text-xs text-muted-foreground">{label}</span>
-      <span className="block font-mono text-sm tabular-nums text-foreground">{children}</span>
-    </div>
   );
 }

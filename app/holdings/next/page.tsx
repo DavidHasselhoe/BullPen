@@ -22,7 +22,7 @@ import { CashBalanceDialog } from '@/components/holdings/CashBalanceDialog';
 import { ImportUndoBanner } from '@/components/holdings/ImportUndoBanner';
 import { BrokerageConnect } from '@/components/brokerage/BrokerageConnect';
 import { BullNote, LockedFact } from '@/components/holdings-next/BullNote';
-import { CurrencySwitch, ThemeButton } from '@/components/holdings-next/HeaderControls';
+import { Segment, ThemeButton } from '@/components/holdings-next/HeaderControls';
 import { Headline, SessionPill } from '@/components/holdings-next/Headline';
 import { Ledger } from '@/components/holdings-next/Ledger';
 import { Stage } from '@/components/holdings-next/Stage';
@@ -91,6 +91,8 @@ export default function HoldingsNextPage() {
     () => (userCurrency === 'USD' || !exchangeRates.data ? 1 : convertCurrency(1, 'USD', userCurrency, exchangeRates.data)),
     [userCurrency, exchangeRates.data],
   );
+  // Until the rates arrive the math runs at 1 to 1, which would show dollars under another currency's name.
+  const ratesPending = (userCurrency !== 'USD' || hasForeignListings) && exchangeRates.isLoading;
   const cashValue = useCashValue(userCurrency, currentFxRate, !!exchangeRates.data);
 
   const holdingSymbols = useMemo(() => holdings.filter((h) => !listingMic(h.mic_code)).map((h) => h.symbol), [holdings]);
@@ -207,7 +209,7 @@ export default function HoldingsNextPage() {
   const pricesFailed =
     !holdingsLoading && holdings.length > 0 && quotesData.isFetched && !quotesData.isFetching &&
     !hasPricedHoldings && !holdingsWithPrices.some((h) => h.currentPrice !== undefined);
-  const statsLoading = !pricesFailed && (holdingsLoading || quotesData.isLoading || (!!holdings.length && !hasPricedHoldings));
+  const statsLoading = !pricesFailed && (holdingsLoading || ratesPending || quotesData.isLoading || (!!holdings.length && !hasPricedHoldings));
   const move = useMemo(() => dayMove(throttledHoldings), [throttledHoldings]);
   // A market is open but every price on the page is a stored one, or the last refresh failed.
   const priced = throttledHoldings.filter((h) => h.currentPrice !== undefined);
@@ -257,7 +259,7 @@ export default function HoldingsNextPage() {
           {!empty && (
             <div className="flex flex-wrap items-center gap-2">
               {homeCurrency !== 'USD' && (
-                <CurrencySwitch options={['USD', homeCurrency]} value={userCurrency} onChange={(c) => setInUsd(c === 'USD')} />
+                <Segment label={t('nextCurrency')} options={['USD', homeCurrency]} value={userCurrency} onChange={(c) => setInUsd(c === 'USD')} />
               )}
               <ThemeButton />
               {brokerageConfigured && !isBrokerageConnected && (canConnectBrokerage ? (
@@ -358,7 +360,9 @@ export default function HoldingsNextPage() {
             holdings={holdingsWithPrices}
             currency={userCurrency}
             roundNumbers={roundNumbers}
+            isLoading={holdingsLoading}
             isPricesLoading={quotesData.isLoading}
+            ratesPending={ratesPending}
             lastSession={lastSession}
             cashValue={cashBalance ? cashValue : null}
             onAddClick={() => setIsAddModalOpen(true)}

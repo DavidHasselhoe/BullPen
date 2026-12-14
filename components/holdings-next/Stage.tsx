@@ -1,15 +1,14 @@
 'use client';
 
-import { useState, type ComponentProps } from 'react';
+import type { ComponentProps } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useAuth } from '@/hooks/use-auth';
 import { isOpenPosition } from '@/lib/holdings/open-position';
 import { cn } from '@/lib/utils';
 import { GainChart } from './GainChart';
 import { TodayMap } from './TodayMap';
-import { saveSetting } from './save-setting';
+import { useSavedChoice } from './save-setting';
 
-type View = 'chart' | 'map';
+const VIEWS = ['chart', 'map'] as const;
 
 /** A map of one to three boxes says nothing the headline hasn't. */
 const MAP_FROM = 4;
@@ -19,22 +18,11 @@ const icon = { 'aria-hidden': true, viewBox: '0 0 16 16', className: 'h-3.5 w-3.
 /** The page's one big picture: the gain over time, or what each holding did today. */
 export function Stage({ cashValue, lastSession, ...shared }: Omit<ComponentProps<typeof GainChart> & ComponentProps<typeof TodayMap>, 'active'>) {
   const { t } = useTranslation('holdings');
-  const { user } = useAuth();
-  const [picked, setPicked] = useState<View | null>(null);
-  const [failed, setFailed] = useState(false);
+  const { value, pick, failed } = useSavedChoice('holdings_view', VIEWS);
 
   const held = new Set(shared.holdings.filter(isOpenPosition).map((h) => h.symbol)).size;
   const small = held < MAP_FROM;
-  const saved = (user?.settings as Record<string, unknown> | undefined)?.holdings_view;
-  const view: View = small ? 'chart' : picked ?? (saved === 'map' ? 'map' : 'chart');
-
-  const pick = (next: View) => {
-    if (next === view || !user) return;
-    setPicked(next);
-    setFailed(false);
-    // The view changes either way. Only remembering it for next time can fail.
-    saveSetting(user.id, { holdings_view: next }).catch(() => setFailed(true));
-  };
+  const view = small ? 'chart' : value;
 
   const period = lastSession ? 'last' : 'today';
   const layer = (on: boolean) => cn('col-start-1 row-start-1 flex min-w-0 flex-col transition-opacity duration-[350ms] ease-out', !on && 'pointer-events-none opacity-0');
@@ -47,7 +35,7 @@ export function Stage({ cashValue, lastSession, ...shared }: Omit<ComponentProps
         ) : (
           <div role="group" aria-label={t('nextStageView')} className="relative inline-grid grid-cols-2 rounded-full bg-secondary p-[3px]">
             <span aria-hidden className="hn-thumb" style={{ transform: `translateX(${view === 'map' ? 100 : 0}%)` }} />
-            {(['chart', 'map'] as const).map((v) => (
+            {VIEWS.map((v) => (
               <button
                 key={v}
                 type="button"

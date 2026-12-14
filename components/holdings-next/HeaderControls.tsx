@@ -3,27 +3,32 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/hooks/use-auth';
-import type { CurrencyCode } from '@/lib/currency/currency-conversion';
 import { cn } from '@/lib/utils';
 import { saveSetting } from './save-setting';
 
-/** Dollars or the reader's own currency, for this visit. The saved setting is untouched. */
-export function CurrencySwitch({ options, value, onChange }: { options: CurrencyCode[]; value: CurrencyCode; onChange: (c: CurrencyCode) => void }) {
-  const { t } = useTranslation('holdings');
+/** A few short choices side by side, one of them on. */
+export function Segment<T extends string>({ label, options, names, value, onChange }: {
+  label: string;
+  options: readonly T[];
+  /** What each option is called. Left out, an option is its own name. */
+  names?: Record<T, string>;
+  value: T;
+  onChange: (next: T) => void;
+}) {
   return (
-    <div role="group" aria-label={t('nextCurrency')} className="inline-flex rounded-[9px] bg-secondary p-[3px]">
-      {options.map((c) => (
+    <div role="group" aria-label={label} className="inline-flex rounded-[9px] bg-secondary p-[3px]">
+      {options.map((o) => (
         <button
-          key={c}
+          key={o}
           type="button"
-          aria-pressed={c === value}
-          onClick={() => onChange(c)}
+          aria-pressed={o === value}
+          onClick={() => onChange(o)}
           className={cn(
             'hn-hit h-[30px] rounded-[7px] px-3 text-xs font-medium transition-colors max-sm:px-[9px]',
-            c === value ? 'bg-(--segment-on) text-foreground' : 'text-muted-foreground hover:text-foreground',
+            o === value ? 'bg-(--segment-on) text-foreground' : 'text-muted-foreground hover:text-foreground',
           )}
         >
-          {c}
+          {names?.[o] ?? o}
         </button>
       ))}
     </div>

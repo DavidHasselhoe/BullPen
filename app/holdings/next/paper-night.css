@@ -323,6 +323,11 @@ html.dark:has(.paper-night) {
 .hn-boxes .hn-box { animation: hn-box-in 0.6s cubic-bezier(0.16, 1, 0.3, 1) var(--delay) backwards; }
 @keyframes hn-box-in { from { opacity: 0; transform: scale(0.94); } }
 
+/* ---- Phase 4: what you own ---------------------------------------------- */
+
+/* Marks the one button that asks Bull. */
+.hn-ai { box-shadow: 0 8px 24px -8px color-mix(in oklab, var(--gain) 55%, transparent), 0 0 0 1px color-mix(in oklab, var(--gain) 35%, transparent); }
+
 @media (prefers-reduced-motion: reduce) {
   .hn-digit-col, .hn-light, .hn-badge::before, .hn-word, .hn-after, .hn-pop,
   .hn-line, .hn-area, .hn-bench, .hn-end, .hn-thumb, .hn-box, .hn-boxes .hn-box { animation: none; transition: none; }
