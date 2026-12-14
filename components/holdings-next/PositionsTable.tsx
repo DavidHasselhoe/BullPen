@@ -14,6 +14,7 @@ import { SoldPositionsModal } from '@/components/holdings/SoldPositionsModal';
 import type { HoldingWithPrice } from '@/components/holdings/types';
 import { CashIcon as AddCashIcon } from '@/components/icons/cash';
 import { ChevronDownIcon } from '@/components/icons/chevron';
+import { ConnectIcon } from '@/components/icons/connect';
 import { DownloadIcon } from '@/components/icons/download';
 import { SearchIcon } from '@/components/icons/search';
 import { UploadIcon } from '@/components/icons/upload';
@@ -54,11 +55,15 @@ interface Props {
   onAddClick: () => void;
   onImportClick: () => void;
   onCashClick: () => void;
+  /** Connect a brokerage, on phones only: wider screens have it in the header. Left out when there is nothing to connect. */
+  onConnect?: () => void;
+  connectIsPro: boolean;
+  connectFailed: boolean;
 }
 
 type Dialog = { kind: 'edit' | 'sell' | 'buy' | 'remove'; holding: HoldingWithPrice };
 
-export function PositionsTable({ holdings, currency, roundNumbers, isLoading, isPricesLoading, ratesPending, lastSession, cashValue, onAddClick, onImportClick, onCashClick }: Props) {
+export function PositionsTable({ holdings, currency, roundNumbers, isLoading, isPricesLoading, ratesPending, lastSession, cashValue, onAddClick, onImportClick, onCashClick, onConnect, connectIsPro, connectFailed }: Props) {
   const { t } = useTranslation('holdings');
   const router = useRouter();
   const { isPro } = useEntitlements();
@@ -155,6 +160,7 @@ export function PositionsTable({ holdings, currency, roundNumbers, isLoading, is
                 <DropdownMenuItem onSelect={() => router.push('/upgrade')}><DownloadIcon />{t('holdingsTableExport')}<ProBadge className="ml-auto" /></DropdownMenuItem>
               )}
               <DropdownMenuItem onSelect={onCashClick}><AddCashIcon />{t(cashValue == null ? 'holdingsTableAddCash' : 'holdingsTableEditCash')}</DropdownMenuItem>
+              {onConnect && <DropdownMenuItem onSelect={onConnect} className="sm:hidden"><ConnectIcon />{t('nextConnect')}{connectIsPro && <ProBadge className="ml-auto" />}</DropdownMenuItem>}
               <DropdownMenuSeparator />
               <DropdownMenuLabel className="text-xs text-muted-foreground">{t('nextOwnSort')}</DropdownMenuLabel>
               <DropdownMenuRadioGroup value={sort.key} onValueChange={(key) => setSort({ key: key as SortKey, reversed: false })}>
@@ -168,6 +174,7 @@ export function PositionsTable({ holdings, currency, roundNumbers, isLoading, is
         </div>
       </div>
 
+      {connectFailed && <p role="alert" className="mb-3 text-sm text-destructive sm:hidden">{t('nextConnectFailed')}</p>}
       {(error || detailFailed) && <p role="alert" className="mb-3 text-sm text-destructive">{error ?? t('nextViewFailed')}</p>}
 
       <div
@@ -198,7 +205,7 @@ export function PositionsTable({ holdings, currency, roundNumbers, isLoading, is
         {isLoading && [0, 1, 2, 3, 4].map((i) => (
           <div key={i} className={cn(rowGroup, 'py-3')} aria-hidden>
             <div className="flex items-center justify-between gap-4 px-1 max-lg:min-h-[42px] lg:col-span-full lg:px-3">
-              <div className="flex items-center gap-3.5"><Skeleton className="h-10 w-10 rounded-full" /><div className="space-y-1.5"><Skeleton className="h-4 w-14" /><Skeleton className="h-3 w-28" /></div></div>
+              <div className="flex items-center gap-3.5"><Skeleton className="size-9 rounded-full sm:size-10" /><div className="space-y-1.5"><Skeleton className="h-4 w-14" /><Skeleton className="h-3 w-28" /></div></div>
               <div className="space-y-1.5"><Skeleton className="h-4 w-16" /><Skeleton className="h-3 w-16" /></div>
             </div>
           </div>
@@ -228,7 +235,7 @@ export function PositionsTable({ holdings, currency, roundNumbers, isLoading, is
           <div role="rowgroup" className={rowGroup}>
             <div role="row" className={cn(rowGrid, 'py-3')}>
               <div role="cell" className="flex min-w-0 items-center gap-3 lg:gap-3.5">
-                <CashIcon size={40} className="bg-muted text-(--body) ring-1 ring-inset ring-(--border-subtle)" />
+                <CashIcon size={40} className="max-sm:size-9! bg-muted text-(--body) ring-1 ring-inset ring-(--border-subtle)" />
                 <div className="min-w-0">
                   <div className="text-sm font-semibold">{t('holdingsCash')}</div>
                   <div className="text-[13px] text-muted-foreground max-lg:hidden">{t('nextOwnCashReady')}</div>

@@ -114,7 +114,7 @@ export function PositionRow({ h, currency, round, detailed, loading, lastSession
             aria-controls={open ? panelId : undefined}
             className="flex w-full min-w-0 items-center gap-3 rounded-lg text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring lg:gap-3.5"
           >
-            <CompanyLogo name={h.company_name} ticker={h.symbol} logoUrl={h.logoUrl || null} size={40} decorative />
+            <CompanyLogo name={h.company_name} ticker={h.symbol} logoUrl={h.logoUrl || null} size={40} className="max-sm:size-9! max-sm:min-h-9! max-sm:min-w-9!" decorative />
             <span className="min-w-0">
               <span className="flex items-center gap-1.5">
                 <span className="whitespace-nowrap font-mono text-sm font-semibold">{h.symbol}</span>

@@ -57,7 +57,7 @@ The final design is **5a** (light, "Paper"), **5b** (dark, "Night") and **5f** (
   - Your mix opens each name into the holdings behind it, and counts cash when it is tracked.
   - The five health scores are still out of their own maximum (28/30), and each opens what it means and who pulls it up or down.
   - Risk check: a check done on a different number of holdings says so. Before the first check it says how much the three biggest holdings weigh. Failed deletes and a history that didn't load are now shown.
-- **Phase 6 is done on that scope**, waiting for review: every state below. How old a price is and when the stream has gone quiet are in `lib/holdings/quote-age.ts` (`npx tsx scripts/test-quote-age.ts`), the first visit of the day in `components/holdings-next/first-visit.ts`. Where it differs from the text below, and why:
+- **Phase 6 is done on that scope**: every state below. How old a price is and when the stream has gone quiet are in `lib/holdings/quote-age.ts` (`npx tsx scripts/test-quote-age.ts`), the first visit of the day in `components/holdings-next/first-visit.ts`. Where it differs from the text below, and why:
   - "Delayed" also covers a live stream that says nothing for more than two minutes while the market is open. The page then asks for prices itself, every 60 to 90 seconds, and recovers on its own.
   - The age is only shown when it is known. A price with no known time says these are the last ones we have.
   - The numbers dim to 0.8 on dark but only 0.89 on paper, where 0.8 put red at 4.0:1.
@@ -65,6 +65,14 @@ The final design is **5a** (light, "Paper"), **5b** (dark, "Night") and **5f** (
   - A failed holdings load used to show the empty page, as if nothing was owned. It now says so, with a retry.
   - The empty page keeps its design, is translated, and keeps the cash and the sales history of someone who sold everything.
   - The preview banner stays in English: it goes away at the swap.
+- **Phase 7 is done on that scope**, waiting for review. Where it differs from board 5f, and why:
+  - Connect brokerage is in the More menu under "What you own" on phones, so the header stays on one row. A failed connection is reported there too.
+  - The currency switch is one button on phones ("NOK", a tap shows dollars): both names don't fit beside the status pill. Wider screens keep the two-part switch.
+  - The Norwegian title is "Min beholdning", as in the menu, and the status names are shorter ("Børs stengt").
+  - In Norwegian at 360px the header can still take two rows when the status name is long.
+  - A map box too thin for its figures shows its logo and ticker. Tapping it gives the rest.
+  - Search and More are 44px high on touch screens, not 34.
+- **Currency and the 3 second pace:** the rows are paced, the currency is not, so a switch used to show kroner amounts with a dollar sign for up to 3 seconds. The page now only uses paced rows worked out in the currency and rates on screen. Keep this when swapping into `/holdings`, which still has the fault on load for anyone not using dollars.
 
 ## Ground rules
 

@@ -6,6 +6,7 @@
 
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
 import { HoldingsIcon } from '@/components/icons/holdings';
@@ -22,7 +23,7 @@ import { CashBalanceDialog } from '@/components/holdings/CashBalanceDialog';
 import { ImportUndoBanner } from '@/components/holdings/ImportUndoBanner';
 import { BrokerageConnect } from '@/components/brokerage/BrokerageConnect';
 import { BullNote, LockedFact } from '@/components/holdings-next/BullNote';
-import { Segment, ThemeButton } from '@/components/holdings-next/HeaderControls';
+import { CurrencySwitch, ThemeButton } from '@/components/holdings-next/HeaderControls';
 import { Headline, SessionPill } from '@/components/holdings-next/Headline';
 import { Ledger } from '@/components/holdings-next/Ledger';
 import { Stage } from '@/components/holdings-next/Stage';
@@ -56,7 +57,7 @@ import type { HoldingWithPrice } from '@/components/holdings/types';
 import { cn } from '@/lib/utils';
 
 const connectButton =
-  'hn-hit inline-flex h-9 items-center justify-center gap-2 rounded-lg border border-border px-3.5 text-[13px] font-medium text-foreground transition-colors hover:border-muted-foreground disabled:opacity-50 max-sm:w-9 max-sm:px-0';
+  'hn-hit inline-flex h-9 items-center justify-center gap-2 rounded-lg border border-border px-3.5 text-[13px] font-medium text-foreground transition-colors hover:border-muted-foreground disabled:opacity-50 max-sm:hidden';
 
 interface QuotesData {
   quotes: Record<string, BatchQuote>;
@@ -65,6 +66,7 @@ interface QuotesData {
 
 export default function HoldingsNextPage() {
   const { t } = useTranslation('holdings');
+  const router = useRouter();
   const { user, isAuthenticated } = useAuth();
   const { data: allHoldings, isError: holdingsError, refetch: refetchHoldings } = useHoldings({ includeClosed: true });
   const holdingsFailed = holdingsError && !allHoldings;
@@ -85,6 +87,7 @@ export default function HoldingsNextPage() {
   const isBrokerageConnected = (brokerageData?.accounts ?? []).some((a) => a.is_active);
   const brokerageConfigured = brokerageData?.configured !== false;
   const canConnectBrokerage = useEntitlements().can('brokerage');
+  const canAddBrokerage = brokerageConfigured && !isBrokerageConnected;
 
   const homeCurrency = useMemo((): CurrencyCode => {
     const settings = (user?.settings as Record<string, unknown>) ?? {};
@@ -233,7 +236,13 @@ export default function HoldingsNextPage() {
     });
   }, [holdings, quotesData.data, currentFxRate, exchangeRates.data, userCurrency, throttledLivePrices, cashValue, quiet]);
 
-  const throttledHoldings = useThrottle(holdingsWithPrices, 3000);
+  const fresh = useMemo(
+    () => ({ rows: holdingsWithPrices, currency: userCurrency, rates: exchangeRates.data }),
+    [holdingsWithPrices, userCurrency, exchangeRates.data],
+  );
+  const paced = useThrottle(fresh, 3000);
+  // The paced copy trails by up to 3 seconds. After a currency switch it would show kroner with a dollar sign, so it waits.
+  const throttledHoldings = paced.currency === userCurrency && paced.rates === exchangeRates.data ? paced.rows : holdingsWithPrices;
   const hasPricedHoldings = throttledHoldings.some((h) => h.currentPrice !== undefined);
   // Settled without a single price. Reads the unthrottled rows: the throttled copy trails by up to 3 seconds.
   const pricesFailed =
@@ -273,7 +282,7 @@ export default function HoldingsNextPage() {
   const noNumbers = empty || holdingsFailed;
 
   return (
-    <div className="container isolate mx-auto max-w-7xl space-y-12 px-4 py-8 sm:px-6 lg:px-8">
+    <div className="container isolate mx-auto max-w-7xl space-y-9 px-4 pb-8 pt-5 sm:space-y-12 sm:px-6 sm:pt-8 lg:px-8">
       <div className="space-y-6">
         <p className="rounded-lg border border-border bg-muted/40 px-4 py-2.5 text-sm text-muted-foreground">
           You&apos;re looking at a preview of the new My Holdings. Same data, new layout.{' '}
@@ -282,18 +291,19 @@ export default function HoldingsNextPage() {
           </Link>
         </p>
 
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <h1 className="text-[15px] font-semibold">{t('nextTitle')}</h1>
+        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-3 sm:gap-x-3">
+          <div className="flex items-center gap-2 sm:gap-3">
+            <h1 className="whitespace-nowrap text-[15px] font-semibold">{t('nextTitle')}</h1>
             {!noNumbers && <SessionPill session={session} overnight={overnight} live={live} delayed={delayed} />}
           </div>
           {!noNumbers && (
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex items-center gap-1.5 sm:gap-2">
               {homeCurrency !== 'USD' && (
-                <Segment label={t('nextCurrency')} options={['USD', homeCurrency]} value={userCurrency} onChange={(c) => setInUsd(c === 'USD')} />
+                <CurrencySwitch home={homeCurrency} value={userCurrency} onChange={(c) => setInUsd(c === 'USD')} />
               )}
               <ThemeButton />
-              {brokerageConfigured && !isBrokerageConnected && (canConnectBrokerage ? (
+              {/* Phones have it in the More menu under "What you own": the header there is one row. */}
+              {canAddBrokerage && (canConnectBrokerage ? (
                 <button
                   type="button"
                   onClick={() => connectMutation.mutate()}
@@ -301,12 +311,11 @@ export default function HoldingsNextPage() {
                   className={connectButton}
                 >
                   {connectMutation.isPending ? <RefreshIcon className="h-3.5 w-3.5 animate-spin" aria-hidden /> : <ConnectIcon className="h-3.5 w-3.5" aria-hidden />}
-                  <span className="max-sm:sr-only">{t('nextConnect')}</span>
+                  {t('nextConnect')}
                 </button>
               ) : (
-                <Link href="/upgrade" className={connectButton} title={t('nextConnect')}>
-                  <ConnectIcon className="h-3.5 w-3.5 sm:hidden" aria-hidden />
-                  <span className="max-sm:sr-only">{t('nextConnect')}</span> <ProBadge className="max-sm:sr-only" />
+                <Link href="/upgrade" className={connectButton}>
+                  {t('nextConnect')} <ProBadge />
                 </Link>
               ))}
               <button
@@ -320,7 +329,7 @@ export default function HoldingsNextPage() {
             </div>
           )}
         </div>
-        {connectMutation.isError && <p role="alert" className="text-sm text-destructive">{t('nextConnectFailed')}</p>}
+        {connectMutation.isError && <p role="alert" className={cn('text-sm text-destructive', !noNumbers && 'max-sm:hidden')}>{t('nextConnectFailed')}</p>}
 
         <ImportUndoBanner />
         {brokerageConfigured && isBrokerageConnected && <BrokerageConnect />}
@@ -411,6 +420,9 @@ export default function HoldingsNextPage() {
             onAddClick={() => setIsAddModalOpen(true)}
             onImportClick={() => setIsImportModalOpen(true)}
             onCashClick={() => setIsCashDialogOpen(true)}
+            onConnect={canAddBrokerage && !connectMutation.isPending ? () => (canConnectBrokerage ? connectMutation.mutate() : router.push('/upgrade')) : undefined}
+            connectIsPro={!canConnectBrokerage}
+            connectFailed={connectMutation.isError}
           />
           <UpClose
             holdings={throttledHoldings}

@@ -29,7 +29,7 @@ export function UpClose({ holdings, currency, fxRate, cashValue, roundNumbers, i
   return (
     <section aria-labelledby="up-close-title">
       <h2 id="up-close-title" className="font-(family-name:--font-display) text-2xl font-medium leading-[1.1] tracking-[-0.025em] sm:text-[30px] dark:font-semibold">{t('nextUpTitle')}</h2>
-      <p className="mt-1.5 text-sm text-muted-foreground">{t('nextUpSub')}</p>
+      <p className="mt-1.5 text-pretty text-sm text-muted-foreground">{t('nextUpSub')}</p>
       {/* Dividends and Health can have nothing to show. Then the card left alone on its row takes the whole row. */}
       <div className="mt-4 grid gap-3 sm:mt-5 sm:gap-4 lg:grid-cols-2 lg:[&>:nth-last-child(2):nth-child(odd)]:col-span-full">
         <ThisWeekCard holdings={holdings} currency={currency} fxRate={fxRate} roundNumbers={roundNumbers} isLoading={isLoading} liveToday={liveToday} />

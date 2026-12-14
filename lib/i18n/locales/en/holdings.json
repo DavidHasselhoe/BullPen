@@ -516,6 +516,7 @@
   "nextConnectFailed": "Could not start the brokerage connection. Try again in a moment.",
   "nextAddHolding": "Add holding",
   "nextCurrency": "Currency",
+  "nextCurrencySwitch": "Show amounts in {{currency}}",
   "nextTheme": "Switch between light and dark",
   "nextThemeFailed": "Couldn't save the theme. Try again.",
   "nextPillLive": "Live",

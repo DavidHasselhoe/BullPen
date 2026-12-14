@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/hooks/use-auth';
+import type { CurrencyCode } from '@/lib/currency/currency-conversion';
 import { cn } from '@/lib/utils';
 import { saveSetting } from './save-setting';
 
@@ -24,7 +25,7 @@ export function Segment<T extends string>({ label, options, names, value, onChan
           aria-pressed={o === value}
           onClick={() => onChange(o)}
           className={cn(
-            'hn-hit h-[30px] rounded-[7px] px-3 text-xs font-medium transition-colors max-sm:px-[9px]',
+            'hn-hit h-[30px] rounded-[7px] px-3 text-xs font-medium transition-colors',
             o === value ? 'bg-(--segment-on) text-foreground' : 'text-muted-foreground hover:text-foreground',
           )}
         >
@@ -32,6 +33,27 @@ export function Segment<T extends string>({ label, options, names, value, onChan
         </button>
       ))}
     </div>
+  );
+}
+
+/** Dollars or the reader's own currency. Phones get one button that swaps: both names don't fit in the header's one row. */
+export function CurrencySwitch({ home, value, onChange }: { home: CurrencyCode; value: CurrencyCode; onChange: (next: CurrencyCode) => void }) {
+  const { t } = useTranslation('holdings');
+  const other = value === 'USD' ? home : 'USD';
+  const swap = t('nextCurrencySwitch', { currency: other });
+  return (
+    <>
+      <div className="max-sm:hidden"><Segment label={t('nextCurrency')} options={['USD', home]} value={value} onChange={onChange} /></div>
+      <button
+        type="button"
+        onClick={() => onChange(other)}
+        aria-label={`${value}. ${swap}`}
+        title={swap}
+        className="hn-hit h-9 rounded-lg border border-border px-2 text-xs font-medium text-foreground transition-colors hover:border-muted-foreground sm:hidden"
+      >
+        {value}
+      </button>
+    </>
   );
 }
 

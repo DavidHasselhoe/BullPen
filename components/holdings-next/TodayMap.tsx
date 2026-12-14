@@ -75,11 +75,13 @@ export function TodayMap({ holdings, cashValue, currency, roundNumbers, lastSess
         )}
         {!isLoading && boxes.map(({ item, x, y, w: bw, h: bh }, i) => {
           const tight = Math.min(bw, bh) < 70 || bw < 90;
-          const logo = tight ? Math.min(22, Math.min(bw, bh) - 16) : bw > 150 && bh > 110 ? 32 : bw > 130 ? 26 : 22;
+          // A sliver still has room for its logo, and its ticker when it lies down.
+          const sliver = Math.min(bw, bh) < 38;
+          const logo = tight ? Math.min(22, Math.min(bw, bh) - (sliver ? 10 : 16)) : bw > 150 && bh > 110 ? 32 : bw > 130 ? 26 : 22;
           const d = direction(item.pct ?? 0, pctDigits);
           const label = item.kind === 'holding' ? item.holding.symbol : name(item);
           // A ticker shows whole or not at all: the logo and the readout name the box either way.
-          const showLabel = bh > 50 && bw > 36 + logo + label.length * 9.3;
+          const showLabel = (bh > 50 || sliver) && bw > 36 + logo + label.length * 9.3;
           // The largest size the percentage fits at, smaller in small boxes. None fits: the readout still has it.
           const pct = item.pct === undefined ? '' : `${glyph(d)} ${signedPct(item.pct, roundNumbers)}`;
           const area = bw * bh;
@@ -99,7 +101,7 @@ export function TodayMap({ holdings, cashValue, currency, roundNumbers, lastSess
                 onFocus={(e) => e.currentTarget.matches(':focus-visible') && setHovered(item.id)}
                 onBlur={() => setHovered(null)}
                 onClick={() => setPicked((p) => (p === item.id ? null : item.id))}
-                className={cn('hn-box', tight ? 'p-[5px]' : 'p-2.5 sm:p-3', focus?.id === item.id && 'hn-box-on')}
+                className={cn('hn-box', sliver ? cn('items-center justify-center', bh < bw ? 'px-1.5' : 'py-1.5') : tight ? 'p-[5px]' : 'p-2.5 sm:p-3', focus?.id === item.id && 'hn-box-on')}
                 style={{
                   '--delay': `${i * 35}ms`,
                   '--tint': d === 'flat' ? 'transparent' : d === 'up' ? 'var(--gain)' : 'var(--loss)',

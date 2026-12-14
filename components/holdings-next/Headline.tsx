@@ -56,7 +56,7 @@ export function SessionPill({ session, overnight, live, delayed }: { session: Tr
           ? [t('nextPillPre'), 'bg-(--info)']
           : [t(session === 'after-hours' ? 'nextPillAfter' : 'nextPillClosed'), 'bg-muted-foreground'];
   return (
-    <span className="inline-flex h-[26px] items-center gap-[7px] whitespace-nowrap rounded-full border border-border px-[11px] text-xs font-medium text-(--body)">
+    <span className="inline-flex h-[26px] items-center gap-[7px] whitespace-nowrap rounded-full border border-border px-[9px] text-xs sm:px-[11px] font-medium text-(--body)">
       <span aria-hidden className={cn('h-[7px] w-[7px] rounded-full', dot)} />
       {label}
     </span>
