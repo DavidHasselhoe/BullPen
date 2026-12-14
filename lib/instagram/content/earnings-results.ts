@@ -49,7 +49,6 @@ import type { EarningsResultsSlides, EarningsResultCompany } from './schema';
 import type { WebSearchEarningsHit } from './earnings-web-search';
 import { tooFewCompanies, type TooFewCompanies } from './earnings-minimum';
 
-import { SITE_URL } from '@/lib/site';
 const MODEL = 'claude-sonnet-5-5';
 /** Same cap as earnings-calendar.ts, kept as an independent constant since
  *  the two generators are otherwise decoupled modules. */
@@ -241,8 +240,7 @@ export async function generateEarningsResultsContent(
   const weekLabel = formatWeekLabel(weekStart, weekEnd);
   const { headline, caption } = await writeHookAndCaption(shown, weekLabel, beatCount, missedCount);
 
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL || SITE_URL;
-  const logoUrls = await Promise.all(shown.map((c) => resolveLogoUrl(appUrl, c.symbol)));
+  const logoUrls = await Promise.all(shown.map((c) => resolveLogoUrl(c.symbol)));
 
   const companies: EarningsResultCompany[] = shown.map((c, i) => ({
     symbol: c.symbol,

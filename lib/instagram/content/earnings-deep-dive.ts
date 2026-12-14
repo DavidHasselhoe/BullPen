@@ -116,8 +116,7 @@ export async function seedEarningsDeepDiveDraft(params: {
     }),
     fetchEpsSurpriseHistory(ticker, params.reportDate),
   ]);
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL || SITE_URL;
-  const logoUrl = await resolveLogoUrl(appUrl, ticker);
+  const logoUrl = await resolveLogoUrl(ticker);
 
   const data: EarningsDeepDiveData = {
     contentType: CONTENT_TYPE,

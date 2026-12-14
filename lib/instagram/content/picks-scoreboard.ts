@@ -24,7 +24,6 @@ import { displayCompanyName } from '@/lib/market-data/company-name';
 import { getDisplayNames } from '@/lib/market-data/display-names';
 import { fmtShortDate, todayET } from '@/lib/dates/calendar-format';
 import { formatDateLabel, resolveLogoUrl, HASHTAGS, CAPTION_RULES } from './shared';
-import { SITE_URL } from '@/lib/site';
 import type { PicksScoreboardSlides, ScoreboardCallout, ScoreboardPick } from './schema';
 import type { PickWithPerformance } from '@/lib/picks/types';
 
@@ -165,8 +164,7 @@ export async function generatePicksScoreboardContent(): Promise<PicksScoreboardS
   const tracked = perf.picks
     .filter((p) => p.returnPct != null && p.benchmarkReturnPct != null)
     .sort((a, b) => b.pickDate.localeCompare(a.pickDate));
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL || SITE_URL;
-  await Promise.all(tracked.map(async (p) => { p.logoUrl ??= await resolveLogoUrl(appUrl, p.symbol); }));
+  await Promise.all(tracked.map(async (p) => { p.logoUrl ??= await resolveLogoUrl(p.symbol); }));
 
   const names = await getDisplayNames(tracked.map((p) => p.symbol));
   const byReturn = [...tracked].sort((a, b) => (b.returnPct as number) - (a.returnPct as number));

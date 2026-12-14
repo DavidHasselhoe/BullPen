@@ -58,8 +58,7 @@ export interface EarningsSlideCompany {
    *  no estimate could be confirmed. */
   epsEstimate: number | null;
   marketCap: number | null;
-  /** Resolved once at generation time via /api/logo/[ticker] (the same
-   *  self-healing proxy CompanyLogo uses elsewhere in the app) — null when
+  /** Resolved once at generation time via resolveLogoUrl in shared.ts, null when
    *  no logo could be resolved. Pre-resolving here means the render route
    *  only ever sees a known-good URL or null, never has to follow a
    *  redirect or handle a 404 itself. */

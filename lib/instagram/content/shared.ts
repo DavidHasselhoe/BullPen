@@ -8,6 +8,8 @@
  */
 
 import { displayCompanyName } from '@/lib/market-data/company-name';
+import { getLogoManifest, logoUrlFromManifest } from '@/lib/logos/logo-manifest';
+import { downloadAndValidateLogo, resolveAndPersistLogo } from '@/lib/logos/resolve-logo';
 
 export const FIXED_DISCLAIMER = 'Not financial advice. Report dates gathered from public sources as of posting. Dates can change; always confirm before the market moves.';
 
@@ -57,21 +59,19 @@ export function formatWeekLabel(weekStart: string, weekEnd: string): string {
 }
 
 /**
- * Resolves one ticker's logo via the same self-healing proxy CompanyLogo
- * uses everywhere else in the app (/api/logo/[ticker] — cache lookup first,
- * then companies.logo_url, then a 1-credit TwelveData fetch on a true cold
- * miss). Resolved once here, at generation time, rather than left for the
- * render route to fetch — the renderer should only ever see a known-good
- * URL or null, never have to follow a redirect or handle a 404 itself.
+ * Resolves one ticker's logo to a direct storage URL, fetching and storing it
+ * first if we don't have a good one. Runs in-process on purpose: this used to
+ * call our own /api/logo over HTTP, and when Vercel Bot Protection went to
+ * Challenge (2026-12-10) every call got a 429, so two posts went out with no
+ * logos. Resolved once at generation time, so the renderer only ever sees a
+ * usable URL or null.
  */
-export async function resolveLogoUrl(appUrl: string, ticker: string): Promise<string | null> {
-  try {
-    const res = await fetch(`${appUrl}/api/logo/${encodeURIComponent(ticker)}`, { redirect: 'follow' });
-    if (!res.ok) return null;
-    return res.url;
-  } catch {
-    return null;
-  }
+export async function resolveLogoUrl(ticker: string): Promise<string | null> {
+  const stored = logoUrlFromManifest(await getLogoManifest(), ticker);
+  if (stored && (await downloadAndValidateLogo(stored))) return stored;
+  const fresh = await resolveAndPersistLogo(ticker).catch(() => null);
+  // `stored` can be a good image under the validator's size floor (LEN, 1.4 KB).
+  return fresh?.url ?? stored;
 }
 
 /**

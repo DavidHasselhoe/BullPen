@@ -122,6 +122,7 @@
     "test-ai-referrer": "tsx scripts/test-ai-referrer.ts",
     "test-fund-overlap": "tsx scripts/test-fund-overlap.ts",
     "test-extended-hours-spikes": "tsx scripts/test-extended-hours-spikes.ts",
+    "test-instagram-logos": "tsx scripts/test-instagram-logos.ts",
     "test-instagram-weekly-insights": "tsx scripts/test-instagram-weekly-insights.ts",
     "test-period-return": "tsx scripts/test-period-return.ts",
     "build-icons": "tsx scripts/build-icons.ts"

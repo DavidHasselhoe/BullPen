@@ -58,13 +58,18 @@ function checkEarningsDeepDive(data: Record<string, unknown>): string[] {
 /**
  * Checks a staged post is complete enough to publish unattended.
  *
- * Only earnings_deep_dive is gated for now. The other three types are built
- * from a whole list of companies rather than one company's filing, so a single
- * missing figure degrades a row instead of hollowing out the entire post, and
- * none of them has produced a bad post to date. Add them here if that changes,
- * rather than pre-emptively.
+ * Deep dives are gated on their figures, and the two earnings grids on their
+ * logos: the grid is nothing but logos, and W50/W51 2026 went out with none.
+ * One missing logo falls back to initials and is fine; most of them missing
+ * means the lookup broke. The other types have not produced a bad post, so add
+ * them if that changes rather than pre-emptively.
  */
 export function checkPublishable(slides: InstagramPostSlides): PublishGuardResult {
+  if (slides.contentType === 'earnings_calendar' || slides.contentType === 'earnings_results') {
+    const total = slides.companies.length;
+    const missing = slides.companies.filter((c) => !c.logoUrl).length;
+    return missing * 2 > total ? { ok: false, problems: [`${missing} of ${total} company logos are missing`] } : { ok: true };
+  }
   if (slides.contentType !== 'earnings_deep_dive') return { ok: true };
 
   const problems = checkEarningsDeepDive(slides.data as unknown as Record<string, unknown>);
