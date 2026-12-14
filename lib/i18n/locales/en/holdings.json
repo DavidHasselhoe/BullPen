@@ -519,6 +519,8 @@
   "nextCurrencySwitch": "Show amounts in {{currency}}",
   "nextTheme": "Switch between light and dark",
   "nextThemeFailed": "Couldn't save the theme. Try again.",
+  "nextRatesFailed": "Exchange rates didn't load, so amounts are in US dollars for now.",
+  "nextRatesMissing": "Exchange rates didn't load, so we can't work out your amounts yet.",
   "nextPillLive": "Live",
   "nextPillOpen": "Market open",
   "nextPillPre": "Pre-market",

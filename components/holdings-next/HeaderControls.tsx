@@ -57,6 +57,16 @@ export function CurrencySwitch({ home, value, onChange }: { home: CurrencyCode; 
   );
 }
 
+/**
+ * The browser fades the page as one picture. Animating the colours themselves
+ * leaves every control with its own hover transition behind, text gone meanwhile.
+ */
+function setDark(dark: boolean) {
+  const apply = () => { document.documentElement.classList.toggle('dark', dark); };
+  if (!document.startViewTransition || window.matchMedia('(prefers-reduced-motion: reduce)').matches) apply();
+  else document.startViewTransition(apply);
+}
+
 /** Light or dark, saved to the account like the switch in Settings. */
 export function ThemeButton() {
   const { t } = useTranslation('holdings');
@@ -66,16 +76,15 @@ export function ThemeButton() {
 
   const toggle = async () => {
     if (!user) return;
-    const root = document.documentElement;
-    const dark = !root.classList.contains('dark');
+    const dark = !document.documentElement.classList.contains('dark');
     // Switch at once, save behind it, and switch back if the save fails.
-    root.classList.toggle('dark', dark);
+    setDark(dark);
     setFailed(false);
     setSaving(true);
     try {
       await saveSetting(user.id, { theme: dark ? 'dark' : 'light' });
     } catch {
-      root.classList.toggle('dark', !dark);
+      setDark(!dark);
       setFailed(true);
     } finally {
       setSaving(false);

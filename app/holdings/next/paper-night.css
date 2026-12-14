@@ -1,4 +1,4 @@
-/* Paper (light) and Night (dark), phase 1 of docs/design/holdings-redesign/HANDOFF.md.
+/* Paper (light) and Night (dark), see docs/design/holdings-redesign/HANDOFF.md.
    Review route only: every rule hangs on .paper-night being on the page, so the
    rest of the app keeps globals.css. The tokens are set on <html>, not on the
    wrapper, because dialogs and menus portal out of it. When the look is approved
@@ -9,16 +9,6 @@
      Night  muted 7.0/6.5/5.5/5.4   gain-text 11.7/10.9/9.3/9.1 loss-text 7.6/7.0/6.0/5.9
    Paper's --gain, --loss, --neutral and --info land between 3.5 and 4.7, so they
    are for marks (lines, bars, dots), not small text. */
-
-/* Typed, so a theme switch can animate the tokens themselves and everything that
-   reads them fades in step. */
-@property --background { syntax: '<color>'; inherits: true; initial-value: transparent; }
-@property --foreground { syntax: '<color>'; inherits: true; initial-value: transparent; }
-@property --card { syntax: '<color>'; inherits: true; initial-value: transparent; }
-@property --card-foreground { syntax: '<color>'; inherits: true; initial-value: transparent; }
-@property --muted { syntax: '<color>'; inherits: true; initial-value: transparent; }
-@property --muted-foreground { syntax: '<color>'; inherits: true; initial-value: transparent; }
-@property --border { syntax: '<color>'; inherits: true; initial-value: transparent; }
 
 html:has(.paper-night) {
   --background: oklch(0.972 0.01 85);
@@ -58,11 +48,10 @@ html:has(.paper-night) {
 
   --cal-up: var(--gain-text);
   --cal-down: var(--loss-text);
-
-  transition-property: --background, --foreground, --card, --card-foreground, --muted, --muted-foreground, --border;
-  transition-duration: 600ms;
-  transition-timing-function: ease;
 }
+/* The theme switch, see setDark in HeaderControls.tsx. */
+html:has(.paper-night)::view-transition-old(root),
+html:has(.paper-night)::view-transition-new(root) { animation-duration: 600ms; }
 
 html.dark:has(.paper-night) {
   --background: oklch(0.165 0.012 265);
@@ -101,13 +90,13 @@ html.dark:has(.paper-night) {
 }
 
 /* The display face: Newsreader in Paper, Geist in Night. Use it as
-   font-(family-name:--font-display). First used in phase 2. */
+   font-(family-name:--font-display). */
 .paper-night {
   --font-display: var(--font-newsreader), Georgia, serif;
 
   /* ponytail: the shared cards still hardcode emerald/red/amber utilities, so
-     those names are re-pointed inside the page. Goes away as phases 2 to 5
-     rebuild them. Not on <html>: the cookie banner and dialogs put dark or white
+     those names are re-pointed inside the page: the risk result, the brokerage
+     box and the upgrade button still use them. Not on <html>: the cookie banner and dialogs put dark or white
      text on an emerald fill, and that pairing breaks if the fill moves. */
   --color-emerald-400: var(--gain-text);
   --color-emerald-500: var(--gain-text);
@@ -140,10 +129,15 @@ html.dark:has(.paper-night) {
   content: none;
 }
 
-/* ---- Phase 2: the top of the page ---------------------------------------- */
+/* ---- The top of the page ---------------------------------------- */
 
 /* The light behind the headline can be wider than a phone. */
 .paper-night { overflow-x: clip; }
+
+.paper-night ::selection { background: color-mix(in oklab, var(--gain) 26%, transparent); }
+
+/* The app's own ring is half see-through and one pixel wide: under 3:1 on ivory. */
+.paper-night :is(a, button, [role='slider']):focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 
 /* Grows a small control's tap area without changing how it looks. */
 .hn-hit, .hn-share button { position: relative; }
@@ -170,7 +164,7 @@ html.dark:has(.paper-night) {
 .dark .hn-headline { font-weight: 600; letter-spacing: -0.04em; }
 @media (min-width: 640px) {
   .hn-headline { font-size: clamp(40px, 5.4vw, 66px); letter-spacing: -0.025em; }
-  .dark .hn-headline { font-size: clamp(40px, 5.4vw, 64px); letter-spacing: -0.05em; }
+  .dark .hn-headline { font-size: clamp(40px, 5.4vw, 64px); }
 }
 
 .hn-num { display: inline-flex; align-items: baseline; white-space: nowrap; font-variant-numeric: tabular-nums lining-nums; }
@@ -268,7 +262,7 @@ html.dark:has(.paper-night) {
 }
 @media (min-width: 640px) { .hn-figure { --size: 28px; } }
 
-/* ---- Phase 3: the chart and the map ------------------------------------- */
+/* ---- The chart and the map ------------------------------------- */
 
 .hn-stage { border: 1px solid var(--border); border-radius: 20px; background: var(--card); }
 .dark .hn-stage {
@@ -318,7 +312,6 @@ html.dark:has(.paper-night) {
 }
 .paper-night { --hn-box-base: var(--card); }
 @media (hover: hover) { .hn-box:hover { transform: translateY(-1px); } }
-.hn-box:focus-visible { outline: 2px solid var(--ring); outline-offset: 1px; }
 .hn-box-on { --inset: 0 0 0 2px var(--foreground); }
 /* A third of ink in the percentage keeps it over 5:1 on the strongest tint. */
 .hn-box-up { color: color-mix(in oklab, var(--gain-text) 70%, var(--foreground)); }
@@ -327,12 +320,12 @@ html.dark:has(.paper-night) {
 .hn-boxes .hn-box { animation: hn-box-in 0.6s cubic-bezier(0.16, 1, 0.3, 1) var(--delay) backwards; }
 @keyframes hn-box-in { from { opacity: 0; transform: scale(0.94); } }
 
-/* ---- Phase 4: what you own ---------------------------------------------- */
+/* ---- What you own ---------------------------------------------- */
 
 /* Marks the one button that asks Bull. */
 .hn-ai { box-shadow: 0 8px 24px -8px color-mix(in oklab, var(--gain) 55%, transparent), 0 0 0 1px color-mix(in oklab, var(--gain) 35%, transparent); }
 
-/* ---- Phase 5: "Your portfolio, up close" ---------------------------------- */
+/* ---- "Your portfolio, up close" ---------------------------------- */
 
 .hn-card {
   border: 1px solid var(--border);
@@ -348,7 +341,7 @@ html.dark:has(.paper-night) {
   }
 }
 
-/* ---- Phase 6: later visits of the day open settled ----------------------- */
+/* ---- Later visits of the day open settled ----------------------- */
 
 .hn-still :is(.hn-digit-col, .hn-light, .hn-word, .hn-after, .hn-line, .hn-area, .hn-bench, .hn-end, .hn-box),
 .hn-still .hn-badge::before { animation: none; }

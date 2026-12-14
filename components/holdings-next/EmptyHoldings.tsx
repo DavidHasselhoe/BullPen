@@ -29,7 +29,7 @@ export function EmptyHoldings({ onAddClick, onImportClick, onConnect, canConnect
   return (
     <div className="space-y-10 py-6">
       <div className="max-w-2xl space-y-4">
-        <p className="text-3xl font-bold tracking-tight sm:text-[2rem]">{t('nextEmptyTitle')}</p>
+        <p className="text-balance font-(family-name:--font-display) text-[28px] font-medium leading-[1.1] tracking-[-0.025em] sm:text-[36px] dark:font-semibold">{t('nextEmptyTitle')}</p>
         <p className="text-sm leading-relaxed text-muted-foreground">{t('nextEmptyBody')}</p>
         <div className="flex flex-wrap items-center gap-2 pt-2">
           <Button onClick={onAddClick} className="min-h-10 pointer-coarse:min-h-11">

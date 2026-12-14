@@ -3,11 +3,7 @@ import { displayCompanyName } from '@/lib/market-data/company-name';
 import { direction, type Direction } from '@/lib/holdings/day-move';
 import type { HoldingWithPrice } from '@/components/holdings/types';
 
-/** Gain/loss colour. Always paired with an arrow or sign (Never-Color-Alone). */
-export const tone = (n: number) => (n >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400');
-export const arrow = (n: number) => (n >= 0 ? '▲' : '▼');
-
-/** The same pair by direction, with a flat case: no arrow and no colour for a number shown as 0.00. */
+/** Gain/loss arrow and colour, always used together (Never-Color-Alone). Flat, a number shown as 0.00, has neither. */
 export const glyph = (d: Direction) => ({ up: '▲', down: '▼', flat: '' })[d];
 export const toneClass = (d: Direction) => ({ up: 'text-(--gain-text)', down: 'text-(--loss-text)', flat: 'text-foreground' })[d];
 

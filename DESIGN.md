@@ -265,4 +265,4 @@ A new look for My Holdings, being built in phases on the review route. The sourc
 
 **Text and mark are different steps.** `--gain` and `--loss` are for lines, bars and dots (3:1 and up). Text uses `--gain-text` and `--loss-text` (4.5:1 and up on the page, the card and a chip). `--neutral` and `--info` are dot colors in Paper and are too light for small text there.
 
-**A theme switch fades.** Page, card, text and border colors cross over 600ms together, because the tokens themselves are animated.
+**A theme switch fades.** The whole page cross-fades over 600ms as one picture, with the browser's own view transition. Never animate the color tokens themselves: controls with their own color transition fall behind, and their text disappears against the background for a moment. With reduced motion it switches at once.

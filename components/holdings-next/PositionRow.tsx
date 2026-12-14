@@ -21,6 +21,7 @@ import type { CurrencyCode } from '@/lib/currency/currency-conversion';
 import { direction, type Direction } from '@/lib/holdings/day-move';
 import { cn } from '@/lib/utils';
 import { glyph, holdingName, listingPrice, money, positionDayChange, shareCount, signedMoney, signedPct, toneClass } from './format';
+import { textLink } from './UpCard';
 
 export const outlineButton =
   'hn-hit inline-flex h-9 items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-border px-3.5 text-[13px] font-medium text-foreground transition-[border-color,transform] duration-150 hover:border-muted-foreground active:scale-[0.97]';
@@ -232,7 +233,7 @@ function PanelActions({ h, lastSession, ...actions }: RowActions & { h: HoldingW
         trigger={<button type="button" className={cn(outlineButton, 'max-sm:flex-1')}>{t('nextRowAlert')}</button>}
       />
       <span className="lg:hidden"><RowMenu h={h} {...actions} /></span>
-      <Link href={slugToAssetPath(h.symbol)} className="hn-hit whitespace-nowrap px-1.5 text-[13px] font-medium text-foreground underline decoration-border underline-offset-[3px] hover:decoration-muted-foreground max-sm:px-0">
+      <Link href={slugToAssetPath(h.symbol)} className={cn(textLink, 'mx-1.5 whitespace-nowrap max-sm:mx-0')}>
         {t('nextRowOpen', { symbol: h.symbol })}
       </Link>
     </div>
@@ -278,7 +279,7 @@ function Cell({ loading, className, title, children }: { loading?: boolean; clas
 const TwoLines = () => <span className="flex flex-col items-end gap-1.5"><Skeleton className="h-4 w-16" /><Skeleton className="h-3 w-12" /></span>;
 
 /** Drawn small and in the text face: the mono font's own triangle is larger than the figures. */
-const Arrow = ({ dir }: { dir: Direction }) => dir === 'flat' ? null : <span className="mr-1.5 inline-block -translate-y-px font-sans text-[0.72em]">{glyph(dir)}</span>;
+const Arrow = ({ dir }: { dir: Direction }) => dir === 'flat' ? null : <span aria-hidden className="mr-1.5 inline-block -translate-y-px font-sans text-[0.72em]">{glyph(dir)}</span>;
 
 const Tag = ({ title, children }: { title?: string; children: ReactNode }) => (
   <span title={title} className="rounded border border-border px-[5px] font-mono text-[10px] leading-4 text-muted-foreground">{children}</span>

@@ -37,6 +37,7 @@ import { useSinceClose } from './Headline';
 import { Segment } from './HeaderControls';
 import { menuPanel, outlineButton, PositionRow, rowGrid, rowGroup, solidButton } from './PositionRow';
 import { useSavedChoice } from './save-setting';
+import { textLink } from './UpCard';
 
 const DETAIL = ['simple', 'detailed'] as const;
 
@@ -249,7 +250,7 @@ export function PositionsTable({ holdings, currency, roundNumbers, isLoading, is
                 {!ratesPending && worth > 0 && `${((cashValue / worth) * 100).toFixed(roundNumbers ? 0 : 1)}%`}
               </div>
               <div role="cell" className="text-right lg:-col-end-1">
-                <button type="button" onClick={onCashClick} aria-label={t('holdingsTableEditCash')} className="hn-hit text-[13px] font-medium underline decoration-border underline-offset-[3px] hover:decoration-muted-foreground">{t('nextEdit')}</button>
+                <button type="button" onClick={onCashClick} aria-label={t('holdingsTableEditCash')} className={textLink}>{t('nextEdit')}</button>
               </div>
             </div>
           </div>

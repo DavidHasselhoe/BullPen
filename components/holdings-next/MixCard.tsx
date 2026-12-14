@@ -84,14 +84,14 @@ export function MixCard({ holdings, cashValue, isLoading }: { holdings: HoldingW
               <span className="font-mono tabular-nums">{b.pct.toFixed(1)}%</span>
             </>
           );
-          const line = 'flex w-full items-center gap-2 py-1 text-[13px]';
+          const line = 'flex w-full items-center gap-2 py-1 text-[13px] pointer-coarse:py-2.5 max-sm:py-2.5';
           return (
             <li key={b.key} onMouseEnter={() => setLit(b.key)} onMouseLeave={() => setLit(null)}>
               {b.holdings.length === 0 ? (
                 <span className={line}>{row}</span>
               ) : (
                 <Popover>
-                  <PopoverTrigger className={cn(line, 'hn-hit group')}>{row}</PopoverTrigger>
+                  <PopoverTrigger className={cn(line, 'group')}>{row}</PopoverTrigger>
                   <PopoverContent align="start" collisionPadding={16} className="max-h-(--radix-popover-content-available-height) w-64 overflow-y-auto p-3 text-xs">
                     <p className="text-muted-foreground">{t('nextMixYours', { name: nameOf(b.key) })}</p>
                     <ul className="mt-2 space-y-1.5">

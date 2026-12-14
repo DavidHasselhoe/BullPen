@@ -134,7 +134,7 @@ export function GainChart({ holdings, currency, fxRate, rates, isLoading: holdin
   const stroke = { up: 'var(--gain)', down: 'var(--loss)', flat: 'var(--muted-foreground)' }[dir];
   const amount = (p: LinePoint) => {
     const d = direction(p.pl, digits);
-    return <span className={cn('font-medium tabular-nums', toneClass(d))}>{glyph(d)} {signedMoney(p.pl, currency, roundNumbers)} ({signedPct(p.pct, roundNumbers)})</span>;
+    return <span className={cn('font-medium tabular-nums', toneClass(d))}><span aria-hidden>{glyph(d)}</span> {signedMoney(p.pl, currency, roundNumbers)} ({signedPct(p.pct, roundNumbers)})</span>;
   };
 
   const moment = (p: LinePoint, long: boolean) => {

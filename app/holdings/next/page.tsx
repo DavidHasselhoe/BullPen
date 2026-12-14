@@ -28,6 +28,7 @@ import { Headline, SessionPill } from '@/components/holdings-next/Headline';
 import { Ledger } from '@/components/holdings-next/Ledger';
 import { Stage } from '@/components/holdings-next/Stage';
 import { money } from '@/components/holdings-next/format';
+import { textLink } from '@/components/holdings-next/UpCard';
 import { PositionsTable } from '@/components/holdings-next/PositionsTable';
 import { UpClose } from '@/components/holdings-next/UpClose';
 import { EmptyHoldings } from '@/components/holdings-next/EmptyHoldings';
@@ -96,7 +97,10 @@ export default function HoldingsNextPage() {
     return c as CurrencyCode;
   }, [user]);
   const [inUsd, setInUsd] = useState(false);
-  const userCurrency: CurrencyCode = inUsd ? 'USD' : homeCurrency;
+  // Rates that didn't load come back as null, not as an error. Then the page shows dollars and says so.
+  const homeRates = useExchangeRates(homeCurrency);
+  const homeFailed = homeCurrency !== 'USD' && homeRates.isFetched && !homeRates.data;
+  const userCurrency: CurrencyCode = inUsd || homeFailed ? 'USD' : homeCurrency;
 
   const { data: sales } = useHoldingSales();
   const hasForeignListings = [...holdings, ...(sales ?? [])].some((h) => (h.trading_currency ?? 'USD') !== 'USD');
@@ -106,8 +110,11 @@ export default function HoldingsNextPage() {
     [userCurrency, exchangeRates.data],
   );
   // Until the rates arrive the math runs at 1 to 1, which would show dollars under another currency's name.
-  const ratesPending = (userCurrency !== 'USD' || hasForeignListings) && exchangeRates.isLoading;
-  const cashValue = useCashValue(userCurrency, currentFxRate, !!exchangeRates.data);
+  const ratesPending = (userCurrency !== 'USD' || hasForeignListings) && !exchangeRates.data;
+  const ratesMissing = ratesPending && exchangeRates.isFetched;
+  const cashAmount = useCashValue(userCurrency, currentFxRate, !!exchangeRates.data);
+  // Null when cash isn't tracked, or is in a currency we can't convert right now: better left out than shown as 0.
+  const cashValue = cashBalance && (cashAmount !== 0 || cashBalance.amount === 0) ? cashAmount : null;
 
   const holdingSymbols = useMemo(() => holdings.filter((h) => !listingMic(h.mic_code)).map((h) => h.symbol), [holdings]);
   const livePrices = useLivePrices(holdingSymbols);
@@ -180,7 +187,7 @@ export default function HoldingsNextPage() {
     const totalMarketValueUSD = holdings.reduce((sum, holding) => {
       const price = tickFor(holding.symbol)?.price ?? quotesMap[holding.symbol]?.price;
       return price && holding.quantity ? sum + price * holding.quantity * toUsd(holding) : sum;
-    }, cashValue / currentFxRate);
+    }, cashAmount / currentFxRate);
 
     return holdings.map((holding) => {
       const liveQuote = tickFor(holding.symbol);
@@ -234,7 +241,7 @@ export default function HoldingsNextPage() {
         pricedAt: liveQuote ? liveQuote.at : batchQuote?.asOf,
       };
     });
-  }, [holdings, quotesData.data, currentFxRate, exchangeRates.data, userCurrency, throttledLivePrices, cashValue, quiet]);
+  }, [holdings, quotesData.data, currentFxRate, exchangeRates.data, userCurrency, throttledLivePrices, cashAmount, quiet]);
 
   const fresh = useMemo(
     () => ({ rows: holdingsWithPrices, currency: userCurrency, rates: exchangeRates.data }),
@@ -282,7 +289,7 @@ export default function HoldingsNextPage() {
   const noNumbers = empty || holdingsFailed;
 
   return (
-    <div className="container isolate mx-auto max-w-7xl space-y-9 px-4 pb-8 pt-5 sm:space-y-12 sm:px-6 sm:pt-8 lg:px-8">
+    <div className="container isolate mx-auto max-w-7xl space-y-9 px-4 pb-8 pt-5 sm:space-y-12 sm:px-6 sm:pb-24 sm:pt-8 lg:px-8">
       <div className="space-y-6">
         <p className="rounded-lg border border-border bg-muted/40 px-4 py-2.5 text-sm text-muted-foreground">
           You&apos;re looking at a preview of the new My Holdings. Same data, new layout.{' '}
@@ -299,7 +306,7 @@ export default function HoldingsNextPage() {
           {!noNumbers && (
             <div className="flex items-center gap-1.5 sm:gap-2">
               {homeCurrency !== 'USD' && (
-                <CurrencySwitch home={homeCurrency} value={userCurrency} onChange={(c) => setInUsd(c === 'USD')} />
+                <CurrencySwitch home={homeCurrency} value={userCurrency} onChange={(c) => { setInUsd(c === 'USD'); if (c !== 'USD' && homeFailed) void homeRates.refetch(); }} />
               )}
               <ThemeButton />
               {/* Phones have it in the More menu under "What you own": the header there is one row. */}
@@ -331,6 +338,13 @@ export default function HoldingsNextPage() {
         </div>
         {connectMutation.isError && <p role="alert" className={cn('text-sm text-destructive', !noNumbers && 'max-sm:hidden')}>{t('nextConnectFailed')}</p>}
 
+        {!noNumbers && (ratesMissing || (homeFailed && !inUsd)) && (
+          <p role="alert" className="text-sm text-(--body)">
+            {t(ratesMissing ? 'nextRatesMissing' : 'nextRatesFailed')}{' '}
+            <button type="button" onClick={() => void (ratesMissing ? exchangeRates : homeRates).refetch()} disabled={homeRates.isFetching || exchangeRates.isFetching} className={textLink}>{t('insightRetry')}</button>
+          </p>
+        )}
+
         <ImportUndoBanner />
         {brokerageConfigured && isBrokerageConnected && <BrokerageConnect />}
 
@@ -347,7 +361,7 @@ export default function HoldingsNextPage() {
             onConnect={() => connectMutation.mutate()}
             canConnect={canConnectBrokerage}
             brokerageConfigured={brokerageConfigured}
-            cash={cashBalance ? money(cashValue, userCurrency, roundNumbers) : null}
+            cash={cashValue === null ? null : money(cashValue, userCurrency, roundNumbers)}
             onCashClick={() => setIsCashDialogOpen(true)}
           />
         ) : (
@@ -380,7 +394,7 @@ export default function HoldingsNextPage() {
                 <Ledger
                   move={move}
                   total={total}
-                  cashValue={cashBalance ? cashValue : null}
+                  cashValue={cashValue}
                   currency={userCurrency}
                   roundNumbers={roundNumbers}
                   lastSession={lastSession}
@@ -398,7 +412,7 @@ export default function HoldingsNextPage() {
           <Stage
             calm={calm}
             holdings={throttledHoldings}
-            cashValue={cashBalance ? cashValue : 0}
+            cashValue={cashValue ?? 0}
             currency={userCurrency}
             fxRate={currentFxRate}
             rates={exchangeRates.data ?? null}
@@ -416,7 +430,7 @@ export default function HoldingsNextPage() {
             isPricesLoading={quotesData.isLoading || quotesData.isPlaceholderData}
             ratesPending={ratesPending}
             lastSession={lastSession}
-            cashValue={cashBalance ? cashValue : null}
+            cashValue={cashValue}
             onAddClick={() => setIsAddModalOpen(true)}
             onImportClick={() => setIsImportModalOpen(true)}
             onCashClick={() => setIsCashDialogOpen(true)}
@@ -428,7 +442,7 @@ export default function HoldingsNextPage() {
             holdings={throttledHoldings}
             currency={userCurrency}
             fxRate={currentFxRate}
-            cashValue={cashBalance ? cashValue : 0}
+            cashValue={cashValue ?? 0}
             roundNumbers={roundNumbers}
             isLoading={statsLoading}
             liveToday={liveToday}

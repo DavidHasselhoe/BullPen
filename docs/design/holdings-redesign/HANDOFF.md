@@ -65,13 +65,18 @@ The final design is **5a** (light, "Paper"), **5b** (dark, "Night") and **5f** (
   - A failed holdings load used to show the empty page, as if nothing was owned. It now says so, with a retry.
   - The empty page keeps its design, is translated, and keeps the cash and the sales history of someone who sold everything.
   - The preview banner stays in English: it goes away at the swap.
-- **Phase 7 is done on that scope**, waiting for review. Where it differs from board 5f, and why:
+- **Phase 7 is done on that scope.** Where it differs from board 5f, and why:
   - Connect brokerage is in the More menu under "What you own" on phones, so the header stays on one row. A failed connection is reported there too.
   - The currency switch is one button on phones ("NOK", a tap shows dollars): both names don't fit beside the status pill. Wider screens keep the two-part switch.
   - The Norwegian title is "Min beholdning", as in the menu, and the status names are shorter ("Børs stengt").
   - In Norwegian at 360px the header can still take two rows when the status name is long.
   - A map box too thin for its figures shows its logo and ticker. Tapping it gives the rest.
   - Search and More are 44px high on touch screens, not 34.
+- **The final polish is done on that scope**, waiting for review before the swap. What it changed:
+  - Exchange rates that don't load used to show dollar amounts under the reader's own currency. The page now shows dollars, says so and offers a retry. Keep this at the swap: `app/holdings/page.tsx` has the same fault.
+  - The theme switch is a view transition. Animated colour tokens left every control with its own hover transition behind, with its text invisible for about a third of a second.
+  - Keyboard focus has a solid 2px ring, selected text has the page's green, and the dark headline keeps to the app's -0.04em tracking (the board has -0.05em).
+  - Room under the last card, so Ask Bull never covers "Run a new check". Rows in Your mix no longer take each other's taps on touch screens.
 - **Currency and the 3 second pace:** the rows are paced, the currency is not, so a switch used to show kroner amounts with a dollar sign for up to 3 seconds. The page now only uses paced rows worked out in the currency and rates on screen. Keep this when swapping into `/holdings`, which still has the fault on load for anyone not using dollars.
 
 ## Ground rules

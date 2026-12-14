@@ -519,6 +519,8 @@
   "nextCurrencySwitch": "Vis beløp i {{currency}}",
   "nextTheme": "Bytt mellom lyst og mørkt",
   "nextThemeFailed": "Kunne ikke lagre temaet. Prøv igjen.",
+  "nextRatesFailed": "Valutakursene ble ikke hentet, så beløpene vises i amerikanske dollar inntil videre.",
+  "nextRatesMissing": "Valutakursene ble ikke hentet, så vi kan ikke regne ut beløpene dine ennå.",
   "nextPillLive": "Direkte",
   "nextPillOpen": "Børs åpen",
   "nextPillPre": "Før åpning",
