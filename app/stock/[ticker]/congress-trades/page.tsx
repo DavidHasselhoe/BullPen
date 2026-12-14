@@ -87,20 +87,22 @@ export default async function StockCongressTradesPage({ params, requireData = fa
       date: f.longDate(latest.transactionDate!),
     }));
   }
-  const perMember = new Map<string, { slug: string; name: string; n: number }>();
+  const perMember = new Map<string, { slug: string; name: string; hasPage: boolean; n: number }>();
   for (const tr of trades) {
-    const m = perMember.get(tr.politician.slug) ?? { slug: tr.politician.slug, name: tr.politician.name, n: 0 };
+    const m = perMember.get(tr.politician.slug) ?? { slug: tr.politician.slug, name: tr.politician.name, hasPage: tr.politician.hasPage, n: 0 };
     perMember.set(tr.politician.slug, { ...m, n: m.n + 1 });
   }
-  const [top, second] = [...perMember.values()].sort((a, b) => b.n - a.n);
+  const ranked = [...perMember.values()].sort((a, b) => b.n - a.n);
+  const [top, second] = ranked;
   if (top && top.n >= 2 && (!second || second.n < top.n)) facts.push(t('stock:congressTopMember', { member: top.name, count: top.n }));
   const recent = trades.filter((tr) => tr.transactionDate && tr.transactionDate >= yearAgo).length;
   facts.push(recent === 0 ? t('stock:congressRecentNone') : t('stock:congressRecent', { count: recent }));
 
   // The member who traded it most (Pelosi on NVDA, 17 trades) is the one
   // people look for, not whoever happened to trade last.
-  const next = top
-    ? { href: `/discover/politicians/${top.slug}`, label: t('stock:congressNext', { member: top.name }) }
+  const topWithPage = ranked.find((m) => m.hasPage);
+  const next = topWithPage
+    ? { href: `/discover/politicians/${topWithPage.slug}`, label: t('stock:congressNext', { member: topWithPage.name }) }
     : null;
   const daysToReport = (traded: string | null, reported: string | null) =>
     traded && reported ? Math.round((Date.parse(reported) - Date.parse(traded)) / 86400_000) : null;
@@ -160,9 +162,13 @@ export default async function StockCongressTradesPage({ params, requireData = fa
                 return (
                   <tr key={`${tr.politician.slug}-${tr.transactionDate}-${i}`} className="border-b border-border/50 align-top">
                     <th scope="row" className="py-2.5 pr-3 font-normal">
-                      <Link href={`/discover/politicians/${tr.politician.slug}`} className="font-medium text-foreground hover:underline">
-                        {tr.politician.name}
-                      </Link>
+                      {tr.politician.hasPage ? (
+                        <Link href={`/discover/politicians/${tr.politician.slug}`} className="font-medium text-foreground hover:underline">
+                          {tr.politician.name}
+                        </Link>
+                      ) : (
+                        <span className="font-medium text-foreground">{tr.politician.name}</span>
+                      )}
                       <span className="block text-xs text-muted-foreground">{position(tr.politician)}</span>
                       {/* The reporting delay is the point of the Reported column; phones keep it. */}
                       {tr.transactionDate && (

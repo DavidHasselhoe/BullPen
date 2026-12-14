@@ -17,7 +17,8 @@ import { SIGNIFICANT_TICKERS } from '@/lib/market-data/significant-tickers';
 import { cache } from 'react';
 
 export interface CongressTradeRow {
-  politician: { slug: string; name: string; party: string | null; state: string | null; chamber: string | null };
+  /** hasPage: off the roster (is_active false) means /discover/politicians/[slug] is a 404, so show the name unlinked. */
+  politician: { slug: string; name: string; party: string | null; state: string | null; chamber: string | null; hasPage: boolean };
   tradeType: string;
   amountRange: string | null;
   transactionDate: string | null;
@@ -28,14 +29,14 @@ export async function getCongressTrades(symbol: string, limit = 200): Promise<Co
   const db = createServerClient();
   const { data, error } = await db
     .from('congress_trades')
-    .select('trade_type, amount_range, transaction_date, disclosure_date, congress_politicians!inner(slug, display_name, party, state, chamber)')
+    .select('trade_type, amount_range, transaction_date, disclosure_date, congress_politicians!inner(slug, display_name, party, state, chamber, is_active)')
     .eq('symbol', symbol.toUpperCase())
     .order('transaction_date', { ascending: false })
     .limit(limit);
   if (error) throw error;
   type Row = {
     trade_type: string; amount_range: string | null; transaction_date: string | null; disclosure_date: string | null;
-    congress_politicians: { slug: string; display_name: string; party: string | null; state: string | null; chamber: string | null };
+    congress_politicians: { slug: string; display_name: string; party: string | null; state: string | null; chamber: string | null; is_active: boolean };
   };
   return ((data ?? []) as unknown as Row[]).map((r) => ({
     politician: {
@@ -44,6 +45,7 @@ export async function getCongressTrades(symbol: string, limit = 200): Promise<Co
       party: r.congress_politicians.party,
       state: r.congress_politicians.state,
       chamber: r.congress_politicians.chamber,
+      hasPage: r.congress_politicians.is_active,
     },
     tradeType: r.trade_type,
     amountRange: r.amount_range,
