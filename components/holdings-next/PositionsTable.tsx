@@ -197,7 +197,7 @@ export function PositionsTable({ holdings, currency, roundNumbers, isLoading, is
 
         {isLoading && [0, 1, 2, 3, 4].map((i) => (
           <div key={i} className={cn(rowGroup, 'py-3')} aria-hidden>
-            <div className="flex items-center justify-between gap-4 px-1 lg:col-span-full lg:px-3">
+            <div className="flex items-center justify-between gap-4 px-1 max-lg:min-h-[42px] lg:col-span-full lg:px-3">
               <div className="flex items-center gap-3.5"><Skeleton className="h-10 w-10 rounded-full" /><div className="space-y-1.5"><Skeleton className="h-4 w-14" /><Skeleton className="h-3 w-28" /></div></div>
               <div className="space-y-1.5"><Skeleton className="h-4 w-16" /><Skeleton className="h-3 w-16" /></div>
             </div>

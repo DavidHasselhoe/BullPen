@@ -1,7 +1,9 @@
 'use client';
 
 import type { ComponentProps } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Skeleton } from '@/components/ui/skeleton';
 import { isOpenPosition } from '@/lib/holdings/open-position';
 import { cn } from '@/lib/utils';
 import { GainChart } from './GainChart';
@@ -16,10 +18,11 @@ const MAP_FROM = 4;
 const icon = { 'aria-hidden': true, viewBox: '0 0 16 16', className: 'h-3.5 w-3.5 shrink-0', fill: 'none', stroke: 'currentColor', strokeWidth: 1.5 } as const;
 
 /** The page's one big picture: the gain over time, or what each holding did today. */
-export function Stage({ cashValue, lastSession, ...shared }: Omit<ComponentProps<typeof GainChart> & ComponentProps<typeof TodayMap>, 'active'>) {
+export function Stage({ cashValue, lastSession, ...shared }: Omit<ComponentProps<typeof GainChart> & ComponentProps<typeof TodayMap>, 'active' | 'still'>) {
   const { t } = useTranslation('holdings');
   const { value, pick, failed } = useSavedChoice('holdings_view', VIEWS);
 
+  const [switched, setSwitched] = useState(false);
   const held = new Set(shared.holdings.filter(isOpenPosition).map((h) => h.symbol)).size;
   const small = held < MAP_FROM;
   const view = small ? 'chart' : value;
@@ -31,7 +34,7 @@ export function Stage({ cashValue, lastSession, ...shared }: Omit<ComponentProps
     <section aria-label={t('nextStageTitle')} className="hn-stage relative px-4 pb-[18px] pt-[18px] sm:px-6 sm:pb-6 sm:pt-[22px]">
       <div className="mb-1.5 sm:absolute sm:right-6 sm:top-[18px] sm:z-10 sm:mb-0">
         {small ? (
-          !shared.isLoading && <p className="text-xs text-muted-foreground sm:leading-[38px]">{t('nextMapFrom', { count: MAP_FROM })}</p>
+          shared.isLoading && held === 0 ? <Skeleton className="h-[38px] w-[260px] rounded-full" /> : <p className="text-xs text-muted-foreground sm:leading-[38px]">{t('nextMapFrom', { count: MAP_FROM })}</p>
         ) : (
           <div role="group" aria-label={t('nextStageView')} className="relative inline-grid grid-cols-2 rounded-full bg-secondary p-[3px]">
             <span aria-hidden className="hn-thumb" style={{ transform: `translateX(${view === 'map' ? 100 : 0}%)` }} />
@@ -40,7 +43,7 @@ export function Stage({ cashValue, lastSession, ...shared }: Omit<ComponentProps
                 key={v}
                 type="button"
                 aria-pressed={v === view}
-                onClick={() => pick(v)}
+                onClick={() => { if (v !== view) setSwitched(true); pick(v); }}
                 className={cn('hn-hit z-[1] inline-flex h-8 items-center justify-center gap-[7px] whitespace-nowrap rounded-full px-4 text-[13px] font-medium transition-colors duration-300', v === view ? 'text-foreground' : 'text-muted-foreground hover:text-foreground')}
               >
                 {v === 'chart' ? (
@@ -63,7 +66,7 @@ export function Stage({ cashValue, lastSession, ...shared }: Omit<ComponentProps
         </div>
         {!small && (
           <div className={layer(view === 'map')} inert={view !== 'map'}>
-            <TodayMap {...shared} cashValue={cashValue} lastSession={lastSession} active={view === 'map'} />
+            <TodayMap {...shared} cashValue={cashValue} lastSession={lastSession} active={view === 'map'} still={shared.calm && !switched} />
           </div>
         )}
       </div>

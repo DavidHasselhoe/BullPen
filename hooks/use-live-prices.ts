@@ -9,6 +9,8 @@ export interface LivePrice {
   changePercent?: number;
   previousClose: number;
   dayVolume?: number;
+  /** When this tick arrived (ms). */
+  at?: number;
 }
 
 export type LivePriceMap = Map<string, LivePrice>;
@@ -97,6 +99,7 @@ function acquire(key: string, listener: () => void): Channel {
     try {
       const tick = JSON.parse(e.data) as LivePrice;
       if (!tick?.symbol) return;
+      tick.at = Date.now();
       latest.set(tick.symbol, tick);
       channel.flushTimer ??= setTimeout(() => {
         channel.flushTimer = null;

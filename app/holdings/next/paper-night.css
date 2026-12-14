@@ -204,6 +204,10 @@ html.dark:has(.paper-night) {
 .dark .hn-light { --light: oklch(0.56 0.14 163 / min(0.48, calc(0.14 + 0.62 * var(--m)))); }
 .dark .hn-light-down { --light: oklch(0.5 0.12 25 / calc(0.1 + 0.36 * var(--m))); }
 .hn-light-dim { opacity: 0.4; }
+/* Old prices: the day's and the portfolio's figures step back a little. No lower: red on paper is 4.6:1 at 0.89, and 5.3:1 at 0.8 on the dark page. */
+.hn-num, .hn-figure { transition: opacity 0.4s; }
+.hn-delayed :is(.hn-num, .hn-figure) { opacity: 0.89; }
+.dark .hn-delayed :is(.hn-num, .hn-figure) { opacity: 0.8; }
 /* At full size it would tint a phone's whole screen. */
 @media (max-width: 639px) { .hn-light { --r: calc(150px + 170px * var(--m)); } }
 @keyframes hn-fade { from { opacity: 0; } }
@@ -344,9 +348,14 @@ html.dark:has(.paper-night) {
   }
 }
 
+/* ---- Phase 6: later visits of the day open settled ----------------------- */
+
+.hn-still :is(.hn-digit-col, .hn-light, .hn-word, .hn-after, .hn-line, .hn-area, .hn-bench, .hn-end, .hn-box),
+.hn-still .hn-badge::before { animation: none; }
+
 @media (prefers-reduced-motion: reduce) {
-  .hn-card:hover { transform: none; }
-  .hn-digit-col, .hn-light, .hn-badge::before, .hn-word, .hn-after, .hn-pop,
+  .hn-card:hover, .hn-box:hover { transform: none; }
+  .hn-digit-col, .hn-num, .hn-figure, .hn-light, .hn-badge::before, .hn-word, .hn-after, .hn-pop,
   .hn-line, .hn-area, .hn-bench, .hn-end, .hn-thumb, .hn-box, .hn-boxes .hn-box { animation: none; transition: none; }
   .hn-pulse { display: none; }
 }

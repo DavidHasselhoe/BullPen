@@ -92,7 +92,7 @@ export function PositionRow({ h, currency, round, detailed, loading, lastSession
   const panelId = `holding-${h.id}`;
   const day = positionDayChange(h);
   const foreign = h.trading_currency && h.trading_currency !== 'USD' ? h.trading_currency : null;
-  const stale = h.isPriceStale ? t('holdingsTableStaleLastClose') : undefined;
+  const stale = h.isPriceStale ? t('nextRowOldPrice') : undefined;
 
   const dayDir = direction(h.dayChangePercent ?? 0, round ? 1 : 2);
   // An old price is grey, not a faded red or green: faded text is too hard to read.
@@ -125,7 +125,7 @@ export function PositionRow({ h, currency, round, detailed, loading, lastSession
               </span>
               {/* clamp-ok: a company name is a short label; the full name is on hover. */}
               <span className="block truncate text-[13px] text-muted-foreground max-lg:hidden" title={h.company_name ?? undefined}>{holdingName(h)}</span>
-              <span className={cn(figure, 'mt-0.5 block text-sm lg:hidden')}>{loading ? <Skeleton className="h-4 w-20" /> : value}</span>
+              <span className={cn(figure, 'mt-0.5 block text-sm lg:hidden')}>{loading ? <Skeleton className="h-5 w-20" /> : value}</span>
             </span>
           </button>
         </div>

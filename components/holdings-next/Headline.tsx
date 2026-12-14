@@ -7,10 +7,11 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { OvernightNotice } from '@/components/market/OvernightNotice';
 import { useAuth } from '@/hooks/use-auth';
 import { useClock } from '@/hooks/use-clock';
+import { useMinute } from '@/hooks/use-minute';
 import type { TradingSession } from '@/hooks/use-trading-session';
 import { GREETING_KEY, greetingForHour, greetingName } from '@/lib/dashboard/greeting';
 import { addDays, todayET } from '@/lib/dates/calendar-format';
-import { fmtClockDate, fmtTradingDate } from '@/lib/dates/clock';
+import { fmtClockDate, fmtClockTime, fmtTradingDate } from '@/lib/dates/clock';
 import { direction, lightStrength, type DayMove } from '@/lib/holdings/day-move';
 import { previousTradingDay } from '@/lib/market-data/trading-day';
 import { cn } from '@/lib/utils';
@@ -25,6 +26,20 @@ export function useSinceClose() {
   return prior === addDays(today, -1)
     ? t('nextSinceYesterday')
     : t('nextSinceWeekday', { weekday: fmtTradingDate(new Date(`${prior}T12:00:00-05:00`), { weekday: 'long' }, clock) });
+}
+
+/** ". The newest prices didn't load. These are from 4 minutes ago…" With no known time it claims none. */
+function useDelayedNote(pricedAt: number | null): string {
+  const { t } = useTranslation('holdings');
+  const clock = useClock();
+  const minute = useMinute();
+  if (pricedAt === null) return t('nextSubDelayed');
+  const mins = Math.max(1, Math.round((minute - pricedAt) / 60_000));
+  if (mins < 60) return t('nextSubDelayedAgo', { count: mins });
+  const at = new Date(pricedAt);
+  const time = fmtClockTime(at, clock);
+  const day = fmtClockDate(at, { weekday: 'long' }, clock);
+  return t('nextSubDelayedAt', { time: day === fmtClockDate(new Date(minute), { weekday: 'long' }, clock) ? time : `${day} ${time}` });
 }
 
 /** Small status pill beside the page title. The dot carries the colour, the words carry the state. */
@@ -102,6 +117,10 @@ interface HeadlineProps {
   overnight: boolean;
   live: boolean;
   delayed: boolean;
+  /** When the oldest price is from, while delayed. Null when one of them has no known time. */
+  pricedAt: number | null;
+  /** A later visit of the day: no counter roll, the light is simply there. */
+  calm: boolean;
   isLoading: boolean;
   /** Prices never arrived. */
   failed: boolean;
@@ -110,9 +129,10 @@ interface HeadlineProps {
 }
 
 /** The page's answer to "how am I doing": one sentence, with the light behind its number. */
-export function Headline({ move, session, lastSession, overnight, live, delayed, isLoading, failed, onRetry, roundNumbers }: HeadlineProps) {
+export function Headline({ move, session, lastSession, overnight, live, delayed, pricedAt, calm, isLoading, failed, onRetry, roundNumbers }: HeadlineProps) {
   const { t } = useTranslation('holdings');
   const since = useSinceClose();
+  const delayedNote = useDelayedNote(pricedAt);
   const digits = roundNumbers ? 1 : 2;
 
   if (failed) {
@@ -131,8 +151,9 @@ export function Headline({ move, session, lastSession, overnight, live, delayed,
     return (
       <div aria-busy>
         <Greeting />
-        <Skeleton className="mt-3 h-[82px] w-full max-w-[300px] rounded-lg sm:h-[67px] sm:max-w-[640px]" />
-        <p className="mt-4 text-sm leading-[1.55] text-(--body)">{t('nextSubLoading')}</p>
+        {/* The same text box as the sentence, so nothing moves when it arrives: two lines on a phone, one above. */}
+        <div className="hn-headline mt-3"><Skeleton className="max-w-[300px] rounded-lg sm:max-w-[10em]">&nbsp;<br className="sm:hidden" />&nbsp;</Skeleton></div>
+        <p className="mt-4 text-sm leading-[1.55] text-(--body) max-sm:min-h-[3.1em]">{t('nextSubLoading')}</p>
       </div>
     );
   }
@@ -144,7 +165,7 @@ export function Headline({ move, session, lastSession, overnight, live, delayed,
   const [before, after] = t(`nextHeadline_${when}_${dir}`, { pct: '|' }).split('|');
 
   const source = delayed
-    ? t('nextSubDelayed')
+    ? delayedNote
     : session === 'pre-market'
       ? t(live ? 'nextSubPreLive' : 'nextSubPre')
       : session === 'after-hours'
@@ -154,7 +175,7 @@ export function Headline({ move, session, lastSession, overnight, live, delayed,
   return (
     <div>
       <Greeting />
-      <p className="hn-headline mt-3">
+      <p className={cn('hn-headline mt-3', calm && 'hn-still')}>
         {before}
         <span className="relative inline-block">
           {strength > 0 && (
@@ -171,7 +192,7 @@ export function Headline({ move, session, lastSession, overnight, live, delayed,
       {overnight ? (
         <OvernightNotice className="mt-4 max-w-[70ch] text-sm" />
       ) : (
-        <p className="mt-4 max-w-[70ch] text-sm leading-[1.55] text-(--body)">
+        <p className="mt-4 max-w-[70ch] text-pretty text-sm leading-[1.55] text-(--body)">
           {lastSession ? t('nextSubClosed') : `${since}${source}`}
         </p>
       )}

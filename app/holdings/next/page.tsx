@@ -7,12 +7,13 @@
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
 import { HoldingsIcon } from '@/components/icons/holdings';
 import { PlusIcon } from '@/components/icons/plus';
 import { RefreshIcon } from '@/components/icons/refresh';
 import { ConnectIcon } from '@/components/icons/connect';
 import { AuthGate } from '@/components/ui/AuthGate';
+import { Button } from '@/components/ui/button';
 import { HoldingsPreview } from '@/components/billing/HoldingsPreview';
 import { ProBadge } from '@/components/billing/ProBadge';
 import { AddHoldingModal } from '@/components/holdings/AddHoldingModal';
@@ -25,9 +26,11 @@ import { Segment, ThemeButton } from '@/components/holdings-next/HeaderControls'
 import { Headline, SessionPill } from '@/components/holdings-next/Headline';
 import { Ledger } from '@/components/holdings-next/Ledger';
 import { Stage } from '@/components/holdings-next/Stage';
+import { money } from '@/components/holdings-next/format';
 import { PositionsTable } from '@/components/holdings-next/PositionsTable';
 import { UpClose } from '@/components/holdings-next/UpClose';
 import { EmptyHoldings } from '@/components/holdings-next/EmptyHoldings';
+import { useCalm } from '@/components/holdings-next/first-visit';
 import { liveDay } from '@/lib/holdings/daily-performance';
 import { todayET } from '@/lib/dates/calendar-format';
 import { useHoldings, useHoldingSales } from '@/hooks/use-holdings';
@@ -35,10 +38,12 @@ import { dayMove } from '@/lib/holdings/day-move';
 import { isOpenPosition } from '@/lib/holdings/open-position';
 import { totalReturn } from '@/lib/holdings/total-return';
 import { useIsOvernight, useTradingSession } from '@/hooks/use-trading-session';
-import { fetchHoldingQuotes } from '@/lib/holdings/holding-quotes';
+import { fetchHoldingQuotes, type BatchQuote } from '@/lib/holdings/holding-quotes';
+import { keepLastGood, oldestPrice, streamQuiet } from '@/lib/holdings/quote-age';
 import { useCashValue } from '@/hooks/use-cash-value';
 import { useAuth } from '@/hooks/use-auth';
 import { useLivePrices } from '@/hooks/use-live-prices';
+import { useMinute } from '@/hooks/use-minute';
 import { useThrottle } from '@/hooks/use-throttle';
 import { createBrowserClient } from '@/lib/supabase/client';
 import { useBrokerageAccounts, useBrokerageConnect } from '@/hooks/use-brokerage';
@@ -48,14 +53,22 @@ import { useExchangeRates } from '@/hooks/use-exchange-rates';
 import { useUserSettings } from '@/hooks/use-user-settings';
 import { listingMic } from '@/lib/assets/asset-type';
 import type { HoldingWithPrice } from '@/components/holdings/types';
+import { cn } from '@/lib/utils';
 
 const connectButton =
   'hn-hit inline-flex h-9 items-center justify-center gap-2 rounded-lg border border-border px-3.5 text-[13px] font-medium text-foreground transition-colors hover:border-muted-foreground disabled:opacity-50 max-sm:w-9 max-sm:px-0';
 
+interface QuotesData {
+  quotes: Record<string, BatchQuote>;
+  sectors: Record<string, string | null>;
+}
+
 export default function HoldingsNextPage() {
   const { t } = useTranslation('holdings');
   const { user, isAuthenticated } = useAuth();
-  const { data: allHoldings, isLoading: holdingsLoading } = useHoldings({ includeClosed: true });
+  const { data: allHoldings, isError: holdingsError, refetch: refetchHoldings } = useHoldings({ includeClosed: true });
+  const holdingsFailed = holdingsError && !allHoldings;
+  const holdingsLoading = !allHoldings && !holdingsError;
   const holdings = useMemo(() => (allHoldings ?? []).filter(isOpenPosition), [allHoldings]);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [isImportModalOpen, setIsImportModalOpen] = useState(false);
@@ -97,10 +110,15 @@ export default function HoldingsNextPage() {
   const livePrices = useLivePrices(holdingSymbols);
   const throttledLivePrices = useThrottle(livePrices, 3000);
 
+  // The stream can stop without a word. Off-hours a silence only means nobody traded.
+  const minute = useMinute();
+  const quiet = (session === 'regular' || isPreMarket) && streamQuiet(livePrices.values(), minute);
+
   // Same query key as /holdings, so the two pages share the cached quotes.
+  const queryClient = useQueryClient();
   const quotesData = useQuery({
     queryKey: ['holdings-quotes', holdings?.map((h) => h.symbol), wantsExtendedPricing],
-    queryFn: async () => {
+    queryFn: async (): Promise<QuotesData> => {
       if (!holdings || holdings.length === 0) return { quotes: {}, sectors: {} };
       const supabase = createBrowserClient();
       const sectorMap: Record<string, string | null> = {};
@@ -128,33 +146,46 @@ export default function HoldingsNextPage() {
       for (const ticker of tickers) {
         if (!(ticker in sectorMap)) sectorMap[ticker] = dbCompanyMap.get(ticker)?.sector ?? null;
       }
-      const quotes = await fetchHoldingQuotes(tickers, holdings, wantsExtendedPricing);
-      return { quotes, sectors: sectorMap };
+      // A failed refresh freezes the last good prices, also when the session just changed and the key with it.
+      const last = queryClient.getQueryCache().findAll({ queryKey: ['holdings-quotes'] })
+        .sort((a, b) => b.state.dataUpdatedAt - a.state.dataUpdatedAt)[0]?.state.data as QuotesData | undefined;
+      const fetched = await fetchHoldingQuotes(tickers, holdings, wantsExtendedPricing).catch(() => ({}));
+      return { quotes: keepLastGood(fetched, last?.quotes, Date.now()), sectors: sectorMap };
     },
     enabled: !!holdings && holdings.length > 0,
     staleTime: isPreMarket ? 90 * 1000 : session === 'regular' ? 3 * 60 * 1000 : 10 * 60 * 1000,
-    refetchInterval: isPreMarket ? 90 * 1000 : false,
+    refetchInterval: (query) => {
+      const quotes = Object.values(query.state.data?.quotes ?? {});
+      if (quotes.length > 0 && quotes.every((q) => q.stale)) return 60 * 1000;
+      return isPreMarket || quiet ? 90 * 1000 : false;
+    },
+    placeholderData: keepPreviousData,
     gcTime: 5 * 60 * 1000,
   });
 
   // Copied from app/holdings/page.tsx: see the comments there for the FX and day-change rules.
-  const holdingsWithPrices = useMemo((): HoldingWithPrice[] => {
+  const holdingsWithPrices = useMemo((): (HoldingWithPrice & { pricedAt?: number })[] => {
     const quotesMap = quotesData.data?.quotes || {};
     const sectorsMap = quotesData.data?.sectors || {};
     const conv = (usd: number) => usd * currentFxRate;
     const toUsd = (h: { trading_currency: string | null }) => listingToUsd(h.trading_currency, exchangeRates.data);
+    // A live price wins, until the stream has gone quiet and the last refresh is newer.
+    const tickFor = (symbol: string) => {
+      const tick = throttledLivePrices.get(symbol);
+      return tick && quiet && (quotesMap[symbol]?.asOf ?? 0) > (tick.at ?? 0) ? undefined : tick;
+    };
     const totalMarketValueUSD = holdings.reduce((sum, holding) => {
-      const price = throttledLivePrices.get(holding.symbol)?.price ?? quotesMap[holding.symbol]?.price;
+      const price = tickFor(holding.symbol)?.price ?? quotesMap[holding.symbol]?.price;
       return price && holding.quantity ? sum + price * holding.quantity * toUsd(holding) : sum;
     }, cashValue / currentFxRate);
 
     return holdings.map((holding) => {
-      const liveQuote = throttledLivePrices.get(holding.symbol);
+      const liveQuote = tickFor(holding.symbol);
       const batchQuote = quotesMap[holding.symbol];
       const fx = toUsd(holding);
       const currentPriceNative = liveQuote?.price ?? batchQuote?.price;
       const currentPriceUSD = currentPriceNative !== undefined ? currentPriceNative * fx : undefined;
-      const isPriceStale = !liveQuote && !!batchQuote?.stale;
+      const isPriceStale = !!batchQuote?.stale && (!liveQuote || quiet);
       const previousCloseNative =
         batchQuote && batchQuote.price > 0 && batchQuote.change !== undefined
           ? batchQuote.price - batchQuote.change
@@ -197,9 +228,10 @@ export default function HoldingsNextPage() {
         logoUrl: holding.logo_url ?? null,
         sector: sectorsMap[holding.symbol] ?? null,
         isPriceStale,
+        pricedAt: liveQuote ? liveQuote.at : batchQuote?.asOf,
       };
     });
-  }, [holdings, quotesData.data, currentFxRate, exchangeRates.data, userCurrency, throttledLivePrices, cashValue]);
+  }, [holdings, quotesData.data, currentFxRate, exchangeRates.data, userCurrency, throttledLivePrices, cashValue, quiet]);
 
   const throttledHoldings = useThrottle(holdingsWithPrices, 3000);
   const hasPricedHoldings = throttledHoldings.some((h) => h.currentPrice !== undefined);
@@ -207,14 +239,14 @@ export default function HoldingsNextPage() {
   const pricesFailed =
     !holdingsLoading && holdings.length > 0 && quotesData.isFetched && !quotesData.isFetching &&
     !hasPricedHoldings && !holdingsWithPrices.some((h) => h.currentPrice !== undefined);
-  const statsLoading = !pricesFailed && (holdingsLoading || ratesPending || quotesData.isLoading || (!!holdings.length && !hasPricedHoldings));
+  const statsLoading = !pricesFailed && !holdingsFailed && (holdingsLoading || ratesPending || quotesData.isLoading || (!!holdings.length && !hasPricedHoldings));
   const move = useMemo(() => dayMove(throttledHoldings), [throttledHoldings]);
-  // A market is open but every price on the page is a stored one, or the last refresh failed.
+  // A market is open but every price on the page is an old one.
   const priced = throttledHoldings.filter((h) => h.currentPrice !== undefined);
-  const delayed =
-    !lastSession && priced.length > 0 &&
-    (priced.every((h) => h.isPriceStale) || (quotesData.isError && livePrices.size === 0));
-  const live = livePrices.size > 0;
+  const delayed = !lastSession && priced.length > 0 && priced.every((h) => h.isPriceStale);
+  const pricedAt = delayed ? oldestPrice(priced.map((h) => h.pricedAt)) : null;
+  const live = livePrices.size > 0 && !quiet;
+  const calm = useCalm(!statsLoading && hasPricedHoldings);
   const insightEnabled = quotesData.isFetched && (userCurrency === 'USD' || !!exchangeRates.data);
   const total = useMemo(
     () => totalReturn(throttledHoldings, sales, currentFxRate, exchangeRates.data),
@@ -237,7 +269,8 @@ export default function HoldingsNextPage() {
     );
   }
 
-  const empty = !holdingsLoading && holdings.length === 0;
+  const empty = !!allHoldings && holdings.length === 0;
+  const noNumbers = empty || holdingsFailed;
 
   return (
     <div className="container isolate mx-auto max-w-7xl space-y-12 px-4 py-8 sm:px-6 lg:px-8">
@@ -252,9 +285,9 @@ export default function HoldingsNextPage() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <h1 className="text-[15px] font-semibold">{t('nextTitle')}</h1>
-            {!empty && <SessionPill session={session} overnight={overnight} live={live} delayed={delayed} />}
+            {!noNumbers && <SessionPill session={session} overnight={overnight} live={live} delayed={delayed} />}
           </div>
-          {!empty && (
+          {!noNumbers && (
             <div className="flex flex-wrap items-center gap-2">
               {homeCurrency !== 'USD' && (
                 <Segment label={t('nextCurrency')} options={['USD', homeCurrency]} value={userCurrency} onChange={(c) => setInUsd(c === 'USD')} />
@@ -292,16 +325,24 @@ export default function HoldingsNextPage() {
         <ImportUndoBanner />
         {brokerageConfigured && isBrokerageConnected && <BrokerageConnect />}
 
-        {empty ? (
+        {holdingsFailed ? (
+          <div role="alert" className="pt-1 sm:pt-5">
+            <p className="hn-headline">{t('nextHoldingsFailed')}</p>
+            <p className="mt-4 max-w-[60ch] text-sm leading-[1.55] text-(--body)">{t('nextHoldingsFailedBody')}</p>
+            <Button variant="outline" onClick={() => refetchHoldings()} className="mt-4 max-sm:min-h-11">{t('insightRetry')}</Button>
+          </div>
+        ) : empty ? (
           <EmptyHoldings
             onAddClick={() => setIsAddModalOpen(true)}
             onImportClick={() => setIsImportModalOpen(true)}
             onConnect={() => connectMutation.mutate()}
             canConnect={canConnectBrokerage}
             brokerageConfigured={brokerageConfigured}
+            cash={cashBalance ? money(cashValue, userCurrency, roundNumbers) : null}
+            onCashClick={() => setIsCashDialogOpen(true)}
           />
         ) : (
-          <div className="pt-1 sm:pt-5">
+          <div className={cn('pt-1 sm:pt-5', delayed && 'hn-delayed')}>
             <Headline
               move={move}
               session={session}
@@ -309,6 +350,8 @@ export default function HoldingsNextPage() {
               overnight={overnight}
               live={live}
               delayed={delayed}
+              pricedAt={pricedAt}
+              calm={calm}
               isLoading={statsLoading}
               failed={pricesFailed}
               onRetry={() => quotesData.refetch()}
@@ -323,6 +366,7 @@ export default function HoldingsNextPage() {
                   isLoading={statsLoading}
                   currency={userCurrency}
                   fxRate={currentFxRate}
+                  calm={calm}
                 />
                 <Ledger
                   move={move}
@@ -340,9 +384,10 @@ export default function HoldingsNextPage() {
         )}
       </div>
 
-      {!empty && (
+      {!noNumbers && (
         <>
           <Stage
+            calm={calm}
             holdings={throttledHoldings}
             cashValue={cashBalance ? cashValue : 0}
             currency={userCurrency}
@@ -359,7 +404,7 @@ export default function HoldingsNextPage() {
             currency={userCurrency}
             roundNumbers={roundNumbers}
             isLoading={holdingsLoading}
-            isPricesLoading={quotesData.isLoading}
+            isPricesLoading={quotesData.isLoading || quotesData.isPlaceholderData}
             ratesPending={ratesPending}
             lastSession={lastSession}
             cashValue={cashBalance ? cashValue : null}

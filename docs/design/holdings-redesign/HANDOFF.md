@@ -49,7 +49,7 @@ The final design is **5a** (light, "Paper"), **5b** (dark, "Night") and **5f** (
   - A last-close price is grey with a note instead of faded red or green, which was too hard to read.
   - Detailed shows today's move under the price instead of in its own column. Phones have no Simple / Detailed switch, as on board 5f.
   - Amounts wait for the exchange rates, so kroner never starts as a dollar number (also fixes the same gap in the phase 2 numbers).
-- **Phase 5 is done on that scope**, waiting for review: `UpClose` with `ThisWeekCard`, `DividendsCard`, `HealthCard`, `MixCard` and `RiskCard` in `components/holdings-next/`. `PortfolioRiskAnalysis` got an optional render prop, so running, resuming and the paywall exist once; the live card draws as before. Where it differs from the text below, and why:
+- **Phase 5 is done on that scope**, approved by going ahead: `UpClose` with `ThisWeekCard`, `DividendsCard`, `HealthCard`, `MixCard` and `RiskCard` in `components/holdings-next/`. `PortfolioRiskAnalysis` got an optional render prop, so running, resuming and the paywall exist once; the live card draws as before. Where it differs from the text below, and why:
   - This week lists pay dates, not ex-dividend dates: money arriving is what the reader asks about. With nothing left this week it shows the next three things within two weeks.
   - Crypto also moves at the weekend, so those two days get a line under the strip. They are in the week's total.
   - Dividends says the yearly total on Pro only, as today.
@@ -57,6 +57,14 @@ The final design is **5a** (light, "Paper"), **5b** (dark, "Night") and **5f** (
   - Your mix opens each name into the holdings behind it, and counts cash when it is tracked.
   - The five health scores are still out of their own maximum (28/30), and each opens what it means and who pulls it up or down.
   - Risk check: a check done on a different number of holdings says so. Before the first check it says how much the three biggest holdings weigh. Failed deletes and a history that didn't load are now shown.
+- **Phase 6 is done on that scope**, waiting for review: every state below. How old a price is and when the stream has gone quiet are in `lib/holdings/quote-age.ts` (`npx tsx scripts/test-quote-age.ts`), the first visit of the day in `components/holdings-next/first-visit.ts`. Where it differs from the text below, and why:
+  - "Delayed" also covers a live stream that says nothing for more than two minutes while the market is open. The page then asks for prices itself, every 60 to 90 seconds, and recovers on its own.
+  - The age is only shown when it is known. A price with no known time says these are the last ones we have.
+  - The numbers dim to 0.8 on dark but only 0.89 on paper, where 0.8 put red at 4.0:1.
+  - A later visit opens settled, but what the reader sets off still moves: another range, the map switch, "Another insight".
+  - A failed holdings load used to show the empty page, as if nothing was owned. It now says so, with a retry.
+  - The empty page keeps its design, is translated, and keeps the cash and the sales history of someone who sold everything.
+  - The preview banner stays in English: it goes away at the swap.
 
 ## Ground rules
 

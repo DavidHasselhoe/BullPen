@@ -36,7 +36,7 @@ async function fetchCloses(symbol: string, range: string): Promise<Closes | null
   return ((await res.json()).candles ?? null) as Closes | null;
 }
 
-export function GainChart({ holdings, currency, fxRate, rates, isLoading: holdingsLoading, liveTotal, live, roundNumbers, active }: {
+export function GainChart({ holdings, currency, fxRate, rates, isLoading: holdingsLoading, liveTotal, live, roundNumbers, active, calm }: {
   holdings: HoldingWithPrice[];
   currency: CurrencyCode;
   fxRate: number;
@@ -47,11 +47,14 @@ export function GainChart({ holdings, currency, fxRate, rates, isLoading: holdin
   roundNumbers: boolean;
   /** False while the map is showing: price history is only fetched once someone looks at it. */
   active: boolean;
+  /** A later visit of the day: the first line is simply there. Picking a range still draws its own. */
+  calm: boolean;
 }) {
   const { t } = useTranslation('holdings');
   const clock = useClock();
   const { data: sales } = useHoldingSales();
   const [range, setRange] = useState<Range>('1W');
+  const [ranged, setRanged] = useState(false);
   const [compare, setCompare] = useState(false);
   const [at, setAt] = useState<number | null>(null);
   const [openedAt] = useState(() => Math.floor(Date.now() / 1000));
@@ -206,7 +209,8 @@ export function GainChart({ holdings, currency, fxRate, rates, isLoading: holdin
             onBlur={() => setAt(null)}
             className={cn('absolute inset-0 cursor-crosshair touch-pan-y select-none rounded-lg transition-opacity duration-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring', switching && 'opacity-40')}
           >
-            <svg aria-hidden width={w} height={h} className="absolute inset-0 overflow-visible">
+            {/* While a picked range loads, the old line must not start drawing again. */}
+            <svg aria-hidden width={w} height={h} className={cn('absolute inset-0 overflow-visible', calm && (!ranged || shown !== range) && 'hn-still')}>
               <defs>
                 <linearGradient id="hn-area" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="0" stopColor="var(--foreground)" stopOpacity="0.06" />
@@ -241,14 +245,15 @@ export function GainChart({ holdings, currency, fxRate, rates, isLoading: holdin
       </div>
 
       <div className="mt-3 flex flex-col gap-2.5 text-[13px] text-muted-foreground lg:flex-row lg:items-center lg:justify-between lg:gap-x-6">
-        <p className="min-h-5">{ready && <>{amount(last!)} {t(`nextRange_${shown}`)}</>}</p>
+        <p className="min-h-5">{pending && <span className="block h-4 w-44 animate-shimmer rounded-md" />}{ready && <>{amount(last!)} {t(`nextRange_${shown}`)}</>}</p>
         <div className="flex flex-wrap items-center gap-x-3.5 gap-y-2.5 lg:justify-end">
-          {ready && (
+          {(ready || pending) && (
             <button
               type="button"
+              disabled={pending}
               aria-pressed={compare}
               onClick={() => setCompare((v) => !v)}
-              className={cn('hn-hit inline-flex h-7 items-center gap-2 rounded-full border border-border px-3 text-xs font-medium transition-colors', compare ? 'bg-muted text-foreground' : 'text-(--body) hover:border-muted-foreground')}
+              className={cn('hn-hit inline-flex h-7 items-center gap-2 rounded-full border border-border px-3 text-xs font-medium transition-colors disabled:opacity-50', compare ? 'bg-muted text-foreground' : 'text-(--body) hover:border-muted-foreground')}
             >
               <span aria-hidden className="w-3.5 border-t-[1.5px] border-dashed border-muted-foreground" />
               {t(compare ? 'nextCompareHide' : 'nextCompare')}
@@ -264,6 +269,7 @@ export function GainChart({ holdings, currency, fxRate, rates, isLoading: holdin
               </span>
             )
           )}
+          {holdingsLoading && ranges.length === 0 && <Skeleton className="h-7 w-44 rounded-full" />}
           {ranges.length > 0 && (
             <div role="group" aria-label={t('nextChartRange')} className="flex flex-wrap gap-1">
               {ranges.map((r) => (
@@ -271,7 +277,7 @@ export function GainChart({ holdings, currency, fxRate, rates, isLoading: holdin
                   key={r}
                   type="button"
                   aria-pressed={r === range}
-                  onClick={() => { setRange(r); setAt(null); }}
+                  onClick={() => { if (r !== range) setRanged(true); setRange(r); setAt(null); }}
                   className={cn('hn-hit h-7 rounded-full px-3 text-xs font-medium tabular-nums transition-colors', r === range ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground')}
                 >
                   {r === 'MAX' ? t('nextRangeAll') : r}

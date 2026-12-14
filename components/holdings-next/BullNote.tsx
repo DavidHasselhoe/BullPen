@@ -10,12 +10,14 @@ import { factSentence, formatters } from '@/components/holdings/TodayInsightCard
 import type { HoldingWithPrice } from '@/components/holdings/types';
 import { LockIcon } from '@/components/icons/lock';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useEntitlements } from '@/hooks/use-entitlements';
 import { useHoldingInsight } from '@/hooks/use-holding-insight';
 import { useIntlLocale } from '@/hooks/use-intl-locale';
 import { trackEvent } from '@/lib/analytics/track';
 import type { CurrencyCode } from '@/lib/currency/currency-conversion';
 import { movers } from '@/lib/holdings/day-move';
 import { PRO_DAILY_INSIGHTS } from '@/lib/holdings/insights/gate';
+import { cn } from '@/lib/utils';
 import { holdingName } from './format';
 import { textLink } from './UpCard';
 
@@ -30,6 +32,8 @@ interface Props {
   isLoading: boolean;
   currency: CurrencyCode;
   fxRate: number;
+  /** A later visit of the day: the note is simply there. "Another insight" still reveals its own. */
+  calm: boolean;
 }
 
 /**
@@ -37,13 +41,16 @@ interface Props {
  * is open (a free account outside its weekly look, or a failed request) the note
  * says who moved the portfolio, worked out from the prices on the page.
  */
-export function BullNote({ holdings, lastSession, enabled, isLoading, currency, fxRate }: Props) {
+export function BullNote({ holdings, lastSession, enabled, isLoading, currency, fxRate, calm }: Props) {
   const { t } = useTranslation('holdings');
   const locale = useIntlLocale();
   const { open } = useAIPanel();
   const { query, another, canAnother } = useHoldingInsight(enabled);
   const data = query.data;
   const card = data?.cards.at(-1);
+  const shownToday = data?.shownToday ?? 0;
+  const [opening, setOpening] = useState<number | null>(null);
+  if (opening === null && !query.isPending) setOpening(shownToday);
 
   // One view event per card shown, keyed so a re-render doesn't count again.
   const tracked = useRef<string | null>(null);
@@ -60,11 +67,16 @@ export function BullNote({ holdings, lastSession, enabled, isLoading, currency, 
     return (
       <div className="mt-[22px] flex max-w-[800px] gap-3.5" aria-hidden>
         <Skeleton className="h-[30px] w-[30px] shrink-0 rounded-full" />
-        <div className="min-w-0 flex-1 space-y-2.5 pt-1.5">
-          <Skeleton className="h-3 w-40" />
-          <Skeleton className="h-6 w-full" />
-          <Skeleton className="h-6 w-2/3" />
-          <Skeleton className="h-4 w-56" />
+        {/* Room for the usual sentence: four lines on a phone, two above. */}
+        <div className="min-w-0 flex-1">
+          <div className="mt-1.5 flex h-4 items-center"><Skeleton className="h-3 w-40" /></div>
+          <div className="mt-1.5 text-[17px] sm:text-xl">
+            {['w-full', 'w-11/12 sm:w-2/3', 'w-full sm:hidden', 'w-1/2 sm:hidden'].map((w) => (
+              <div key={w} className={cn('flex h-[1.45em] items-center', w.includes('sm:hidden') && 'sm:hidden')}><Skeleton className={cn('h-[0.95em]', w)} /></div>
+            ))}
+          </div>
+          <div className="mt-2.5 flex h-5 items-center"><Skeleton className="h-3.5 w-24" /></div>
+          <div className="mt-2 flex h-8 items-center sm:h-4"><Skeleton className="h-3 w-72 max-w-full" /></div>
         </div>
       </div>
     );
@@ -110,7 +122,7 @@ export function BullNote({ holdings, lastSession, enabled, isLoading, currency, 
 
   return (
     // Keyed by the card: "Another insight" plays the reveal again, a price tick doesn't.
-    <div key={`${card?.kind}:${data?.shownToday ?? 0}`} className="mt-[22px] flex max-w-[800px] items-start gap-3.5">
+    <div key={`${card?.kind}:${shownToday}`} className={cn('mt-[22px] flex max-w-[800px] items-start gap-3.5', calm && shownToday === opening && 'hn-still')}>
       <span className="hn-badge" aria-hidden>
         <svg viewBox="0 0 16 16" className="h-[13px] w-[13px]" fill="currentColor">
           <path d="M8 1.5l1.6 4.2 4.4 1.3-4.4 1.3L8 12.5 6.4 8.3 2 7l4.4-1.3z" />
@@ -162,8 +174,11 @@ export function BullNote({ holdings, lastSession, enabled, isLoading, currency, 
 export function LockedFact({ enabled }: { enabled: boolean }) {
   const { t } = useTranslation('holdings');
   const { query } = useHoldingInsight(enabled);
+  const { isPro } = useEntitlements();
   const [open, setOpen] = useState(false);
   const card = query.data?.cards.at(-1);
+  // Most days a free account gets this line, so its room is kept while we find out.
+  if (query.isPending && !isPro) return <Skeleton aria-hidden className="mt-[22px] h-11 w-72 max-w-full rounded-full sm:h-[34px]" />;
   if (card?.kind !== 'locked') return null;
   return (
     <div className="mt-[22px]">

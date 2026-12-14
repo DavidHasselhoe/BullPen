@@ -7,6 +7,8 @@ export interface BatchQuote {
   change: number;
   changePercent: number;
   stale?: boolean;
+  /** When this price was fetched (ms). On a `stale` quote from the server: when it was stored, if known. */
+  asOf?: number;
 }
 
 /**

@@ -18,7 +18,7 @@ import { glyph, holdingName, money, signedMoney, signedPct, toneClass } from './
 const PCT_SIZES = [[26, 60_000], [19, 25_000], [15, 0], [12, 0]] as const;
 
 /** Every holding as a box: size is its share of the money, colour is what it did today. */
-export function TodayMap({ holdings, cashValue, currency, roundNumbers, lastSession, isLoading, active }: {
+export function TodayMap({ holdings, cashValue, currency, roundNumbers, lastSession, isLoading, active, still }: {
   holdings: HoldingWithPrice[];
   cashValue: number;
   currency: CurrencyCode;
@@ -26,6 +26,8 @@ export function TodayMap({ holdings, cashValue, currency, roundNumbers, lastSess
   lastSession: boolean;
   isLoading: boolean;
   active: boolean;
+  /** A later visit of the day that opens on the map: the boxes are simply there. */
+  still: boolean;
 }) {
   const { t } = useTranslation('holdings');
   const [ref, { w, h }] = useSize();
@@ -66,7 +68,7 @@ export function TodayMap({ holdings, cashValue, currency, roundNumbers, lastSess
         ))}
       </div>
 
-      <div ref={ref} className={cn('relative -mx-[3px] mt-3.5 min-h-[302px] flex-1 sm:min-h-[330px]', active && 'hn-boxes')}>
+      <div ref={ref} className={cn('relative -mx-[3px] mt-3.5 min-h-[302px] flex-1 sm:min-h-[330px]', active && 'hn-boxes', still && 'hn-still')}>
         {isLoading && <Skeleton className="absolute inset-0 rounded-xl" />}
         {!isLoading && w > 0 && boxes.length === 0 && (
           <p role="alert" className="absolute inset-0 flex items-center justify-center text-center text-sm text-(--body)">{t('nextPricesFailed')}</p>

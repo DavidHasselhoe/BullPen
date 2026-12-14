@@ -57,6 +57,7 @@ export function Ledger({ move, total, cashValue, currency, roundNumbers, lastSes
         value={signedMoney(total.total, currency, roundNumbers)}
         dir={gainDir}
         isLoading={isLoading}
+        lines={total.realized !== 0 ? 2 : 1}
       >
         <span className={cn('tabular-nums', toneClass(gainDir))}>{signedPct(total.pct, roundNumbers)}</span> {t('nextLedgerSinceStart')}
         {total.realized !== 0 && (
@@ -70,13 +71,15 @@ export function Ledger({ move, total, cashValue, currency, roundNumbers, lastSes
   );
 }
 
-function Cell({ label, tip, value, dir = 'flat', action, isLoading, children }: {
+function Cell({ label, tip, value, dir = 'flat', action, isLoading, lines = 1, children }: {
   label: string;
   tip: string;
   value: string;
   dir?: Direction;
   action?: ReactNode;
   isLoading: boolean;
+  /** How many lines sit under the figure, so loading takes the same room. */
+  lines?: 1 | 2;
   children: ReactNode;
 }) {
   return (
@@ -90,8 +93,8 @@ function Cell({ label, tip, value, dir = 'flat', action, isLoading, children }: 
       <dd>
         {isLoading ? (
           <>
-            <Skeleton className="mt-1.5 h-[26px] w-28 max-w-full sm:h-[34px] sm:w-36" />
-            <Skeleton className="mt-1.5 h-3.5 w-24" />
+            <div className="hn-figure mt-1" style={{ '--n': 1 } as CSSProperties}><Skeleton className="w-28 max-w-full sm:w-36">&nbsp;</Skeleton></div>
+            <div className="mt-1 text-xs"><Skeleton className="w-24">&nbsp;{lines === 2 && <><br />&nbsp;</>}</Skeleton></div>
           </>
         ) : (
           <>

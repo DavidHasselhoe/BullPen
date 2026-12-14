@@ -27,6 +27,8 @@ interface BatchQuote {
   /** True when this came from the last-known-price cache, not a fresh quote
    *  this request — surface it dimmed as "last close" rather than live. */
   stale?: boolean;
+  /** When a `stale` price was stored (ms), if known. */
+  asOf?: number;
 }
 
 /** Derive absolute $ change from a cached price + %change (exact, not an
@@ -141,6 +143,7 @@ async function handler(request: NextRequest) {
           change: deriveChange(seed.price, seed.changePercent),
           changePercent: seed.changePercent ?? 0,
           stale: true,
+          ...(seed.at ? { asOf: seed.at } : {}),
         };
       }
     }
