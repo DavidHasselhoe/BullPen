@@ -1,5 +1,31 @@
 [
   {
+    "date": "2026-12-14",
+    "entries": [
+      {
+        "type": "fixed",
+        "text": "The 3Y and 10Y buttons on the My Holdings chart now show three and ten years. Before, both stopped at one year",
+        "highlight": true
+      },
+      {
+        "type": "fixed",
+        "text": "If you view your money in another currency than US dollars, Home and My Holdings no longer show dollar amounts under that currency's name while exchange rates load"
+      },
+      {
+        "type": "improved",
+        "text": "Bull's daily fact about your stocks now says what time its prices are from"
+      },
+      {
+        "type": "fixed",
+        "text": "If a saved risk analysis cannot be opened or deleted, My Holdings now tells you"
+      },
+      {
+        "type": "fixed",
+        "text": "On a stock's Congress trades page, politicians without a page of their own are no longer links that lead nowhere"
+      }
+    ]
+  },
+  {
     "date": "2026-12-13",
     "entries": [
       {
