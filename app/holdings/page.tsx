@@ -82,7 +82,7 @@ export default function HoldingsPage() {
   const canConnectBrokerage = useEntitlements().can('brokerage');
 
   // Resolve the user's preferred display currency
-  const userCurrency = useMemo((): CurrencyCode => {
+  const homeCurrency = useMemo((): CurrencyCode => {
     const settings = (user?.settings as Record<string, unknown>) ?? {};
     const c = settings.default_currency as string | undefined;
     if (!c || c === 'exchange') return 'USD';
@@ -93,7 +93,14 @@ export default function HoldingsPage() {
   // held or was sold (sales stay in total P/L and the chart).
   const { data: sales } = useHoldingSales();
   const hasForeignListings = [...holdings, ...(sales ?? [])].some((h) => (h.trading_currency ?? 'USD') !== 'USD');
-  const exchangeRates = useExchangeRates(userCurrency, hasForeignListings);
+  const exchangeRates = useExchangeRates(homeCurrency, hasForeignListings);
+  const ratesPending = exchangeRates.isLoading;
+
+  // Without rates the math below runs at 1 to 1, so every amount is in dollars and has
+  // to say so. A failed request resolves to null and lands here too: the page then
+  // stays in USD instead of showing dollars under another currency's name.
+  const canConvert = homeCurrency === 'USD' || !!exchangeRates.data;
+  const userCurrency: CurrencyCode = canConvert ? homeCurrency : 'USD';
 
   // Scalar rate: 1 USD = X userCurrency at today's rates (1 when USD). Hoisted out of
   // holdingsWithPrices so PortfolioPerformanceChart can convert its own USD-denominated
@@ -315,9 +322,23 @@ export default function HoldingsPage() {
   // Throttle at 3 s so live WebSocket ticks don't thrash the entire UI on every price event.
   // The portfolio value widget updates instantly (it reads livePrices directly via the memo),
   // but the table rows and dashboard stats re-render at most once every 3 seconds.
-  const throttledHoldings = useThrottle(holdingsWithPrices, 3000);
+  const fresh = useMemo(
+    () => ({ rows: holdingsWithPrices, currency: userCurrency, rates: exchangeRates.data }),
+    [holdingsWithPrices, userCurrency, exchangeRates.data]
+  );
+  const paced = useThrottle(fresh, 3000);
+  // The paced copy trails by up to 3 seconds. Right after a currency switch or when the
+  // rates arrive it still holds the old amounts, so the fresh rows are used until it catches up.
+  const throttledHoldings =
+    paced.currency === userCurrency && paced.rates === exchangeRates.data ? paced.rows : holdingsWithPrices;
   const hasPricedHoldings = throttledHoldings.some((h) => h.currentPrice !== undefined);
-  const statsLoading = holdingsLoading || quotesData.isLoading || (!!holdings?.length && !hasPricedHoldings);
+  const statsLoading = holdingsLoading || ratesPending || quotesData.isLoading || (!!holdings?.length && !hasPricedHoldings);
+
+  // HoldingsTable and PortfolioRiskAnalysis label amounts with the currency in settings
+  // themselves, so without a rate they get no amount ("—") rather than dollars.
+  const labelSafe = (rows: HoldingWithPrice[]) =>
+    canConvert ? rows : rows.map((h) => ({ ...h, marketValue: undefined, unrealizedPL: undefined }));
+  const homeCash = canConvert ? cashValue : cashBalance?.currency === homeCurrency ? cashBalance.amount : null;
 
   // One "total P/L" for the stat card and the chart's all-time view.
   const total = useMemo(
@@ -411,7 +432,7 @@ export default function HoldingsPage() {
       {/* One true fact about these stocks, new each day. Waits for the quotes,
           which warm the price cache the server reads. */}
       {holdings.length > 0 && (
-        <TodayInsightCard enabled={quotesData.isFetched && (userCurrency === 'USD' || !!exchangeRates.data)} currency={userCurrency} fxRate={currentFxRate} />
+        <TodayInsightCard enabled={quotesData.isFetched && !ratesPending} currency={userCurrency} fxRate={currentFxRate} />
       )}
 
       {/* Stats row — 4 cards */}
@@ -421,12 +442,12 @@ export default function HoldingsPage() {
           manage them, and Home already covers the at-a-glance view. They sat
           fifth, 1,463px down on desktop. */}
       <HoldingsTable
-        holdingsWithPrices={holdingsWithPrices}
+        holdingsWithPrices={labelSafe(holdingsWithPrices)}
         isPricesLoading={quotesData.isLoading}
         onAddClick={() => setIsAddModalOpen(true)}
         onImportClick={() => setIsImportModalOpen(true)}
         hoveredSector={hoveredSector}
-        cashValue={cashBalance ? cashValue : null}
+        cashValue={cashBalance ? homeCash : null}
         onCashClick={() => setIsCashDialogOpen(true)}
       />
       {throttledHoldings.length > 0 && <PushPrompt context="holding" />}
@@ -460,13 +481,13 @@ export default function HoldingsPage() {
       {/* AI risk analysis */}
       {throttledHoldings.length > 0 && (
         <Suspense fallback={null}>
-          <PortfolioRiskAnalysis holdings={throttledHoldings} />
+          <PortfolioRiskAnalysis holdings={labelSafe(throttledHoldings)} />
         </Suspense>
       )}
 
       {/* Add Modal */}
       <AddHoldingModal open={isAddModalOpen} onOpenChange={setIsAddModalOpen} />
-      <CashBalanceDialog open={isCashDialogOpen} onOpenChange={setIsCashDialogOpen} displayCurrency={userCurrency} />
+      <CashBalanceDialog open={isCashDialogOpen} onOpenChange={setIsCashDialogOpen} displayCurrency={homeCurrency} />
       {/* Import Modal */}
       <CSVImportModal open={isImportModalOpen} onOpenChange={setIsImportModalOpen} />
     </div>
