@@ -16,7 +16,7 @@ function etDateDaysAgo(daysAgo: number): string {
   return d.toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
 }
 
-type Range = '1D' | '1W' | '1M' | '6M' | '1Y' | 'YTD' | '5Y' | 'MAX';
+type Range = '1D' | '1W' | '1M' | '6M' | '1Y' | 'YTD' | '3Y' | '5Y' | '10Y' | 'MAX';
 type Interval = '1min' | '5min' | '15min' | '1h' | '4h' | '1day' | '1week';
 
 interface RangeConfig {
@@ -32,7 +32,9 @@ const RANGE_CONFIG: Record<Exclude<Range, 'YTD'>, RangeConfig> = {
   '1M':  { interval: '1h',    daysBack: 31 },
   '6M':  { interval: '1day',  daysBack: 183 },
   '1Y':  { interval: '1day',  daysBack: 365 },
+  '3Y':  { interval: '1week', daysBack: 365 * 3 },
   '5Y':  { interval: '1week', daysBack: 365 * 5 },
+  '10Y': { interval: '1week', daysBack: 365 * 10 },
   // "ALL" means all: 40 years of weekly bars is ~2,090 points, under the
   // 5,000 outputsize even with padDays, and still one credit. At 20 years SPY
   // started in 2006, so the Academy crash tour lost the dot-com crash.
@@ -59,6 +61,11 @@ async function handler(
   const assetType = inferAssetType(symbol);
   const { searchParams } = new URL(request.url);
   const range = (searchParams.get('range') ?? '1Y') as Range;
+  // Refused, not quietly answered with 1Y: that fallback is how the holdings
+  // chart drew one year of data under its 3Y and 10Y buttons.
+  if (range !== 'YTD' && !Object.hasOwn(RANGE_CONFIG, range)) {
+    return NextResponse.json({ success: false, error: 'Unknown range' }, { status: 400 });
+  }
   // Extra leading history (calendar days) so indicators like a 200-period SMA
   // have warm-up data before the visible window. Ignored for 1D (intraday).
   const padDays = Math.max(0, Math.min(4000, parseInt(searchParams.get('padDays') ?? '0', 10) || 0));
@@ -70,7 +77,7 @@ async function handler(
     : 0;
   const config: RangeConfig = range === 'YTD'
     ? { interval: '1day', daysBack: ytdDaysBack }
-    : (RANGE_CONFIG[range as Exclude<Range, 'YTD'>] ?? RANGE_CONFIG['1Y']);
+    : RANGE_CONFIG[range];
   const resolution = INTERVAL_TO_RESOLUTION[config.interval];
 
   // For 1D stocks: use today's actual ET calendar date and include extended hours so
@@ -135,21 +142,27 @@ async function handler(
 
   // Non-1D TTL scales with how often the underlying bar resolution actually
   // changes: 1W/1M use intraday bars (15min/1h) so they stay short; 6M/1Y/YTD
-  // are daily bars that only gain a new point once a session closes; 5Y/MAX
-  // are weekly bars, effectively static within a day.
+  // are daily bars that only gain a new point once a session closes; 3Y
+  // and up are weekly bars, effectively static within a day.
   const cacheTtlSeconds = is1D
     ? null
     : (range === '1W' || range === '1M')
     ? 30 * 60
-    : (range === '5Y' || range === 'MAX')
+    : config.interval === '1week'
     ? 24 * 60 * 60
     : 12 * 60 * 60;
   const cacheKey = cacheTtlSeconds != null
     ? (padDays > 0 ? `candles:${symbol}:${range}:p${padDays}` : `candles:${symbol}:${range}`)
     : null;
 
+  // A body cached at another bar size was written by a version of this route
+  // with a different RANGE_CONFIG (3Y and 10Y used to hold one year of daily
+  // bars). Production and preview share this cache, so deleting those rows
+  // would not be enough: whichever side is behind writes them again.
+  const usable = (body: Record<string, unknown> | null) => (body?.interval === config.interval ? body : null);
+
   if (cacheKey) {
-    const cachedBody = await getCached<Record<string, unknown>>(cacheKey);
+    const cachedBody = usable(await getCached<Record<string, unknown>>(cacheKey));
     if (cachedBody) {
       return (
         NextResponse.json(cachedBody, { headers: { 'Cache-Control': cacheHeader } })
@@ -231,7 +244,7 @@ async function handler(
   } catch (err) {
     if (err instanceof TwelveDataRateLimitError) {
       // Rate-limited or a guest's call refused: the last copy we have, at any age.
-      const stale = is1D ? last1D?.body : cacheKey ? await getCachedStale<Record<string, unknown>>(cacheKey) : null;
+      const stale = is1D ? last1D?.body : cacheKey ? usable(await getCachedStale<Record<string, unknown>>(cacheKey)) : null;
       if (stale) return NextResponse.json(stale, { headers: { 'Cache-Control': 'private, no-cache' } });
       return (
         NextResponse.json({ success: false, error: 'Rate limit exceeded' }, { status: 429 })
