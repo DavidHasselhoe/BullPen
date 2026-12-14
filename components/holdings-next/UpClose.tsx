@@ -38,7 +38,7 @@ export function UpClose({ holdings, currency, fxRate, cashValue, roundNumbers, i
         <MixCard holdings={holdings} cashValue={cashValue} isLoading={isLoading} />
         {/* It reads ?riskAnalysisId= from the address. */}
         <Suspense fallback={<div className="hn-card h-40 lg:col-span-full" />}>
-          <RiskCard holdings={holdings} />
+          <RiskCard holdings={holdings} currency={currency} isLoading={isLoading} />
         </Suspense>
       </div>
     </section>

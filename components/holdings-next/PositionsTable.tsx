@@ -154,8 +154,8 @@ export function PositionsTable({ holdings, currency, roundNumbers, isLoading, is
               <DropdownMenuItem onSelect={onImportClick}><UploadIcon />{t('holdingsTableImportCsv')}</DropdownMenuItem>
               {isPro ? (
                 <>
-                  <DropdownMenuItem disabled={!holdings.length} onSelect={() => void exportAs('csv')}><DownloadIcon />{t('nextOwnExportCsv')}</DropdownMenuItem>
-                  <DropdownMenuItem disabled={!holdings.length} onSelect={() => void exportAs('pdf')}><DownloadIcon />{t('nextOwnExportPdf')}</DropdownMenuItem>
+                  <DropdownMenuItem disabled={!holdings.length || ratesPending} onSelect={() => void exportAs('csv')}><DownloadIcon />{t('nextOwnExportCsv')}</DropdownMenuItem>
+                  <DropdownMenuItem disabled={!holdings.length || ratesPending} onSelect={() => void exportAs('pdf')}><DownloadIcon />{t('nextOwnExportPdf')}</DropdownMenuItem>
                 </>
               ) : (
                 <DropdownMenuItem onSelect={() => router.push('/upgrade')}><DownloadIcon />{t('holdingsTableExport')}<ProBadge className="ml-auto" /></DropdownMenuItem>

@@ -80,6 +80,8 @@ export interface RiskView {
 
 interface PortfolioRiskAnalysisProps {
   holdings: HoldingWithPrice[];
+  /** What the holdings' amounts are in, when that isn't the currency in settings. */
+  currency?: string;
   /** Draws it instead of the card below (/holdings/next). Running, resuming, restoring and the paywall stay here. */
   children?: (view: RiskView) => ReactNode;
 }
@@ -120,7 +122,7 @@ function buildAskBullQuery(analysis: RiskAnalysis, holdings: HoldingWithPrice[],
 
 type State = 'idle' | 'loading' | 'loaded' | 'error';
 
-export function PortfolioRiskAnalysis({ holdings, children }: PortfolioRiskAnalysisProps) {
+export function PortfolioRiskAnalysis({ holdings, currency, children }: PortfolioRiskAnalysisProps) {
   const clock = useClock();
   const { t } = useTranslation('holdings');
   const locale = useIntlLocale();
@@ -132,11 +134,12 @@ export function PortfolioRiskAnalysis({ holdings, children }: PortfolioRiskAnaly
 
   // Derive user's display currency from settings
   const userCurrency = useMemo((): string => {
+    if (currency) return currency;
     const s = (user?.settings as Record<string, unknown>) ?? {};
     const c = s.default_currency as string | undefined;
     if (!c || c === 'exchange') return 'USD';
     return c.toUpperCase();
-  }, [user]);
+  }, [user, currency]);
 
   const [state, setState] = useState<State>('idle');
   // True for a brief hold after the real analysis lands, before swapping the
@@ -151,6 +154,7 @@ export function PortfolioRiskAnalysis({ holdings, children }: PortfolioRiskAnaly
   // finishes, later than its own created_at, so it matched itself ("No change").
   const [freshCreatedAt, setFreshCreatedAt] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState('');
+  const [openFailed, setOpenFailed] = useState(false);
   const [showPaywall, setShowPaywall] = useState(false);
   const [paywallQuota, setPaywallQuota] = useState<QuotaState | null>(null);
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -206,6 +210,8 @@ export function PortfolioRiskAnalysis({ holdings, children }: PortfolioRiskAnaly
     markEntityRead.mutate(`risk_analysis:${id}`);
     return true;
   }, [markEntityRead]);
+
+  const openSaved = async (id: string) => setOpenFailed(!(await restoreAnalysis(id).catch(() => false)));
 
   const stopPolling = useCallback(() => {
     if (pollRef.current) {
@@ -350,7 +356,7 @@ export function PortfolioRiskAnalysis({ holdings, children }: PortfolioRiskAnaly
       analysis={analysis}
       displayedTimestamp={restoredFrom ?? freshCreatedAt ?? analysis.generatedAt}
       history={history}
-      onRestore={restoreAnalysis}
+      onRestore={openSaved}
       onDelete={(id) => deleteMutation.mutate(id)}
       footer={
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/15 pt-4">
@@ -422,6 +428,8 @@ export function PortfolioRiskAnalysis({ holdings, children }: PortfolioRiskAnaly
         </CardHeader>
 
         <CardContent className="pt-4">
+          {openFailed && <p role="alert" className="mb-3 text-sm text-destructive">{t('nextRiskOpenFailed')}</p>}
+          {deleteMutation.isError && <p role="alert" className="mb-3 text-sm text-destructive">{t('nextRiskDeleteFailed')}</p>}
           {/* ── Idle ───────────────────────────────────────────────────────── */}
           {state === 'idle' && history.length > 0 && (
             <div className="space-y-5 py-1">
@@ -449,7 +457,7 @@ export function PortfolioRiskAnalysis({ holdings, children }: PortfolioRiskAnaly
                   )}
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <Button size="sm" variant="outline" onClick={() => void restoreAnalysis(history[0].id)}>
+                  <Button size="sm" variant="outline" onClick={() => void openSaved(history[0].id)}>
                     {t('riskLatestView')}
                   </Button>
                   <Button onClick={analyze} size="sm" className="gap-1.5 rounded-full animate-ai-pill-shine">
@@ -458,7 +466,7 @@ export function PortfolioRiskAnalysis({ holdings, children }: PortfolioRiskAnaly
                 </div>
               </div>
               <div className="border-t border-border/20 pt-4">
-                <AnalysisHistory items={history} onRestore={restoreAnalysis} onDelete={(id) => deleteMutation.mutate(id)} />
+                <AnalysisHistory items={history} onRestore={openSaved} onDelete={(id) => deleteMutation.mutate(id)} />
               </div>
             </div>
           )}

@@ -20,11 +20,11 @@ const TONE = { risk: 'text-(--loss-text)', caution: 'text-(--neutral-text)', inf
  * holdings. PortfolioRiskAnalysis still does the work (running, resuming,
  * restoring, the paywall); this only draws it.
  */
-export function RiskCard({ holdings }: { holdings: HoldingWithPrice[] }) {
-  return <PortfolioRiskAnalysis holdings={holdings}>{(view) => <Risk holdings={holdings} {...view} />}</PortfolioRiskAnalysis>;
+export function RiskCard({ holdings, currency, isLoading }: { holdings: HoldingWithPrice[]; currency: string; isLoading: boolean }) {
+  return <PortfolioRiskAnalysis holdings={holdings} currency={currency}>{(view) => <Risk holdings={holdings} isLoading={isLoading} {...view} />}</PortfolioRiskAnalysis>;
 }
 
-function Risk({ holdings, state, history, historyLoading, historyFailed, deleteFailed, errorMessage, progress, result, analyze, restore, remove, close }: RiskView & { holdings: HoldingWithPrice[] }) {
+function Risk({ holdings, isLoading, state, history, historyLoading, historyFailed, deleteFailed, errorMessage, progress, result, analyze, restore, remove, close }: RiskView & { holdings: HoldingWithPrice[]; isLoading: boolean }) {
   const { t } = useTranslation('holdings');
   const locale = useIntlLocale();
   const pastId = useId();
@@ -40,7 +40,8 @@ function Risk({ holdings, state, history, historyLoading, historyFailed, deleteF
 
   const latest = history[0];
   const run = (label: string) => (
-    <button type="button" onClick={analyze} className={cn(solidButton, 'hn-ai max-sm:flex-1')}>{t(label)}</button>
+    // Without amounts in the reader's currency, a check would score the wrong weights.
+    <button type="button" onClick={analyze} disabled={isLoading} className={cn(solidButton, 'hn-ai disabled:opacity-50 max-sm:flex-1')}>{t(label)}</button>
   );
   const title = t('nextRiskTitle');
   const alerts = (
