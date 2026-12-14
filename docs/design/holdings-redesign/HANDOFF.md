@@ -1,0 +1,118 @@
+# My Holdings redesign: handoff for Claude Code
+
+Design board (public): https://claude.ai/artifact/G1gxXhXLntVj6EuMFCdzki
+The final design is **5a** (light, "Paper"), **5b** (dark, "Night") and **5f** (phone), plus the headline light from **round 6** and the states in **round 7**. Rounds 1 to 4 are history: ignore them.
+
+`holdings-design.dc.html` in this folder is the board's source. It is a mockup, not production code: read it for exact markup, CSS values and behaviour (search for the class names below), then build it in our stack (Next.js, Tailwind, shadcn tokens in `app/globals.css`). The interesting parts:
+
+| What | Where in `holdings-design.dc.html` |
+|---|---|
+| Paper and Night colour tokens | CSS `.bp4-paper{` and `.bp4-night{` (plus `--warn` / `--info` further down) |
+| Headline, rolling counter | `.bp4-disp`, `.bp4-odo-w`, `.bp4-odo-c`; JS `odo:` in `sc3` |
+| Headline light | JS method `sc6(pct,theme,cx,cy)`; CSS `.bp6-glow5` |
+| AI insight line and word reveal | CSS `.bp7-ins`, `.bp7-w`, `.bp7-badge::before`; JS `INS` and `insW` in `sc5` |
+| Chart/map stage and toggle | CSS `.bp4-segw`, `.bp4-thumb`, `.bp3-tile`, `.bp4-tilesA`; JS `sc3` (`tiles`, `scrub`, `treemap`) |
+| Table Simple/Detailed, More menu | CSS `.bp5-tr`, `.bp5-name`, `.bp5-menu`; markup under `id="5a"` |
+| Cards grid | CSS `.bp5-card`, `.bp5-day`, `.bp5-divrow` |
+| Delayed, loading, calm states | CSS `.bp7-stale`, `.bp7-loading`, `.bp7-calm` |
+| Phone overrides | CSS `.bp5m`, `.bp7-mrow`, `.bp7-mpanel` |
+
+## Status (2026-12-14)
+
+- **Scope, decided by David:** everything is built on the review page `/holdings/next`. The live `/holdings` and the rest of the app stay as they are until David approves.
+- **Phase 1 is done on that scope.** Tokens, font, grain and the theme fade are in `app/holdings/next/paper-night.css` and `layout.tsx`, not in `app/globals.css`. Moving them there, and checking Discover, a stock page and Academy, waits for approval.
+- The `DESIGN.md` rules are in its section 8, limited to the review page.
+- The board draws the big headline in Geist, not Newsreader (`.bp2 h1` wins over `.bp4-disp`). Follow the board.
+
+## Ground rules
+
+- **Remove no features.** Everything on today's `/holdings` stays: it is moved, merged or folded away. Pro gating stays exactly as it is.
+- **Update `DESIGN.md` first**, in its own commit. This design deliberately changes three rules: (1) headings and big numbers use a serif (Newsreader, upright, whole headings, never single accent words); (2) the map fills boxes with pale gain/loss tints; (3) the page has a short first-visit motion sequence. Write the new rules down before code depends on them.
+- Use the existing pieces: `formatCurrency` / `CurrencyCode` (`lib/currency/currency-conversion.ts`) for every amount, `useTranslation('holdings')` for every string (add keys, en and nb), `Skeleton`, `TermTooltip`, `ShareSheet`, `useUserSettings`.
+- Numbers: tabular figures everywhere. Up and down always carry ▲/▼ or +/−, never colour alone.
+- No em or en dashes in visible text.
+- Respect `prefers-reduced-motion` for every animation listed below.
+- One PR per phase. Typecheck, lint and test before each.
+
+## Phase 1: Paper and Night as the app's light and dark themes
+
+Replace the current white `:root` and black `.dark` values in `app/globals.css` with Paper and Night. Map the board's variables onto the shadcn names we already use:
+
+| Board variable | Our token |
+|---|---|
+| `--bg` | `--background` |
+| `--surface` | `--card`, `--popover` |
+| `--ink` | `--foreground`, `--card-foreground`, `--primary` |
+| `--body` | new `--body` (secondary text) |
+| `--mu` | `--muted-foreground` |
+| `--line` / `--line2` | `--border` / new `--border-subtle` |
+| `--chip`, `--seg`, `--segOn` | `--muted`, `--secondary`, new `--segment-on` |
+| `--up` / `--dn` | new `--gain-text` / `--loss-text` (text-safe shades) |
+| `--upS` / `--dnS` | `--gain` / `--loss` (strokes, bars, dots) |
+| `--warn` / `--info` | `--neutral` / new `--info` |
+| `--glowUp` / `--glowDn` | unused after phase 2 (the light is computed) |
+
+- Add Newsreader with `next/font/google` (weights 400 and 500, optical size axis) as `--font-display`. Geist and Geist Mono stay for the interface and tables.
+- The faint paper grain (`.bp4-paper::before`) is optional; put it behind a class so it can be turned off.
+- This changes the whole app, not just Holdings. Check contrast on the busiest other pages (Discover, a stock page, Academy) before merging. Our current `--muted-foreground` comment explains why 0.52 was chosen on white; re-measure on ivory.
+- Theme switching keeps using `ThemeProvider` and the existing user setting. Fade `background-color` and `color` over 0.6s on switch.
+
+## Phase 2: the top of the page
+
+Replace `PortfolioDashboard`'s four KPI cards and `TodayInsightCard`'s current layout with one hero. Same data, new shape:
+
+1. **Header row:** "My Holdings", market status pill (reuse the logic behind `LiveIcon` / `OvernightBadge`: Live, Pre-market, Overnight, Closed, plus new **Delayed**), and Connect brokerage (Pro).
+2. **Greeting:** "Good afternoon, {name} · Monday, December 14".
+3. **Headline:** "You're up ▲ 1.12% today." in Newsreader 66px desktop / 40px phone. The percentage is a rolling counter: each digit is a column of 0 to 9 that slides to its value (`transform` 1.1s `cubic-bezier(.16,1,.3,1)`), starting from 0 on first render and rolling again on each price update. Pre-market reads "before the open", overnight "overnight". On a down day "You're down ▼ …".
+4. **One line under it:** what the change is compared with and how fresh the prices are ("Since yesterday's close, using pre-market prices that update every 3 seconds.").
+5. **AI insight** (from `TodayInsightCard`'s data): "Bull noticed" label, a 30px sparkle badge, the insight in the display font at 20px, then "Ask a follow-up", "Another insight", "Read today's brief" (link to the Daily Brief) and a trust line: "Based on your holdings and the last 30 days of prices. AI can get things wrong, so check before you act." Motion: the badge's ring spins once (1.3s), then the words fade from `blur(5px)` to sharp, 45ms apart, starting at 700ms; the buttons and trust line fade in after the last word. Keep the current free/Pro rules for how many insights a user sees.
+6. **Locked Pro fact** (the "Where most of your money sits" teaser) becomes a small chip with a lock; clicking it shows the existing upgrade message and "See it with Pro".
+7. **Numbers line** (replaces the four cards): Worth now, Today (with the share button opening `ShareSheet`), Total gain, What you paid. Display font 28px, thin dividers, no boxes, `TermTooltip` on each label. Worth now notes "shown in NOK" when the display currency is not USD.
+8. **Headline light:** a radial gradient centred behind the percentage (measure the element, don't hardcode), from `sc6`:
+   - `m = |pct| < 0.05 ? 0 : min(|pct| / 3, 1) ^ 0.8`
+   - radius `240 + 320·m` px
+   - alpha: up light `0.14 + 0.66·m`, up dark `0.14 + 0.62·m`, down light `0.10 + 0.40·m`, down dark `0.10 + 0.36·m`
+   - colours: up light `oklch(0.85 0.11 152)`, up dark `oklch(0.56 0.14 163)`, down light `oklch(0.86 0.07 30)`, down dark `oklch(0.5 0.12 25)`
+   - fades in over 1.4s after a 0.9s delay, as the counter lands. At 40% strength when prices are delayed, hidden while loading.
+
+## Phase 3: the chart/map stage
+
+Merge `PortfolioPerformanceChart` into one stage with a new map:
+
+- Two-option toggle with a sliding thumb ("Over time" / "Today's map"). The two views crossfade (`opacity` 0.35s). Save the choice per user.
+- **Chart:** the line draws in on load and when the range changes (`pathLength=1`, `stroke-dashoffset` 1 to 0 over 1.1s). Hovering or dragging shows the date and value in a readout above. The S&P 500 benchmark becomes a "Compare with S&P 500" button drawing a dashed line on the **same** y-scale. Show only the ranges the account has data for; hide 3Y, 5Y and 10Y until it is old enough.
+- **Map:** a treemap of holdings plus cash, sized by value, tinted by today's move (pale, max about 36% mix into the card colour), every box with ▲/▼ and the percentage, logo top-left. Hover or tap fills the readout ("NVIDIA ▲ +3.81% · +$203.73 today, worth $5,549.73"). On switching to the map, boxes fade and scale in from 0.94, 35ms apart.
+- **Fewer than 4 holdings:** hide the toggle, show the chart, and say "The map appears once you own 4 holdings".
+- Logos: the existing `/api/logo/[ticker]` route, falling back to the first letter.
+
+## Phase 4: What you own
+
+Rework `HoldingsTable`:
+
+- Toolbar: search, **Simple / Detailed** switch (save per user), **More** menu (Import CSV or PDF via `CSVImportModal`, Export (Pro), Add cash via `CashBalanceDialog`), and Add holding.
+- Simple columns: holding (logo, ticker, name), value, today, total gain, share (thin bar + %), 30-day sparkline, ⋯ actions. Detailed adds quantity, average paid and price.
+- Clicking a row opens it in place: you own, paid on average, price now, total gain since you bought, and buttons for Why did it move? (AI), Buy or sell, Set alert. The row's name is a real button; the ⋯ actions button stops the row toggle.
+- Price ticks tint a row for 0.7s, at most every 3s. Cash row with Edit, then an "Add holding" row.
+
+## Phase 5: "Your portfolio, up close"
+
+One calm grid of cards, each opening with one plain sentence. Details open on click. Order: **This week** (`PerformanceCalendarCard` as a Mon to Fri strip plus week total, with that week's dividends, rate decisions and earnings for the user's holdings listed below), **Dividends** (`DividendIncomeCard`: next payday sentence, 3 rows with logos, Dividend Calculator link), **Portfolio health** (`PortfolioHealthCard`: the HealthBloom, "93 out of 100, grade A" and one sentence; the five bars open on click), **Your mix** (`HoldingsPieChart` as one stacked bar plus a legend), **Risk check** (Pro, full width, `PortfolioRiskAnalysis`: score, why to re-run, past checks collapsed). The card text must come from the user's holdings, never fixed examples.
+
+## Phase 6: states
+
+- **Delayed prices** (for example a Twelve Data 503 or credits running out): freeze the last good prices, set the pill to amber "Delayed", say how old the prices are in the line under the headline, dim the hero numbers slightly and the light to 40%.
+- **Loading:** `Skeleton` shimmer in place of the headline percentage, the four numbers, the insight, the chart or map, and the table rows. Keep the layout identical so nothing jumps.
+- **First visit of the day vs later:** the full sequence (counter roll, light, line draw, word reveal, map boxes) plays on the first visit of the day only. Later visits render settled. Store the date of the last full play in `localStorage`.
+- **Reduced motion:** everything renders in its final state with no movement.
+- **Empty account:** keep the current empty state for now (see board round 2, 2c, for a later redesign).
+
+## Phase 7: phone
+
+Same page in one column at 390px (board 5f): the 4 numbers become a 2×2 grid, the headline is 40px and the insight text 17px, holdings are compact rows that open in place, the cards stack in the same order, and the header is title, pill, currency, theme and +.
+
+## Open decisions (ask David)
+
+- Paper and Night for the whole app, or for Holdings only at first?
+- Norwegian formatting: `formatCurrency` should give "145 743,35 kr" in `nb`. Confirm it does before shipping NOK.
+- Keep the paper grain?
+- Which insights the free tier gets each day.
