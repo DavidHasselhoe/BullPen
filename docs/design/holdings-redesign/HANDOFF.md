@@ -34,13 +34,13 @@ The final design is **5a** (light, "Paper"), **5b** (dark, "Night") and **5f** (
 - **Phase 3 is done on that scope**, approved by going ahead: `Stage`, `GainChart` and `TodayMap` in `components/holdings-next/`, the numbers in `lib/holdings/performance-line.ts` and `map-boxes.ts` (`npx tsx scripts/test-performance-line.ts`). Where it differs from the text below, and why:
   - The line and its readout are what the holdings made or lost, not what they were worth. No past portfolio value is stored, and a value line would jump up on every purchase.
   - Every range ends on the live price, and so does the S&P 500, so "points ahead" compares the same moment.
-  - A range shows once the account is that old, so no button repeats "All". 3Y and 10Y are cut from longer history: the candles route doesn't know them and answers with one year.
+  - A range shows once the account is that old, so no button repeats "All".
   - Percentages in the map mix in 30% ink. Plain gain and loss text falls to 3.7:1 on the strongest tint.
   - Holdings too small to read share one "smaller holdings" box. A lone small one is drawn at the smallest readable size.
   - The map's button reads "Last session" when the market is closed.
   - The view is saved in `users.settings.holdings_view`.
   - The review page's "Who moved your portfolio" list is gone: the map and Bull's note answer it, and the board has no such list.
-- **Phase 4 is done on that scope**, waiting for review: `PositionsTable` and `PositionRow` in `components/holdings-next/`, the order in `lib/holdings/sort-holdings.ts` (`npx tsx scripts/test-sort-holdings.ts`). Where it differs from the text below, and why:
+- **Phase 4 is done on that scope**, approved by going ahead: `PositionsTable` and `PositionRow` in `components/holdings-next/`, the order in `lib/holdings/sort-holdings.ts` (`npx tsx scripts/test-sort-holdings.ts`). Where it differs from the text below, and why:
   - Headers sort on click and More has "Sort by", because today's page can sort and nothing may be lost.
   - The opened row also links to the stock page ("Open NVDA"), because clicking the row no longer goes there.
   - Sold positions (History) sit beside Add holding under the table.
@@ -49,6 +49,14 @@ The final design is **5a** (light, "Paper"), **5b** (dark, "Night") and **5f** (
   - A last-close price is grey with a note instead of faded red or green, which was too hard to read.
   - Detailed shows today's move under the price instead of in its own column. Phones have no Simple / Detailed switch, as on board 5f.
   - Amounts wait for the exchange rates, so kroner never starts as a dollar number (also fixes the same gap in the phase 2 numbers).
+- **Phase 5 is done on that scope**, waiting for review: `UpClose` with `ThisWeekCard`, `DividendsCard`, `HealthCard`, `MixCard` and `RiskCard` in `components/holdings-next/`. `PortfolioRiskAnalysis` got an optional render prop, so running, resuming and the paywall exist once; the live card draws as before. Where it differs from the text below, and why:
+  - This week lists pay dates, not ex-dividend dates: money arriving is what the reader asks about. With nothing left this week it shows the next three things within two weeks.
+  - Crypto also moves at the weekend, so those two days get a line under the strip. They are in the week's total.
+  - Dividends says the yearly total on Pro only, as today.
+  - A card with nothing to say (no dividends, no health scores) is not drawn, and the card left alone on its row takes the full width.
+  - Your mix opens each name into the holdings behind it, and counts cash when it is tracked.
+  - The five health scores are still out of their own maximum (28/30), and each opens what it means and who pulls it up or down.
+  - Risk check: a check done on a different number of holdings says so. Before the first check it says how much the three biggest holdings weigh. Failed deletes and a history that didn't load are now shown.
 
 ## Ground rules
 

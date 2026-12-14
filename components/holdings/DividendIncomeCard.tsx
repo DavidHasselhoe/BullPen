@@ -34,7 +34,7 @@ interface HubHolding {
   last: DividendEvent | null;
   nextTotal: number | null;
 }
-interface HubResponse {
+export interface HubResponse {
   success: boolean;
   today: string;
   pro: boolean;
@@ -45,7 +45,7 @@ interface HubResponse {
   year: { months: IncomeMonth[]; total: number; hasProjected: boolean; unknownShares: string[] } | null;
 }
 
-type Fmt = {
+export type Fmt = {
   money: (n: number) => string;
   rounded: (n: number) => string;
   day: (d: string) => string;
@@ -290,7 +290,7 @@ export function DividendIncomeCard({ symbols }: { symbols: string[] }) {
   );
 }
 
-function nextEntry(h: HubHolding, next: DividendEvent): IncomeEntry {
+export function nextEntry(h: HubHolding, next: DividendEvent): IncomeEntry {
   return { symbol: h.symbol, exDate: next.exDate, payDate: next.payDate, date: next.payDate ?? next.exDate, perShare: next.amount, total: h.nextTotal, kind: 'announced' };
 }
 
@@ -320,7 +320,7 @@ function WeekLine({ upcoming, today, fmt }: { upcoming: IncomeEntry[]; today: st
 }
 
 /** Confirmed money is a gain the holder can count on: emerald with its "+". An estimate stays neutral and says so. */
-function Amount({ entry, fmt }: { entry: IncomeEntry; fmt: Fmt }) {
+export function Amount({ entry, fmt }: { entry: IncomeEntry; fmt: Fmt }) {
   const { t } = useTranslation('holdings');
   if (entry.total == null) {
     return <span className="font-mono text-sm tabular-nums text-muted-foreground">{t('dividendHubPerShare', { amount: fmt.money(entry.perShare) })}</span>;
@@ -331,7 +331,7 @@ function Amount({ entry, fmt }: { entry: IncomeEntry; fmt: Fmt }) {
   return <span className="font-mono text-sm font-semibold tabular-nums text-emerald-700 dark:text-emerald-400">+{fmt.money(entry.total)}</span>;
 }
 
-function tileDetail(e: IncomeEntry, t: TFunction<'holdings'>, fmt: Fmt): string {
+export function tileDetail(e: IncomeEntry, t: TFunction<'holdings'>, fmt: Fmt): string {
   const projected = e.kind === 'projected';
   if (!e.payDate) return t(projected ? 'dividendHubEstEx' : 'dividendHubExDate', { date: fmt.day(e.exDate) });
   return t(projected ? 'dividendHubEstPays' : 'dividendHubPays', { date: fmt.day(e.payDate) });
@@ -388,7 +388,7 @@ function Row({ symbol, name, detail, amount }: { symbol: string; name: string; d
   );
 }
 
-function Details({ data, upcoming, nameOf, fmt }: { data: HubResponse; upcoming: IncomeEntry[]; nameOf: (s: string) => string; fmt: Fmt }) {
+export function Details({ data, upcoming, nameOf, fmt }: { data: HubResponse; upcoming: IncomeEntry[]; nameOf: (s: string) => string; fmt: Fmt }) {
   const { t } = useTranslation('holdings');
   return (
     <div className="min-w-0 space-y-5">

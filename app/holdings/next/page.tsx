@@ -2,8 +2,7 @@
 
 // Review copy of My Holdings (direction 2a from the Claude Design round, 2026-12-09).
 // Not linked from the nav; /holdings is unchanged. ponytail: the pricing memo below
-// is copied from app/holdings/page.tsx, and the sections below the stage
-// are still English only. When this replaces /holdings, it becomes that page.
+// is copied from app/holdings/page.tsx. When this replaces /holdings, it becomes that page.
 
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
@@ -27,8 +26,7 @@ import { Headline, SessionPill } from '@/components/holdings-next/Headline';
 import { Ledger } from '@/components/holdings-next/Ledger';
 import { Stage } from '@/components/holdings-next/Stage';
 import { PositionsTable } from '@/components/holdings-next/PositionsTable';
-import { ComingUpHoldings } from '@/components/holdings-next/ComingUpHoldings';
-import { GoDeeper } from '@/components/holdings-next/GoDeeper';
+import { UpClose } from '@/components/holdings-next/UpClose';
 import { EmptyHoldings } from '@/components/holdings-next/EmptyHoldings';
 import { liveDay } from '@/lib/holdings/daily-performance';
 import { todayET } from '@/lib/dates/calendar-format';
@@ -369,12 +367,12 @@ export default function HoldingsNextPage() {
             onImportClick={() => setIsImportModalOpen(true)}
             onCashClick={() => setIsCashDialogOpen(true)}
           />
-          <ComingUpHoldings holdings={throttledHoldings} currency={userCurrency} roundNumbers={roundNumbers} />
-          <GoDeeper
+          <UpClose
             holdings={throttledHoldings}
             currency={userCurrency}
             fxRate={currentFxRate}
-            cashValue={cashValue}
+            cashValue={cashBalance ? cashValue : 0}
+            roundNumbers={roundNumbers}
             isLoading={statsLoading}
             liveToday={liveToday}
           />

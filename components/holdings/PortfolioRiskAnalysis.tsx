@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
+import { useState, useEffect, useMemo, useRef, useCallback, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useIntlLocale } from '@/hooks/use-intl-locale';
 import type { TFunction } from 'i18next';
@@ -59,12 +59,38 @@ interface StatusResponse {
   createdAt?: string;
 }
 
+/** What a page needs to draw the analysis in its own frame. */
+export interface RiskView {
+  state: State;
+  /** Saved analyses, newest first. */
+  history: SavedRiskAnalysis[];
+  historyLoading: boolean;
+  historyFailed: boolean;
+  deleteFailed: boolean;
+  errorMessage: string;
+  /** The running screen, and the finished analysis. */
+  progress: ReactNode;
+  result: ReactNode;
+  analyze: () => void;
+  /** True once the saved analysis is open. */
+  restore: (id: string) => Promise<boolean>;
+  remove: (id: string) => void;
+  close: () => void;
+}
+
 interface PortfolioRiskAnalysisProps {
   holdings: HoldingWithPrice[];
+  /** Draws it instead of the card below (/holdings/next). Running, resuming, restoring and the paywall stay here. */
+  children?: (view: RiskView) => ReactNode;
 }
 
 const POLL_INTERVAL_MS = 2500;
 const HISTORY_KEY = ['risk-analysis-history'];
+
+const okJson = (res: Response) => {
+  if (!res.ok) throw new Error(`Request failed: ${res.status}`);
+  return res.json();
+};
 
 // ─── Ask Bull query builder ────────────────────────────────────────────────────
 // [display:...] is stripped in BullpenChat before rendering — the full prompt still reaches the AI.
@@ -94,7 +120,7 @@ function buildAskBullQuery(analysis: RiskAnalysis, holdings: HoldingWithPrice[],
 
 type State = 'idle' | 'loading' | 'loaded' | 'error';
 
-export function PortfolioRiskAnalysis({ holdings }: PortfolioRiskAnalysisProps) {
+export function PortfolioRiskAnalysis({ holdings, children }: PortfolioRiskAnalysisProps) {
   const clock = useClock();
   const { t } = useTranslation('holdings');
   const locale = useIntlLocale();
@@ -149,9 +175,9 @@ export function PortfolioRiskAnalysis({ holdings }: PortfolioRiskAnalysisProps) 
   );
 
   // Saved analyses history
-  const { data: historyData } = useQuery<{ analyses: SavedRiskAnalysis[] }>({
+  const { data: historyData, isLoading: historyLoading, isError: historyFailed } = useQuery<{ analyses: SavedRiskAnalysis[] }>({
     queryKey: HISTORY_KEY,
-    queryFn: () => fetch('/api/holdings/risk-analysis/history').then((r) => r.json()),
+    queryFn: () => fetch('/api/holdings/risk-analysis/history').then(okJson),
     staleTime: 30_000,
   });
   const history = historyData?.analyses ?? [];
@@ -162,7 +188,7 @@ export function PortfolioRiskAnalysis({ holdings }: PortfolioRiskAnalysisProps) 
         method: 'DELETE',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id }),
-      }),
+      }).then(okJson),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: HISTORY_KEY }),
   });
 
@@ -298,6 +324,81 @@ export function PortfolioRiskAnalysis({ holdings }: PortfolioRiskAnalysisProps) 
     ? fmtClockDate(new Date(restoredFrom ?? analysis!.generatedAt), { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }, clock)
     : null;
 
+  const progress = (
+    <ProcessingScreen
+      phase={{
+        index: RISK_PHASE_ORDER[genPhase],
+        total: getRiskPhaseLabels(t).length,
+        label: getRiskPhaseLabels(t)[RISK_PHASE_ORDER[genPhase]],
+      }}
+      subtext={
+        // A run opened by link can be scoring a different book than
+        // the one on this page (a what-if from the portfolio builder),
+        // so it doesn't get to claim a holdings count.
+        watchingLinkedRun
+          ? t('riskAnalysisAnalyzingGeneric')
+          : t('riskAnalysisAnalyzingSubtext', { count: holdings.length })
+      }
+      complete={justCompleted}
+      expectedSeconds={45} // measured median 45s (p10 40s, max 59s)
+      leavePageHint
+    />
+  );
+  const result = analysis && (
+    <RiskAnalysisResult
+      className="page-enter"
+      analysis={analysis}
+      displayedTimestamp={restoredFrom ?? freshCreatedAt ?? analysis.generatedAt}
+      history={history}
+      onRestore={restoreAnalysis}
+      onDelete={(id) => deleteMutation.mutate(id)}
+      footer={
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/15 pt-4">
+          <span className="text-[11px] font-mono uppercase tracking-[0.15em] text-muted-foreground">
+            {restoredFrom
+              ? t('riskAnalysisRestoredAt', { time: generatedTime })
+              : t('riskAnalysisGeneratedAt', { time: generatedTime })}
+          </span>
+          <button
+            onClick={() => openAIPanel({
+              query: buildAskBullQuery(analysis, holdings, t),
+              context: { tickers: holdings.map((h) => h.symbol), label: t('riskAnalysisAskBullContextLabel') },
+            })}
+            className="flex items-center gap-1.5 rounded-lg border border-border bg-muted/40 px-2.5 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+          >
+            <AskBullIcon className="h-3 w-3" />
+            {t('riskAnalysisAskBullAboutThis')}
+          </button>
+        </div>
+      }
+    />
+  );
+  const paywall = (
+    <AiPaywallDialog
+      open={showPaywall}
+      onOpenChange={setShowPaywall}
+      featureName={t('riskAnalysisTitle')}
+      preview="Portfolio Risk Analysis"
+      quota={paywallQuota ?? undefined}
+      previewContext={{ tickers: holdings.map((h) => h.symbol) }}
+    />
+  );
+
+  if (children) {
+    return (
+      <>
+        {children({
+          state, history, historyLoading, historyFailed, errorMessage, progress, result, analyze,
+          deleteFailed: deleteMutation.isError,
+          restore: restoreAnalysis,
+          remove: (id) => deleteMutation.mutate(id),
+          close: () => setState('idle'),
+        })}
+        {paywall}
+      </>
+    );
+  }
+
   return (
     <>
       <Card className="border-border/40 bg-card">
@@ -385,26 +486,7 @@ export function PortfolioRiskAnalysis({ holdings }: PortfolioRiskAnalysisProps) 
           )}
 
           {/* ── Loading ─────────────────────────────────────────────────────── */}
-          {state === 'loading' && (
-            <ProcessingScreen
-              phase={{
-                index: RISK_PHASE_ORDER[genPhase],
-                total: getRiskPhaseLabels(t).length,
-                label: getRiskPhaseLabels(t)[RISK_PHASE_ORDER[genPhase]],
-              }}
-              subtext={
-                // A run opened by link can be scoring a different book than
-                // the one on this page (a what-if from the portfolio builder),
-                // so it doesn't get to claim a holdings count.
-                watchingLinkedRun
-                  ? t('riskAnalysisAnalyzingGeneric')
-                  : t('riskAnalysisAnalyzingSubtext', { count: holdings.length })
-              }
-              complete={justCompleted}
-              expectedSeconds={45} // measured median 45s (p10 40s, max 59s)
-              leavePageHint
-            />
-          )}
+          {state === 'loading' && progress}
 
           {/* ── Error ───────────────────────────────────────────────────────── */}
           {state === 'error' && (
@@ -418,46 +500,11 @@ export function PortfolioRiskAnalysis({ holdings }: PortfolioRiskAnalysisProps) 
           )}
 
           {/* ── Results ─────────────────────────────────────────────────────── */}
-          {state === 'loaded' && analysis && (
-            <RiskAnalysisResult
-              className="page-enter"
-              analysis={analysis}
-              displayedTimestamp={restoredFrom ?? freshCreatedAt ?? analysis.generatedAt}
-              history={history}
-              onRestore={restoreAnalysis}
-              onDelete={(id) => deleteMutation.mutate(id)}
-              footer={
-                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/15 pt-4">
-                  <span className="text-[11px] font-mono uppercase tracking-[0.15em] text-muted-foreground">
-                    {restoredFrom
-                      ? t('riskAnalysisRestoredAt', { time: generatedTime })
-                      : t('riskAnalysisGeneratedAt', { time: generatedTime })}
-                  </span>
-                  <button
-                    onClick={() => openAIPanel({
-                      query: buildAskBullQuery(analysis, holdings, t),
-                      context: { tickers: holdings.map((h) => h.symbol), label: t('riskAnalysisAskBullContextLabel') },
-                    })}
-                    className="flex items-center gap-1.5 rounded-lg border border-border bg-muted/40 px-2.5 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-                  >
-                    <AskBullIcon className="h-3 w-3" />
-                    {t('riskAnalysisAskBullAboutThis')}
-                  </button>
-                </div>
-              }
-            />
-          )}
+          {state === 'loaded' && result}
         </CardContent>
       </Card>
 
-      <AiPaywallDialog
-        open={showPaywall}
-        onOpenChange={setShowPaywall}
-        featureName={t('riskAnalysisTitle')}
-        preview="Portfolio Risk Analysis"
-        quota={paywallQuota ?? undefined}
-        previewContext={{ tickers: holdings.map((h) => h.symbol) }}
-      />
+      {paywall}
     </>
   );
 }

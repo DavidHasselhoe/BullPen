@@ -8,9 +8,8 @@
  *
  * The arithmetic is PortfolioPerformanceChart's, moved out of the component so
  * scripts/test-performance-line.ts can check it. That component goes away when
- * /holdings/next replaces /holdings. Two differences: every range ends on the
- * live price, and 3Y and 10Y are cut from longer history (the candles route
- * only knows 1W, 1M, 6M, 1Y, 5Y and MAX, and answers anything else with 1Y).
+ * /holdings/next replaces /holdings. One difference: every range ends on the
+ * live price.
  */
 import { listingToUsd, type ExchangeRates } from '@/lib/currency/currency-conversion';
 import type { HoldingWithPrice } from '@/components/holdings/types';
@@ -25,9 +24,9 @@ export const RANGES = {
   '1M': { api: '1M', days: 31, bar: 'intraday' },
   '6M': { api: '6M', days: 183, bar: 'day' },
   '1Y': { api: '1Y', days: 365, bar: 'day' },
-  '3Y': { api: '5Y', days: 365 * 3, bar: 'week' },
+  '3Y': { api: '3Y', days: 365 * 3, bar: 'week' },
   '5Y': { api: '5Y', days: 365 * 5, bar: 'week' },
-  '10Y': { api: 'MAX', days: 365 * 10, bar: 'week' },
+  '10Y': { api: '10Y', days: 365 * 10, bar: 'week' },
   MAX: { api: 'MAX', days: Infinity, bar: 'week' },
 } as const;
 

@@ -328,7 +328,24 @@ html.dark:has(.paper-night) {
 /* Marks the one button that asks Bull. */
 .hn-ai { box-shadow: 0 8px 24px -8px color-mix(in oklab, var(--gain) 55%, transparent), 0 0 0 1px color-mix(in oklab, var(--gain) 35%, transparent); }
 
+/* ---- Phase 5: "Your portfolio, up close" ---------------------------------- */
+
+.hn-card {
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--card);
+  transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+}
+@media (hover: hover) {
+  .hn-card:hover {
+    border-color: color-mix(in oklch, var(--muted-foreground) 50%, var(--border));
+    box-shadow: 0 10px 30px -18px oklch(0 0 0 / 0.3);
+    transform: translateY(-1px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .hn-card:hover { transform: none; }
   .hn-digit-col, .hn-light, .hn-badge::before, .hn-word, .hn-after, .hn-pop,
   .hn-line, .hn-area, .hn-bench, .hn-end, .hn-thumb, .hn-box, .hn-boxes .hn-box { animation: none; transition: none; }
   .hn-pulse { display: none; }

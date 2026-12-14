@@ -3,13 +3,13 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ShareSheet } from '@/components/holdings/ShareSheet';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Skeleton } from '@/components/ui/skeleton';
 import type { CurrencyCode } from '@/lib/currency/currency-conversion';
 import { direction, type DayMove, type Direction } from '@/lib/holdings/day-move';
 import type { TotalReturn } from '@/lib/holdings/total-return';
 import { cn } from '@/lib/utils';
 import { glyph, money, signedMoney, signedPct, toneClass } from './format';
+import { Info } from './UpCard';
 
 interface Props {
   move: DayMove;
@@ -79,22 +79,12 @@ function Cell({ label, tip, value, dir = 'flat', action, isLoading, children }: 
   isLoading: boolean;
   children: ReactNode;
 }) {
-  const { t } = useTranslation('holdings');
   return (
     <div className="hn-cell">
       {/* One height for all four labels, so the share button doesn't push its figure down. */}
       <dt className="flex h-7 items-center gap-1.5 text-xs text-muted-foreground">
         {label}
-        {/* A popover, not the hover-only TermTooltip: this has to open on a tap too. */}
-        <Popover>
-          <PopoverTrigger
-            aria-label={t('nextLedgerWhatIs', { label })}
-            className="hn-hit flex h-4 w-4 shrink-0 cursor-help items-center justify-center rounded-full border border-border text-[10px] font-semibold leading-none transition-colors hover:border-muted-foreground hover:text-foreground"
-          >
-            ?
-          </PopoverTrigger>
-          <PopoverContent side="top" align="start" className="w-60 p-3 text-xs leading-relaxed">{tip}</PopoverContent>
-        </Popover>
+        <Info label={label}>{tip}</Info>
         {action && <span className="hn-share ml-auto flex">{action}</span>}
       </dt>
       <dd>

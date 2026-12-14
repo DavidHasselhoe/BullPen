@@ -26,6 +26,10 @@ export interface HealthBloomProps {
   /** Pixel diameter. Default 180. */
   size?: number;
   className?: string;
+  /** Petal color for a 0-1 score ratio, for a page with its own palette. */
+  color?: (ratio: number) => string;
+  /** Leaves the grade letter out of the middle: at small sizes it is too small to read. */
+  scoreOnly?: boolean;
   /** Category name currently hovered (via this bloom or a linked legend row). */
   hoveredCategory?: string | null;
   onCategoryHover?: (name: string | null) => void;
@@ -43,6 +47,8 @@ export function HealthBloom({
   categories,
   size = 180,
   className,
+  color: petalColor = bandColor,
+  scoreOnly = false,
   hoveredCategory,
   onCategoryHover,
   onCategoryClick,
@@ -70,7 +76,7 @@ export function HealthBloom({
         const available = cat.dataAvailable !== false;
         const len = minLen + (maxLen - minLen) * ratio;
         const angle = i * SEG;
-        const color = available ? bandColor(ratio) : TRACK;
+        const color = available ? petalColor(ratio) : TRACK;
         const isHovered = hoveredCategory === cat.name;
 
         return (
@@ -136,7 +142,7 @@ export function HealthBloom({
       <circle cx={c} cy={c} r={size * 0.22} fill="var(--card)" stroke="var(--border)" strokeWidth={1} />
       <text
         x={c}
-        y={c - size * 0.03}
+        y={scoreOnly ? c : c - size * 0.03}
         textAnchor="middle"
         dominantBaseline="central"
         fill="currentColor"
@@ -146,7 +152,7 @@ export function HealthBloom({
       >
         {score}
       </text>
-      <text
+      {!scoreOnly && <text
         x={c}
         y={c + size * 0.09}
         textAnchor="middle"
@@ -157,7 +163,7 @@ export function HealthBloom({
         letterSpacing="0.04em"
       >
         {grade}
-      </text>
+      </text>}
     </svg>
   );
 }

@@ -31,9 +31,10 @@ const GRADE_LABEL_KEYS: Record<string, string> = {
 };
 
 /** Ranges read off the scoring's own cut-offs, best first: A is 85-100, B 70-84... */
-const GRADE_THRESHOLDS = GRADE_CUTOFFS.map(({ grade, min }, i) => ({
+export const GRADE_THRESHOLDS = GRADE_CUTOFFS.map(({ grade, min }, i) => ({
   grade,
-  range: `${min}–${i === 0 ? 100 : GRADE_CUTOFFS[i - 1].min - 1}`,
+  min,
+  max: i === 0 ? 100 : GRADE_CUTOFFS[i - 1].min - 1,
   labelKey: GRADE_LABEL_KEYS[grade],
 }));
 
@@ -133,10 +134,10 @@ export function PortfolioHealthCard({ holdings, isLoading }: PortfolioHealthCard
             <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
               {t('portfolioHealthGradeThresholdsHeading')}
             </p>
-            {GRADE_THRESHOLDS.map(({ grade, range, labelKey }) => (
+            {GRADE_THRESHOLDS.map(({ grade, min, max, labelKey }) => (
               <div key={grade} className="flex items-center gap-2 text-xs text-muted-foreground">
                 <span className="w-4 font-semibold text-foreground">{grade}</span>
-                <span>{range}</span>
+                <span>{min}–{max}</span>
                 <span className="text-muted-foreground">·</span>
                 <span>{t(labelKey)}</span>
               </div>

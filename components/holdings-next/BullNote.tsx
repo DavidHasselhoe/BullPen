@@ -17,12 +17,10 @@ import type { CurrencyCode } from '@/lib/currency/currency-conversion';
 import { movers } from '@/lib/holdings/day-move';
 import { PRO_DAILY_INSIGHTS } from '@/lib/holdings/insights/gate';
 import { holdingName } from './format';
+import { textLink } from './UpCard';
 
 const START_MS = 700;
 const STEP_MS = 45;
-
-const textLink =
-  'hn-hit text-[13px] font-medium text-foreground underline decoration-muted-foreground/50 underline-offset-[3px] transition-colors hover:decoration-foreground disabled:opacity-50';
 
 interface Props {
   holdings: HoldingWithPrice[];
