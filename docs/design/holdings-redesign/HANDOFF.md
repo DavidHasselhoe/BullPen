@@ -85,7 +85,8 @@ The final design is **5a** (light, "Paper"), **5b** (dark, "Night") and **5f** (
 
 - Done: `DESIGN.md` rewritten for Paper and Night (f1b4f84c). The tokens, Newsreader, the grain, the focus ring and the theme fade are app-wide under `html.look-next` in `app/globals.css`. `middleware.ts` handles `/next`, `/next/off` and `/holdings/next`, and in preview serves this page at `/holdings`. The review banner is replaced by a "New look preview" pill on every page.
 - Checked: Discover, a stock page and Academy in Paper and Night, signed out. The landing page keeps its own white (`.landing-force-light`) until it gets its own remake.
-- Next: move the hardcoded colors (141 files, 773 class uses of `zinc`, `gray`, `emerald`, `red`... in `app` and `components`) to tokens, then remake the pages one at a time: Home, the stock page (board waiting), Discover, Watchlist, Screener, Academy, the tools, then marketing, login and legal.
+- Hardcoded colors: almost all are signal colors (red 292, emerald 256, amber 148 class uses; 6 greys). In preview they are remapped to Paper in `app/globals.css` instead of edited, so production keeps them. Chart hex colors (29 files) and the heatmap's tiles wait for their page's remake.
+- Next: remake the pages one at a time, each beside its old version as `app/<page>/next` and served by `middleware.ts` in preview: Home, the stock page (board waiting), Discover, Watchlist, Screener, Academy, the tools, then marketing, login and legal.
 
 ## What is left (2026-12-14)
 

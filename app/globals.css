@@ -408,6 +408,31 @@ html.look-next.paper-grain body::before {
 }
 html.dark.look-next.paper-grain body::before { content: none; }
 
+/* Hardcoded signal colours (text-emerald-500, bg-red-500/10, ...) follow Paper
+   until each page's remake moves them to tokens (DESIGN.md §8). Remapped here,
+   in preview only, so production keeps them as they are. Light only: Night's
+   --gain and --loss are Tailwind's emerald-400 and red-400 already. The text
+   step serves both words and dots: emerald-500 is 2.6:1 on ivory. The pale
+   50-300 tints keep their own values. */
+html.look-next:not(.dark) {
+  --color-emerald-400: var(--gain-text);
+  --color-emerald-500: var(--gain-text);
+  --color-emerald-600: var(--gain-text);
+  --color-emerald-700: var(--gain-text);
+  --color-green-500: var(--gain-text);
+  --color-green-600: var(--gain-text);
+  --color-red-400: var(--loss-text);
+  --color-red-500: var(--loss-text);
+  --color-red-600: var(--loss-text);
+  --color-red-700: var(--loss-text);
+  --color-amber-400: var(--neutral-text);
+  --color-amber-500: var(--neutral-text);
+  --color-amber-600: var(--neutral-text);
+  --color-amber-700: var(--neutral-text);
+  /* A white card on ivory reads as a hole in the page. */
+  --color-white: var(--card);
+}
+
 /* Forces the LIGHT shadcn tokens regardless of <html>'s own .dark class —
    the mirror of .dark itself, for the opposite problem. .dark exists because
    ThemeProvider only toggles <html>, so a component that needs to render dark
