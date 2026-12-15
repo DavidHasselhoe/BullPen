@@ -56,7 +56,7 @@ interface PricedRow {
   costValue: number;
 }
 
-export interface LoadPositionsOptions {
+export interface LoadPositionsOptions extends LiveQuoteOptions {
   /** Tickers the investor unticked in the consent toggle. Dropped after weighting. */
   exclude?: string[];
 }
@@ -87,7 +87,7 @@ export async function loadPositions(
     .sort((a, b) => b.costValue - a.costValue)
     .slice(0, MAX_POSITIONS);
 
-  const prices = await priceEveryPosition(ranked.map((r) => r.ticker));
+  const prices = await priceEveryPosition(ranked.map((r) => r.ticker), options.extended);
   const basis: WeightBasis = prices ? 'market' : 'cost';
   const valueOf = (r: PricedRow) => (prices ? r.quantity * prices.get(r.ticker)!.price : r.costValue);
 
@@ -129,8 +129,8 @@ export async function loadPositions(
  * truth, and crypto, delisted tickers and foreign listings are exactly the
  * positions most likely to go missing.
  */
-async function priceEveryPosition(tickers: string[]): Promise<Map<string, LiveQuote> | null> {
-  const prices = await getLiveQuotes(tickers);
+async function priceEveryPosition(tickers: string[], extended?: boolean): Promise<Map<string, LiveQuote> | null> {
+  const prices = await getLiveQuotes(tickers, { extended });
   return tickers.every((t) => prices.has(t)) ? prices : null;
 }
 
@@ -150,32 +150,50 @@ export interface LiveQuote {
   changePercent: number | null;
 }
 
-/** getLivePrices with today's move kept, from the same cache and quote call. */
-export async function getLiveQuotes(tickers: string[]): Promise<Map<string, LiveQuote>> {
-  const prices = new Map<string, LiveQuote>();
+export interface LiveQuoteOptions {
+  /**
+   * Outside the regular session: fetch the pre-market or after-hours trade, as
+   * the Holdings page does. The shared cache is skipped first, because off-session
+   * it can hold a plain quote (the last close and that session's move) for hours,
+   * and Bull reported that as "today" before the open while the page showed the
+   * pre-market move. A cached price is still a fallback, without its move.
+   */
+  extended?: boolean;
+}
 
-  for (const [ticker, seed] of await getLastPrices(tickers)) {
-    if (Number.isFinite(seed.price) && seed.price > 0) {
-      prices.set(ticker, { price: seed.price, changePercent: Number.isFinite(seed.changePercent) ? seed.changePercent : null });
+/** getLivePrices with today's move kept, from the same cache and quote call. */
+export async function getLiveQuotes(tickers: string[], options: LiveQuoteOptions = {}): Promise<Map<string, LiveQuote>> {
+  const extended = options.extended ?? false;
+  const prices = new Map<string, LiveQuote>();
+  const cached = await getLastPrices(tickers);
+  const fromCache = (withMove: boolean) => {
+    for (const [ticker, seed] of cached) {
+      if (prices.has(ticker) || !Number.isFinite(seed.price) || seed.price <= 0) continue;
+      prices.set(ticker, { price: seed.price, changePercent: withMove && Number.isFinite(seed.changePercent) ? seed.changePercent : null });
     }
-  }
+  };
+
+  if (!extended) fromCache(true);
 
   const missing = tickers.filter((t) => !prices.has(t));
   // Up to MAX_POSITIONS credits, so it reserves against the shared per-minute
   // budget like any other fan-out. Denied = those tickers stay unpriced.
-  if (missing.length === 0 || !(await tryReserveOrganicCredits(missing.length))) return prices;
-  try {
-    const quotes = await withRateLimitRetry(() => getStockQuotes(missing));
-    for (const [symbol, quote] of quotes) {
-      if (!quote || !Number.isFinite(quote.c) || quote.c <= 0) continue;
-      const upper = symbol.toUpperCase();
-      const changePercent = Number.isFinite(quote.dp) ? quote.dp : null;
-      prices.set(upper, { price: quote.c, changePercent });
-      cacheLastPrice(upper, { price: quote.c, changePercent, volume: quote.volume });
+  if (missing.length > 0 && (await tryReserveOrganicCredits(missing.length))) {
+    try {
+      const quotes = await withRateLimitRetry(() => getStockQuotes(missing, { prepost: extended }));
+      for (const [symbol, quote] of quotes) {
+        if (!quote || !Number.isFinite(quote.c) || quote.c <= 0) continue;
+        const upper = symbol.toUpperCase();
+        const changePercent = Number.isFinite(quote.dp) ? quote.dp : null;
+        prices.set(upper, { price: quote.c, changePercent });
+        cacheLastPrice(upper, { price: quote.c, changePercent, volume: quote.volume }, extended);
+      }
+    } catch (err) {
+      console.error('[portfolio-positions] quote fetch failed:', err);
     }
-  } catch (err) {
-    console.error('[portfolio-positions] quote fetch failed:', err);
   }
+
+  if (extended) fromCache(false);
   return prices;
 }
 

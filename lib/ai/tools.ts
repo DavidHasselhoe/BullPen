@@ -1572,9 +1572,16 @@ export function getPortfolioContextTool(userId: string, allowed: boolean) {
       '"what\'s on my watchlist", "do any of my holdings report earnings soon", "when did I buy AAPL". `weightPct` is each position\'s share ' +
       'of the portfolio by today\'s market value when `weightBasis` is "market"; when it is "cost" a price was missing, ' +
       'so the weights are by what was paid and you should say so. `price` is today\'s price (null when weighted by cost), ' +
-      'so do not call getLiveQuote for holdings just to value them. `dayChangePct` is each holding\'s move in the latest ' +
-      'session and `today` is the whole portfolio\'s (changePct, gain in money, and `notIncluded` tickers with no ' +
-      'price or move, which you name): use these for "how is my portfolio doing today" and quote them as given. ' +
+      'so do not call getLiveQuote for holdings just to value them. `dayChangePct` is each holding\'s move since the ' +
+      'previous regular close, including any pre-market or after-hours trading, and `today` is the whole portfolio\'s ' +
+      '(changePct, gain in money, and `notIncluded` tickers with no price or move, which you name). These are the same ' +
+      'numbers the Holdings page shows. `today.session` says which prices they are: regular (market open), pre-market ' +
+      '(the move before today\'s open, since yesterday\'s close), after-hours (today\'s session plus after-hours trading), ' +
+      'or closed (the last session including its after-hours trading). "Today" means this move: before the open it is the ' +
+      'pre-market move, so say "up 0.9% in pre-market", never yesterday\'s session unless the user asks about yesterday. ' +
+      'Use these for "how is my portfolio doing today" and quote them as given. When another source (a news summary, ' +
+      'Why Today) gives a different move for a holding, it was measured at another time or session: use the move ' +
+      'from this tool and do not present the two numbers as a conflict. ' +
       '`today.valueNow` is holdings only; `cash` is the cash balance the user entered, which the app adds to the ' +
       'total it shows, so for what the whole portfolio is worth add it and say so. ' +
       'Amounts mix currencies when the user holds non-US listings. `buys` and `sells` are the recorded transactions ' +
@@ -1601,9 +1608,15 @@ export function getPortfolioContextTool(userId: string, allowed: boolean) {
             'Point to that button in one short sentence. It also lives in Settings > Ask Bull.',
         };
       }
+      // Same prices as the Holdings page: off-session that is the pre-market or
+      // after-hours trade. Without it Bull answered "what moved today" before the
+      // open with yesterday's session while the page showed the pre-market move.
+      const extended = isOutsideRegularSessionET();
+      const etHour = Number(new Date().toLocaleString('en-US', { timeZone: 'America/New_York', hour: 'numeric', hour12: false }));
+      const session = !extended ? 'regular' : getMarketSession() !== 'extended' ? 'closed' : etHour < 12 ? 'pre-market' : 'after-hours';
       const [holdingsResult, book, watchlistRes, purchasesRes, salesRes, settingsRes] = await Promise.all([
         getHoldings(userId),
-        loadPositions(userId),
+        loadPositions(userId, { extended }),
         supabase()
           .from('user_watchlist')
           .select('symbol, company_name')
@@ -1658,6 +1671,7 @@ export function getPortfolioContextTool(userId: string, allowed: boolean) {
         dayGain += now - now / (1 + p.dayChangePct / 100);
       }
       const today = valueNow > 0 ? {
+        session,
         changePct: Number(((dayGain / (valueNow - dayGain)) * 100).toFixed(2)),
         gain: Number(dayGain.toFixed(2)),
         valueNow: Number(valueNow.toFixed(2)),
