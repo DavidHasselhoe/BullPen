@@ -12,6 +12,7 @@ const LOCALE_COOKIE = 'bp_lang';
 const LOCALE_HEADER = 'x-bp-locale';
 const PATHNAME_HEADER = 'x-bp-pathname';
 const LOCALE_COOKIE_MAX_AGE = 60 * 60 * 24 * 365; // 1 year
+const LOOK_COOKIE = 'bp_look';
 
 // `${userId}:${utcDay}` already stamped by this instance, so a signed-in
 // visitor costs one touch_active_day() call per instance per day, not one
@@ -87,11 +88,31 @@ export async function middleware(request: NextRequest, event: NextFetchEvent) {
     return NextResponse.redirect(new URL(request.nextUrl.pathname.slice('/cached-page'.length), request.url), 308);
   }
 
+  // The Paper and Night preview (DESIGN.md section 8). /next/<path> turns it on
+  // and lands on <path>, /next/off/<path> turns it off, and /holdings/next (the
+  // old review address) turns it on and lands on /holdings. app/layout.tsx reads
+  // the cookie. Removed at the switch.
+  const path = request.nextUrl.pathname;
+  const lookEntry = path === '/holdings/next' ? ['', '/holdings'] : path.match(/^\/next(\/.*)?$/);
+  if (lookEntry && !isApiRoute) {
+    const off = /^\/off(\/|$)/.test(lookEntry[1] ?? '');
+    let target = new URL((off ? lookEntry[1]!.slice(4) : lookEntry[1]) || '/', request.url);
+    // /next//evil.com would otherwise leave the site.
+    if (target.origin !== request.nextUrl.origin) target = new URL('/', request.url);
+    target.search = request.nextUrl.search;
+    const redirect = NextResponse.redirect(target, 307);
+    if (off) redirect.cookies.delete(LOOK_COOKIE);
+    else redirect.cookies.set(LOOK_COOKIE, 'next', { maxAge: 60 * 60 * 24 * 365, httpOnly: true, sameSite: 'lax', path: '/' });
+    return redirect;
+  }
+  const lookNext = request.cookies.get(LOOK_COOKIE)?.value === 'next';
+
   // Signed-out English visitors (crawlers, first visits) get the stock page and
   // its subpages from the CDN instead of a fresh render: see app/cached-stock.
   // Signed-in or non-English requests keep the per-request page.
   const stockPage = request.nextUrl.pathname.match(/^\/stock\/([A-Za-z0-9.\-]{1,15})(\/(?:dividends|congress-trades|fund-holders))?$/);
-  const serveCached = request.method === 'GET' && !hasSession && locale === 'en';
+  // The CDN copy is in the old look, so the preview renders fresh.
+  const serveCached = request.method === 'GET' && !hasSession && locale === 'en' && !lookNext;
 
   // The public content pages, the same way: see app/cached-page, whose ROUTES
   // list these paths. Only without a query string: the cached copy cannot read one.
@@ -104,6 +125,10 @@ export async function middleware(request: NextRequest, event: NextFetchEvent) {
       })
     : contentPage && serveCached
     ? NextResponse.rewrite(new URL(`/cached-page${request.nextUrl.pathname}`, request.url), {
+        request: { headers: requestHeaders },
+      })
+    : lookNext && path === '/holdings'
+    ? NextResponse.rewrite(new URL(`/holdings/next${request.nextUrl.search}`, request.url), {
         request: { headers: requestHeaders },
       })
     : NextResponse.next({

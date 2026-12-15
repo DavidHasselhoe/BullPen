@@ -28,6 +28,14 @@
   --color-gain: var(--gain);
   --color-loss: var(--loss);
   --color-neutral: var(--neutral);
+  /* Paper and Night's extra steps (DESIGN.md §2): text-gain-text, text-body... */
+  --color-gain-text: var(--gain-text);
+  --color-loss-text: var(--loss-text);
+  --color-neutral-text: var(--neutral-text);
+  --color-info: var(--info);
+  --color-body: var(--body);
+  --color-border-subtle: var(--border-subtle);
+  --color-segment-on: var(--segment-on);
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
@@ -183,6 +191,16 @@
      reused verbatim below. */
   --cal-up: #047857;           /* emerald-700 */
   --cal-down: #b91c1c;         /* red-700 */
+
+  /* The old look's values for Paper and Night's extra tokens, so a component
+     written with them is right before the switch too. */
+  --gain-text: #047857;
+  --loss-text: #b91c1c;
+  --neutral-text: oklch(0.5 0.11 65);
+  --info: oklch(0.58 0.13 250);
+  --body: oklch(0.37 0 0);
+  --border-subtle: oklch(0.95 0 0);
+  --segment-on: oklch(1 0 0);
 }
 
 .dark {
@@ -252,7 +270,143 @@
      text, so the --picks-* steps already clear AA on every band here. */
   --cal-up: #34d399;           /* emerald-400 */
   --cal-down: #f87171;         /* red-400 */
+
+  --gain-text: #34d399;
+  --loss-text: #f87171;
+  --neutral-text: oklch(0.82 0.13 80);
+  --info: oklch(0.74 0.12 250);
+  --body: oklch(0.85 0 0);
+  --border-subtle: oklch(1 0 0 / 6%);
+  --segment-on: oklch(1 0 0 / 14%);
 }
+
+/* ── Paper and Night, in preview (DESIGN.md §8) ─────────────────────────────
+   html.look-next is set by app/layout.tsx while the bp_look cookie is on;
+   .paper-night is /holdings/next's own wrapper. At the switch these values
+   become :root and .dark above, and the selectors go.
+
+   Contrast, computed against page / card / chip / segment (text needs 4.5):
+     Paper  muted 5.5/5.8/5.1/4.9   gain-text 6.5/6.9/6.0/5.8   loss-text 5.6/5.9/5.1/5.0
+     Night  muted 7.0/6.5/5.5/5.4   gain-text 11.7/10.9/9.3/9.1 loss-text 7.6/7.0/6.0/5.9
+   Paper's --gain, --loss, --neutral and --info land between 3.5 and 4.7, so they
+   are for marks (lines, bars, dots), not small text. */
+html.look-next,
+html:has(.paper-night) {
+  --background: oklch(0.972 0.01 85);
+  --foreground: oklch(0.21 0.025 160);
+  --card: oklch(0.99 0.006 85);
+  --card-foreground: oklch(0.21 0.025 160);
+  --popover: oklch(0.99 0.006 85);
+  --popover-foreground: oklch(0.21 0.025 160);
+  --primary: oklch(0.21 0.025 160);
+  --primary-foreground: oklch(0.972 0.01 85);
+  --secondary: oklch(0.935 0.014 85);
+  --secondary-foreground: oklch(0.21 0.025 160);
+  --muted: oklch(0.945 0.014 85);
+  --muted-foreground: oklch(0.5 0.015 130);
+  --accent: oklch(0.945 0.014 85);
+  --accent-foreground: oklch(0.21 0.025 160);
+  /* Not the app's 0.577 red: that is 4.4:1 on ivory. */
+  --destructive: oklch(0.52 0.18 30);
+  --border: oklch(0.89 0.014 85);
+  --input: oklch(0.89 0.014 85);
+  --ring: oklch(0.5 0.015 130);
+  --brand: oklch(0.45 0.1 158);
+  --brand-ink: oklch(0.972 0.01 85);
+  --shimmer-base: oklch(0.925 0.012 85);
+  --shimmer-peak: oklch(0.965 0.01 85);
+
+  --body: oklch(0.38 0.02 150);
+  --border-subtle: oklch(0.925 0.012 85);
+  --segment-on: oklch(0.995 0.004 85);
+  --gain-text: oklch(0.45 0.1 158);
+  --loss-text: oklch(0.52 0.18 30);
+  --gain: oklch(0.56 0.12 158);
+  --loss: oklch(0.6 0.18 30);
+  --neutral: oklch(0.56 0.12 65);
+  --neutral-text: oklch(0.5 0.11 65);
+  --info: oklch(0.58 0.13 250);
+
+  /* Old tokens that follow the new ones. */
+  --brand-soft: color-mix(in oklab, var(--brand) 12%, transparent);
+  --brand-glow: color-mix(in oklab, var(--brand) 25%, transparent);
+  --sidebar: var(--card);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-accent: var(--accent);
+  --sidebar-accent-foreground: var(--accent-foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+  --chart-background: var(--card);
+  --chart-grid: var(--border-subtle);
+  --cal-up: var(--gain-text);
+  --cal-down: var(--loss-text);
+  --picks-up: var(--gain-text);
+  --picks-down: var(--loss-text);
+
+  /* The display face: Newsreader in Paper (loaded by app/layout.tsx), Geist in Night. */
+  --font-display: var(--font-newsreader), Georgia, serif;
+}
+
+html.dark.look-next,
+html.dark:has(.paper-night) {
+  --background: oklch(0.165 0.012 265);
+  --foreground: oklch(0.97 0.003 265);
+  --card: oklch(0.205 0.014 265);
+  --card-foreground: oklch(0.97 0.003 265);
+  --popover: oklch(0.205 0.014 265);
+  --popover-foreground: oklch(0.97 0.003 265);
+  --primary: oklch(0.97 0.003 265);
+  --primary-foreground: oklch(0.165 0.012 265);
+  --secondary: oklch(1 0 0 / 0.07);
+  --secondary-foreground: oklch(0.97 0.003 265);
+  --muted: oklch(1 0 0 / 0.06);
+  --muted-foreground: oklch(0.69 0.012 265);
+  --accent: oklch(1 0 0 / 0.06);
+  --accent-foreground: oklch(0.97 0.003 265);
+  --destructive: oklch(0.74 0.17 22);
+  --border: oklch(1 0 0 / 0.11);
+  --input: oklch(1 0 0 / 0.11);
+  --ring: oklch(0.69 0.012 265);
+  --brand: oklch(0.82 0.15 163);
+  --brand-ink: oklch(0.165 0.012 265);
+  --shimmer-base: oklch(0.235 0.014 265);
+  --shimmer-peak: oklch(0.3 0.014 265);
+
+  --body: oklch(0.82 0.008 265);
+  --border-subtle: oklch(1 0 0 / 0.07);
+  --segment-on: oklch(1 0 0 / 0.14);
+  --gain-text: oklch(0.82 0.15 163);
+  --loss-text: oklch(0.74 0.17 22);
+  --gain: oklch(0.77 0.17 163);
+  --loss: oklch(0.7 0.19 22);
+  --neutral: oklch(0.82 0.13 80);
+  --neutral-text: oklch(0.82 0.13 80);
+  --info: oklch(0.74 0.12 250);
+
+  --chart-background: var(--background);
+  --font-display: var(--font-geist-sans), sans-serif;
+}
+
+/* The theme switch cross-fades as one picture (ThemeProvider). */
+html.look-next::view-transition-old(root),
+html.look-next::view-transition-new(root) { animation-duration: 600ms; }
+
+html.look-next ::selection { background: color-mix(in oklab, var(--gain) 26%, transparent); }
+
+/* The app's own ring is half see-through and one pixel wide: under 3:1 on ivory. */
+html.look-next :is(a, button, [role='slider']):focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+
+/* The faint paper grain, light only. Drop the class in app/layout.tsx to lose it. */
+html.look-next.paper-grain body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.22;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.3 0 0 0 0 0.25 0 0 0 0 0.15 0 0 0 0.5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+html.dark.look-next.paper-grain body::before { content: none; }
 
 /* Forces the LIGHT shadcn tokens regardless of <html>'s own .dark class —
    the mirror of .dark itself, for the opposite problem. .dark exists because

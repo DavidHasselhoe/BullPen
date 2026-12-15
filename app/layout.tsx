@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Newsreader } from "next/font/google";
+import { cookies } from "next/headers";
 import { VercelAnalytics } from "@/components/analytics/VercelAnalytics";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 // Analytics: ERR_BLOCKED_BY_CLIENT = ad blocker (uBlock, etc.). Harmless - analytics won't run for those users.
@@ -21,6 +22,7 @@ import { CookieConsentBanner } from "@/components/cookie-consent/CookieConsentBa
 import { PostHogProvider } from "@/components/analytics/PostHogProvider";
 import { PwaBoot } from "@/components/pwa/PwaBoot";
 import { PageTransition } from "@/components/ui/PageTransition";
+import { LookPreviewPill } from "@/components/theme/LookPreviewPill";
 import { preconnect } from "react-dom";
 import { Suspense } from "react";
 import { isDarkTheme } from "@/components/theme/theme-choice";
@@ -35,6 +37,15 @@ const geistSans = Geist({
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
+});
+
+// Paper and Night's display face (DESIGN.md §3). Not preloaded: only the
+// /next preview uses it until the switch, and the browser fetches it on use.
+const newsreader = Newsreader({
+  variable: "--font-newsreader",
+  subsets: ["latin"],
+  axes: ["opsz"],
+  preload: false,
 });
 
 
@@ -126,6 +137,8 @@ export default async function RootLayout({
   // signed in: user queries start at hydration instead of after a browser
   // round trip to Supabase. Null without a session cookie (no RPC at all).
   const [resources, initialUser] = await Promise.all([loadResources(locale, pathname), getServerProfile()]);
+  // The Paper and Night preview, turned on at /next (middleware.ts, DESIGN.md §8).
+  const lookNext = (await cookies()).get("bp_look")?.value === "next";
 
   // Theme from the saved profile (isDarkTheme). No profile (guest, or the
   // profile wait timed out) renders light; ThemeProvider corrects it on load.
@@ -134,7 +147,7 @@ export default async function RootLayout({
       lang={locale}
       // The consent script below adds data-consent before React hydrates.
       suppressHydrationWarning
-      className={`${isDarkTheme(initialUser?.settings) ? "dark " : ""}h-full ${geistSans.variable} ${geistMono.variable}`}
+      className={`${isDarkTheme(initialUser?.settings) ? "dark " : ""}${lookNext ? `look-next paper-grain ${newsreader.variable} ` : ""}h-full ${geistSans.variable} ${geistMono.variable}`}
     >
       <body className="antialiased h-full min-h-screen overflow-x-hidden scrollbar-hide">
         {/* Hides the server-rendered cookie banner before first paint for a
@@ -168,6 +181,7 @@ export default async function RootLayout({
                 <Suspense fallback={null}><PwaBoot /></Suspense>
                 <PageTransition>{children}</PageTransition>
                 <AIPanelToggle />
+                {lookNext && <LookPreviewPill />}
                 {process.env.VERCEL === '1' && (
                   <>
                     <VercelAnalytics />

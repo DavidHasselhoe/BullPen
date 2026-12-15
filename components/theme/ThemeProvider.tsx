@@ -19,7 +19,14 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     // Until auth resolves, keep what the server rendered.
     if (isLoading) return;
-    document.documentElement.classList.toggle('dark', isDarkTheme(user?.settings));
+    const root = document.documentElement;
+    const dark = isDarkTheme(user?.settings);
+    if (root.classList.contains('dark') === dark) return;
+    const apply = () => { root.classList.toggle('dark', dark); };
+    // Paper and Night cross-fade the page as one picture (DESIGN.md §6, The Theme Fade).
+    if (root.classList.contains('look-next') && document.startViewTransition
+      && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) document.startViewTransition(apply);
+    else apply();
   }, [user, isLoading]);
 
   return <>{children}</>;

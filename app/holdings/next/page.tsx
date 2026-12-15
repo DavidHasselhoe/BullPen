@@ -291,13 +291,6 @@ export default function HoldingsNextPage() {
   return (
     <div className="container isolate mx-auto max-w-7xl space-y-9 px-4 pb-8 pt-5 sm:space-y-12 sm:px-6 sm:pb-24 sm:pt-8 lg:px-8">
       <div className="space-y-6">
-        <p className="rounded-lg border border-border bg-muted/40 px-4 py-2.5 text-sm text-muted-foreground">
-          You&apos;re looking at a preview of the new My Holdings. Same data, new layout.{' '}
-          <Link href="/holdings" className="font-medium text-foreground underline underline-offset-4 hover:text-muted-foreground">
-            Back to the current page
-          </Link>
-        </p>
-
         <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-3 sm:gap-x-3">
           <div className="flex items-center gap-2 sm:gap-3">
             <h1 className="whitespace-nowrap text-[15px] font-semibold">{t('nextTitle')}</h1>

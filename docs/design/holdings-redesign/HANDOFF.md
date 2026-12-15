@@ -79,12 +79,20 @@ The final design is **5a** (light, "Paper"), **5b** (dark, "Night") and **5f** (
   - Room under the last card, so Ask Bull never covers "Run a new check". Rows in Your mix no longer take each other's taps on touch screens.
 - **Currency and the 3 second pace:** the rows are paced, the currency is not, so a switch used to show kroner amounts with a dollar sign for up to 3 seconds. The page now only uses paced rows worked out in the currency and rates on screen. Keep this when swapping into `/holdings` (fixed there its own way in 44928b81).
 
+## 2026-12-15: the whole app, behind `/next`
+
+**David decided:** Paper and Night for the whole app, and every page is remade in the Holdings style. Nothing reaches production users until every page is done: the new look is a preview that `/next` turns on (DESIGN.md section 8).
+
+- Done: `DESIGN.md` rewritten for Paper and Night (f1b4f84c). The tokens, Newsreader, the grain, the focus ring and the theme fade are app-wide under `html.look-next` in `app/globals.css`. `middleware.ts` handles `/next`, `/next/off` and `/holdings/next`, and in preview serves this page at `/holdings`. The review banner is replaced by a "New look preview" pill on every page.
+- Checked: Discover, a stock page and Academy in Paper and Night, signed out. The landing page keeps its own white (`.landing-force-light`) until it gets its own remake.
+- Next: move the hardcoded colors (141 files, 773 class uses of `zinc`, `gray`, `emerald`, `red`... in `app` and `components`) to tokens, then remake the pages one at a time: Home, the stock page (board waiting), Discover, Watchlist, Screener, Academy, the tools, then marketing, login and legal.
+
 ## What is left (2026-12-14)
 
-Nothing below starts before David says yes to the swap.
+The list below is the swap. With the new plan it happens once, at the switch, when every page is done.
 
-1. **David decides:** Paper and Night for the whole app, or only for Holdings at first? This sets the size of the swap. Holdings only: the tokens stay scoped to the page. Whole app: they replace `:root` and `.dark` in `app/globals.css`, and Discover, a stock page and Academy are checked in both themes.
-2. **The swap into `/holdings`, on `preview`:**
+1. ~~**David decides:** Paper and Night for the whole app, or only for Holdings at first?~~ The whole app (2026-12-15).
+2. **The swap into `/holdings`, at the switch:**
    - Replace `app/holdings/page.tsx` with the new page. Keep the two currency rules above.
    - Remove the preview banner, and send `/holdings/next` to `/holdings`.
    - Move `DESIGN.md` section 8 into the main sections (or rescope it to Holdings).
