@@ -742,7 +742,7 @@
   "spotlightWhyDown": "Valgt i dag fordi den er ned {{pct}} %, din største bevegelse.",
   "spotlightWhyBiggest": "Din største posisjon. Kvartalstall, en ny rapport eller en stor bevegelse gjør at en annen av aksjene dine vises her.",
   "followFailed": "Kunne ikke oppdatere. Prøv igjen.",
-  "bullChipsIntro": "Bull er BullPens AI-assistent. Spør om hva som helst om aksjene dine, med enkle ord. Den kan også legge til beholdninger eller sette opp prisvarsler for deg.",
+  "bullChipsIntro": "Bull er din egen AI-assistent. Spør om hva som helst om aksjene dine, med enkle ord. Den kan også legge til beholdninger eller sette opp prisvarsler for deg.",
   "fundChangesTitle": "Se hva som endret seg dette kvartalet",
   "fundChangesPitch": "Pro viser hvert kjøp, salg og nye posisjon siden forrige rapport, pluss tidligere kvartaler.",
   "fundChangesUnlock": "Se endringene",

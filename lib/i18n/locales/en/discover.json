@@ -759,7 +759,7 @@
   "spotlightWhyDown": "Picked today because it's down {{pct}}%, your biggest mover.",
   "spotlightWhyBiggest": "Your biggest holding. Earnings, a new filing or a big move brings another of your stocks here.",
   "followFailed": "Couldn't update. Try again.",
-  "bullChipsIntro": "Bull is BullPen's AI assistant. Ask it anything about your stocks in plain words. It can also add holdings or set price alerts for you.",
+  "bullChipsIntro": "Bull is your own AI assistant. Ask it anything about your stocks in plain words. It can also add holdings or set price alerts for you.",
   "fundChangesTitle": "See what changed this quarter",
   "fundChangesPitch": "Pro shows every buy, sell and new position since the last filing, plus earlier quarters.",
   "fundChangesUnlock": "See the changes",

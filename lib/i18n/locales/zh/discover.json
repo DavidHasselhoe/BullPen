@@ -748,7 +748,7 @@
   "spotlightWhyDown": "今天选中它，因为它下跌 {{pct}}%，是你波动最大的股票。",
   "spotlightWhyBiggest": "你的最大持仓。财报、新的申报或大幅波动会让你的其他股票显示在这里。",
   "followFailed": "无法更新。请重试。",
-  "bullChipsIntro": "Bull 是 BullPen 的 AI 助手。你可以用简单的话问它任何关于你的股票的问题。它还能帮你添加持仓或设置价格提醒。",
+  "bullChipsIntro": "Bull 是你专属的 AI 助手。你可以用简单的话问它任何关于你的股票的问题。它还能帮你添加持仓或设置价格提醒。",
   "fundChangesTitle": "查看本季度的变化",
   "fundChangesPitch": "Pro 显示自上次申报以来的每一笔买入、卖出和新建仓位，以及以往季度。",
   "fundChangesUnlock": "查看变化",

@@ -728,7 +728,7 @@
   "spotlightWhyDown": "Choisie aujourd'hui car elle baisse de {{pct}} %, votre plus forte variation.",
   "spotlightWhyBiggest": "Votre plus grosse position. Des résultats, une nouvelle déclaration ou une forte variation amènent ici une autre de vos actions.",
   "followFailed": "Mise à jour impossible. Réessayez.",
-  "bullChipsIntro": "Bull est l'assistant IA de BullPen. Posez-lui toutes vos questions sur vos actions, en termes simples. Il peut aussi ajouter des positions ou créer des alertes de prix pour vous.",
+  "bullChipsIntro": "Bull est votre propre assistant IA. Posez-lui toutes vos questions sur vos actions, en termes simples. Il peut aussi ajouter des positions ou créer des alertes de prix pour vous.",
   "fundChangesTitle": "Voir ce qui a changé ce trimestre",
   "fundChangesPitch": "Pro montre chaque achat, vente et nouvelle position depuis la dernière déclaration, ainsi que les trimestres précédents.",
   "fundChangesUnlock": "Voir les changements",

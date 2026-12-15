@@ -742,7 +742,7 @@
   "spotlightWhyDown": "Heute ausgewählt, weil sie {{pct}} % im Minus ist, deine größte Bewegung.",
   "spotlightWhyBiggest": "Deine größte Position. Quartalszahlen, eine neue Meldung oder eine große Bewegung bringen eine andere deiner Aktien hierher.",
   "followFailed": "Konnte nicht aktualisiert werden. Versuch es erneut.",
-  "bullChipsIntro": "Bull ist der KI-Assistent von BullPen. Frag ihn alles zu deinen Aktien, in einfachen Worten. Er kann auch Positionen hinzufügen oder Kursalarme für dich einrichten.",
+  "bullChipsIntro": "Bull ist dein eigener KI-Assistent. Frag ihn alles zu deinen Aktien, in einfachen Worten. Er kann auch Positionen hinzufügen oder Kursalarme für dich einrichten.",
   "fundChangesTitle": "Sieh, was sich in diesem Quartal geändert hat",
   "fundChangesPitch": "Pro zeigt jeden Kauf, Verkauf und jede neue Position seit der letzten Meldung, dazu frühere Quartale.",
   "fundChangesUnlock": "Änderungen ansehen",
