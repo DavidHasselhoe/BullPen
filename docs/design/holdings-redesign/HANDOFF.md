@@ -93,7 +93,8 @@ The final design is **5a** (light, "Paper"), **5b** (dark, "Night") and **5f** (
 - `app/dashboard/next/HomeNext.tsx`. Owners get the Holdings opening: title and session pill, `Headline`, `BullNote` (its "Read today's brief" jumps to `#daily-brief`), and three `Ledger` cells (worth now, today, S&P 500). Everyone else keeps `HomeHeader`. Then `TodayTiles` (every owned and watched stock as a tile, a tap opens its `MoverRow` with the inline why), then the old widgets in the user's order, short lists two to a row on a laptop.
 - The numbers come from `useHomePortfolio`, as on the old Home. Both pages prefetch through `lib/dashboard/prefetch.ts`. `useCalm` takes a page key, so Home's opening and Holdings' play separately.
 - The old Home's portfolio chart is gone on purpose: Holdings has the chart.
-- Not done: the owner view is unchecked signed in. Home has no live stream or stale-price check (`live` and `delayed` are false). The new `homeNext*` keys are English only. `HomeSection` titles use `--font-display`, which only exists in the preview.
+- Polished 12-15 (7bf2a0a1); owner view checked signed in, desktop, phone and Night.
+- Not done: Home has no live stream or stale-price check (`live` and `delayed` are false). The new `homeNext*` keys are English only. `HomeSection` titles use `--font-display`, which only exists in the preview.
 
 ## What is left (2026-12-14)
 
