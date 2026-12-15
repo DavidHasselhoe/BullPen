@@ -115,7 +115,7 @@ export function HomeHeader({
     <header className="space-y-3">
       {showWelcome && <WelcomeMessage initial={initialWelcome} />}
       {!authLoading && !isAuthenticated && (
-        <h1 className="text-2xl font-bold tracking-tight text-foreground">{t('homeSignedOutTitle')}</h1>
+        <h1 className="font-(family-name:--font-display) text-2xl font-bold tracking-tight text-foreground">{t('homeSignedOutTitle')}</h1>
       )}
       {sentence ? (
         <p className="max-w-[65ch] text-sm leading-relaxed text-foreground/80">{sentence}</p>

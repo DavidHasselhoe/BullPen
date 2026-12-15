@@ -71,7 +71,7 @@ export function Ledger({ move, total, cashValue, currency, roundNumbers, lastSes
   );
 }
 
-export function Cell({ label, tip, value, dir = 'flat', action, isLoading, lines = 1, children }: {
+export function Cell({ label, tip, value, dir = 'flat', action, isLoading, lines = 1, className, children }: {
   label: string;
   tip: string;
   value: string;
@@ -80,10 +80,11 @@ export function Cell({ label, tip, value, dir = 'flat', action, isLoading, lines
   isLoading: boolean;
   /** How many lines sit under the figure, so loading takes the same room. */
   lines?: 1 | 2;
+  className?: string;
   children: ReactNode;
 }) {
   return (
-    <div className="hn-cell">
+    <div className={cn('hn-cell', className)}>
       {/* One height for all four labels, so the share button doesn't push its figure down. */}
       <dt className="flex h-7 items-center gap-1.5 text-xs text-muted-foreground">
         {label}

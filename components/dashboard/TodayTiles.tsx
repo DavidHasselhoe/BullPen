@@ -9,7 +9,7 @@ import { AskBullChips } from '@/components/dashboard/AskBullChips';
 import { HomeSection, homePanel } from '@/components/dashboard/HomeSection';
 import { MoverRow, useInlineWhy } from '@/components/dashboard/MoverRow';
 import { StockMark } from '@/components/company/StockMark';
-import { glyph, signedPct, toneClass } from '@/components/holdings-next/format';
+import { glyph, toneClass } from '@/components/holdings-next/format';
 import { useEntitlements } from '@/hooks/use-entitlements';
 import { useWhyTodayGate } from '@/hooks/use-why-today-gate';
 import { useHomePortfolio, type HomeMover } from '@/hooks/use-home-portfolio';
@@ -86,16 +86,18 @@ export function TodayTiles() {
       <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-6">
         {shown.map((m) => {
           const dir = direction(m.changePercent);
-          // Paler near zero, full at a 4% day: the colour says how far, the arrow and words say which way.
-          const tint = Math.round(6 + Math.min(Math.abs(m.changePercent) / 4, 1) * 26);
+          // Paler near zero, strongest at a 4% day: the colour says how far, the arrow says which way.
+          // 13% at most keeps the loss figure above 4.5:1 on its own tile in Paper.
+          const tint = Math.round(4 + Math.min(Math.abs(m.changePercent) / 4, 1) * 9);
           const bg = dir === 'flat' ? 'var(--card)' : `color-mix(in oklab, var(${dir === 'up' ? '--gain' : '--loss'}) ${tint}%, var(--card))`;
-          const move = signedPct(m.changePercent);
+          const pct = `${Math.abs(m.changePercent).toFixed(2)}%`;
+          const move = dir === 'flat' ? t('homeNextTileFlat') : t(dir === 'up' ? 'homeNextTileUp' : 'homeNextTileDown', { pct });
           return (
             <li key={m.symbol}>
               <button
                 type="button"
                 aria-pressed={m === open}
-                aria-label={t('homeNextTileLabel', { symbol: m.symbol, move })}
+                aria-label={t(m.held ? 'homeNextTileLabelOwned' : 'homeNextTileLabel', { symbol: m.symbol, move })}
                 onClick={() => {
                   setPicked(m.symbol);
                   trackEvent('home_tile_opened', { ticker: m.symbol });
@@ -113,7 +115,7 @@ export function TodayTiles() {
                 </span>
                 <span className={cn('font-mono text-sm font-medium tabular-nums', toneClass(dir))}>
                   {dir !== 'flat' && <span aria-hidden className="mr-1 text-[0.7em]">{glyph(dir)}</span>}
-                  {move}
+                  {pct}
                 </span>
               </button>
             </li>

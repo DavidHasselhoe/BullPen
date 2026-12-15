@@ -37,7 +37,7 @@ export function WelcomeMessage({ initial }: { initial?: InitialWelcome | null })
   const greeting = t(GREETING_KEY[hydrated ? greetingForHour(new Date().getHours()) : (initial?.greeting ?? 'back')]);
 
   return (
-    <h1 className="text-2xl font-bold tracking-tight text-foreground">
+    <h1 className="font-(family-name:--font-display) text-2xl font-bold tracking-tight text-foreground">
       {greeting}, <span className="font-normal text-muted-foreground">{displayName}</span>
     </h1>
   );

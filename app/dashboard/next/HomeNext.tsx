@@ -125,6 +125,8 @@ function OwnerOpening({ indices }: { indices: IndexQuote[] }) {
                   value={signedPct(spy)}
                   dir={direction(spy)}
                   isLoading={false}
+                  // Alone on its row on a phone, so it takes the whole row.
+                  className="col-span-2 lg:col-span-1"
                 >
                   {/* The index quote is the regular session's; outside it, say so. */}
                   {tHome(home.session === 'regular' ? 'homeNextMarketToday' : 'homeNextMarketLast')}
@@ -173,7 +175,8 @@ export default function HomeNext({ initialWelcome, indices }: { initialWelcome?:
           {!settingUp && <YearLink />}
           {!settingUp && <PushPrompt context="home" />}
 
-          <div className="grid gap-x-8 gap-y-10 lg:grid-flow-row-dense lg:grid-cols-2">
+          {/* Hidden when every widget renders nothing, so its gap doesn't sit above the footer. */}
+          <div className="grid gap-x-8 gap-y-10 lg:grid-flow-row-dense lg:grid-cols-2 [&:not(:has(>:not(:empty)))]:hidden">
             {order.map((id) => (
               <div
                 key={id}
