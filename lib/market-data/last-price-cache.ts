@@ -20,6 +20,8 @@ export interface LastPriceSeed {
   volume?: number;
   /** When it was stored (ms). Missing on entries from before 2026-12-14. */
   at?: number;
+  /** From a prepost quote: off-session its move is the pre-market or after-hours one, not the last session's. */
+  extended?: boolean;
 }
 
 const TTL_SECONDS = 3 * 60;
@@ -60,5 +62,5 @@ export async function getLastPrices(tickers: string[]): Promise<Map<string, Last
  * keeps the short TTL.
  */
 export function cacheLastPrice(ticker: string, seed: LastPriceSeed, extended = false): void {
-  void rset(keyFor(ticker), { ...seed, at: Date.now() }, extended ? TTL_SECONDS : lastPriceTtlSeconds());
+  void rset(keyFor(ticker), { ...seed, at: Date.now(), ...(extended ? { extended: true } : {}) }, extended ? TTL_SECONDS : lastPriceTtlSeconds());
 }

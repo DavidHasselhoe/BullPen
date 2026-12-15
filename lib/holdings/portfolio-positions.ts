@@ -153,10 +153,11 @@ export interface LiveQuote {
 export interface LiveQuoteOptions {
   /**
    * Outside the regular session: fetch the pre-market or after-hours trade, as
-   * the Holdings page does. The shared cache is skipped first, because off-session
-   * it can hold a plain quote (the last close and that session's move) for hours,
-   * and Bull reported that as "today" before the open while the page showed the
-   * pre-market move. A cached price is still a fallback, without its move.
+   * the Holdings page does. Only cache entries written from a prepost quote are
+   * read first, because off-session the cache can hold a plain quote (the last
+   * close and that session's move) for hours, and Bull reported that as "today"
+   * before the open while the page showed the pre-market move. A plain cached
+   * price is still a fallback, without its move.
    */
   extended?: boolean;
 }
@@ -166,14 +167,18 @@ export async function getLiveQuotes(tickers: string[], options: LiveQuoteOptions
   const extended = options.extended ?? false;
   const prices = new Map<string, LiveQuote>();
   const cached = await getLastPrices(tickers);
-  const fromCache = (withMove: boolean) => {
+  // An extended read trusts only a prepost entry's move; a plain one is the last
+  // session's and is used, without its move, only when the fetch left a gap.
+  const fromCache = (fallback: boolean) => {
     for (const [ticker, seed] of cached) {
       if (prices.has(ticker) || !Number.isFinite(seed.price) || seed.price <= 0) continue;
-      prices.set(ticker, { price: seed.price, changePercent: withMove && Number.isFinite(seed.changePercent) ? seed.changePercent : null });
+      const moveOk = !extended || seed.extended === true;
+      if (!moveOk && !fallback) continue;
+      prices.set(ticker, { price: seed.price, changePercent: moveOk && Number.isFinite(seed.changePercent) ? seed.changePercent : null });
     }
   };
 
-  if (!extended) fromCache(true);
+  fromCache(false);
 
   const missing = tickers.filter((t) => !prices.has(t));
   // Up to MAX_POSITIONS credits, so it reserves against the shared per-minute

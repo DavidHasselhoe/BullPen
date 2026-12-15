@@ -181,7 +181,7 @@ export default async function RootLayout({
                 <Suspense fallback={null}><PwaBoot /></Suspense>
                 <PageTransition>{children}</PageTransition>
                 <AIPanelToggle />
-                {lookNext && <LookPreviewPill />}
+                {lookNext && <Suspense fallback={null}><LookPreviewPill /></Suspense>}
                 {process.env.VERCEL === '1' && (
                   <>
                     <VercelAnalytics />

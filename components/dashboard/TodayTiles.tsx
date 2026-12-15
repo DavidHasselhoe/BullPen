@@ -78,8 +78,8 @@ export function TodayTiles() {
   const openSymbol = picked ?? home.movers[0]?.symbol;
   const open = tiles.find((m) => m.symbol === openSymbol) ?? tiles[0];
   const folded = tiles.slice(0, FOLDED);
-  // The open tile stays on screen when the grid folds.
-  const shown = all ? tiles : folded.includes(open) ? folded : [...folded.slice(0, -1), open];
+  // The open tile stays on screen when the grid folds, in its sorted place.
+  const shown = all ? tiles : folded.includes(open) ? folded : tiles.filter((m, i) => i < FOLDED - 1 || m === open);
 
   return (
     <HomeSection title={title} description={t('homeNextTilesHint')} aside={aside}>
