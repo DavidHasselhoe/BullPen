@@ -13,6 +13,8 @@ const LOCALE_HEADER = 'x-bp-locale';
 const PATHNAME_HEADER = 'x-bp-pathname';
 const LOCALE_COOKIE_MAX_AGE = 60 * 60 * 24 * 365; // 1 year
 const LOOK_COOKIE = 'bp_look';
+/** Pages remade in Paper and Night: each is built beside the old one as <page>/next and served at <page> in the preview. */
+const REMADE_PAGES = ['/holdings', '/dashboard'];
 
 // `${userId}:${utcDay}` already stamped by this instance, so a signed-in
 // visitor costs one touch_active_day() call per instance per day, not one
@@ -89,11 +91,12 @@ export async function middleware(request: NextRequest, event: NextFetchEvent) {
   }
 
   // The Paper and Night preview (DESIGN.md section 8). /next/<path> turns it on
-  // and lands on <path>, /next/off/<path> turns it off, and /holdings/next (the
-  // old review address) turns it on and lands on /holdings. app/layout.tsx reads
-  // the cookie. Removed at the switch.
+  // and lands on <path>, /next/off/<path> turns it off, and a remade page's own
+  // address (/holdings/next) turns it on and lands on the page. app/layout.tsx
+  // reads the cookie. Removed at the switch.
   const path = request.nextUrl.pathname;
-  const lookEntry = path === '/holdings/next' ? ['', '/holdings'] : path.match(/^\/next(\/.*)?$/);
+  const remade = REMADE_PAGES.find((p) => path === `${p}/next`);
+  const lookEntry = remade ? ['', remade] : path.match(/^\/next(\/.*)?$/);
   if (lookEntry && !isApiRoute) {
     const off = /^\/off(\/|$)/.test(lookEntry[1] ?? '');
     let target = new URL((off ? lookEntry[1]!.slice(4) : lookEntry[1]) || '/', request.url);
@@ -127,8 +130,8 @@ export async function middleware(request: NextRequest, event: NextFetchEvent) {
     ? NextResponse.rewrite(new URL(`/cached-page${request.nextUrl.pathname}`, request.url), {
         request: { headers: requestHeaders },
       })
-    : lookNext && path === '/holdings'
-    ? NextResponse.rewrite(new URL(`/holdings/next${request.nextUrl.search}`, request.url), {
+    : lookNext && REMADE_PAGES.includes(path)
+    ? NextResponse.rewrite(new URL(`${path}/next${request.nextUrl.search}`, request.url), {
         request: { headers: requestHeaders },
       })
     : NextResponse.next({

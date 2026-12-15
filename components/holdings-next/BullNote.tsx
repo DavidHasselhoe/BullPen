@@ -25,7 +25,7 @@ const START_MS = 700;
 const STEP_MS = 45;
 
 interface Props {
-  holdings: HoldingWithPrice[];
+  holdings: Pick<HoldingWithPrice, 'quantity' | 'dayChange' | 'display_name' | 'company_name' | 'symbol'>[];
   lastSession: boolean;
   /** Waits for the page's quotes: the server reads the price cache they warm. */
   enabled: boolean;
@@ -34,6 +34,8 @@ interface Props {
   fxRate: number;
   /** A later visit of the day: the note is simply there. "Another insight" still reveals its own. */
   calm: boolean;
+  /** Where "Read today's brief" goes: Home, or on Home its brief card. */
+  briefHref?: string;
 }
 
 /**
@@ -41,7 +43,7 @@ interface Props {
  * is open (a free account outside its weekly look, or a failed request) the note
  * says who moved the portfolio, worked out from the prices on the page.
  */
-export function BullNote({ holdings, lastSession, enabled, isLoading, currency, fxRate, calm }: Props) {
+export function BullNote({ holdings, lastSession, enabled, isLoading, currency, fxRate, calm, briefHref = '/dashboard' }: Props) {
   const { t } = useTranslation('holdings');
   const locale = useIntlLocale();
   const { open } = useAIPanel();
@@ -155,7 +157,7 @@ export function BullNote({ holdings, lastSession, enabled, isLoading, currency, 
             </button>
           )}
           {/* Only Pro can read the brief, so a free account isn't sent to a locked one. */}
-          {data?.pro && <Link href="/dashboard" className={textLink}>{t('nextReadBrief')}</Link>}
+          {data?.pro && <Link href={briefHref} className={textLink}>{t('nextReadBrief')}</Link>}
           {data?.pro && fact && (
             <span className="text-xs tabular-nums text-muted-foreground">{t('insightCount', { n: data.shownToday, max: PRO_DAILY_INSIGHTS })}</span>
           )}

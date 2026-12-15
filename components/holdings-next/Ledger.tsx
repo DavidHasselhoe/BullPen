@@ -71,7 +71,7 @@ export function Ledger({ move, total, cashValue, currency, roundNumbers, lastSes
   );
 }
 
-function Cell({ label, tip, value, dir = 'flat', action, isLoading, lines = 1, children }: {
+export function Cell({ label, tip, value, dir = 'flat', action, isLoading, lines = 1, children }: {
   label: string;
   tip: string;
   value: string;

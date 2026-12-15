@@ -86,7 +86,14 @@ The final design is **5a** (light, "Paper"), **5b** (dark, "Night") and **5f** (
 - Done: `DESIGN.md` rewritten for Paper and Night (f1b4f84c). The tokens, Newsreader, the grain, the focus ring and the theme fade are app-wide under `html.look-next` in `app/globals.css`. `middleware.ts` handles `/next`, `/next/off` and `/holdings/next`, and in preview serves this page at `/holdings`. The review banner is replaced by a "New look preview" pill on every page.
 - Checked: Discover, a stock page and Academy in Paper and Night, signed out. The landing page keeps its own white (`.landing-force-light`) until it gets its own remake.
 - Hardcoded colors: almost all are signal colors (red 292, emerald 256, amber 148 class uses; 6 greys). In preview they are remapped to Paper in `app/globals.css` instead of edited, so production keeps them. Chart hex colors (29 files) and the heatmap's tiles wait for their page's remake.
-- Next: remake the pages one at a time, each beside its old version as `app/<page>/next` and served by `middleware.ts` in preview: Home, the stock page (board waiting), Discover, Watchlist, Screener, Academy, the tools, then marketing, login and legal.
+- Next: remake the pages one at a time, each beside its old version as `app/<page>/next` and served by `middleware.ts` in preview: Home, the stock page (board waiting), Discover, Watchlist, Screener, Academy, the tools, then marketing, login and legal. A remade page goes in `REMADE_PAGES` in `middleware.ts`.
+
+### Home (2026-12-15, direction B from https://claude.ai/artifact/YSw5p8tkbPieZrPF79HFB1)
+
+- `app/dashboard/next/HomeNext.tsx`. Owners get the Holdings opening: title and session pill, `Headline`, `BullNote` (its "Read today's brief" jumps to `#daily-brief`), and three `Ledger` cells (worth now, today, S&P 500). Everyone else keeps `HomeHeader`. Then `TodayTiles` (every owned and watched stock as a tile, a tap opens its `MoverRow` with the inline why), then the old widgets in the user's order, short lists two to a row on a laptop.
+- The numbers come from `useHomePortfolio`, as on the old Home. Both pages prefetch through `lib/dashboard/prefetch.ts`. `useCalm` takes a page key, so Home's opening and Holdings' play separately.
+- The old Home's portfolio chart is gone on purpose: Holdings has the chart.
+- Not done: the owner view is unchecked signed in. Home has no live stream or stale-price check (`live` and `delayed` are false). The new `homeNext*` keys are English only. `HomeSection` titles use `--font-display`, which only exists in the preview.
 
 ## What is left (2026-12-14)
 

@@ -29,7 +29,7 @@ import { TrialStartedModal } from '@/components/billing/TrialStartedModal';
 import { CancelledModal } from '@/components/billing/CancelledModal';
 import { resolveWidgetOrder } from '@/lib/dashboard/widgets';
 
-function WidgetSlot({ id, settingUp }: { id: string; settingUp: boolean }) {
+export function WidgetSlot({ id, settingUp }: { id: string; settingUp: boolean }) {
   switch (id) {
     case 'your_path':
       // Not while the starter picker is up: an empty account picks stocks first.

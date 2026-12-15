@@ -25,7 +25,7 @@ export function HomeSection({
     <section aria-labelledby={id} className="min-w-0">
       <div className="mb-3 flex items-baseline justify-between gap-4">
         <div className="min-w-0">
-          <h2 id={id} className="text-lg font-semibold tracking-tight text-foreground">
+          <h2 id={id} className="font-(family-name:--font-display) text-lg font-semibold tracking-tight text-foreground">
             {title}
           </h2>
           {description && <p className="mt-0.5 text-sm text-muted-foreground">{description}</p>}
