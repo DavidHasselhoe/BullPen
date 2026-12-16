@@ -12,6 +12,7 @@ import {
   WHY_TODAY_MODEL,
   needsRewrite,
   whyTodayKey,
+  keepWhyStory,
   whyTodayLanguage,
   whyTodayRequest,
   type CachedWhyToday,
@@ -121,7 +122,9 @@ async function handler(
 
       // Only an answer built on the server's numbers is safe to share.
       if (serverMove && text.trim()) {
-        void rset<CachedWhyToday>(key, { text: text.trim(), changePct: serverMove.changePct, generatedAt: new Date().toISOString() }, WHY_TODAY_CACHE_TTL);
+        const fresh: CachedWhyToday = { text: text.trim(), changePct: serverMove.changePct, generatedAt: new Date().toISOString() };
+        void rset<CachedWhyToday>(key, fresh, WHY_TODAY_CACHE_TTL);
+        keepWhyStory(ticker, language, fresh);
       }
 
       // Log usage (non-blocking — never block the response)

@@ -51,11 +51,8 @@ import { heldIndexFunds, type IndexId } from '@/lib/market-data/index-membership
 import type { Company } from '@/lib/types/database';
 import { cn } from '@/lib/utils';
 import { StockBullNote, StockHeadline, StockLedger, useStockMove } from './StockOpening';
+import { StockStage } from './StockStage';
 
-const StockPricePanel = dynamic(
-  () => import('@/components/stock/StockPricePanel').then((m) => ({ default: m.StockPricePanel })),
-  { ssr: false, loading: () => <div className="mb-8 h-[340px] animate-shimmer rounded-2xl" /> }
-);
 const sectionPlaceholder = (height: number) => {
   const SectionPlaceholder = () => <div className="mb-8 animate-shimmer rounded-2xl" style={{ height }} aria-hidden="true" />;
   return SectionPlaceholder;
@@ -275,7 +272,7 @@ export default function StockPageNext({ initialName, delisted = false, indices =
 
         {/* The old page's sections, in its order, until their phases. */}
         <div className="mt-10">
-          {!(delisted && !hasRealQuote) && <StockPricePanel ticker={ticker} />}
+          {!(delisted && !hasRealQuote) && <StockStage ticker={ticker} name={displayName} move={move} calm={calm} />}
           {isHeld && <YourPositionCard ticker={ticker} />}
 
           {showFundamentals && (

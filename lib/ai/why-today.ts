@@ -17,6 +17,7 @@ import { languageName, isSupportedLanguage } from '@/lib/i18n/language-names';
 import { WHY_TODAY_MIN_MOVE } from '@/lib/ai/why-today-shared';
 import { sessionDateET } from '@/lib/market-data/trading-day';
 import { rdel, rget, rset, rsetnx } from '@/lib/cache/redis-cache';
+import { createServerClient } from '@/lib/supabase/client';
 import { checkRateLimit } from '@/lib/security/rate-limiter';
 import { logAiCall } from '@/lib/billing/log-ai-call';
 import type { InlineWhy } from '@/lib/ai/why-today-shared';
@@ -69,6 +70,25 @@ export function whyTodaySessionDate(ticker: string, now = new Date()): string {
 /** A holding pinned to a listing (mic_code) keeps its own entry: bare KOG is Kroger, not Kongsberg. */
 export function whyTodayKey(ticker: string, language: string, mic?: string | null): string {
   return `whytoday:v2:${whyTodaySessionDate(ticker)}:${language}:${ticker}${mic ? `@${mic}` : ''}`;
+}
+
+/**
+ * Keeps the day's answer after Redis lets it go, for the stock page chart's
+ * big-move markers (migration 207). Fire and forget: a failed write costs one
+ * story, never the answer.
+ */
+export function keepWhyStory(ticker: string, language: string, answer: CachedWhyToday): void {
+  void createServerClient()
+    .from('stock_move_stories')
+    .upsert({
+      ticker,
+      session_date: whyTodaySessionDate(ticker),
+      language,
+      change_pct: answer.changePct,
+      text: answer.text,
+      generated_at: answer.generatedAt,
+    })
+    .then(({ error }) => { if (error) console.error('[why-today] story not kept:', ticker, error.message); });
 }
 
 export const whyTodayLockKey = (key: string) => `${key}:lock`;
@@ -302,6 +322,7 @@ export async function resolveWhyToday(opts: {
     if (!text) return { status: 'skipped' };
     const fresh: CachedWhyToday = { text, changePct: q.dp, generatedAt: new Date().toISOString() };
     await rset(key, fresh, WHY_TODAY_CACHE_TTL);
+    if (!mic) keepWhyStory(ticker, language, fresh);
     return ready(fresh);
   } catch (err) {
     console.error(`[why-today/${opts.source}] generation failed:`, ticker, err);

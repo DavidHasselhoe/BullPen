@@ -8,6 +8,7 @@ import { useState, type CSSProperties } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useAIPanel } from '@/components/ai/AIPanelProvider';
+import { useResumeAction } from '@/components/auth/SignupGate';
 import { AiPaywallDialog } from '@/components/billing/AiPaywallDialog';
 import { RollingPercent } from '@/components/holdings-next/Headline';
 import { Cell } from '@/components/holdings-next/Ledger';
@@ -96,7 +97,7 @@ export function useStockMove(ticker: string) {
   };
 }
 
-type Move = ReturnType<typeof useStockMove>;
+export type Move = ReturnType<typeof useStockMove>;
 
 function useDayWord(day: string) {
   const { t } = useTranslation('stock');
@@ -216,6 +217,12 @@ export function StockBullNote({ ticker, name, stats, move, calm }: { ticker: str
   const { requestWhyToday, paywallOpen, setPaywallOpen, paywallQuota } = useWhyTodayGate();
   const dayPct = move.whyMove.changePct;
   const bigMove = Math.abs(dayPct) >= WHY_TODAY_MIN_MOVE;
+  // Signed up from Why?: ask again with the move on screen (the old panel did this).
+  useResumeAction('why', (value) => {
+    if (value !== ticker.toUpperCase()) return false;
+    requestWhyToday(move.whyMove);
+    return true;
+  }, move.whyMove.price > 0);
   // The price panel's query: one cache, never generates.
   const { data: cachedWhy } = useQuery<{ why: { text: string; changePct: number } | null }>({
     queryKey: ['why-today-cached', ticker, i18n.language, Math.round(dayPct)],
