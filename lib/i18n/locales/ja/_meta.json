@@ -4678,7 +4678,7 @@
   "stock.glanceHealthHeading": "8263ae7714bb81e84892fb2990b79d4114b1f1ed1f1b47d8cf76887d0dde40ee",
   "stock.glanceHealthScoreGrade": "c6b00a1ec0e2148fd626095b445db4725b0e4af885b33445c5347a8712dd6f3f",
   "stock.glanceHealthScore": "f3b84d12efb296076584edaf3284f8b5074afaa61f8cf5b673bc7b0a7a834e36",
-  "stock.glanceAboutHeading": "e960506af753d6b63b30229700297899f1219a10077d143ed5d382ca7886ba7a",
+  "stock.glanceAboutHeading": "55d8d33dc8f317c9e2b60054443aea647034d767d358d125b3c1a6272db9af71",
   "tools.calendarMarketClosed": "3bad3628109c4093916e1fb2204c4aa0ca80700f8d6bcaf26f8440dfa90aa87c",
   "tools.calendarMarketClosedShort": "c21ead0614e7e1b70edb3759e1d19ca1e12e6036980d10bfb73052fb1a018efa",
   "tools.calendarMarketClosesAt": "054fbc22e1c1d67f907df4e1e4c8413c506d81fa9e12b7f1331b536b8563e355",
@@ -5006,5 +5006,8 @@
   "ai.pathPromptDividendCover": "324936263d891c69293b12ad297663a26552517c83481c0ff0bc32f20fd7b987",
   "ai.pathPromptDividendCoverAny": "1d7566fc96cb5ee94e645cf20c174affe7b910aa61cc50a4b18aa62f5e3eb156",
   "ai.pathPromptDividendYield": "d6ea666cf1ae2b940284e639949aa3a7d5540964cd14de97521250f681c7a859",
-  "settings.homeWidget_your_path": "5d7257570236c83eb4cca05040277235a33406c87bf9590c13df12b0fe0e6b20"
+  "settings.homeWidget_your_path": "5d7257570236c83eb4cca05040277235a33406c87bf9590c13df12b0fe0e6b20",
+  "stock.dividendsDataAsOf": "63c1375838dfd10ca5aed0aa2a71d1f8eae9837e7a9e2c73ebf83bc0f75571e5",
+  "stock.congressDataAsOf": "8bf411baba983620100bb06bdac101c05538aebf5fad3c30db35b46b56e9f9e0",
+  "stock.fundsDataAsOf": "b43507acbce946dabc306ffa03e4eb30626a8a9051f3c023a3949747a98bb5be"
 }

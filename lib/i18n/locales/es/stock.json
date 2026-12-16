@@ -522,7 +522,7 @@
   "glanceHealthHeading": "Puntuación de Salud",
   "glanceHealthScoreGrade": "{{name}} obtiene {{score}} de 100 en la Puntuación de Salud de BullPen, calificación {{grade}}.",
   "glanceHealthScore": "{{name}} obtiene {{score}} de 100 en la Puntuación de Salud de BullPen.",
-  "glanceAboutHeading": "A qué se dedica {{name}}",
+  "glanceAboutHeading": "¿A qué se dedica {{name}}?",
   "glanceCompetitorsHeading": "Empresas con las que compite {{name}}",
   "subnavAria": "Páginas de {{name}}",
   "subnavOverview": "Resumen",
@@ -791,5 +791,8 @@
   "indexBadgeNasdaq100": "Nasdaq-100",
   "indexBadgeDow30": "Dow 30",
   "glanceFactBeta": "Beta",
-  "dividendsAnswerNo": "No."
+  "dividendsAnswerNo": "No.",
+  "dividendsDataAsOf": "Historial de dividendos al {{date}}.",
+  "congressDataAsOf": "Informes de operaciones del Congreso al {{date}}, la presentación más reciente registrada.",
+  "fundsDataAsOf": "Tenencias de fondos al {{date}}, según los formularios 13F más recientes."
 }

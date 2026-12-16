@@ -531,7 +531,7 @@
   "glanceHealthHeading": "健康评分",
   "glanceHealthScoreGrade": "{{name}} 在 BullPen 健康评分中得分 {{score}}（满分 100），等级 {{grade}}。",
   "glanceHealthScore": "{{name}} 在 BullPen 健康评分中得分 {{score}}（满分 100）。",
-  "glanceAboutHeading": "{{name}} 的主营业务",
+  "glanceAboutHeading": "{{name}} 主要做什么？",
   "glanceCompetitorsHeading": "{{name}} 的竞争对手",
   "subnavAria": "{{name}} 页面",
   "subnavOverview": "概览",
@@ -791,5 +791,8 @@
   "compareWithPair": "{{a}} 对比 {{b}}",
   "compareWithTickers": "{{a}} 对比 {{b}}",
   "onboardingIntermediateDescription": "通俗易懂的表述，减少基础解释",
-  "earningsEmailPlaceholder": "you@email.com"
+  "earningsEmailPlaceholder": "you@email.com",
+  "dividendsDataAsOf": "股息历史数据截至 {{date}}。",
+  "congressDataAsOf": "国会议员交易申报数据截至 {{date}}，为现有记录中最新的申报。",
+  "fundsDataAsOf": "基金持仓数据截至 {{date}}，来源为最新的 13F 申报。"
 }

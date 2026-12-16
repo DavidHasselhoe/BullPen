@@ -520,7 +520,7 @@
   "glanceHealthHeading": "Score de santé",
   "glanceHealthScoreGrade": "{{name}} obtient {{score}} sur 100 au Score de santé de BullPen, note {{grade}}.",
   "glanceHealthScore": "{{name}} obtient {{score}} sur 100 au Score de santé de BullPen.",
-  "glanceAboutHeading": "Ce que fait {{name}}",
+  "glanceAboutHeading": "Que fait {{name}} ?",
   "glanceCompetitorsHeading": "Les concurrents de {{name}}",
   "subnavAria": "Pages de {{name}}",
   "subnavOverview": "Aperçu",
@@ -791,5 +791,8 @@
   "commodityName_xpd": "Palladium",
   "commodityNoun_xpd": "palladium",
   "compareWithPair": "{{a}} vs {{b}}",
-  "compareWithTickers": "{{a}} vs {{b}}"
+  "compareWithTickers": "{{a}} vs {{b}}",
+  "dividendsDataAsOf": "Historique des dividendes au {{date}}.",
+  "congressDataAsOf": "Déclarations de transactions du Congrès au {{date}}, le dépôt le plus récent enregistré.",
+  "fundsDataAsOf": "Positions des fonds au {{date}}, d'après les dernières déclarations 13F."
 }

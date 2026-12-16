@@ -522,7 +522,7 @@
   "glanceHealthHeading": "Helsescore",
   "glanceHealthScoreGrade": "{{name}} får {{score}} av 100 på BullPens helsescore, karakter {{grade}}.",
   "glanceHealthScore": "{{name}} får {{score}} av 100 på BullPens helsescore.",
-  "glanceAboutHeading": "Hva {{name}} gjør",
+  "glanceAboutHeading": "Hva gjør {{name}}?",
   "glanceCompetitorsHeading": "Selskaper {{name}} konkurrerer med",
   "subnavAria": "{{name}}-sider",
   "subnavOverview": "Oversikt",
@@ -791,5 +791,8 @@
   "commodityName_xpd": "Palladium",
   "commodityNoun_xpd": "palladium",
   "commodityPerGram": "Per gram",
-  "commodityPerKilo": "Per kilo"
+  "commodityPerKilo": "Per kilo",
+  "dividendsDataAsOf": "Utbyttehistorikk per {{date}}.",
+  "congressDataAsOf": "Rapporter om handler av kongressmedlemmer per {{date}}, den nyeste innleveringen som er registrert.",
+  "fundsDataAsOf": "Fondsbeholdninger per {{date}}, fra de siste 13F-innleveringene."
 }

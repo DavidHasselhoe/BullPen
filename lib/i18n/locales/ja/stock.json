@@ -531,7 +531,7 @@
   "glanceHealthHeading": "ヘルススコア",
   "glanceHealthScoreGrade": "{{name}}のBullPenヘルススコアは100点満点中{{score}}点で、グレードは{{grade}}です。",
   "glanceHealthScore": "{{name}}のBullPenヘルススコアは100点満点中{{score}}点です。",
-  "glanceAboutHeading": "{{name}}の事業内容",
+  "glanceAboutHeading": "{{name}}はどのような事業を行っていますか？",
   "glanceCompetitorsHeading": "{{name}}の競合企業",
   "subnavAria": "{{name}} ページ",
   "subnavOverview": "概要",
@@ -791,5 +791,8 @@
   "onboardingIntermediateDescription": "わかりやすい言葉で、基礎的な説明は少なめです",
   "earningsEmailPlaceholder": "you@email.com",
   "compareWithPair": "{{a}} vs {{b}}",
-  "compareWithTickers": "{{a}} vs {{b}}"
+  "compareWithTickers": "{{a}} vs {{b}}",
+  "dividendsDataAsOf": "配当履歴は{{date}}時点のものです。",
+  "congressDataAsOf": "議員の取引報告は{{date}}時点のもので、記録上の最新の届出です。",
+  "fundsDataAsOf": "ファンドの保有状況は{{date}}時点のもので、直近の13F届出に基づいています。"
 }

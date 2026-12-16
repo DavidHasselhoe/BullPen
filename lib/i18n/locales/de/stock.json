@@ -522,7 +522,7 @@
   "glanceHealthHeading": "Gesundheitsscore",
   "glanceHealthScoreGrade": "{{name}} erreicht beim BullPen-Gesundheitsscore {{score}} von 100 Punkten, Note {{grade}}.",
   "glanceHealthScore": "{{name}} erreicht beim BullPen-Gesundheitsscore {{score}} von 100 Punkten.",
-  "glanceAboutHeading": "Was {{name}} macht",
+  "glanceAboutHeading": "Was macht {{name}}?",
   "glanceCompetitorsHeading": "Wettbewerber von {{name}}",
   "subnavAria": "{{name}}-Seiten",
   "subnavOverview": "Übersicht",
@@ -791,5 +791,8 @@
   "stockNavCommunity": "Community",
   "glanceFactBeta": "Beta",
   "commodityName_xau": "Gold",
-  "commodityName_xpd": "Palladium"
+  "commodityName_xpd": "Palladium",
+  "dividendsDataAsOf": "Dividendenhistorie, Stand: {{date}}.",
+  "congressDataAsOf": "Berichte über Trades von Kongressmitgliedern, Stand: {{date}}, die neueste Meldung im Register.",
+  "fundsDataAsOf": "Fondsbestände, Stand: {{date}}, aus den neuesten 13F-Meldungen."
 }
