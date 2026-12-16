@@ -36,6 +36,10 @@ export default function AboutPage() {
               tracking with optional brokerage-account connection; and educational tools and social
               features.
             </p>
+            <p>
+              BullPen Invest (bullpeninvest.com) is not related to Bullpen Capital, the venture
+              capital firm, or to Bullpen.fi.
+            </p>
             <h2>Who it&apos;s for</h2>
             <p>
               BullPen is built for beginners who don&apos;t want to stay beginners. People who want
