@@ -104,6 +104,31 @@ These are search fixes on the current stock pages. The remake must keep them, in
 - **"As of" dates on the subpages** (dividends, congress trades, fund holders): the `asOf` line under the price strip in `StockSubpageShell`, a `<time>` with the date the data is from (dividends: when the history was fetched; congress: the newest filing on record; funds: the latest 13F quarter). Not today's date.
 - The `Corporation` and `BreadcrumbList` JSON-LD in `app/stock/[ticker]/page.tsx`.
 
+### Stock page (2026-12-16, PAUSED after phase 2, direction A + B's tappable chart from https://claude.ai/artifact/4TLBYpq9nj7xpj4fDRmSe4)
+
+David picked "A with B's tappable chart". Built in phases, stopping for his review after each. Paused 12-16 (out of usage for the week) with phase 2 built and **not yet reviewed by David**. Resume by asking him to review phase 2 on `/stock/NVDA/next`, then go on.
+
+How it is wired:
+- `app/stock/[ticker]/next/page.tsx` renders the old server page with `next`, which swaps the client part for `StockPageNext` and narrows the server SEO sections. So the JSON-LD, `StockGlance` (with the "What does X do?" heading), `WhyMovedSummary`, subpage links, compare links and `SectorPeers` are the old server render, unchanged. `layout.tsx` adds `.paper-night`.
+- `middleware.ts`: `REMADE_PAGES` has `/stock/[ticker]`, matched by `isRemade()` (a ticker-shaped path).
+- `StockPageNext.tsx`: the old client page's logic (redirects, ETF to `/etf`, recently viewed, visits, AI context, not-found, freshness), with a new header (logo, name, Watch and Alert, Deep Dive, More popover) and no side nav or Back button.
+- `StockOpening.tsx`: `useStockMove` (today's move as the old panel measured it), `StockHeadline` (the h1 sentence with `RollingPercent`), `StockBullNote` (cached Why Today first, then code-built facts, Why?, Ask a follow-up, Another insight; the Why? resume after signup), `StockLedger` (company value, this year, from the 1-year high, sales growth).
+- `StockStage.tsx` (phase 2): one card, "The price / The business".
+  - The price: ink line, all 8 ranges, Compare with S&P 500, earnings "E" and buy/sell marks (chart prefs), 1D open/high/low/prev close, numbered biggest days on 6M/YTD/1Y (up to 6, at least 3%) that open the day's move, close, kept story or "results that day", and Ask Bull.
+  - The business: last quarters' sales bars, shares the Financials query. No forecast bar: we have no source for company guidance.
+- `FullChart.tsx`: the fullscreen chart with all the old inline tools (indicators, presets, volume, chart type, levels); also opened by `?chart=fullscreen`. The old inline indicator buttons are only here now. Tell David if he asks where they went.
+- Stories: migration 207 `stock_move_stories` (applied), written by `keepWhyStory()` in `lib/ai/why-today.ts` whenever a Why Today answer is cached, read by `/api/stock/[ticker]/move-stories` (signed in only, like Why Today). Filled from 2026-12-16 on; older days have none.
+- Shared change: `RollingPercent` in `components/holdings-next/Headline.tsx` draws its digits with CSS (`data-c`, `::before`) and has an sr-only number, so headings read as text. Affects Holdings and Home too.
+
+Left to build:
+1. **Phase 3:** "Your N shares are up $X" sentence and paid/worth bar (replaces `YourPositionCard`, sample position for non-owners as on the board?), then "{name}, up close" cards: health bloom (replaces `HealthScoreCard`), P/E vs peers, earnings beats (dot chart), revenue segments (replaces `SankeyCard` on the page).
+2. **Phase 4:** "Go deeper" links (financial statements, where the money goes, dividends, insiders, Washington, big funds, alerts, about) replacing the old sections (`StatisticsGrid`, `FinancialsSection`, `EarningsCalendar`, `InsiderTransactionsCard`, `WashingtonActivityCard`, profile, theses), with nothing removed: each must stay reachable. Restyle the server SEO sections, keeping the question heading as a real heading in the first HTML and the JSON-LD. Phone and loading states. The blank gap under the stage comes from the old sections' `LazySection` min heights.
+3. One `/impeccable polish` on the page after phase 4.
+4. Checks not done: signed in (stories, buy/sell marks, Your position, Pro gating), a real phone. David signs in himself in the browser pane (Claude won't type the QA password on localhost).
+5. About 110 `stockNext*` keys in `lib/i18n/locales/en/stock.json` are English only: translate before the switch.
+6. Not remade: `/etf/[ticker]` and the stock subpages (dividends, congress, funds). Their "as of" dates must stay.
+7. Cost note: the page adds requests for YTD candles (ledger) and SPY candles (stage sentence), both cached server side.
+
 ## What is left (2026-12-14)
 
 The list below is the swap. With the new plan it happens once, at the switch, when every page is done.
