@@ -36,14 +36,18 @@ import { WhyMovedSummary } from '@/components/stock/WhyMovedSummary';
 import { getLastPrices } from '@/lib/market-data/last-price-cache';
 import { BreadcrumbJsonLd, JsonLd } from '@/components/seo/JsonLd';
 import StockPageClient from './StockPageClient';
+import StockPageNext from './next/StockPageNext';
 
 export default async function StockPage({
   params,
   requireSnapshot = false,
+  next = false,
 }: {
   params: Promise<{ ticker: string }>;
   /** Rethrow a snapshot that throws instead of rendering without it (the CDN-cached copy, app/cached-stock). */
   requireSnapshot?: boolean;
+  /** The Paper and Night remake (./next, served at this address in the /next preview). Removed at the switch. */
+  next?: boolean;
 }) {
   const { ticker: rawTicker } = await params;
   // Must match the key useStockSnapshot builds on the client, which upper-cases
@@ -104,6 +108,7 @@ export default async function StockPage({
   const movePct = signedIn ? undefined
     : (await getLastPrices([ticker]).catch(() => null))?.get(ticker)?.changePercent ?? snapshot?.quote?.changePercent;
   const why = !signedIn && t && movePct != null ? await peekWhyToday(ticker, movePct, locale).catch(() => null) : null;
+  const Client = next ? StockPageNext : StockPageClient;
 
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
@@ -112,7 +117,7 @@ export default async function StockPage({
       {name && <JsonLd data={{ '@type': 'Corporation', name, tickerSymbol: ticker, ...(extras?.description ? { description: extras.description } : {}) }} />}
       {/* The name comes from the server so the heading is in the first HTML
           too: the header used to wait for a browser-side company fetch. */}
-      <StockPageClient
+      <Client
         initialName={name}
         delisted={snapshot?.quoteConfirmedInvalid === true}
         indices={indices}
@@ -121,7 +126,7 @@ export default async function StockPage({
       />
       {(peers || t) && (
         // Lines up with the main column: lg:px-8 plus the 160px nav and 32px gap at xl.
-        <div className="mx-auto max-w-[1520px] px-4 pb-12 sm:px-6 lg:px-8 xl:pl-[224px]">
+        <div className={next ? 'mx-auto max-w-[1104px] px-5 pb-12 sm:px-8' : 'mx-auto max-w-[1520px] px-4 pb-12 sm:px-6 lg:px-8 xl:pl-[224px]'}>
           {why && t && movePct != null && (
             <WhyMovedSummary name={name ?? ticker} text={why.text} changePct={movePct} sessionDate={whyTodaySessionDate(ticker)} locale={locale} t={t} />
           )}

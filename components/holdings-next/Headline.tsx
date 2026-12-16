@@ -89,21 +89,22 @@ function Greeting() {
  * price update (a transition). Keyed from the right, so 9.98 to 10.02 keeps the
  * decimals in place and adds a digit on the left.
  */
-function RollingPercent({ pct, digits }: { pct: number; digits: number }) {
+export function RollingPercent({ pct, digits }: { pct: number; digits: number }) {
   const dir = direction(pct, digits);
   const text = `${Math.abs(pct).toFixed(digits)}%`;
   return (
-    <span role="img" aria-label={text} className={cn('hn-num', toneClass(dir))}>
-      {dir !== 'flat' && <span aria-hidden className="hn-arrow">{glyph(dir)}</span>}
+    // The drawn characters are CSS content (data-c, .hn-digit-col::before), so the
+    // text a reader or a search engine gets is the number once, not ten digits a column.
+    <span className={cn('hn-num', toneClass(dir))}>
+      <span className="sr-only">{text}</span>
+      {dir !== 'flat' && <span aria-hidden className="hn-arrow" data-c={glyph(dir)} />}
       {[...text].map((c, i) =>
         /\d/.test(c) ? (
           <span key={text.length - i} aria-hidden className="hn-digit">
-            <span className="hn-digit-col" style={{ '--d': c } as CSSProperties}>
-              {[...'0123456789'].map((n) => <span key={n}>{n}</span>)}
-            </span>
+            <span className="hn-digit-col" style={{ '--d': c } as CSSProperties} />
           </span>
         ) : (
-          <span key={text.length - i} aria-hidden>{c}</span>
+          <span key={text.length - i} aria-hidden data-c={c} />
         ),
       )}
     </span>
