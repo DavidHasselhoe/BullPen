@@ -3,14 +3,53 @@ import { redirect } from 'next/navigation';
 import { LandingClient } from '@/components/landing/LandingClient';
 import { getCurrentUserId } from '@/lib/auth/server-session';
 import { getLandingEconomy } from '@/lib/landing/economy-snapshot';
+import { JsonLd } from '@/components/seo/JsonLd';
+import { PRICING } from '@/lib/billing/entitlements';
+import { SITE_URL } from '@/lib/site';
+
+const DESCRIPTION =
+  "Every stock in plain English, and the reason behind the big moves. Built for people who aren't finance people. Free plan, no card required.";
+
+/**
+ * The app itself for search engines and AI assistants: what it is and what it
+ * costs. Prices come from PRICING, the numbers the upgrade page and Stripe
+ * use ($12 a month, $108 a year), so the schema can't drift into a stale or
+ * "$9 a month" price. No rating: we have none to cite.
+ */
+const proOffer = (name: string, price: number, unitCode: 'MON' | 'ANN') => ({
+  '@type': 'Offer',
+  name,
+  price: String(price),
+  priceCurrency: PRICING.currency,
+  priceSpecification: {
+    '@type': 'UnitPriceSpecification',
+    price: String(price),
+    priceCurrency: PRICING.currency,
+    referenceQuantity: { '@type': 'QuantitativeValue', value: 1, unitCode },
+  },
+});
+const APP_JSON_LD = {
+  '@type': 'WebApplication',
+  name: 'BullPen Invest',
+  alternateName: 'BullPen',
+  url: SITE_URL,
+  applicationCategory: 'FinanceApplication',
+  operatingSystem: 'Web',
+  description: DESCRIPTION,
+  offers: [
+    { '@type': 'Offer', name: 'Free', price: '0', priceCurrency: PRICING.currency },
+    proOffer('Pro, monthly', PRICING.proMonthly, 'MON'),
+    proOffer('Pro, yearly', PRICING.proAnnualPerMonth * 12, 'ANN'),
+  ],
+};
 
 export const metadata: Metadata = {
-  title: 'BullPen: investing, explained for you',
-  description:
-    "Every stock in plain English, and the reason behind the big moves. Built for people who aren't finance people. Free plan, no card required.",
+  // The full name: plain "BullPen" is shared with Bullpen Capital and Bullpen.fi.
+  title: { absolute: 'BullPen Invest: investing, explained for you' },
+  description: DESCRIPTION,
   alternates: { canonical: '/' },
   openGraph: {
-    title: 'BullPen: investing, explained for you',
+    title: 'BullPen Invest: investing, explained for you',
     description:
       'Every stock in plain English, and the reason behind the big moves. No finance degree, no jargon, no guessing.',
     url: '/',
@@ -35,5 +74,10 @@ export default async function LandingPage({
     if (userId) redirect('/dashboard');
   }
 
-  return <LandingClient economy={await getLandingEconomy()} />;
+  return (
+    <>
+      <JsonLd data={APP_JSON_LD} />
+      <LandingClient economy={await getLandingEconomy()} />
+    </>
+  );
 }
