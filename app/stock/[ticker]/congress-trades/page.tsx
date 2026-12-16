@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { cache } from 'react';
 import { getDisplayNames } from '@/lib/market-data/display-names';
-import { getAvailableSubpages, getCongressTrades, getTickerCoverage, MIN_CONGRESS_TRADES } from '@/lib/stock/subpage-data';
+import { getAvailableSubpages, getCongressDataAsOf, getCongressTrades, getTickerCoverage, MIN_CONGRESS_TRADES } from '@/lib/stock/subpage-data';
 import { positionLine } from '@/lib/congress/member-list';
 import { getCurrentUserId } from '@/lib/auth/server-session';
 import { getRequestLocale, getServerT } from '@/lib/i18n/server';
@@ -18,15 +18,16 @@ import { ExpandableTable } from '@/components/stock/SubpageIslands';
  * all shown here too.
  */
 const load = cache(async (ticker: string) => {
-  const [names, trades, available, sitemapCount] = await Promise.all([
+  const [names, trades, available, sitemapCount, asOf] = await Promise.all([
     getDisplayNames([ticker]).catch(() => new Map<string, string>()),
     getCongressTrades(ticker).catch(() => null),
     getAvailableSubpages(ticker),
     // The sitemap's own count, so the noindex below can't drift from it.
     getTickerCoverage(ticker).then((c) => c.congress.get(ticker) ?? 0).catch(() => null),
+    getCongressDataAsOf().catch(() => null),
   ]);
   const yearAgo = new Date(Date.now() - 365 * 86400_000).toISOString().slice(0, 10);
-  return { name: names.get(ticker) ?? ticker, trades: trades ?? [], failed: !trades, available, yearAgo, sitemapCount };
+  return { name: names.get(ticker) ?? ticker, trades: trades ?? [], failed: !trades, available, yearAgo, sitemapCount, asOf };
 });
 
 const isBuy = (type: string) => /purchase|buy/i.test(type);
@@ -50,7 +51,7 @@ export default async function StockCongressTradesPage({ params, requireData = fa
   const ticker = (await params).ticker.toUpperCase();
   const locale = await getRequestLocale();
   // Party and chamber names live in Discover's namespace, beside the member pages.
-  const [{ name, trades, failed, available, yearAgo }, t, td, userId] = await Promise.all([
+  const [{ name, trades, failed, available, yearAgo, asOf }, t, td, userId] = await Promise.all([
     load(ticker),
     getServerT(locale, `/stock/${ticker}`),
     getServerT(locale, '/discover'),
@@ -116,6 +117,7 @@ export default async function StockCongressTradesPage({ params, requireData = fa
       active="congress"
       available={available}
       next={next}
+      asOf={asOf && !failed ? { date: asOf, label: t('stock:congressDataAsOf', { date: f.longDate(asOf) }) } : null}
       signedIn={!!userId}
       t={t}
     >

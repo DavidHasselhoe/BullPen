@@ -9,7 +9,8 @@
  */
 
 import { createServerClient } from '@/lib/supabase/client';
-import { getCached, getCachedStale, setCached } from '@/lib/cache/market-data-cache';
+import { getCachedStaleWithMeta, getCachedWithMeta, setCached } from '@/lib/cache/market-data-cache';
+import { etDateOf } from '@/lib/market-data/economic-calendar';
 import { getDividends, TwelveDataRateLimitError, type DividendItem } from '@/lib/twelvedata/twelvedata-client';
 import { tryReserveOrganicCredits } from '@/lib/twelvedata/credit-budget';
 import { rget, rset } from '@/lib/cache/redis-cache';
@@ -52,6 +53,23 @@ export async function getCongressTrades(symbol: string, limit = 200): Promise<Co
     transactionDate: r.transaction_date,
     disclosureDate: r.disclosure_date,
   }));
+}
+
+/**
+ * The newest disclosure date in the whole congress_trades table (YYYY-MM-DD):
+ * how current the data is, which a stock's own newest trade can't say (one
+ * last traded in 2023 is still checked daily). Index-backed (migration 149).
+ */
+export async function getCongressDataAsOf(): Promise<string | null> {
+  const { data, error } = await createServerClient()
+    .from('congress_trades')
+    .select('disclosure_date')
+    .not('disclosure_date', 'is', null)
+    .order('disclosure_date', { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (error) throw error;
+  return (data as { disclosure_date: string } | null)?.disclosure_date ?? null;
 }
 
 export interface FundHolderRow {
@@ -118,7 +136,8 @@ export async function getFundHolders(symbol: string): Promise<FundHolderRow[]> {
  * companies that have nothing to show. Same cache key and TTL the stock
  * page's Financials tab uses, so the two never fetch twice.
  */
-export async function getDividendHistory(symbol: string): Promise<{ items: DividendItem[]; yieldPct: number | null }> {
+/** asOf: the ET day the history was fetched from TwelveData (YYYY-MM-DD), null when nothing was fetched. */
+export async function getDividendHistory(symbol: string): Promise<{ items: DividendItem[]; yieldPct: number | null; asOf: string | null }> {
   const sym = symbol.toUpperCase();
   const db = createServerClient();
   // Errors throw, here and below: the page tells "couldn't load" apart from
@@ -129,11 +148,11 @@ export async function getDividendHistory(symbol: string): Promise<{ items: Divid
   const yieldPct = raw != null && Number.isFinite(Number(raw)) ? Number(raw) : null;
   // No yield on record (null or 0) means no fetch: an empty answer isn't
   // cached, so a crawler would otherwise pay for TSLA's nothing every visit.
-  if (!yieldPct) return { items: [], yieldPct };
+  if (!yieldPct) return { items: [], yieldPct, asOf: null };
 
   const cacheKey = `financials:${sym}:dividends:quarterly`;
-  const cached = await getCached<DividendItem[]>(cacheKey);
-  if (cached) return { items: cached, yieldPct };
+  const cached = await getCachedWithMeta<DividendItem[]>(cacheKey);
+  if (cached) return { items: cached.payload, yieldPct, asOf: etDateOf(cached.fetchedAt) };
   // An expired copy beats an error page: a refetch that hits the per-minute
   // credit cap (GOOGL, 2026-11-27 16:55, 664/610 used) still has yesterday's
   // history, which is a day stale at most. Only a ticker never cached throws.
@@ -147,14 +166,14 @@ export async function getDividendHistory(symbol: string): Promise<{ items: Divid
     if (!(await tryReserveOrganicCredits(20))) throw new TwelveDataRateLimitError('dividends: credit budget full');
     items = await getDividends(sym);
   } catch (err) {
-    const stale = await getCachedStale<DividendItem[]>(cacheKey);
-    if (stale?.length) return { items: stale, yieldPct };
+    const stale = await getCachedStaleWithMeta<DividendItem[]>(cacheKey);
+    if (stale?.payload.length) return { items: stale.payload, yieldPct, asOf: etDateOf(stale.fetchedAt) };
     throw err;
   }
   // Only non-empty results are cached, as in the financials route: an empty
   // array can be a transient partial response.
   if (items.length > 0) void setCached(cacheKey, sym, 'financials', items, 24 * 60 * 60);
-  return { items, yieldPct };
+  return { items, yieldPct, asOf: etDateOf(new Date().toISOString()) };
 }
 
 /** Which subpages have anything on them for this ticker, for the subpage tabs; null when unknown. */

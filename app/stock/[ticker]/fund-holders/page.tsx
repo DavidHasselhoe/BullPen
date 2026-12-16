@@ -97,6 +97,7 @@ export default async function StockFundHoldersPage({ params, requireData = false
       active="funds"
       available={available}
       next={next}
+      asOf={latestQuarter ? { date: latestQuarter, label: t('stock:fundsDataAsOf', { date: f.longDate(latestQuarter) }) } : null}
       signedIn={!!userId}
       t={t}
     >

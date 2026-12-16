@@ -26,7 +26,7 @@ export interface SubpageNext {
  * terms; it must name a notification that really exists.
  */
 export async function StockSubpageShell({
-  ticker, name, title, promise, active, available, next, signedIn, t, children,
+  ticker, name, title, promise, active, available, next, asOf, signedIn, t, children,
 }: {
   ticker: string;
   name: string;
@@ -35,6 +35,8 @@ export async function StockSubpageShell({
   active: StockSubpage;
   available?: StockSubpage[] | null;
   next?: SubpageNext | null;
+  /** The day the shown data is from (YYYY-MM-DD) and the sentence saying so; a visible freshness date for readers and crawlers. */
+  asOf?: { date: string; label: string } | null;
   signedIn: boolean;
   t: TFunction;
   children: React.ReactNode;
@@ -77,6 +79,7 @@ export async function StockSubpageShell({
 
         <h1 className="mt-8 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">{title}</h1>
         <SubpagePriceStrip ticker={ticker} name={name} seed={seed} promise={promise} />
+        {asOf && <p className="mt-3 text-xs text-muted-foreground"><time dateTime={asOf.date}>{asOf.label}</time></p>}
 
         <div className="pt-8">{children}</div>
 

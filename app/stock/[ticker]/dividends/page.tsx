@@ -28,7 +28,7 @@ const load = cache(async (ticker: string) => {
   // "none on record yet", not "pays none", since the yield says otherwise.
   const failed = !history;
   const noneYet = !!history?.yieldPct && history.items.length === 0;
-  return { name: names.get(ticker) ?? ticker, items: history?.items ?? [], yieldPct: history?.yieldPct ?? null, failed, noneYet, available };
+  return { name: names.get(ticker) ?? ticker, items: history?.items ?? [], yieldPct: history?.yieldPct ?? null, asOf: history?.asOf ?? null, failed, noneYet, available };
 });
 
 const same = (a: number, b: number) => Math.abs(a - b) < 1e-9;
@@ -100,7 +100,7 @@ export async function generateMetadata({ params }: { params: Promise<{ ticker: s
 export default async function StockDividendsPage({ params, requireData = false }: { params: Promise<{ ticker: string }>; requireData?: boolean }) {
   const ticker = (await params).ticker.toUpperCase();
   const locale = await getRequestLocale();
-  const [{ name, items, yieldPct, failed, noneYet, available }, t, userId] = await Promise.all([
+  const [{ name, items, yieldPct, asOf, failed, noneYet, available }, t, userId] = await Promise.all([
     load(ticker),
     getServerT(locale, `/stock/${ticker}`),
     getCurrentUserId().catch(() => null),
@@ -173,6 +173,7 @@ export default async function StockDividendsPage({ params, requireData = false }
       active="dividends"
       available={available}
       next={next}
+      asOf={asOf && !failed ? { date: asOf, label: t('stock:dividendsDataAsOf', { date: f.longDate(asOf) }) } : null}
       signedIn={!!userId}
       t={t}
     >
