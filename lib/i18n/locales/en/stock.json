@@ -532,7 +532,7 @@
   "glanceHealthHeading": "Health Score",
   "glanceHealthScoreGrade": "{{name}} scores {{score}} out of 100 on BullPen's Health Score, grade {{grade}}.",
   "glanceHealthScore": "{{name}} scores {{score}} out of 100 on BullPen's Health Score.",
-  "glanceAboutHeading": "What {{name}} does",
+  "glanceAboutHeading": "What does {{name}} do?",
   "glanceCompetitorsHeading": "Companies {{name}} competes with",
   "subnavAria": "{{name}} pages",
   "subnavOverview": "Overview",

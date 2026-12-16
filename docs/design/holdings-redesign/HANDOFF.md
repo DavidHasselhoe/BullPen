@@ -96,6 +96,14 @@ The final design is **5a** (light, "Paper"), **5b** (dark, "Night") and **5f** (
 - Polished 12-15 (7bf2a0a1); owner view checked signed in, desktop, phone and Night.
 - Not done: Home has no live stream or stale-price check (`live` and `delayed` are false). The new `homeNext*` keys are English only. `HomeSection` titles use `--font-display`, which only exists in the preview.
 
+### Carry into the stock page remake (SEO, 2026-12-16)
+
+These are search fixes on the current stock pages. The remake must keep them, in the server-rendered HTML a signed-out visitor (and the CDN copy in `app/cached-stock`) gets:
+
+- **One question heading:** "What does {{name}} do?" (`stock:glanceAboutHeading`) above the company description, in `components/stock/StockGlance.tsx`. It answers the most common search about a company. Keep it a real heading (h2/h3), in the first HTML, worded as a question.
+- **"As of" dates on the subpages** (dividends, congress trades, fund holders): the `asOf` line under the price strip in `StockSubpageShell`, a `<time>` with the date the data is from (dividends: when the history was fetched; congress: the newest filing on record; funds: the latest 13F quarter). Not today's date.
+- The `Corporation` and `BreadcrumbList` JSON-LD in `app/stock/[ticker]/page.tsx`.
+
 ## What is left (2026-12-14)
 
 The list below is the swap. With the new plan it happens once, at the switch, when every page is done.
