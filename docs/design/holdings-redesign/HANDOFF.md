@@ -104,9 +104,9 @@ These are search fixes on the current stock pages. The remake must keep them, in
 - **"As of" dates on the subpages** (dividends, congress trades, fund holders): the `asOf` line under the price strip in `StockSubpageShell`, a `<time>` with the date the data is from (dividends: when the history was fetched; congress: the newest filing on record; funds: the latest 13F quarter). Not today's date.
 - The `Corporation` and `BreadcrumbList` JSON-LD in `app/stock/[ticker]/page.tsx`.
 
-### Stock page (2026-12-16, PAUSED after phase 2, direction A + B's tappable chart from https://claude.ai/artifact/4TLBYpq9nj7xpj4fDRmSe4)
+### Stock page (all 4 phases built and polished 2026-12-17, direction A + B's tappable chart from https://claude.ai/artifact/4TLBYpq9nj7xpj4fDRmSe4)
 
-David picked "A with B's tappable chart". Built in phases, stopping for his review after each. Paused 12-16 (out of usage for the week) with phase 2 built and **not yet reviewed by David**. Resume by asking him to review phase 2 on `/stock/NVDA/next`, then go on.
+David picked "A with B's tappable chart". Built in phases, each reviewed and approved by David: phase 2 c290fdd7, phase 3 b09b0138, phase 4 0d38bba7, polish 946f8fcb (all on `preview`). It waits for his yes to swap in, with the rest of `/next`.
 
 How it is wired:
 - `app/stock/[ticker]/next/page.tsx` renders the old server page with `next`, which swaps the client part for `StockPageNext` and narrows the server SEO sections. So the JSON-LD, `StockGlance` (with the "What does X do?" heading), `WhyMovedSummary`, subpage links, compare links and `SectorPeers` are the old server render, unchanged. `layout.tsx` adds `.paper-night`.
@@ -119,15 +119,19 @@ How it is wired:
 - `FullChart.tsx`: the fullscreen chart with all the old inline tools (indicators, presets, volume, chart type, levels); also opened by `?chart=fullscreen`. The old inline indicator buttons are only here now. Tell David if he asks where they went.
 - Stories: migration 207 `stock_move_stories` (applied), written by `keepWhyStory()` in `lib/ai/why-today.ts` whenever a Why Today answer is cached, read by `/api/stock/[ticker]/move-stories` (signed in only, like Why Today). Filled from 2026-12-16 on; older days have none.
 - Shared change: `RollingPercent` in `components/holdings-next/Headline.tsx` draws its digits with CSS (`data-c`, `::before`) and has an sr-only number, so headings read as text. Affects Holdings and Home too.
+- `StockUpClose.tsx` (phase 3):
+  - `StockPosition`: "Your N shares are up $X" (plural `Trans`), the paid/worth bar, You paid / Worth now, Today, Average cost. Owners only: no sample position for non-owners (never ship synthetic numbers).
+  - "{name}, up close" cards, each drawn only when it has something true to say: health bloom (petals in ink, not green: the One Signal Rule; reuses `getMethodology`, `buildExplainQuery` from `HealthScoreCard` and `healthSummary` from holdings), P/E against rivals (new public route `/api/stock/[ticker]/peer-pe` reads `screener_stats`; scale capped at 2.5x the median so one 800x P/E doesn't flatten the rest), earnings beats (`earningsTimeline()` now exported from `EarningsCalendar`), revenue parts (shares the Financials and Segments queries).
+- `StockDeeper.tsx` (phase 4): "Go deeper". All the numbers, Financial statements, Where the money goes, Insider trades and About open in place (one at a time) under their old `nav-*` ids, so an old anchor like `#nav-financials` opens its section. Dividends, Congress trades and Fund holders are links (in the first HTML; the server's own subpage block is left out in next mode). Price alerts opens `AlertDialog`. Without a Congress subpage the Washington card still shows under the list. Theses stay below for signed-in readers.
+- `stock-next.css`: the server SEO sections (`.sn-seo`) take the display face, without touching the shared components. The page no longer paints its own background over the paper grain.
+- Shared change (polish): `useCalm` in `components/holdings-next/first-visit.ts` reads storage once per mount through `useSyncExternalStore` and tells the server "not played", so the server-rendered stock page no longer hydration-mismatches. Affects Holdings and Home too (no visible change there).
 
-Left to build:
-1. **Phase 3:** "Your N shares are up $X" sentence and paid/worth bar (replaces `YourPositionCard`, sample position for non-owners as on the board?), then "{name}, up close" cards: health bloom (replaces `HealthScoreCard`), P/E vs peers, earnings beats (dot chart), revenue segments (replaces `SankeyCard` on the page).
-2. **Phase 4:** "Go deeper" links (financial statements, where the money goes, dividends, insiders, Washington, big funds, alerts, about) replacing the old sections (`StatisticsGrid`, `FinancialsSection`, `EarningsCalendar`, `InsiderTransactionsCard`, `WashingtonActivityCard`, profile, theses), with nothing removed: each must stay reachable. Restyle the server SEO sections, keeping the question heading as a real heading in the first HTML and the JSON-LD. Phone and loading states. The blank gap under the stage comes from the old sections' `LazySection` min heights.
-3. One `/impeccable polish` on the page after phase 4.
-4. Checks not done: signed in (stories, buy/sell marks, Your position, Pro gating), a real phone. David signs in himself in the browser pane (Claude won't type the QA password on localhost).
-5. About 110 `stockNext*` keys in `lib/i18n/locales/en/stock.json` are English only: translate before the switch.
-6. Not remade: `/etf/[ticker]` and the stock subpages (dividends, congress, funds). Their "as of" dates must stay.
-7. Cost note: the page adds requests for YTD candles (ledger) and SPY candles (stage sentence), both cached server side.
+Left:
+1. The sections that open from Go deeper are the old components as they were (some old chart colours). Remake each when its turn comes.
+2. Checks not done: a real phone, Pro gating on the opened sections.
+3. About 180 `stockNext*` keys in `lib/i18n/locales/en/stock.json` are English only: translate before the switch (a paid run: ask David first).
+4. Not remade: `/etf/[ticker]` and the stock subpages (dividends, congress, funds). Their "as of" dates must stay.
+5. Cost note: the page adds requests for YTD candles (ledger) and SPY candles (stage sentence), both cached server side.
 
 ## What is left (2026-12-14)
 
