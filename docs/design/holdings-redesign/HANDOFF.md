@@ -147,7 +147,7 @@ How it is wired:
 - Also fixed on the old page: `watchlistPaywallBody` said "3 watchlist" (now "up to {{max}} watchlists").
 
 Left:
-1. The `wlNext*` keys are English only. `npm run i18n:translate -- --ns=watchlist` is a paid run: ask David first, then review the diff.
+1. Done 2026-12-17 (4a9cfd48): `wlNext*` translated into all six languages. Some keys stay English on purpose (de/es "Symbol", "Live", "Neutral", "Health"); zh S&P 500 lines and no `wlNextBullWhy` were filled by hand because the model kept failing the validator.
 2. None of David's stocks has a buy price, so the buy line was only checked in code. The over-time chart was only seen as the Pro placeholder.
 3. List colour presets include green and red (user-picked list dots). Left as they are: it is the list's name colour, not a gain or loss.
 4. The public shared list page (`/lists/[token]`) is not remade.
