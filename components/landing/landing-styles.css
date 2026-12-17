@@ -1798,3 +1798,80 @@
     animation-iteration-count: 1 !important;
   }
 }
+
+/* ─── Alternatives page (/alternatives/simply-wall-st) ─────────────────────
+   One comparison table inside .legal-doc's measure. Under 600px each row
+   stacks: the feature, then both answers labelled, so a phone never hides
+   the second column behind a sideways scroll. */
+.bullpen-landing-root .legal-doc .alt-lede {
+  font-size: 17px;
+  color: var(--fg-muted);
+  margin-top: 12px;
+}
+.bullpen-landing-root .alt-table-scroll {
+  overflow-x: auto;
+  margin: 8px 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+.bullpen-landing-root .alt-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.bullpen-landing-root .alt-table th,
+.bullpen-landing-root .alt-table td {
+  padding: 12px 16px;
+  text-align: left;
+  vertical-align: top;
+  border-top: 1px solid var(--border);
+}
+.bullpen-landing-root .alt-table thead th {
+  border-top: none;
+  background: var(--surface);
+  color: var(--fg);
+  font-weight: 600;
+}
+.bullpen-landing-root .alt-table tbody th {
+  width: 28%;
+  color: var(--fg);
+  font-weight: 500;
+}
+.bullpen-landing-root .alt-table td {
+  color: var(--fg-muted);
+}
+.bullpen-landing-root .legal-doc .alt-source {
+  font-size: 13px;
+  color: var(--fg-dim);
+}
+.bullpen-landing-root .alt-cta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 20px;
+  margin: 40px 0 28px;
+}
+.bullpen-landing-root .legal-doc a.alt-cta-link {
+  color: var(--fg);
+  font-size: 15px;
+  font-weight: 500;
+}
+
+@media (max-width: 600px) {
+  .bullpen-landing-root .alt-table thead { display: none; }
+  .bullpen-landing-root .alt-table tr { display: block; border-top: 1px solid var(--border); padding: 12px 16px; }
+  .bullpen-landing-root .alt-table tbody tr:first-child { border-top: none; }
+  .bullpen-landing-root .alt-table th,
+  .bullpen-landing-root .alt-table td { display: block; width: auto; padding: 0; border-top: none; }
+  .bullpen-landing-root .alt-table tbody th { width: auto; margin-bottom: 8px; }
+  .bullpen-landing-root .alt-table td + td { margin-top: 8px; }
+  .bullpen-landing-root .alt-table td::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--fg-dim);
+  }
+}

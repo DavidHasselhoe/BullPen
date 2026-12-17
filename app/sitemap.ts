@@ -50,6 +50,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // whole point of a track record is that it's checkable without signing up.
     { path: '/picks', priority: 0.7, changeFrequency: 'weekly', lastModified: pickDates[0] },
     { path: '/about', priority: 0.6, changeFrequency: 'monthly' },
+    // One comparison page, a test (12-17). No other 'BullPen vs X' pages unless it earns it.
+    { path: '/alternatives/simply-wall-st', priority: 0.5, changeFrequency: 'monthly' },
     { path: '/help', priority: 0.6, changeFrequency: 'monthly' },
     { path: '/glossary', priority: 0.6, changeFrequency: 'monthly' },
     { path: '/stocks', priority: 0.7, changeFrequency: 'weekly' },

@@ -25,6 +25,7 @@ const NO_APP_NAV_ROUTES = [
   '/disclosures',
   '/security',
   '/dmca',
+  '/alternatives',
   // Dynamic, so it never had an exact path to list: one route per share.
   '/share',
   '/invite',
