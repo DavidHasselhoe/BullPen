@@ -380,7 +380,7 @@ function PriceView({ ticker, name, move, calm, range, setRange, openFull, toggle
                   )}
                   {benchLine && <path className="hn-bench" d={benchLine} fill="none" stroke="var(--muted-foreground)" strokeWidth="1.5" strokeDasharray="3 5" strokeLinejoin="round" />}
                   {dimLine && <path d={dimLine} fill="none" stroke="var(--muted-foreground)" strokeOpacity="0.55" strokeWidth="1.75" strokeLinejoin="round" />}
-                  <path key={`line-${range}`} className="hn-line" d={line} pathLength="1" fill="none" stroke="var(--foreground)" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
+                  <path key={`line-${range}`} className="hn-line" d={line} pathLength="1" fill="none" stroke={stroke} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
                   {earningsMarks.map((m) => (
                     <g key={m.day}>
                       <line x1={scale.x(m.i)} x2={scale.x(m.i)} y1={h - 10} y2={h} stroke="var(--muted-foreground)" strokeWidth="1.5" />
@@ -396,7 +396,7 @@ function PriceView({ ticker, name, move, calm, range, setRange, openFull, toggle
                   {read ? (
                     <>
                       <line x1={scale.x(hover!)} x2={scale.x(hover!)} y1="0" y2={h} stroke="var(--muted-foreground)" strokeOpacity="0.5" />
-                      <circle cx={scale.x(hover!)} cy={scale.y(read.price)} r="6" fill="var(--foreground)" stroke="var(--card)" strokeWidth="3" />
+                      <circle cx={scale.x(hover!)} cy={scale.y(read.price)} r="6" fill={stroke} stroke="var(--card)" strokeWidth="3" />
                     </>
                   ) : (
                     <g key={range} className="hn-end">
