@@ -238,5 +238,17 @@
   "wlNextNoGrades": "No grades yet",
   "wlNextView": "How to show the stocks",
   "wlNextTiles": "Tiles",
-  "wlNextTable": "Table"
+  "wlNextTable": "Table",
+  "wlNextAboveBuy": "{{pct}}% above your {{price}}",
+  "wlNextEarningsIn_one": "Earnings in {{count}} day",
+  "wlNextEarningsIn_other": "Earnings in {{count}} days",
+  "wlNextHealth": "Health {{grade}}, {{label}}",
+  "wlNextSinceAdded": "{{pct}} since you added it",
+  "wlNextWhyWriting": "Bull is reading today's news.",
+  "wlNextQuietDay": "It moved less than {{pct}}% today, so there is no news to explain.",
+  "wlNextPlan": "Your plan",
+  "wlNextOpen": "Open {{ticker}}",
+  "wlNextColBuy": "Buy price",
+  "wlNextAtBuy": "At {{price}} or below",
+  "wlNextAboveBuyShort": "{{price}}, {{pct}}% above"
 }

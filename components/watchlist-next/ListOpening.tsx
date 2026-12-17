@@ -56,9 +56,29 @@ export function ListHeadline({ today, when, calm, isLoading, count }: { today: T
   );
 }
 
+export type Named = { symbol: string; name: string; logoUrl: string | null };
+
+/**
+ * The list's three biggest moves with their Why Today, as the old movers card
+ * picked them: from the page's one batch of quotes, never live ticks, so the
+ * set doesn't reshuffle. Bull's note and the tiles share this one request.
+ */
+export function useListWhy(items: Named[], seed: Record<string, Quote> | undefined) {
+  const picked: HomeMover[] = !seed ? [] : items
+    .flatMap((i) => {
+      const q = seed[i.symbol];
+      return q && Math.abs(q.changePercent) >= WHY_TODAY_MIN_MOVE
+        ? [{ symbol: i.symbol, name: i.name, logoUrl: i.logoUrl, held: false, price: q.price, change: q.change, changePercent: q.changePercent }]
+        : [];
+    })
+    .sort((a, b) => Math.abs(b.changePercent) - Math.abs(a.changePercent))
+    .slice(0, 3);
+  return { picked, whyFor: useInlineWhy(picked) };
+}
+
 interface NoteProps {
   listName: string;
-  items: { symbol: string; name: string; logoUrl: string | null }[];
+  items: Named[];
   quotes: Record<string, Quote | null | undefined>;
   /** The page's one batch of quotes. Who gets explained is picked from these, never live ticks, so it doesn't reshuffle. */
   seed: Record<string, Quote> | undefined;
@@ -79,17 +99,7 @@ export function ListBullNote({ listName, items, quotes, seed, buyBelow, beating,
   const { requestWhyToday, paywallOpen, setPaywallOpen, paywallQuota } = useWhyTodayGate();
   const nameOf = (s: string) => items.find((i) => i.symbol === s)?.name ?? s;
 
-  // The same three ListMovers asked for, so the two share one request.
-  const picked: HomeMover[] = !seed ? [] : items
-    .flatMap((i) => {
-      const q = seed[i.symbol];
-      return q && Math.abs(q.changePercent) >= WHY_TODAY_MIN_MOVE
-        ? [{ symbol: i.symbol, name: i.name, logoUrl: i.logoUrl, held: false, price: q.price, change: q.change, changePercent: q.changePercent }]
-        : [];
-    })
-    .sort((a, b) => Math.abs(b.changePercent) - Math.abs(a.changePercent))
-    .slice(0, 3);
-  const whyFor = useInlineWhy(picked);
+  const { picked, whyFor } = useListWhy(items, seed);
 
   const notes: { text: string; why?: string }[] = [];
   for (const m of picked) {

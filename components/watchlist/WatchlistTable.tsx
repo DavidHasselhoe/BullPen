@@ -41,21 +41,25 @@ interface WatchlistTableProps {
   enhancedData?: EnhancedDataMap;
   onRemove: (symbol: string) => void;
   isRemoving?: (symbol: string) => boolean;
+  /** The plan's buy price per stock. Given, the table gets a Buy price column. */
+  buyBelow?: (symbol: string) => number | null;
 }
 
-type SortKey = 'symbol' | 'price' | 'changePercent' | 'health' | 'earnings' | 'marketCap' | 'added_at' | 'sinceAdded';
+type SortKey = 'buy' | 'symbol' | 'price' | 'changePercent' | 'health' | 'earnings' | 'marketCap' | 'added_at' | 'sinceAdded';
 type SortDir = 'asc' | 'desc';
 
 function gradeToNum(grade: string | undefined): number {
   return { A: 5, B: 4, C: 3, D: 2, F: 1 }[grade ?? ''] ?? 0;
 }
 
+/** Ink, not green: a grade is not a gain (DESIGN.md, the One Signal Rule). The letter carries it. */
 function gradeColor(grade: string) {
-  if (grade === 'A') return 'text-emerald-500';
-  if (grade === 'B') return 'text-green-600';
-  if (grade === 'C') return 'text-amber-500';
-  return 'text-red-500';
+  return grade === 'A' || grade === 'B' ? 'text-foreground' : 'text-muted-foreground';
 }
+
+/** Gain and loss in the signal tokens, with the arrow so colour is never alone. */
+const tone = (v: number) => (v > 0 ? 'text-(--gain-text)' : v < 0 ? 'text-(--loss-text)' : 'text-muted-foreground');
+const arrow = (v: number) => (v > 0 ? '▲ ' : v < 0 ? '▼ ' : '');
 
 function fmtMarketCap(n: number): string {
   if (n >= 1e12) return `$${(n / 1e12).toFixed(1)}T`;
@@ -91,7 +95,7 @@ function Col({
   );
 }
 
-export function WatchlistTable({ items, quotes, sinceAdded, enhancedData, onRemove, isRemoving }: WatchlistTableProps) {
+export function WatchlistTable({ items, quotes, sinceAdded, enhancedData, onRemove, isRemoving, buyBelow }: WatchlistTableProps) {
   const { t } = useTranslation('watchlist');
   const locale = useIntlLocale();
   const [sortKey, setSortKey] = useState<SortKey>('added_at');
@@ -135,6 +139,13 @@ export function WatchlistTable({ items, quotes, sinceAdded, enhancedData, onRemo
       }
       case 'marketCap': cmp = (ea?.marketCap ?? -Infinity) - (eb?.marketCap ?? -Infinity); break;
       case 'added_at': cmp = a.added_at.localeCompare(b.added_at); break;
+      case 'buy': {
+        // How far above its buy price: the nearest first when ascending. No price set sorts last.
+        const gap = (x: WatchlistItem) => { const b = buyBelow?.(x.symbol); const p = quotes[x.symbol]?.price; return b && p ? p / b - 1 : Infinity; };
+        cmp = gap(a) - gap(b);
+        if (!Number.isFinite(cmp)) cmp = Number.isFinite(gap(a)) ? -1 : Number.isFinite(gap(b)) ? 1 : 0;
+        break;
+      }
       case 'sinceAdded': cmp = (sinceAdded?.[a.symbol] ?? -Infinity) - (sinceAdded?.[b.symbol] ?? -Infinity); break;
     }
 
@@ -157,6 +168,7 @@ export function WatchlistTable({ items, quotes, sinceAdded, enhancedData, onRemo
             <TableHead className="text-xs font-medium text-muted-foreground"><TermTooltip term="Thesis" /></TableHead>
             <TableHead><Col sortKey={sortKey} sortDir={sortDir} onSort={toggleSort} label={t('watchlistColAdded')} col="added_at" /></TableHead>
             <TableHead><Col sortKey={sortKey} sortDir={sortDir} onSort={toggleSort} label={t('watchlistColSinceAdded')} col="sinceAdded" /></TableHead>
+            {buyBelow && <TableHead><Col sortKey={sortKey} sortDir={sortDir} onSort={toggleSort} label={t('wlNextColBuy')} col="buy" /></TableHead>}
             <TableHead className="w-20" />
           </TableRow>
         </TableHeader>
@@ -192,14 +204,12 @@ export function WatchlistTable({ items, quotes, sinceAdded, enhancedData, onRemo
                     <div
                       className={cn(
                         'font-mono tabular-nums text-sm font-medium leading-tight',
-                        isUp && 'text-emerald-500',
-                        isDown && 'text-red-500',
-                        !isUp && !isDown && 'text-muted-foreground',
+                        tone(isUp ? 1 : isDown ? -1 : 0),
                         q.stale && 'opacity-60'
                       )}
                       title={q.stale ? t('watchlistStaleTitle') : undefined}
                     >
-                      <div>{isUp ? '+' : ''}{(q.changePercent ?? 0).toFixed(2)}%</div>
+                      <div><span aria-hidden className="text-[0.75em]">{arrow(q.changePercent ?? 0)}</span>{isUp ? '+' : ''}{(q.changePercent ?? 0).toFixed(2)}%</div>
                       <div className="text-xs opacity-70">
                         {isUp ? '+' : ''}{(q.change ?? 0) >= 0 && !isUp ? '' : ''}{(q.change ?? 0).toFixed(2)}
                       </div>
@@ -244,7 +254,7 @@ export function WatchlistTable({ items, quotes, sinceAdded, enhancedData, onRemo
                 <TableCell className="text-sm">
                   {enhanced?.daysToEarnings != null ? (
                     <span className={cn(
-                      enhanced.daysToEarnings === 0 ? 'text-red-500' : enhanced.daysToEarnings <= 14 ? 'text-amber-500' : 'text-muted-foreground'
+                      enhanced.daysToEarnings === 0 ? 'font-medium text-foreground' : enhanced.daysToEarnings <= 14 ? 'text-foreground' : 'text-muted-foreground'
                     )}>
                       {enhanced.daysToEarnings === 0 ? t('watchlistTableEarningsToday') : t('watchlistTableEarningsInDays', { days: enhanced.daysToEarnings })}
                     </span>
@@ -255,9 +265,7 @@ export function WatchlistTable({ items, quotes, sinceAdded, enhancedData, onRemo
                   {enhanced?.thesisSentiment ? (
                     <span className={cn(
                       'text-xs font-medium',
-                      enhanced.thesisSentiment === 'bull' && 'text-emerald-500',
-                      enhanced.thesisSentiment === 'bear' && 'text-red-500',
-                      enhanced.thesisSentiment === 'neutral' && 'text-muted-foreground',
+                      enhanced.thesisSentiment === 'neutral' ? 'text-muted-foreground' : 'text-foreground',
                     )}>
                       {t(THESIS_KEY[enhanced.thesisSentiment])}
                     </span>
@@ -276,12 +284,26 @@ export function WatchlistTable({ items, quotes, sinceAdded, enhancedData, onRemo
                       return <span className="text-xs text-muted-foreground">{addedToday ? t('watchlistSinceAddedNew') : '—'}</span>;
                     }
                     return (
-                      <span className={cn('font-medium', pct > 0 && 'text-emerald-500', pct < 0 && 'text-red-500')}>
-                        {pct > 0 ? '+' : ''}{pct.toFixed(2)}%
+                      <span className={cn('font-medium', tone(pct))}>
+                        <span aria-hidden className="text-[0.75em]">{arrow(pct)}</span>{pct > 0 ? '+' : ''}{pct.toFixed(2)}%
                       </span>
                     );
                   })()}
                 </TableCell>
+
+                {buyBelow && (
+                  <TableCell className="text-xs tabular-nums">
+                    {(() => {
+                      const b = buyBelow(item.symbol);
+                      if (b == null) return <span className="text-muted-foreground">-</span>;
+                      const at = formatQuotePrice(b, item.symbol, locale);
+                      if (!q) return at;
+                      return q.price <= b
+                        ? <span className="font-medium text-foreground">{t('wlNextAtBuy', { price: at })}</span>
+                        : <span className="text-muted-foreground">{t('wlNextAboveBuyShort', { price: at, pct: ((q.price / b - 1) * 100).toFixed(1) })}</span>;
+                    })()}
+                  </TableCell>
+                )}
 
                 <TableCell>
                   <div className="flex items-center">

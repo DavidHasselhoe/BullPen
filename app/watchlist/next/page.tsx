@@ -22,10 +22,10 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { ListEvents } from '@/components/watchlist/ListEvents';
 import { ListMovers } from '@/components/watchlist/ListMovers';
 import { buyBelowAlert } from '@/components/watchlist/StockPlan';
-import { WatchlistCard } from '@/components/watchlist/WatchlistCard';
 import { WatchlistTable } from '@/components/watchlist/WatchlistTable';
 import { WatchlistTemplatesDialog } from '@/components/watchlist/WatchlistTemplatesDialog';
 import { AddStock, type Pick } from '@/components/watchlist-next/AddStock';
+import { StockTiles } from '@/components/watchlist-next/StockTiles';
 import { ListMenu, ListTabs } from '@/components/watchlist-next/ListControls';
 import { ListBullNote, ListHeadline, ListLedger, type Quote, type When } from '@/components/watchlist-next/ListOpening';
 import { useAlerts } from '@/hooks/use-alerts';
@@ -297,35 +297,20 @@ export default function WatchlistNextPage() {
                 enhancedData={enhancedData}
                 onRemove={handleRemove}
                 isRemoving={(sym) => removeMutation.isPending && removeMutation.variables?.symbol === sym}
+                buyBelow={buyBelow}
               />
             ) : (
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                {shownItems.map((item) => {
-                  const enhanced = enhancedData?.[item.symbol];
-                  return (
-                    <WatchlistCard
-                      key={item.symbol}
-                      symbol={item.symbol}
-                      company_name={item.company_name}
-                      display_name={item.display_name}
-                      logo_url={item.logo_url}
-                      quote={quotes[item.symbol]}
-                      onRemove={handleRemove}
-                      isRemoving={removeMutation.isPending && removeMutation.variables?.symbol === item.symbol}
-                      healthScore={enhanced?.healthScore}
-                      nextEarningsDate={enhanced?.nextEarningsDate}
-                      daysToEarnings={enhanced?.daysToEarnings}
-                      thesisSentiment={enhanced?.thesisSentiment}
-                      thesisText={enhanced?.thesisText}
-                      buyBelow={buyBelow(item.symbol)}
-                      week52Low={enhanced?.week52Low}
-                      week52High={enhanced?.week52High}
-                      sparkline={sparklinesResult?.sparklines[item.symbol]}
-                      sparklineIsPreviousSession={sparklinesResult?.previousSession.includes(item.symbol)}
-                    />
-                  );
-                })}
-              </div>
+              <StockTiles
+                items={named.filter((n) => shownItems.some((i) => i.symbol === n.symbol)).map((n) => ({ ...n, company_name: items.find((i) => i.symbol === n.symbol)?.company_name ?? n.name }))}
+                quotes={quotes}
+                seed={seedQuotes}
+                enhanced={enhancedData}
+                sinceAdded={sinceAdded}
+                buyBelow={buyBelow}
+                sparklines={sparklinesResult?.sparklines}
+                previousSession={sparklinesResult?.previousSession}
+                onRemove={handleRemove}
+              />
             )}
           </>
         )}
