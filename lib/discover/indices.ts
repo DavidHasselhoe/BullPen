@@ -10,14 +10,14 @@ import { MARKET_INDICES, type IndexQuote } from '@/lib/discover/discover-config'
 
 // Version suffix: bump whenever the index list itself changes, so a deploy
 // doesn't serve the previous set for another minute.
-const INDEX_CACHE_KEY = 'discover:indices:v2';
+const INDEX_CACHE_KEY = 'discover:indices:v3';
 const INDEX_TTL_SECONDS = 60;
 
 export async function getMarketIndices(): Promise<IndexQuote[]> {
   const cached = await rget<IndexQuote[]>(INDEX_CACHE_KEY);
   if (cached) return cached;
 
-  let quotes = new Map<string, { c: number; dp: number }>();
+  let quotes = new Map<string, { c: number; dp: number; t: number }>();
   try {
     quotes = await withRateLimitRetry(() => getStockQuotes(MARKET_INDICES.map((i) => i.symbol)));
   } catch (err) {
@@ -32,6 +32,8 @@ export async function getMarketIndices(): Promise<IndexQuote[]> {
       hint: entry.hint,
       price: q && Number.isFinite(q.c) && q.c > 0 ? q.c : null,
       changePct: q && Number.isFinite(q.dp) ? q.dp : null,
+      // The trading day the move belongs to, so a page can say "today" or "on Thursday" truthfully.
+      asOf: q && q.t > 0 ? new Date(q.t * 1000).toLocaleDateString('en-CA', { timeZone: 'America/New_York' }) : null,
     };
   });
 

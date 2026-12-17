@@ -14,7 +14,7 @@ const PATHNAME_HEADER = 'x-bp-pathname';
 const LOCALE_COOKIE_MAX_AGE = 60 * 60 * 24 * 365; // 1 year
 const LOOK_COOKIE = 'bp_look';
 /** Pages remade in Paper and Night: each is built beside the old one as <page>/next and served at <page> in the preview. */
-const REMADE_PAGES = ['/holdings', '/dashboard', '/stock/[ticker]', '/watchlist'];
+const REMADE_PAGES = ['/holdings', '/dashboard', '/stock/[ticker]', '/watchlist', '/discover'];
 const isRemade = (path: string) =>
   REMADE_PAGES.some((p) => p === path || (p === '/stock/[ticker]' && /^\/stock\/[A-Za-z0-9.\-]{1,15}$/.test(path)));
 
@@ -133,9 +133,13 @@ export async function middleware(request: NextRequest, event: NextFetchEvent) {
         request: { headers: requestHeaders },
       })
     : lookNext && isRemade(path)
-    ? NextResponse.rewrite(new URL(`${path}/next${request.nextUrl.search}`, request.url), {
-        request: { headers: requestHeaders },
-      })
+    ? (() => {
+        // The remade page preloads its own namespaces (lib/i18n/namespaces.ts), not the old page's.
+        if (locale) requestHeaders.set(PATHNAME_HEADER, `${path}/next`);
+        return NextResponse.rewrite(new URL(`${path}/next${request.nextUrl.search}`, request.url), {
+          request: { headers: requestHeaders },
+        });
+      })()
     : NextResponse.next({
         request: { headers: requestHeaders },
       });

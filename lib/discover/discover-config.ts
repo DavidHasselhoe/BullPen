@@ -222,6 +222,8 @@ export interface IndexQuote {
   hint: string;
   price: number | null;
   changePct: number | null;
+  /** New York trading date (YYYY-MM-DD) of the quote. Missing from entries cached before it existed. */
+  asOf?: string | null;
 }
 
 export interface DiscoverFeed {

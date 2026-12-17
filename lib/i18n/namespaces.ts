@@ -62,6 +62,8 @@ export function namespacesForPath(pathname: string): Namespace[] {
   // Discover's header shows the command palette's search placeholder on first
   // paint (DiscoverHeader); without it the server HTML said "searchPlaceholder".
   if (pathname === '/discover') return ['discover', 'command-palette'];
+  // The new Discover (served at /discover in the Paper and Night preview) also uses the shared remake parts, whose copy lives in 'holdings'.
+  if (pathname === '/discover/next') return ['discover', 'command-palette', 'holdings'];
   // Bull's Weekly Pick lives in Discover's catalog: the same card renders there.
   if (pathname.startsWith('/discover') || pathname.startsWith('/picks')) return ['discover'];
   if (pathname.startsWith('/academy')) return ['academy'];
