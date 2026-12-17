@@ -126,12 +126,13 @@ export default async function StockPage({
       />
       {(peers || t) && (
         // Lines up with the main column: lg:px-8 plus the 160px nav and 32px gap at xl.
-        <div className={next ? 'mx-auto max-w-[1104px] px-5 pb-12 sm:px-8' : 'mx-auto max-w-[1520px] px-4 pb-12 sm:px-6 lg:px-8 xl:pl-[224px]'}>
+        <div className={next ? 'sn-seo mx-auto max-w-[1104px] px-5 pb-16 sm:px-8' : 'mx-auto max-w-[1520px] px-4 pb-12 sm:px-6 lg:px-8 xl:pl-[224px]'}>
           {why && t && movePct != null && (
             <WhyMovedSummary name={name ?? ticker} text={why.text} changePct={movePct} sessionDate={whyTodaySessionDate(ticker)} locale={locale} t={t} />
           )}
           {snapshot && t && <StockGlance ticker={ticker} name={name ?? ticker} snapshot={snapshot} locale={locale} t={t} extras={extras} />}
-          {t && coverage && (coverage.dividends.has(ticker) || coverage.congress.has(ticker) || coverage.funds.has(ticker)) && (
+          {/* The new page links these under "Go deeper", in its own first HTML. */}
+          {!next && t && coverage && (coverage.dividends.has(ticker) || coverage.congress.has(ticker) || coverage.funds.has(ticker)) && (
             <section aria-labelledby="stock-more-heading" className="mt-12 border-t border-border/50 pt-8">
               <h2 id="stock-more-heading" className="text-lg font-semibold tracking-tight text-foreground">{t('stock:subpagesHeading', { name: name ?? ticker })}</h2>
               <ul className="mt-4 grid gap-2 sm:grid-cols-3">

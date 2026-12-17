@@ -34,7 +34,6 @@ import { ExperienceLevelToggle } from '@/components/ui/ExperienceLevelToggle';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { AddToListPicker } from '@/components/watchlist/AddToListPicker';
 import { useAuth } from '@/hooks/use-auth';
-import { useBackground } from '@/hooks/use-background';
 import { useCurrentPrice } from '@/hooks/use-current-price';
 import { useHoldings } from '@/hooks/use-holdings';
 import { useRecentlyViewed } from '@/hooks/use-recently-viewed';
@@ -47,33 +46,23 @@ import { displayCompanyName } from '@/lib/market-data/company-name';
 import type { IndexBadgeFact } from '@/lib/market-data/index-events';
 import { heldIndexFunds, type IndexId } from '@/lib/market-data/index-membership';
 import type { Company } from '@/lib/types/database';
-import { cn } from '@/lib/utils';
 import { StockBullNote, StockHeadline, StockLedger, useStockMove } from './StockOpening';
+import { StockDeeper } from './StockDeeper';
 import { StockStage } from './StockStage';
 import { StockPosition, StockUpClose } from './StockUpClose';
 
-const sectionPlaceholder = (height: number) => {
-  const SectionPlaceholder = () => <div className="mb-8 animate-shimmer rounded-2xl" style={{ height }} aria-hidden="true" />;
-  return SectionPlaceholder;
-};
-const StatisticsGrid = dynamic(() => import('@/components/stock/StatisticsGrid').then((m) => ({ default: m.StatisticsGrid })), { ssr: false, loading: sectionPlaceholder(600) });
-const FinancialsSection = dynamic(() => import('@/components/stock/FinancialsSection').then((m) => ({ default: m.FinancialsSection })), { ssr: false, loading: sectionPlaceholder(400) });
-const CompanyProfileCard = dynamic(() => import('@/components/stock/CompanyProfileCard').then((m) => ({ default: m.CompanyProfileCard })), { ssr: false, loading: sectionPlaceholder(300) });
-const InsiderTransactionsCard = dynamic(() => import('@/components/stock/InsiderTransactionsCard').then((m) => ({ default: m.InsiderTransactionsCard })), { ssr: false, loading: sectionPlaceholder(300) });
-const WashingtonActivityCard = dynamic(() => import('@/components/stock/WashingtonActivityCard').then((m) => ({ default: m.WashingtonActivityCard })), { ssr: false });
-const SankeyCard = dynamic(() => import('@/components/stock/SankeyCard').then((m) => ({ default: m.SankeyCard })), { ssr: false, loading: sectionPlaceholder(300) });
 const CompetitorPills = dynamic(() => import('@/components/stock/CompetitorsCard').then((m) => ({ default: m.CompetitorPills })), { ssr: false });
 
 const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : typeof v === 'string' && v.trim() !== '' && Number.isFinite(Number(v)) ? Number(v) : null);
 
 interface CompanyResponse { success: boolean; company?: Company; error?: string }
 
-export default function StockPageNext({ initialName, delisted = false, indices = [], indexFacts }: {
+export default function StockPageNext({ initialName, delisted = false, indices = [], indexFacts, subpages }: {
   initialName?: string;
   delisted?: boolean;
   indices?: IndexId[];
   indexFacts?: Partial<Record<IndexId, IndexBadgeFact>>;
-  /** Used by the old page's side nav; the new page links them under "Go deeper" (a later phase). */
+  /** Which of the dividends, Washington and funds pages exist: linked under "Go deeper". */
   subpages?: { dividends: boolean; congress: boolean; funds: boolean };
 } = {}) {
   const params = useParams();
@@ -89,7 +78,6 @@ export default function StockPageNext({ initialName, delisted = false, indices =
     if (type !== 'stock' && type !== 'etf' && type !== 'unknown') router.replace(`/asset/${ticker}`);
   }, [rawTicker, ticker, router]);
 
-  const { hasAnimatedBackground } = useBackground();
   const { add: addRecentlyViewed } = useRecentlyViewed();
   const { setAIContext } = useAIPanel();
   const { data: holdings } = useHoldings();
@@ -192,7 +180,8 @@ export default function StockPageNext({ initialName, delisted = false, indices =
   }
 
   return (
-    <div className={cn('min-h-screen', !hasAnimatedBackground && 'bg-background')}>
+    // No background of its own: the paper grain and the server sections under it show through as one page.
+    <div className="min-h-screen">
       <main className="mx-auto max-w-[1104px] px-5 pb-10 pt-4 sm:px-8 sm:pt-5">
         <ExperienceOnboardingBanner />
 
@@ -270,7 +259,6 @@ export default function StockPageNext({ initialName, delisted = false, indices =
         <StockLedger ticker={ticker} stats={stats} price={move.whyMove.price || move.price} isLoading={snapshot.isLoading && !stats} />
         <div className="mt-4"><CompetitorPills ticker={ticker} /></div>
 
-        {/* The old page's sections, in its order, until their phases. */}
         <div className="mt-10">
           {!(delisted && !hasRealQuote) && <StockStage ticker={ticker} name={displayName} move={move} calm={calm} />}
           {isHeld && <StockSectionBoundary><StockPosition ticker={ticker} /></StockSectionBoundary>}
@@ -280,43 +268,19 @@ export default function StockPageNext({ initialName, delisted = false, indices =
             </StockSectionBoundary>
           )}
 
-          {/* The old sections below move under "Go deeper" in phase 4. */}
-          <div className="mt-12" />
-          <div id="nav-statistics" className="scroll-mt-20">
-            <StockSectionBoundary>
-              <StatisticsGrid ticker={ticker} signals={metricSignals} currentPrice={currentPrice} sector={resolvedSector} industry={resolvedIndustry} />
-            </StockSectionBoundary>
-          </div>
-          {showFundamentals && (
-            <>
-              <div id="nav-financials" className="scroll-mt-20">
-                <LazySection key={`financials-${ticker}`} minHeight={400}>
-                  <StockSectionBoundary><FinancialsSection ticker={ticker} /></StockSectionBoundary>
-                </LazySection>
-              </div>
-              <div id="nav-revenue" className="scroll-mt-20">
-                <LazySection key={`sankey-${ticker}`} minHeight={300}>
-                  <StockSectionBoundary><SankeyCard ticker={ticker} /></StockSectionBoundary>
-                </LazySection>
-              </div>
-              <div id="nav-insiders" className="scroll-mt-20">
-                <LazySection key={`insiders-${ticker}`} minHeight={300}>
-                  <StockSectionBoundary><InsiderTransactionsCard ticker={ticker} /></StockSectionBoundary>
-                </LazySection>
-              </div>
-              <LazySection key={`washington-${ticker}`} minHeight={0}>
-                <StockSectionBoundary><WashingtonActivityCard ticker={ticker} /></StockSectionBoundary>
-              </LazySection>
-            </>
-          )}
-          <div id="nav-profile" className="scroll-mt-20">
-            {company?.description && <p className="mb-6 max-w-[70ch] text-sm leading-relaxed text-(--body)">{company.description}</p>}
-            <LazySection key={`profile-${ticker}`} minHeight={300}>
-              <StockSectionBoundary><CompanyProfileCard ticker={ticker} /></StockSectionBoundary>
-            </LazySection>
-          </div>
+          <StockDeeper
+            ticker={ticker}
+            name={displayName}
+            fundamentals={showFundamentals}
+            subpages={subpages}
+            description={company?.description}
+            signals={metricSignals}
+            currentPrice={currentPrice}
+            sector={resolvedSector}
+            industry={resolvedIndustry}
+          />
           {isAuthenticated && (
-            <div id="nav-community" className="scroll-mt-20">
+            <div id="nav-community" className="mt-10 scroll-mt-20">
               <LazySection key={`community-${ticker}`} minHeight={1}>
                 <ThesesIfAny symbol={ticker} />
               </LazySection>

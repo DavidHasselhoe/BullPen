@@ -957,5 +957,22 @@
   "stockNextEarnRecapHide": "Hide the last report",
   "stockNextSegTitle": "{{part}} brings in {{pct}} of its sales.",
   "stockNextSegSub": "Where its sales came from in {{period}}",
-  "stockNextSegOther": "Everything else"
+  "stockNextSegOther": "Everything else",
+  "stockNextDeepTitle": "Go deeper",
+  "stockNextDeepNumbers": "All the numbers",
+  "stockNextDeepNumbersDesc": "Valuation, margins, debt and more, each explained.",
+  "stockNextDeepStatements": "Financial statements",
+  "stockNextDeepStatementsDesc": "Sales, costs, cash and debt, by year and by quarter.",
+  "stockNextDeepFlow": "Where the money goes",
+  "stockNextDeepFlowDesc": "Follow each dollar from sale to profit.",
+  "stockNextDeepInsiders": "Insider trades",
+  "stockNextDeepInsidersDesc": "What {{name}}'s own leaders buy and sell.",
+  "stockNextDeepAlerts": "Price alerts",
+  "stockNextDeepAlertsDesc": "Get told when the price hits your number.",
+  "stockNextDeepAbout": "About {{name}}",
+  "stockNextDeepAboutDesc": "Who runs it, how many people work there, and where.",
+  "stockNextDeepClose": "Close",
+  "stockNextDeepDividendsDesc": "Every payment, the totals by year and the yield.",
+  "stockNextDeepCongressDesc": "Trades reported by members of Congress.",
+  "stockNextDeepFundsDesc": "Which well-known funds own it."
 }
