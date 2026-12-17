@@ -94,7 +94,7 @@ The final design is **5a** (light, "Paper"), **5b** (dark, "Night") and **5f** (
 - The numbers come from `useHomePortfolio`, as on the old Home. Both pages prefetch through `lib/dashboard/prefetch.ts`. `useCalm` takes a page key, so Home's opening and Holdings' play separately.
 - The old Home's portfolio chart is gone on purpose: Holdings has the chart.
 - Polished 12-15 (7bf2a0a1); owner view checked signed in, desktop, phone and Night.
-- Not done: Home has no live stream or stale-price check (`live` and `delayed` are false). The new `homeNext*` keys are English only. `HomeSection` titles use `--font-display`, which only exists in the preview.
+- Not done: Home has no live stream or stale-price check (`live` and `delayed` are false). The `homeNext*` keys were translated 2026-12-18 (b77ffa2f). `HomeSection` titles use `--font-display`, which only exists in the preview.
 
 ### Carry into the stock page remake (SEO, 2026-12-16)
 
@@ -165,7 +165,7 @@ How it is wired:
 
 Left:
 1. The detailed "your stocks" panels (`YourStocksInFunds`, `YourStocksInWashington`, with the free peek) are no longer on Discover; they stay on `/discover/institutions` and `/discover/politicians`, where the cards link. So Washington's "since your last visit" now counts visits to the politicians page.
-2. The `discoverNext*` keys are English only until David OKs the paid `npm run i18n:translate`.
+2. Done 2026-12-18 (b77ffa2f): `discoverNext*` and Home's `homeNext*` translated into all six languages. Hand-written: the Ask Bull chip everywhere, four zh S&P 500 lines, the fr singular funds line, German Startseite and Handelstag; later runs keep them. Index names stay English on purpose.
 3. Tiny sectors on a phone (Utilities, Materials) have no room for a name: the box says it on hover and in its accessible name, and a tap opens it.
 4. Not remade: the Discover subpages (ideas, indexes, institutions, politicians).
 
