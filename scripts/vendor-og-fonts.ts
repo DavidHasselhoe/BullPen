@@ -9,7 +9,7 @@
  * read WOFF2, so the .woff2 files next/font already self-hosts for the
  * browser are no use here.
  *
- * Both families are SIL OFL 1.1 (see public/fonts/LICENSE-*.txt), which
+ * All three families are SIL OFL 1.1 (see public/fonts/LICENSE-*.txt), which
  * permits redistribution with the license alongside.
  */
 
@@ -25,6 +25,8 @@ const FONTS: Array<[string, string, string]> = [
   ['Geist Mono',       'wght@500',      'GeistMono-500.ttf'],
   ['Geist Mono',       'wght@600',      'GeistMono-600.ttf'],
   ['Instrument Serif', 'ital,wght@1,400', 'InstrumentSerif-400-italic.ttf'],
+  // Static instance at optical size 72: the share card sets it at display size.
+  ['Newsreader',       'opsz,wght@72,500', 'Newsreader-500.ttf'],
 ];
 
 async function main() {

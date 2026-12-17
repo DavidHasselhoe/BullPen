@@ -30,6 +30,7 @@ const FILES: Record<string, string> = {
   'Geist Mono:500:normal':       'GeistMono-500.ttf',
   'Geist Mono:600:normal':       'GeistMono-600.ttf',
   'Instrument Serif:400:italic': 'InstrumentSerif-400-italic.ttf',
+  'Newsreader:500:normal':       'Newsreader-500.ttf',
 };
 
 /** Read once per cold start, reused across warm invocations. */
