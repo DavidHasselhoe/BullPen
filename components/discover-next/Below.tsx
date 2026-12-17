@@ -13,7 +13,7 @@ import { CompanyLogo } from '@/components/company/CompanyLogo';
 import { TickerPreview } from '@/components/company/TickerPreview';
 import { PoliticianAvatar } from '@/components/congress/PoliticianAvatar';
 import { findOwnershipHighlight, ICON_BY_SLUG } from '@/components/discover/v2/IdeasSection';
-import { useLivePrice } from '@/components/discover/v2/LivePriceContext';
+import { useLivePrice, useLivePricesArrived } from '@/components/discover/v2/LivePriceContext';
 import { HealthRing } from '@/components/finance/HealthRing';
 import { glyph, signedPct, toneClass } from '@/components/holdings-next/format';
 import { FundAvatar } from '@/components/institutions/FundAvatar';
@@ -244,6 +244,7 @@ function ThemeTile({ theme, because }: { theme: ThemeCardData; because: string |
 
 function MiniCard({ item, reason }: { item: TickerItem; reason: boolean }) {
   const live = useLivePrice(item.symbol);
+  const arrived = useLivePricesArrived();
   const pct = live?.changePercent ?? item.changePercent ?? null;
   const price = live?.price ?? item.previousClose ?? null;
   const d = pct == null ? 'flat' : direction(pct);
@@ -257,8 +258,15 @@ function MiniCard({ item, reason }: { item: TickerItem; reason: boolean }) {
       {/* A list's reason is generated text from a fixed template, short enough to show whole. */}
       <span className="block text-xs leading-snug text-(--body)">{reason && item.reason ? item.reason : name}</span>
       <span className="flex items-baseline justify-between gap-2 text-xs tabular-nums">
-        <span className="text-muted-foreground">{price != null ? `$${price.toFixed(2)}` : ''}</span>
-        <span className={cn('font-semibold', toneClass(d))}>{pct == null ? '' : `${glyph(d)} ${signedPct(pct)}`}</span>
+        {price == null && pct == null && !arrived ? (
+          // Until the price stream answers: a gap the price fills, not an empty row.
+          <Skeleton className="h-3 w-full" />
+        ) : (
+          <>
+            <span className="text-muted-foreground">{price != null ? `${price.toFixed(2)}` : ''}</span>
+            <span className={cn('font-semibold', toneClass(d))}>{pct == null ? '' : `${glyph(d)} ${signedPct(pct)}`}</span>
+          </>
+        )}
       </span>
     </TickerPreview>
   );

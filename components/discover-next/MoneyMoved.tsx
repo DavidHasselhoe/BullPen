@@ -29,8 +29,6 @@ const PERIODS: Timeframe[] = ['1D', '1W', '1M', 'YTD'];
 /** Below this area (56 by 56) a box can't be read or tapped. */
 const MIN_AREA = 56 * 56;
 const SHOWN = 5;
-/** What a box too narrow for the full name says instead. */
-const SHORT: Record<string, string> = { 'consumer-staples': 'Staples', 'consumer-discretionary': 'Discretionary', communications: 'Comms', 'real-estate': 'Real estate' };
 
 const icon = { 'aria-hidden': true, viewBox: '0 0 16 16', className: 'h-3.5 w-3.5 shrink-0', fill: 'none', stroke: 'currentColor', strokeWidth: 1.5 } as const;
 
@@ -129,8 +127,9 @@ function SectorView({ feed, when, day }: { feed: DiscoverFeed | undefined; when:
           const pctText = `${glyph(d)} ${signedPct(pct)}`;
           const big = bw > 220 && bh > 150;
           // A name shows whole or not at all: the readout below and the label name the box either way.
-          const fits = (name: string) => bw > 24 + name.length * (big ? 9.5 : 7.6);
-          const name = fits(s.label) ? s.label : SHORT[s.key] && fits(SHORT[s.key]) ? SHORT[s.key] : null;
+          // The name wraps at its spaces and its size follows the box (container units), so Consumer Discretionary
+          // fits a phone's narrow box. Only a box too narrow for its longest word at 10px goes without, and says it on hover.
+          const name = Math.max(...s.label.split(' ').map((w) => w.length)) * 5.8 < bw - 20 ? s.label : null;
           return (
             <div key={s.key} className="absolute p-[3px]" style={{ left: x, top: y, width: bw, height: bh }}>
               <button
@@ -140,15 +139,18 @@ function SectorView({ feed, when, day }: { feed: DiscoverFeed | undefined; when:
                 aria-pressed={picked === s.key}
                 aria-controls="dn-sector-panel"
                 onClick={() => setPicked((p) => (p === s.key ? null : s.key))}
-                className={cn('hn-box', Math.min(bw, bh) < 70 ? 'p-[7px]' : 'p-2.5 sm:p-3', picked === s.key && 'hn-box-on')}
+                className={cn('hn-box @container', Math.min(bw, bh) < 70 ? 'p-[7px]' : 'p-2.5 sm:p-3', picked === s.key && 'hn-box-on')}
                 style={{
                   '--delay': `${i * 35}ms`,
                   '--tint': d === 'flat' ? 'transparent' : d === 'up' ? 'var(--gain)' : 'var(--loss)',
                   '--mix': `${d === 'flat' ? 0 : boxTint(pct)}%`,
                 } as CSSProperties}
               >
-                {name && <span aria-hidden className={cn('block text-left font-semibold leading-tight text-foreground', big ? 'text-[15px]' : 'text-xs')}>{name}</span>}
-                {bh > 44 && bw > pctText.length * 7.5 + 10 && (
+                <span aria-hidden className="block text-left">
+                  {name && <span className={cn('block font-semibold leading-tight text-foreground', big ? 'text-[15px]' : 'text-[clamp(10px,11cqi,12px)]')}>{name}</span>}
+                  {big && <span className="mt-1 block text-xs text-(--body)">{SECTOR_BY_KEY.get(s.key)?.tagline}</span>}
+                </span>
+                {bh > 44 && bw > pctText.length * 7.5 + 24 && (
                   <span className={cn('block whitespace-nowrap text-left font-semibold tracking-tight tabular-nums', `hn-box-${d}`, big ? 'text-[26px]' : 'text-[13px]')}>{pctText}</span>
                 )}
               </button>
