@@ -230,6 +230,8 @@ export interface DiscoverFeed {
   indices: IndexQuote[];
   /** Sector performance keyed by timeframe, each already sorted best → worst. */
   sectors: Record<Timeframe, SectorPerformance[]>;
+  /** Each sector's percent of the S&P 500 (lib/discover/sector-weights.ts). Null when unknown. */
+  sectorWeights?: { weights: Record<string, number>; asOf: string } | null;
   collections: {
     trending: { items: TickerItem[]; mode: 'personalized' | 'trending'; explanation: string };
     qualityDiscount: TickerItem[];

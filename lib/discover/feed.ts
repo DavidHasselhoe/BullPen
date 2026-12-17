@@ -21,6 +21,7 @@
 import { createServerClient } from '@/lib/supabase/client';
 import { getSectorPerformance } from '@/lib/discover/sector-performance';
 import { getMarketIndices } from '@/lib/discover/indices';
+import { getSectorWeights } from '@/lib/discover/sector-weights';
 import { getQualityAtDiscount, getFiftyTwoWeekExtremes } from '@/lib/discover/collections';
 import { OPEN_POSITION_FILTER } from '@/lib/holdings/open-position';
 import { getLogoManifest, logoUrlFromManifest } from '@/lib/logos/logo-manifest';
@@ -176,13 +177,14 @@ async function enrich(items: TickerItem[]): Promise<TickerItem[]> {
  * personalizes the first collection, so a signed-in feed is never shared.
  */
 export async function buildDiscoverFeed(userId: string | null): Promise<DiscoverFeed> {
-  const [indicesResult, sectorsResult, trendingResult, qualityResult, extremesResult] =
+  const [indicesResult, sectorsResult, trendingResult, qualityResult, extremesResult, weightsResult] =
     await Promise.allSettled([
       getMarketIndices(),
       getSectorPerformance(),
       buildTrending(userId),
       getQualityAtDiscount(),
       getFiftyTwoWeekExtremes(),
+      getSectorWeights(),
     ]);
 
   const settle = <T,>(r: PromiseSettledResult<T>, fallback: T, label: string): T => {
@@ -202,6 +204,7 @@ export async function buildDiscoverFeed(userId: string | null): Promise<Discover
   return {
     indices: settle(indicesResult, [], 'indices'),
     sectors: settle(sectorsResult, { '1D': [], '1W': [], '1M': [], YTD: [] }, 'sector performance'),
+    sectorWeights: settle(weightsResult, null, 'sector weights'),
     collections: {
       trending: settle(trendingResult, { mode: 'trending' as const, explanation: '', items: [] }, 'trending'),
       qualityDiscount,

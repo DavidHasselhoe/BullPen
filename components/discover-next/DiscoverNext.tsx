@@ -11,8 +11,6 @@ import { useTranslation } from 'react-i18next';
 import { useCommandPalette } from '@/components/command-palette/CommandPaletteProvider';
 import { IdeasSection, IdeasSkeleton } from '@/components/discover/v2/IdeasSection';
 import { LivePriceContext } from '@/components/discover/v2/LivePriceContext';
-import { MarketMovers } from '@/components/discover/v2/MarketMovers';
-import { SectorPerformance } from '@/components/discover/v2/SectorPerformance';
 import { SessionPill } from '@/components/holdings-next/Headline';
 import { ThemeButton } from '@/components/holdings-next/HeaderControls';
 import { useCalm } from '@/components/holdings-next/first-visit';
@@ -28,6 +26,7 @@ import { useSearchShortcut } from '@/hooks/use-search-shortcut';
 import { useIsOvernight, useTradingSession } from '@/hooks/use-trading-session';
 import { MARKET_INDICES } from '@/lib/discover/discover-config';
 import { useDiscoverFeed, useMarketMood, useMarketMovers } from './data';
+import { MoneyMoved } from './MoneyMoved';
 import { MarketBullNote, MarketHeadline, MarketLedger, useIndexMoves } from './Opening';
 
 export function DiscoverNext() {
@@ -104,11 +103,11 @@ export function DiscoverNext() {
           </>
         )}
 
-        {/* The old page's sections, until the next phases remake them. */}
+        <MoneyMoved feed={feed} movers={moversData} when={when} day={day} />
+
+        {/* The old page's sections, until the next phase remakes them. */}
         <div className="mt-12 sm:mt-16">
           <WeeklyPickHero />
-          <MarketMovers />
-          {feed && <SectorPerformance sectors={feed.sectors} />}
           {feed || !isLoading ? <IdeasSection collections={feed?.collections} /> : <IdeasSkeleton />}
           <InstitutionalHoldingsSection preview />
           <CongressSection preview />
