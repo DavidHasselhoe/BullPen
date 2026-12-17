@@ -61,7 +61,7 @@ function scoreBarColor(ratio: number): string {
 
 // ─── How-it-works popover ─────────────────────────────────────────────────────
 
-function getMethodology(t: TFunction) {
+export function getMethodology(t: TFunction) {
   return [
     { name: 'Profitability', max: 30, desc: t('healthMethodologyProfitability') },
     { name: 'Financial Strength', max: 25, desc: t('healthMethodologyFinancialStrength') },
@@ -71,7 +71,7 @@ function getMethodology(t: TFunction) {
   ];
 }
 
-function getGradeThresholds(t: TFunction) {
+export function getGradeThresholds(t: TFunction) {
   return [
     { grade: 'A', range: '85–100', label: t('healthGradeStrong') },
     { grade: 'B', range: '70–84', label: t('healthGradeGood') },
@@ -177,7 +177,7 @@ interface HealthScoreCardProps {
   onSignalsReady?: (signals: HealthScore['metricSignals']) => void;
 }
 
-function buildExplainQuery(ticker: string, hs: HealthScore): string {
+export function buildExplainQuery(ticker: string, hs: HealthScore): string {
   const catLines = hs.categories
     .map((c) => `  ${healthCategoryLabel(c.name)}: ${c.score}/${c.max}`)
     .join('\n');

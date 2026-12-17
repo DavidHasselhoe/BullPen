@@ -20,7 +20,7 @@ const ratio = (c: CategoryScore) => (c.max > 0 ? c.score / c.max : 0);
 const band = (r: number) => (r >= 0.7 ? 'var(--gain)' : r >= 0.45 ? 'var(--neutral)' : 'var(--loss)');
 
 /** The five checks in one line. Names open a sentence, so no language has to lowercase them. */
-function summary(categories: CategoryScore[], name: (c: CategoryScore) => string, t: TFunction<'holdings'>): string {
+export function healthSummary(categories: CategoryScore[], name: (c: CategoryScore) => string, t: TFunction<'holdings'>): string {
   const known = categories.filter((c) => c.dataAvailable !== false).sort((a, b) => ratio(a) - ratio(b));
   const weak = known.filter((c) => ratio(c) < 0.7);
   if (known.length < 2) return '';
@@ -122,7 +122,7 @@ export function HealthCard({ holdings, isLoading }: { holdings: HoldingWithPrice
           <p className="font-(family-name:--font-display) text-xl font-medium leading-tight tracking-[-0.02em] tabular-nums lining-nums sm:text-[26px] dark:font-semibold">
             {t('nextHealthScore', { score: health.score, grade: health.grade })}
           </p>
-          <p className="mt-1 text-sm text-(--body)">{summary(health.categories, name, t)} {coverage}</p>
+          <p className="mt-1 text-sm text-(--body)">{healthSummary(health.categories, name, t)} {coverage}</p>
         </div>
       </div>
 

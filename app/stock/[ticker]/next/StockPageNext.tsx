@@ -21,14 +21,12 @@ import { IfYouBoughtHereIcon } from '@/components/icons/if-you-bought-here';
 import { MoreIcon } from '@/components/icons/more';
 import { PinToggleButton } from '@/components/navigation/PinToggleButton';
 import { ThesisSection, fetchTheses } from '@/components/social/ThesisSection';
-import { EarningsCalendar } from '@/components/stock/EarningsCalendar';
 import { EarningsEmailLanding } from '@/components/stock/EarningsEmailSignup';
 import { EarningsStory } from '@/components/stock/EarningsStory';
 import { ExperienceOnboardingBanner } from '@/components/stock/ExperienceOnboardingBanner';
 import { IndexBadges } from '@/components/stock/IndexBadges';
 import { LazySection } from '@/components/stock/LazySection';
 import { StockSectionBoundary } from '@/components/stock/StockSectionBoundary';
-import { YourPositionCard } from '@/components/stock/YourPositionCard';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -52,6 +50,7 @@ import type { Company } from '@/lib/types/database';
 import { cn } from '@/lib/utils';
 import { StockBullNote, StockHeadline, StockLedger, useStockMove } from './StockOpening';
 import { StockStage } from './StockStage';
+import { StockPosition, StockUpClose } from './StockUpClose';
 
 const sectionPlaceholder = (height: number) => {
   const SectionPlaceholder = () => <div className="mb-8 animate-shimmer rounded-2xl" style={{ height }} aria-hidden="true" />;
@@ -61,10 +60,11 @@ const StatisticsGrid = dynamic(() => import('@/components/stock/StatisticsGrid')
 const FinancialsSection = dynamic(() => import('@/components/stock/FinancialsSection').then((m) => ({ default: m.FinancialsSection })), { ssr: false, loading: sectionPlaceholder(400) });
 const CompanyProfileCard = dynamic(() => import('@/components/stock/CompanyProfileCard').then((m) => ({ default: m.CompanyProfileCard })), { ssr: false, loading: sectionPlaceholder(300) });
 const InsiderTransactionsCard = dynamic(() => import('@/components/stock/InsiderTransactionsCard').then((m) => ({ default: m.InsiderTransactionsCard })), { ssr: false, loading: sectionPlaceholder(300) });
-const HealthScoreCard = dynamic(() => import('@/components/stock/HealthScoreCard').then((m) => ({ default: m.HealthScoreCard })), { ssr: false, loading: sectionPlaceholder(220) });
 const WashingtonActivityCard = dynamic(() => import('@/components/stock/WashingtonActivityCard').then((m) => ({ default: m.WashingtonActivityCard })), { ssr: false });
 const SankeyCard = dynamic(() => import('@/components/stock/SankeyCard').then((m) => ({ default: m.SankeyCard })), { ssr: false, loading: sectionPlaceholder(300) });
 const CompetitorPills = dynamic(() => import('@/components/stock/CompetitorsCard').then((m) => ({ default: m.CompetitorPills })), { ssr: false });
+
+const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : typeof v === 'string' && v.trim() !== '' && Number.isFinite(Number(v)) ? Number(v) : null);
 
 interface CompanyResponse { success: boolean; company?: Company; error?: string }
 
@@ -273,15 +273,15 @@ export default function StockPageNext({ initialName, delisted = false, indices =
         {/* The old page's sections, in its order, until their phases. */}
         <div className="mt-10">
           {!(delisted && !hasRealQuote) && <StockStage ticker={ticker} name={displayName} move={move} calm={calm} />}
-          {isHeld && <YourPositionCard ticker={ticker} />}
-
+          {isHeld && <StockSectionBoundary><StockPosition ticker={ticker} /></StockSectionBoundary>}
           {showFundamentals && (
-            <div id="nav-health" className="scroll-mt-20">
-              <LazySection key={`health-${ticker}`} minHeight={220}>
-                <StockSectionBoundary><HealthScoreCard ticker={ticker} onSignalsReady={setMetricSignals} /></StockSectionBoundary>
-              </LazySection>
-            </div>
+            <StockSectionBoundary>
+              <StockUpClose ticker={ticker} name={displayName} sector={resolvedSector} industry={resolvedIndustry} pe={num(stats?.peRatioTTM)} onSignalsReady={setMetricSignals} />
+            </StockSectionBoundary>
           )}
+
+          {/* The old sections below move under "Go deeper" in phase 4. */}
+          <div className="mt-12" />
           <div id="nav-statistics" className="scroll-mt-20">
             <StockSectionBoundary>
               <StatisticsGrid ticker={ticker} signals={metricSignals} currentPrice={currentPrice} sector={resolvedSector} industry={resolvedIndustry} />
@@ -297,11 +297,6 @@ export default function StockPageNext({ initialName, delisted = false, indices =
               <div id="nav-revenue" className="scroll-mt-20">
                 <LazySection key={`sankey-${ticker}`} minHeight={300}>
                   <StockSectionBoundary><SankeyCard ticker={ticker} /></StockSectionBoundary>
-                </LazySection>
-              </div>
-              <div id="nav-earnings" className="scroll-mt-20">
-                <LazySection key={`earnings-${ticker}`} minHeight={300}>
-                  <StockSectionBoundary><EarningsCalendar ticker={ticker} companyName={displayName} /></StockSectionBoundary>
                 </LazySection>
               </div>
               <div id="nav-insiders" className="scroll-mt-20">

@@ -43,8 +43,47 @@ function formatHour(hour: string, t: TFunction): string {
  * from now to noon UTC and rounding up said "In 1 day" on the report morning
  * itself until 8:00 ET (CCJ on 2026-10-30).
  */
-function daysUntil(dateStr: string, today: string): number {
+export function daysUntil(dateStr: string, today: string): number {
   return Math.max(0, Math.round((Date.parse(dateStr) - Date.parse(today)) / 86_400_000));
+}
+
+/**
+ * One report per fiscal quarter, the last four, and the next one, as the dot
+ * chart draws them. Shared with the new stock page's earnings card.
+ */
+export function earningsTimeline(data: EarningsItem[], today: string, t: TFunction) {
+  const upcoming = data.filter((e) => e.date >= today).sort((a, b) => a.date.localeCompare(b.date));
+  // Finnhub can return several rows for the same fiscal quarter (later rows are
+  // revisions/placeholders). Keep one per quarter: the earliest row that has an
+  // actual EPS — that's the real report date.
+  const pastAll = data.filter((e) => e.date < today).sort((a, b) => a.date.localeCompare(b.date));
+  const seen = new Map<string, EarningsItem>();
+  for (const e of pastAll) {
+    const key = e.quarter && e.year ? `${e.year}-Q${e.quarter}` : e.date;
+    const existing = seen.get(key);
+    if (!existing || (existing.epsActual == null && e.epsActual != null)) seen.set(key, e);
+  }
+  const past = Array.from(seen.values()).sort((a, b) => b.date.localeCompare(a.date));
+  const nextEvent = upcoming[0] ?? null;
+
+  // The last four reports, as the chart shows them (it also counts their beats).
+  const recent = past.slice(0, 4);
+  const quarterLabel = (e: EarningsItem) =>
+    e.quarter && e.year ? fiscalLabel(t, { quarter: e.quarter, year: e.year, offCalendar: e.offCalendar }) : formatDate(e.date);
+  const columns: EarningsDotColumn[] = [
+    ...[...recent].reverse().map((e) => ({
+      key: e.date,
+      label: quarterLabel(e),
+      date: formatDate(e.date),
+      estimate: e.epsEstimate,
+      actual: e.epsActual,
+      provisional: e.actualSource === 'release' ? ('release' as const) : e.unconfirmed ? ('unconfirmed' as const) : undefined,
+    })),
+    ...(nextEvent?.epsEstimate != null
+      ? [{ key: nextEvent.date, label: quarterLabel(nextEvent), date: formatDate(nextEvent.date), estimate: nextEvent.epsEstimate, actual: null, upcoming: true, estimatedDate: nextEvent.estimated }]
+      : []),
+  ];
+  return { recent, nextEvent, columns };
 }
 
 /** `companyName` turns on the signed-out "results by email" signup (stock pages only). */
@@ -91,37 +130,7 @@ export function EarningsCalendar({ ticker, companyName }: { ticker: string; comp
     );
   }
 
-  const upcoming = data.filter((e) => e.date >= today).sort((a, b) => a.date.localeCompare(b.date));
-  // Finnhub can return several rows for the same fiscal quarter (later rows are
-  // revisions/placeholders). Keep one per quarter: the earliest row that has an
-  // actual EPS — that's the real report date.
-  const pastAll = data.filter((e) => e.date < today).sort((a, b) => a.date.localeCompare(b.date));
-  const seen = new Map<string, EarningsItem>();
-  for (const e of pastAll) {
-    const key = e.quarter && e.year ? `${e.year}-Q${e.quarter}` : e.date;
-    const existing = seen.get(key);
-    if (!existing || (existing.epsActual == null && e.epsActual != null)) seen.set(key, e);
-  }
-  const past = Array.from(seen.values()).sort((a, b) => b.date.localeCompare(a.date));
-  const nextEvent = upcoming[0] ?? null;
-
-  // The last four reports, as the chart shows them (it also counts their beats).
-  const recent = past.slice(0, 4);
-  const quarterLabel = (e: EarningsItem) =>
-    e.quarter && e.year ? fiscalLabel(t, { quarter: e.quarter, year: e.year, offCalendar: e.offCalendar }) : formatDate(e.date);
-  const columns: EarningsDotColumn[] = [
-    ...[...recent].reverse().map((e) => ({
-      key: e.date,
-      label: quarterLabel(e),
-      date: formatDate(e.date),
-      estimate: e.epsEstimate,
-      actual: e.epsActual,
-      provisional: e.actualSource === 'release' ? ('release' as const) : e.unconfirmed ? ('unconfirmed' as const) : undefined,
-    })),
-    ...(nextEvent?.epsEstimate != null
-      ? [{ key: nextEvent.date, label: quarterLabel(nextEvent), date: formatDate(nextEvent.date), estimate: nextEvent.epsEstimate, actual: null, upcoming: true, estimatedDate: nextEvent.estimated }]
-      : []),
-  ];
+  const { recent, nextEvent, columns } = earningsTimeline(data, today, t);
   return (
     <Card className="mb-8">
       <CardHeader className="pb-2">
