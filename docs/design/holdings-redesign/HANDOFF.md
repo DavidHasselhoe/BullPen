@@ -150,7 +150,7 @@ Left:
 1. The `wlNext*` keys are English only. `npm run i18n:translate -- --ns=watchlist` is a paid run: ask David first, then review the diff.
 2. None of David's stocks has a buy price, so the buy line was only checked in code. The over-time chart was only seen as the Pro placeholder.
 3. List colour presets include green and red (user-picked list dots). Left as they are: it is the list's name colour, not a gain or loss.
-4. The public shared list page (`/watchlist/shared/...`) is not remade.
+4. The public shared list page (`/lists/[token]`) is not remade.
 
 ## What is left (2026-12-14)
 
