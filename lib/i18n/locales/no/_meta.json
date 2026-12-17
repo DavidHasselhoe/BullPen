@@ -5001,5 +5001,9 @@
   "settings.homeWidget_your_path": "5d7257570236c83eb4cca05040277235a33406c87bf9590c13df12b0fe0e6b20",
   "stock.dividendsDataAsOf": "63c1375838dfd10ca5aed0aa2a71d1f8eae9837e7a9e2c73ebf83bc0f75571e5",
   "stock.congressDataAsOf": "8bf411baba983620100bb06bdac101c05538aebf5fad3c30db35b46b56e9f9e0",
-  "stock.fundsDataAsOf": "b43507acbce946dabc306ffa03e4eb30626a8a9051f3c023a3949747a98bb5be"
+  "stock.fundsDataAsOf": "b43507acbce946dabc306ffa03e4eb30626a8a9051f3c023a3949747a98bb5be",
+  "watchlist.eventsCongressFiling_one": "48421cce67936c964abfa5d8cb9ad923f59b398bcd2d3de16ad8c4a8a12e5111",
+  "watchlist.eventsCongressFiling_other": "dfe01a660c1b29dc22edf74f98e64979d7ce8b183ddbacbbf8c9c6bf010ca7b8",
+  "watchlist.eventsCongressMoreStocks_one": "e3d6d4345ad8bde8395491aa9d90d87477e5e590ccbc84aadc7663fb57f9ccdd",
+  "watchlist.eventsCongressMoreStocks_other": "e3d6d4345ad8bde8395491aa9d90d87477e5e590ccbc84aadc7663fb57f9ccdd"
 }

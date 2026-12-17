@@ -185,5 +185,9 @@
   "aiPicksUnitOther": "búsquedas por tema",
   "aiPicksResultsLabel": "Sugerencias para {{theme}}",
   "watchlistTableEarningsInDays": "{{days}}d",
-  "watchlistThesisNeutral": "Neutral"
+  "watchlistThesisNeutral": "Neutral",
+  "eventsCongressFiling_one": "{{name}} declaró {{count}} operación en {{tickers}}",
+  "eventsCongressFiling_other": "{{name}} declaró {{count}} operaciones en {{tickers}}",
+  "eventsCongressMoreStocks_one": "{{count}} más",
+  "eventsCongressMoreStocks_other": "{{count}} más"
 }

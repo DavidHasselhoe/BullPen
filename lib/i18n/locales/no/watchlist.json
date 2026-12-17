@@ -185,5 +185,9 @@
   "aiPicksUnitOther": "temasøk",
   "aiPicksResultsLabel": "Forslag for {{theme}}",
   "watchlistColSymbol": "Symbol",
-  "watchlistTableEarningsInDays": "{{days}}d"
+  "watchlistTableEarningsInDays": "{{days}}d",
+  "eventsCongressFiling_one": "{{name}} rapporterte {{count}} handel i {{tickers}}",
+  "eventsCongressFiling_other": "{{name}} rapporterte {{count}} handler i {{tickers}}",
+  "eventsCongressMoreStocks_one": "{{count}} til",
+  "eventsCongressMoreStocks_other": "{{count}} til"
 }

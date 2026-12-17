@@ -9,6 +9,8 @@
   "createListCancel": "キャンセル",
   "createListCreating": "作成中…",
   "createListCreate": "作成",
+  "createListError": "ウォッチリストを保存できませんでした。もう一度お試しください。",
+  "createListLimitReached": "無料アカウントではウォッチリストは{{count}}件まで作成できます。無制限にするには Pro にアップグレードしてください。",
   "editListTitle": "リストを編集",
   "editListSave": "保存",
   "editListSaving": "保存中…",
@@ -162,8 +164,6 @@
   "shareStop": "共有を停止",
   "shareStopHint": "停止するとこのリンクは使えなくなります。再度共有すると新しいリンクが作成されます。",
   "shareError": "共有設定を更新できませんでした。少し待ってからもう一度お試しください。",
-  "createListError": "ウォッチリストを保存できませんでした。もう一度お試しください。",
-  "createListLimitReached": "無料アカウントではウォッチリストは{{count}}件まで作成できます。無制限にするには Pro にアップグレードしてください。",
   "aiPicksTitle": "テーマを入力",
   "aiPicksHint": "関心のあるテーマを入力すると、データベースから合う銘柄を最大5つ選びます。調べるためのアイデアであり、投資助言ではありません。保存前にどれでも外せます。",
   "aiPicksPlaceholder": "例: AI向け電力インフラ",
@@ -185,5 +185,9 @@
   "aiPicksOrTemplates": "または用意されたリストから始める",
   "aiPicksUnitOne": "回のテーマ検索",
   "aiPicksUnitOther": "回のテーマ検索",
-  "aiPicksResultsLabel": "{{theme}} の候補"
+  "aiPicksResultsLabel": "{{theme}} の候補",
+  "eventsCongressFiling_one": "{{name}}さんが{{tickers}}の取引{{count}}件を開示しました",
+  "eventsCongressFiling_other": "{{name}}さんが{{tickers}}の取引{{count}}件を開示しました",
+  "eventsCongressMoreStocks_one": "他{{count}}件",
+  "eventsCongressMoreStocks_other": "他{{count}}件"
 }

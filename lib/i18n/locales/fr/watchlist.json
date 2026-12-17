@@ -9,6 +9,8 @@
   "createListCancel": "Annuler",
   "createListCreating": "Création…",
   "createListCreate": "Créer",
+  "createListError": "Impossible d'enregistrer la liste de suivi. Veuillez réessayer.",
+  "createListLimitReached": "Les comptes gratuits peuvent avoir {{count}} listes de suivi. Passez à Pro pour des listes illimitées.",
   "editListTitle": "Modifier la liste",
   "editListSave": "Enregistrer",
   "editListSaving": "Enregistrement…",
@@ -162,8 +164,6 @@
   "shareStop": "Arrêter le partage",
   "shareStopHint": "Le lien cessera de fonctionner. Partager à nouveau en crée un nouveau.",
   "shareError": "Impossible de modifier le partage. Réessayez dans un instant.",
-  "createListError": "Impossible d'enregistrer la liste de suivi. Veuillez réessayer.",
-  "createListLimitReached": "Les comptes gratuits peuvent avoir {{count}} listes de suivi. Passez à Pro pour des listes illimitées.",
   "aiPicksTitle": "Décrivez un thème",
   "aiPicksHint": "Dites-nous ce qui vous intéresse et nous choisirons jusqu'à 5 actions correspondantes dans notre base de données. Ce sont des idées à étudier, pas des conseils, et vous pouvez en retirer avant d'enregistrer.",
   "aiPicksPlaceholder": "ex. infrastructure électrique pour l'IA",
@@ -185,5 +185,9 @@
   "aiPicksOrTemplates": "Ou partez d'une liste toute prête",
   "aiPicksUnitOne": "recherche par thème",
   "aiPicksUnitOther": "recherches par thème",
-  "aiPicksResultsLabel": "Suggestions pour {{theme}}"
+  "aiPicksResultsLabel": "Suggestions pour {{theme}}",
+  "eventsCongressFiling_one": "{{name}} a déclaré {{count}} transaction sur {{tickers}}",
+  "eventsCongressFiling_other": "{{name}} a déclaré {{count}} transactions sur {{tickers}}",
+  "eventsCongressMoreStocks_one": "{{count}} de plus",
+  "eventsCongressMoreStocks_other": "{{count}} de plus"
 }

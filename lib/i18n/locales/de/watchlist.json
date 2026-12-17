@@ -185,5 +185,9 @@
   "aiPicksResultsLabel": "Vorschläge für {{theme}}",
   "watchlistColSymbol": "Symbol",
   "watchlistLiveLabel": "Live",
-  "watchlistThesisNeutral": "Neutral"
+  "watchlistThesisNeutral": "Neutral",
+  "eventsCongressFiling_one": "{{name}} hat {{count}} Trade in {{tickers}} offengelegt",
+  "eventsCongressFiling_other": "{{name}} hat {{count}} Trades in {{tickers}} offengelegt",
+  "eventsCongressMoreStocks_one": "{{count}} weitere",
+  "eventsCongressMoreStocks_other": "{{count}} weitere"
 }

@@ -9,6 +9,8 @@
   "createListCancel": "取消",
   "createListCreating": "创建中…",
   "createListCreate": "创建",
+  "createListError": "无法保存自选列表，请重试。",
+  "createListLimitReached": "免费账户最多可创建 {{count}} 个自选列表。升级到 Pro 即可创建无限个列表。",
   "editListTitle": "编辑列表",
   "editListSave": "保存",
   "editListSaving": "保存中…",
@@ -162,8 +164,6 @@
   "shareStop": "停止分享",
   "shareStopHint": "停止后此链接将失效。再次分享会生成新链接。",
   "shareError": "无法更新分享设置，请稍后再试。",
-  "createListError": "无法保存自选列表，请重试。",
-  "createListLimitReached": "免费账户最多可创建 {{count}} 个自选列表。升级到 Pro 即可创建无限个列表。",
   "aiPicksTitle": "描述一个主题",
   "aiPicksHint": "告诉我们你感兴趣的方向，我们会从数据库中挑选最多 5 只相符的股票。这些是供你研究的思路，不是投资建议，保存前可以移除任意一只。",
   "aiPicksPlaceholder": "例如：AI 电力基础设施",
@@ -185,5 +185,9 @@
   "aiPicksOrTemplates": "或者从现成的列表开始",
   "aiPicksUnitOne": "次主题搜索",
   "aiPicksUnitOther": "次主题搜索",
-  "aiPicksResultsLabel": "{{theme}} 的候选"
+  "aiPicksResultsLabel": "{{theme}} 的候选",
+  "eventsCongressFiling_one": "{{name}} 披露了 {{tickers}} 的 {{count}} 笔交易",
+  "eventsCongressFiling_other": "{{name}} 披露了 {{tickers}} 的 {{count}} 笔交易",
+  "eventsCongressMoreStocks_one": "另外 {{count}} 只",
+  "eventsCongressMoreStocks_other": "另外 {{count}} 只"
 }
