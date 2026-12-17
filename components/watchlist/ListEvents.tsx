@@ -14,10 +14,12 @@ import { addDays, todayET } from '@/lib/dates/calendar-format';
 import { slugToAssetPath } from '@/lib/assets/asset-type';
 import { tradeDirection } from '@/lib/congress/types';
 import type { IndexChangeEvent } from '@/lib/market-data/index-events';
-import type { ListCongressTrade } from '@/app/api/watchlist/lists/[listId]/events/route';
+import type { CongressFiling } from '@/lib/congress/insights';
 
 /** Rows before "+N more": a glance, not a second calendar. */
 const MAX_ROWS = 6;
+/** Tickers named in one filing row before "and N more". */
+const MAX_TICKERS = 5;
 
 const INDEX_LABEL = { sp500: 'indexBadgeSp500', nasdaq100: 'indexBadgeNasdaq100', dow30: 'indexBadgeDow30' } as const;
 
@@ -25,13 +27,15 @@ type Row =
   | { kind: 'earnings'; date: string; symbol: string; name: string; logoUrl: string | null; time?: string; estimated?: boolean }
   | { kind: 'dividend'; date: string; symbol: string; name: string; logoUrl: string | null }
   | { kind: 'index'; date: string; symbol: string; event: IndexChangeEvent }
-  | { kind: 'congress'; date: string; symbol: string; trade: ListCongressTrade };
+  | { kind: 'congress'; date: string; symbol: string; filing: CongressFiling };
 
 /**
  * "This week on your list": the next 7 days of earnings and ex-dividend dates
  * for the list's stocks (the same calendar reads and wording as Home's Coming
  * up), then the last 7 days of index joins and exits and newly public congress
- * trades. Who traded is Pro; a free account sees how many. Hidden when empty.
+ * filings, one row per politician per filing. Upcoming dates come first, so a
+ * big filing can't push them under "Show more". Who traded is Pro; a free
+ * account sees how many trades. Hidden when empty.
  */
 export function ListEvents({ listId, symbols }: { listId: string; symbols: string[] }) {
   const { t } = useTranslation('watchlist');
@@ -51,7 +55,7 @@ export function ListEvents({ listId, symbols }: { listId: string; symbols: strin
         getRows<{ symbol: string; name?: string; date: string; time?: string; date_estimated?: boolean; logo_url?: string | null }>(`/api/calendar/earnings?${range}`),
         getRows<{ symbol: string; name?: string; ex_dividend_date: string; logo_url?: string | null }>(`/api/calendar/dividends?${range}`),
         fetch(`/api/watchlist/lists/${listId}/events`).then((r) => r.json()) as Promise<{
-          success: boolean; index?: IndexChangeEvent[]; congress?: ListCongressTrade[]; congressLocked?: number;
+          success: boolean; index?: IndexChangeEvent[]; congress?: CongressFiling[]; congressLocked?: number;
         }>,
       ]);
       const upcoming: Row[] = [
@@ -60,7 +64,7 @@ export function ListEvents({ listId, symbols }: { listId: string; symbols: strin
       ].sort((a, b) => a.date.localeCompare(b.date) || (a.kind === 'earnings' ? sessionRank(a.time) : -1) - (b.kind === 'earnings' ? sessionRank(b.time) : -1));
       const past: Row[] = [
         ...(recent.index ?? []).map((e): Row => ({ kind: 'index', date: e.detectedOn, symbol: e.ticker, event: e })),
-        ...(recent.congress ?? []).map((tr): Row => ({ kind: 'congress', date: tr.disclosureDate, symbol: tr.symbol, trade: tr })),
+        ...(recent.congress ?? []).map((f): Row => ({ kind: 'congress', date: f.disclosureDate, symbol: f.symbols[0], filing: f })),
       ].sort((a, b) => b.date.localeCompare(a.date));
       return { rows: [...upcoming, ...past], congressLocked: recent.congressLocked ?? 0 };
     },
@@ -90,8 +94,17 @@ export function ListEvents({ listId, symbols }: { listId: string; symbols: strin
     if (r.kind === 'index') {
       return t(r.event.change === 'added' ? 'eventsIndexJoined' : 'eventsIndexLeft', { ticker: r.symbol, index: tStock(INDEX_LABEL[r.event.indexId]) });
     }
-    const dir = tradeDirection(r.trade.tradeType);
-    return t(dir === 'buy' ? 'eventsCongressBought' : dir === 'sell' ? 'eventsCongressSold' : 'eventsCongressTraded', { name: r.trade.displayName, ticker: r.symbol });
+    const f = r.filing;
+    if (f.tradeType) {
+      const dir = tradeDirection(f.tradeType);
+      return t(dir === 'buy' ? 'eventsCongressBought' : dir === 'sell' ? 'eventsCongressSold' : 'eventsCongressTraded', { name: f.displayName, ticker: r.symbol });
+    }
+    // One line however big the filing: up to five tickers, then "and N more".
+    const named = f.symbols.length > MAX_TICKERS ? f.symbols.slice(0, MAX_TICKERS - 1) : f.symbols;
+    const extra = f.symbols.length - named.length;
+    const tickers = new Intl.ListFormat(locale, { type: 'conjunction' })
+      .format(extra > 0 ? [...named, t('eventsCongressMoreStocks', { count: extra })] : named);
+    return t('eventsCongressFiling', { name: f.displayName, count: f.count, tickers });
   };
 
   const rowClass = 'flex items-center gap-3 rounded-lg px-3 py-2 transition-colors hover:bg-muted/60';
@@ -114,7 +127,7 @@ export function ListEvents({ listId, symbols }: { listId: string; symbols: strin
               <span className="min-w-0 flex-1 text-sm text-foreground">{describe(r)}</span>
             </>
           );
-          const href = r.kind === 'congress' ? `/discover/politicians/${r.trade.slug}` : slugToAssetPath(r.symbol);
+          const href = r.kind === 'congress' ? `/discover/politicians/${r.filing.slug}` : slugToAssetPath(r.symbol);
           return (
             <li key={`${r.kind}-${r.symbol}-${r.date}-${i}`}>
               <Link href={href} className={rowClass}>{body}</Link>

@@ -114,6 +114,45 @@ export async function getTradesForSymbols(symbols: string[], sinceDays: number, 
   return rows.filter((r) => isPlausibleTradeDate(r.transaction_date, r.disclosure_date)).map(toActivity);
 }
 
+/**
+ * One politician's filing: every trade they disclosed on one day. A filing is
+ * often a dozen lots of the same few stocks on different trade dates, and one
+ * row per lot read as the same line repeated.
+ */
+export interface CongressFiling {
+  slug: string;
+  displayName: string;
+  disclosureDate: string;
+  /** The stocks in the filing, most-traded first. */
+  symbols: string[];
+  count: number;
+  /** The trade type when the filing is a single trade, for "bought X". */
+  tradeType: string | null;
+}
+
+/** Trades folded to one entry per politician per disclosure date, biggest first. */
+export function groupByFiling(trades: ActivityTrade[]): CongressFiling[] {
+  const groups = new Map<string, ActivityTrade[]>();
+  for (const t of trades) {
+    const key = `${t.slug}|${t.disclosureDate}`;
+    groups.set(key, [...(groups.get(key) ?? []), t]);
+  }
+  return [...groups.values()]
+    .map((g) => {
+      const perSymbol = new Map<string, number>();
+      for (const t of g) perSymbol.set(t.symbol, (perSymbol.get(t.symbol) ?? 0) + 1);
+      return {
+        slug: g[0].slug,
+        displayName: g[0].displayName,
+        disclosureDate: g[0].disclosureDate ?? '',
+        symbols: [...perSymbol].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([s]) => s),
+        count: g.length,
+        tradeType: g.length === 1 ? g[0].tradeType : null,
+      };
+    })
+    .sort((a, b) => b.count - a.count);
+}
+
 // ─── Scorecard ──────────────────────────────────────────────────────────────
 
 export interface ScorecardTrade {

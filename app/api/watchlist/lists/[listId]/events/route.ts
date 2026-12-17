@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { withAuth } from '@/lib/security/api-security';
 import { createServerClient } from '@/lib/supabase/client';
 import { getTier, isPro } from '@/lib/billing/tier';
-import { getTradesForSymbols } from '@/lib/congress/insights';
+import { getTradesForSymbols, groupByFiling } from '@/lib/congress/insights';
 import { getRecentIndexEvents, INDEX_IDS, type IndexChangeEvent } from '@/lib/market-data/index-events';
 import { addDays, todayET } from '@/lib/dates/calendar-format';
 
@@ -17,14 +17,6 @@ const DAYS = 7;
  * by trade date to catch everything that became public this week.
  */
 const TRADE_LOOKBACK_DAYS = 60;
-
-export interface ListCongressTrade {
-  symbol: string;
-  slug: string;
-  displayName: string;
-  tradeType: string;
-  disclosureDate: string;
-}
 
 /**
  * GET /api/watchlist/lists/[listId]/events
@@ -70,15 +62,7 @@ async function handler(
     return NextResponse.json({
       success: true,
       index,
-      congress: pro
-        ? disclosed.map((t): ListCongressTrade => ({
-            symbol: t.symbol,
-            slug: t.slug,
-            displayName: t.displayName,
-            tradeType: t.tradeType,
-            disclosureDate: t.disclosureDate!,
-          }))
-        : [],
+      congress: pro ? groupByFiling(disclosed) : [],
       congressLocked: pro ? 0 : disclosed.length,
     });
   } catch (err) {
