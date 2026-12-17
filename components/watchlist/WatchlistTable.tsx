@@ -307,7 +307,7 @@ export function WatchlistTable({ items, quotes, sinceAdded, enhancedData, onRemo
                   <TableCell className="text-xs tabular-nums">
                     {(() => {
                       const b = buyBelow(item.symbol);
-                      if (b == null) return <span className="text-muted-foreground">-</span>;
+                      if (b == null) return <span className="text-muted-foreground">—</span>;
                       const at = formatQuotePrice(b, item.symbol, locale);
                       if (!q) return at;
                       return q.price <= b

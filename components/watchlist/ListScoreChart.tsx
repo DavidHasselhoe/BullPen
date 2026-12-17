@@ -16,7 +16,7 @@ import { ChartTooltip } from '@/components/charts/tooltip';
 import type { ScorePoint } from '@/lib/watchlist/scorecard';
 
 /** Same benchmark grey and dash as the holdings chart's S&P 500 line. */
-const BENCH_COLOR = '#94a3b8';
+const BENCH_COLOR = 'var(--muted-foreground)';
 
 function signed(n: number) {
   return `${n > 0 ? '+' : ''}${n.toFixed(2)}%`;
@@ -49,7 +49,7 @@ function ChartBody({ listId }: { listId: string }) {
   if (chartData.length < 2) return <p className="flex h-[220px] items-center justify-center text-sm text-muted-foreground">{t('scorecardChartEmpty')}</p>;
 
   const last = chartData[chartData.length - 1];
-  const lineColor = last.pct >= 0 ? '#10b981' : '#ef4444';
+  const lineColor = last.pct >= 0 ? 'var(--gain)' : 'var(--loss)';
   const since = new Date(`${data![0].date}T12:00:00Z`).toLocaleDateString(locale, { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 
   return (

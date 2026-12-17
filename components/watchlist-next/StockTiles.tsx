@@ -22,6 +22,7 @@ import { WHY_TODAY_MIN_MOVE, whyBullets } from '@/lib/ai/why-today-shared';
 import { trackEvent } from '@/lib/analytics/track';
 import { slugToAssetPath } from '@/lib/assets/asset-type';
 import { direction } from '@/lib/holdings/day-move';
+import { boxTint } from '@/lib/holdings/map-boxes';
 import { cn } from '@/lib/utils';
 import { useListWhy, type Named, type Quote } from './ListOpening';
 
@@ -39,12 +40,14 @@ interface Props {
   onRemove: (symbol: string) => void;
 }
 
-/** A tile's tint: stronger with the move, never past the Pale Tint Rule's 36%. */
+/** A tile's tint: the Holdings map's scale (6% to 36%, full at a 4% move), so a move looks the same on both pages. */
 const tint = (pct: number) => {
   const d = direction(pct);
   if (d === 'flat') return 'var(--card)';
-  return `color-mix(in oklab, var(${d === 'up' ? '--gain' : '--loss'}) ${Math.min(36, Math.abs(pct) * 9)}%, var(--card))`;
+  return `color-mix(in oklab, var(${d === 'up' ? '--gain' : '--loss'}) ${boxTint(pct)}%, var(--card))`;
 };
+/** The map's text colours on a tint: the signal mixed toward ink, so it stays readable at 36% in Night. */
+const TILE_TONE = { up: 'hn-box-up', down: 'hn-box-down', flat: 'hn-box-flat' } as const;
 
 /** "1.9% above your $140", or "At or below your buy price of $140". */
 export function buyLine(t: (k: string, o?: Record<string, unknown>) => string, price: number | undefined, buy: number | null, fmt: (p: number) => string) {
@@ -118,10 +121,11 @@ export function StockTiles({ items, quotes, seed, enhanced, sinceAdded, buyBelow
             >
               <span className="flex items-baseline justify-between gap-2">
                 <span className="font-mono text-[13px] font-semibold text-foreground">{i.symbol}</span>
-                <span className="font-mono text-xs tabular-nums text-muted-foreground">{iq ? formatQuotePrice(iq.price, i.symbol, locale) : ''}</span>
+                <span className="font-mono text-xs tabular-nums text-(--body)">{iq ? formatQuotePrice(iq.price, i.symbol, locale) : ''}</span>
               </span>
-              <span className={cn('font-(family-name:--font-display) text-[22px] leading-none tabular-nums sm:text-2xl', toneClass(d))}>
-                {iq ? <>{d !== 'flat' && <span aria-hidden className="mr-1 align-[0.14em] text-[0.6em]">{glyph(d)}</span>}{Math.abs(iq.changePercent).toFixed(2)}%</> : '-'}
+              <span className={cn('font-(family-name:--font-display) text-[22px] leading-none tabular-nums sm:text-2xl', TILE_TONE[d])}>
+                {/* Read as "+4.12%": the drawn arrow and unsigned number are for the eye. */}
+                {iq ? <span aria-hidden>{d !== 'flat' && <span className="mr-1 align-[0.14em] text-[0.6em]">{glyph(d)}</span>}{Math.abs(iq.changePercent).toFixed(2)}%</span> : '-'}
                 {iq && <span className="sr-only">{signedPct(iq.changePercent)}</span>}
               </span>
             </button>
