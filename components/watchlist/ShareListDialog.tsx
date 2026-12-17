@@ -19,7 +19,8 @@ import { cn } from '@/lib/utils';
  * Says exactly what a visitor sees before anything is made public, and
  * stopping kills the link for good.
  */
-export function ShareListDialog({ list }: { list: WatchlistList }) {
+/** With `open` given, the dialog is controlled and has no button of its own (the new page opens it from a menu). */
+export function ShareListDialog({ list, open, onOpenChange }: { list: WatchlistList; open?: boolean; onOpenChange?: (open: boolean) => void }) {
   const { t } = useTranslation('watchlist');
   const share = useShareWatchlistList();
   const [copied, setCopied] = useState(false);
@@ -51,8 +52,8 @@ export function ShareListDialog({ list }: { list: WatchlistList }) {
   };
 
   return (
-    <Dialog onOpenChange={() => { setError(null); setCopied(false); }}>
-      <DialogTrigger asChild>
+    <Dialog open={open} onOpenChange={(o) => { setError(null); setCopied(false); onOpenChange?.(o); }}>
+      {open === undefined && <DialogTrigger asChild>
         <button
           type="button"
           className={cn(
@@ -65,7 +66,7 @@ export function ShareListDialog({ list }: { list: WatchlistList }) {
           <ShareIcon className={cn('h-4 w-4', token && 'text-primary')} />
           <span className="sr-only sm:not-sr-only">{token ? t('shareButtonShared') : t('shareButtonLabel')}</span>
         </button>
-      </DialogTrigger>
+      </DialogTrigger>}
       <DialogContent className="max-w-md">
         <DialogHeader>
           <DialogTitle>{t('shareTitle', { name: list.name })}</DialogTitle>
