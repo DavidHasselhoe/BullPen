@@ -129,7 +129,7 @@ How it is wired:
 Left:
 1. The sections that open from Go deeper are the old components as they were (some old chart colours). Remake each when its turn comes.
 2. Checks not done: a real phone, Pro gating on the opened sections.
-3. About 180 `stockNext*` keys in `lib/i18n/locales/en/stock.json` are English only: translate before the switch (a paid run: ask David first).
+3. The `stockNext*` keys are translated into all six languages (85d7178d, 2026-12-17). A few are hand-written (Ask Bull why, marker letters, zh S&P 500 sentences): later runs keep them.
 4. Not remade: `/etf/[ticker]` and the stock subpages (dividends, congress, funds). Their "as of" dates must stay.
 5. Cost note: the page adds requests for YTD candles (ledger) and SPY candles (stage sentence), both cached server side.
 
