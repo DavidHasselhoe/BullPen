@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 
 /** Per page: opening Home first doesn't use up the Holdings opening. */
 const keyFor = (page: string) => `${page}_intro_day`;
@@ -18,8 +18,16 @@ function playedToday(page: string): boolean {
  * the reader sets off themselves still moves. Counted as played once the
  * numbers are on screen, so leaving while it loads doesn't use it up.
  */
+const noSubscribe = () => () => {};
+
 export function useCalm(shown: boolean, page = 'holdings'): boolean {
-  const [calm] = useState(() => playedToday(page));
+  // Read once per mount, and never on the server: a server-rendered page (the
+  // stock page) hydrates as "not played", then settles, instead of mismatching.
+  const [readOnce] = useState(() => {
+    let played: boolean | undefined;
+    return () => (played ??= playedToday(page));
+  });
+  const calm = useSyncExternalStore(noSubscribe, readOnce, () => false);
   useEffect(() => {
     if (!shown) return;
     try {

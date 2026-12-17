@@ -499,7 +499,7 @@ function SegmentsCard({ ticker }: { ticker: string }) {
   return (
     <UpCard id="nav-revenue-parts" title={t('stockNextSegTitle', { part: shown[0].label, pct: pct(shown[0].value) })} className="flex flex-col">
       <p className="mt-1.5 text-sm text-muted-foreground">{t('stockNextSegSub', { period: statementLabel(t, row, false) })}</p>
-      <div className="my-auto pt-5">
+      <div className="pt-6">
         <div aria-hidden className="flex h-12 gap-0.5 overflow-hidden rounded-lg">
           {shown.map((p, i) => <span key={p.label} style={{ width: `${(p.value / total) * 100}%`, background: PART_TONES[i] }} />)}
         </div>

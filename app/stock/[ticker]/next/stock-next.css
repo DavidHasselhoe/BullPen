@@ -19,3 +19,5 @@
   .sn-seo h2 { font-size: 30px; }
 }
 .sn-seo section { border-color: var(--border); }
+/* The page above already ends on generous space: the first section doesn't add a full gap again. */
+.sn-seo > section:first-child { margin-top: 1.5rem; }

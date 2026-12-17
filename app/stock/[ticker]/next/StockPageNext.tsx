@@ -280,7 +280,7 @@ export default function StockPageNext({ initialName, delisted = false, indices =
             industry={resolvedIndustry}
           />
           {isAuthenticated && (
-            <div id="nav-community" className="mt-10 scroll-mt-20">
+            <div id="nav-community" className="scroll-mt-20">
               <LazySection key={`community-${ticker}`} minHeight={1}>
                 <ThesesIfAny symbol={ticker} />
               </LazySection>
@@ -298,7 +298,7 @@ function ThesesIfAny({ symbol }: { symbol: string }) {
   if (!theses?.length) return null;
   return (
     <StockSectionBoundary>
-      <Card><CardContent className="pt-6"><ThesisSection symbol={symbol} /></CardContent></Card>
+      <Card className="mt-10"><CardContent className="pt-6"><ThesisSection symbol={symbol} /></CardContent></Card>
     </StockSectionBoundary>
   );
 }
