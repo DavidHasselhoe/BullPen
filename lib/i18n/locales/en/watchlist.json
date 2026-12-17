@@ -250,5 +250,8 @@
   "wlNextOpen": "Open {{ticker}}",
   "wlNextColBuy": "Buy price",
   "wlNextAtBuy": "At {{price}} or below",
-  "wlNextAboveBuyShort": "{{price}}, {{pct}}% above"
+  "wlNextAboveBuyShort": "{{price}}, {{pct}}% above",
+  "wlNextStocksToday": "Your stocks today",
+  "wlNextStocksLast": "Your stocks last session",
+  "wlNextAddedOn": "Added {{date}}"
 }

@@ -101,6 +101,8 @@ export function WatchlistTable({ items, quotes, sinceAdded, enhancedData, onRemo
   const [sortKey, setSortKey] = useState<SortKey>('added_at');
   const [sortDir, setSortDir] = useState<SortDir>('desc');
   const queryClient = useQueryClient();
+  // The new page adds a Buy price column; to stay inside the page, the thesis moves beside the ticker and the date under Since added.
+  const compact = !!buyBelow;
 
   const prefetchSnapshot = useCallback((ticker: string) => {
     queryClient.prefetchQuery({
@@ -165,8 +167,8 @@ export function WatchlistTable({ items, quotes, sinceAdded, enhancedData, onRemo
             <TableHead className="text-xs font-medium text-muted-foreground"><TermTooltip term="P/E" /></TableHead>
             <TableHead><Col sortKey={sortKey} sortDir={sortDir} onSort={toggleSort} label={t('watchlistColHealth')} col="health" /></TableHead>
             <TableHead><Col sortKey={sortKey} sortDir={sortDir} onSort={toggleSort} label={t('watchlistColEarnings')} col="earnings" /></TableHead>
-            <TableHead className="text-xs font-medium text-muted-foreground"><TermTooltip term="Thesis" /></TableHead>
-            <TableHead><Col sortKey={sortKey} sortDir={sortDir} onSort={toggleSort} label={t('watchlistColAdded')} col="added_at" /></TableHead>
+            {!compact && <TableHead className="text-xs font-medium text-muted-foreground"><TermTooltip term="Thesis" /></TableHead>}
+            {!compact && <TableHead><Col sortKey={sortKey} sortDir={sortDir} onSort={toggleSort} label={t('watchlistColAdded')} col="added_at" /></TableHead>}
             <TableHead><Col sortKey={sortKey} sortDir={sortDir} onSort={toggleSort} label={t('watchlistColSinceAdded')} col="sinceAdded" /></TableHead>
             {buyBelow && <TableHead><Col sortKey={sortKey} sortDir={sortDir} onSort={toggleSort} label={t('wlNextColBuy')} col="buy" /></TableHead>}
             <TableHead className="w-20" />
@@ -189,6 +191,11 @@ export function WatchlistTable({ items, quotes, sinceAdded, enhancedData, onRemo
                       {item.display_name || displayCompanyName(item.company_name || item.symbol, item.symbol)}
                     </span>
                     <span className="ml-2 text-xs text-muted-foreground align-middle">{item.symbol}</span>
+                    {compact && enhanced?.thesisSentiment && (
+                      <span className={cn('ml-2 align-middle text-xs font-medium', enhanced.thesisSentiment === 'neutral' ? 'text-muted-foreground' : 'text-foreground')}>
+                        {t(THESIS_KEY[enhanced.thesisSentiment])}
+                      </span>
+                    )}
                   </Link>
                 </TableCell>
 
@@ -261,7 +268,7 @@ export function WatchlistTable({ items, quotes, sinceAdded, enhancedData, onRemo
                   ) : '—'}
                 </TableCell>
 
-                <TableCell>
+                {!compact && <TableCell>
                   {enhanced?.thesisSentiment ? (
                     <span className={cn(
                       'text-xs font-medium',
@@ -270,11 +277,11 @@ export function WatchlistTable({ items, quotes, sinceAdded, enhancedData, onRemo
                       {t(THESIS_KEY[enhanced.thesisSentiment])}
                     </span>
                   ) : '—'}
-                </TableCell>
+                </TableCell>}
 
-                <TableCell className="text-xs text-muted-foreground">
+                {!compact && <TableCell className="text-xs text-muted-foreground">
                   {new Date(item.added_at).toLocaleDateString(locale, { month: 'short', day: 'numeric' })}
-                </TableCell>
+                </TableCell>}
 
                 <TableCell className="font-mono text-sm tabular-nums">
                   {(() => {
@@ -289,6 +296,11 @@ export function WatchlistTable({ items, quotes, sinceAdded, enhancedData, onRemo
                       </span>
                     );
                   })()}
+                  {compact && (
+                    <span className="block font-sans text-xs text-muted-foreground">
+                      {t('wlNextAddedOn', { date: new Date(item.added_at).toLocaleDateString(locale, { month: 'short', day: 'numeric' }) })}
+                    </span>
+                  )}
                 </TableCell>
 
                 {buyBelow && (

@@ -280,14 +280,19 @@ export default function WatchlistNextPage() {
               <ListEvents key={`events-${activeListId}`} listId={activeListId!} symbols={items.map((i) => i.symbol)} />
               <ListMovers key={`movers-${activeListId}`} listName={activeList?.name ?? ''} items={items} quotes={quotes} seed={seedQuotes} />
             </div>
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              {gradeFilter ? (
-                <p role="status" className="flex flex-wrap items-center gap-x-2 text-sm text-(--body)">
+            <div>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h2 className="font-(family-name:--font-display) text-[21px] font-medium leading-tight tracking-[-0.02em] sm:text-2xl dark:font-semibold">
+                  {t(when === 'last' ? 'wlNextStocksLast' : 'wlNextStocksToday')}
+                </h2>
+                <Segment label={t('wlNextView')} options={VIEWS} names={{ grid: t('wlNextTiles'), table: t('wlNextTable') }} value={view} onChange={pickView} />
+              </div>
+              {gradeFilter && (
+                <p role="status" className="mt-2 flex flex-wrap items-center gap-x-2 text-sm text-(--body)">
                   {t('watchlistGradeFilterStatus', { count: shownItems.length, total: items.length, grade: gradeFilter })}
                   <button type="button" onClick={() => setGradePick(null)} className={textLink}>{t('watchlistGradeFilterClear')}</button>
                 </p>
-              ) : <span />}
-              <Segment label={t('wlNextView')} options={VIEWS} names={{ grid: t('wlNextTiles'), table: t('wlNextTable') }} value={view} onChange={pickView} />
+              )}
             </div>
             {view === 'table' ? (
               <WatchlistTable
