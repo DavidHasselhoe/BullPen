@@ -152,6 +152,23 @@ Left:
 3. List colour presets include green and red (user-picked list dots). Left as they are: it is the list's name colour, not a gain or loss.
 4. The public shared list page (`/lists/[token]`) is not remade.
 
+### Discover (3 phases built and polished 2026-12-18, direction A "The market today" from https://claude.ai/artifact/LbrL4FZtmhqiPVhRokBM4L)
+
+David picked A. Built in phases, each reviewed by David: phase 1 35aa5587, phase 2 f6a6d5e0, phase 3 b78126c6, polish cb4c906b (all on `preview`). It waits for his yes to swap in, with the rest of `/next`.
+
+How it is wired:
+- `app/discover/next/page.tsx` prefetches on the server through `lib/discover/prefetch.ts` (feed and Weekly Pick), shared with the old `app/discover/(home)/page.tsx`. `layout.tsx` adds `.paper-night`; `loading.tsx` is the opening's shape. `middleware.ts`: `REMADE_PAGES` has `/discover`. The preview rewrite now sets `x-bp-pathname` to `<page>/next`, and `lib/i18n/namespaces.ts` preloads `holdings` for `/discover/next` (the shared remake parts' copy), so the first HTML has no raw keys.
+- `components/discover-next/Opening.tsx`: `MarketHeadline` ("The market rose ▲ 3.30% today." from SPY; live tick while open, "on Thursday" when the quote is from an earlier session), `MarketBullNote` (cached Why Today of the biggest movers via `useInlineWhy`, never generated here; then biggest gains and drops, sectors, the mood signal), `MarketLedger` (Nasdaq 100, Dow, Russell 2000, market mood). Index quotes now carry `asOf` (`lib/discover/indices.ts`, cache key v3).
+- `MoneyMoved.tsx`: "Where money moved", one stage. Sectors: a squarified map sized by each sector's real share of the S&P 500 (`lib/discover/sector-weights.ts`: `index_weights` sp500 joined to `screener_stats` sectors, Redis 12h, `feed.sectorWeights`; under 90% classified it returns null and the boxes are equal with no size claim), tinted with `boxTint`, Today / Week / Month / This year; a tap opens the sector's move in words and its companies (`/api/discover/sector/[key]`, same query key as the old rows). Biggest movers: S&P 500 and Nasdaq-100 gainers and losers with the pre-market switch.
+- `Below.tsx`: `PickCard` (Weekly Pick with its receipt), `Ideas` (themes, the owned cross-basket one first; the four stock lists), `BigMoney` (two cards: funds and Washington, how many of your stocks they traded, first three you follow, links). `findOwnershipHighlight` and `ICON_BY_SLUG` are now exported from the old `IdeasSection`.
+- `data.ts`: the feed, movers and mood queries, on the old components' keys.
+
+Left:
+1. The detailed "your stocks" panels (`YourStocksInFunds`, `YourStocksInWashington`, with the free peek) are no longer on Discover; they stay on `/discover/institutions` and `/discover/politicians`, where the cards link. So Washington's "since your last visit" now counts visits to the politicians page.
+2. The `discoverNext*` keys are English only until David OKs the paid `npm run i18n:translate`.
+3. Tiny sectors on a phone (Utilities, Materials) have no room for a name: the box says it on hover and in its accessible name, and a tap opens it.
+4. Not remade: the Discover subpages (ideas, indexes, institutions, politicians).
+
 ## What is left (2026-12-14)
 
 The list below is the swap. With the new plan it happens once, at the switch, when every page is done.
