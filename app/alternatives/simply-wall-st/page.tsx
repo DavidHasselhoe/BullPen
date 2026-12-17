@@ -150,7 +150,8 @@ export default function SimplyWallStAlternativePage() {
             <h2>Where Simply Wall St is stronger</h2>
             <ul>
               <li>
-                <strong>Global coverage.</strong> 90+ markets. BullPen is built around US listings.
+                <strong>Global coverage.</strong> 90+ markets. BullPen is built around US listings
+                today, and we plan to cover more markets in the future.
               </li>
               <li>
                 <strong>A trial with no card.</strong> New accounts get 7 days of Premium without a
