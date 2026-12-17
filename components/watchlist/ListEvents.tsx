@@ -37,7 +37,8 @@ type Row =
  * big filing can't push them under "Show more". Who traded is Pro; a free
  * account sees how many trades. Hidden when empty.
  */
-export function ListEvents({ listId, symbols }: { listId: string; symbols: string[] }) {
+/** `paper`: the new page's card (Paper and Night), with ruled rows instead of a grey panel. */
+export function ListEvents({ listId, symbols, paper = false }: { listId: string; symbols: string[]; paper?: boolean }) {
   const { t } = useTranslation('watchlist');
   const { t: tHome } = useTranslation('discover');
   const { t: tStock } = useTranslation('stock');
@@ -107,12 +108,21 @@ export function ListEvents({ listId, symbols }: { listId: string; symbols: strin
     return t('eventsCongressFiling', { name: f.displayName, count: f.count, tickers });
   };
 
-  const rowClass = 'flex items-center gap-3 rounded-lg px-3 py-2 transition-colors hover:bg-muted/60';
+  const rowClass = paper
+    ? 'flex min-h-11 items-center gap-3 border-t border-(--border-subtle) py-2.5 transition-colors hover:text-muted-foreground'
+    : 'flex items-center gap-3 rounded-lg px-3 py-2 transition-colors hover:bg-muted/60';
 
   return (
-    <section aria-labelledby="list-events-title" className="flex flex-col gap-2">
-      <h2 id="list-events-title" className="text-sm font-semibold text-foreground">{t('eventsTitle')}</h2>
-      <ul className="grid gap-1 rounded-xl bg-muted/40 p-1.5">
+    <section aria-labelledby="list-events-title" className={paper ? 'hn-card min-w-0 p-5 sm:px-[26px] sm:py-6' : 'flex flex-col gap-2'}>
+      <h2
+        id="list-events-title"
+        className={paper
+          ? 'mb-3 font-(family-name:--font-display) text-[19px] font-medium leading-tight tracking-[-0.02em] sm:text-[21px] dark:font-semibold'
+          : 'text-sm font-semibold text-foreground'}
+      >
+        {t('eventsTitle')}
+      </h2>
+      <ul className={paper ? 'grid' : 'grid gap-1 rounded-xl bg-muted/40 p-1.5'}>
         {shown.map((r, i) => {
           const body = (
             <>
@@ -145,7 +155,7 @@ export function ListEvents({ listId, symbols }: { listId: string; symbols: strin
         )}
       </ul>
       {hidden > 0 && (
-        <button type="button" onClick={() => setShowAll(true)} className="w-fit rounded-md py-1 text-xs font-medium text-primary transition-colors hover:text-primary/80">
+        <button type="button" onClick={() => setShowAll(true)} className={paper ? 'hn-hit mt-3 text-[13px] font-medium text-foreground underline decoration-muted-foreground/50 underline-offset-[3px] hover:decoration-foreground' : 'w-fit rounded-md py-1 text-xs font-medium text-primary transition-colors hover:text-primary/80'}>
           {t('eventsMore', { count: hidden })}
         </button>
       )}

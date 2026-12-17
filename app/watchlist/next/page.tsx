@@ -20,11 +20,11 @@ import { OvernightNotice } from '@/components/market/OvernightNotice';
 import { AuthGate } from '@/components/ui/AuthGate';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ListEvents } from '@/components/watchlist/ListEvents';
-import { ListMovers } from '@/components/watchlist/ListMovers';
 import { buyBelowAlert } from '@/components/watchlist/StockPlan';
 import { WatchlistTable } from '@/components/watchlist/WatchlistTable';
 import { WatchlistTemplatesDialog } from '@/components/watchlist/WatchlistTemplatesDialog';
 import { AddStock, type Pick } from '@/components/watchlist-next/AddStock';
+import { SinceAddedCard, type PickRow } from '@/components/watchlist-next/SinceAddedCard';
 import { StockTiles } from '@/components/watchlist-next/StockTiles';
 import { ListMenu, ListTabs } from '@/components/watchlist-next/ListControls';
 import { ListBullNote, ListHeadline, ListLedger, type Quote, type When } from '@/components/watchlist-next/ListOpening';
@@ -130,13 +130,19 @@ export default function WatchlistNextPage() {
   const { data: sinceAddedEntries, isLoading: sinceAddedLoading } = useSinceAdded(activeListId);
   const spyPrice = quoteOf('SPY')?.price;
   const sinceAdded: Record<string, number | null> = {};
-  let ahead = 0, counted = 0;
+  const pickRows: PickRow[] = [];
+  const waiting: string[] = [];
   for (const e of sinceAddedEntries ?? []) {
     if (e.removedAt) continue;
     const r = pickReturn(e, quotes[e.symbol]?.price, spyPrice);
     sinceAdded[e.symbol] = r?.pct ?? null;
-    if (r) { counted++; if (r.pct > r.benchPct) ahead++; }
+    const item = items.find((i) => i.symbol === e.symbol);
+    if (r) pickRows.push({ symbol: e.symbol, name: item?.display_name || displayCompanyName(item?.company_name || e.symbol, e.symbol), ...r });
+    // Added today: measured from today's close.
+    else if (e.startClose == null) waiting.push(e.symbol);
   }
+  const counted = pickRows.length;
+  const ahead = pickRows.filter((r) => r.pct > r.benchPct).length;
   const today = todaySummary(items.flatMap((i) => (quotes[i.symbol] ? [{ symbol: i.symbol, changePercent: quotes[i.symbol]!.changePercent }] : [])));
   const score = listScore(sinceAddedEntries ?? [], (s) => quotes[s]?.price, spyPrice);
   const when: When = session === 'regular' || session === 'after-hours' ? 'today' : session === 'pre-market' ? 'open' : 'last';
@@ -244,8 +250,7 @@ export default function WatchlistNextPage() {
         </>
       )}
 
-      {/* ponytail: phase 1 keeps the old body below the new opening, so nothing goes missing. Phases 2 and 3 replace it. */}
-      <div className="mt-10 flex flex-col gap-8">
+      <div className="mt-10 flex flex-col gap-8 sm:mt-12">
         {itemsLoading ? (
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {Array.from({ length: 8 }).map((_, i) => <Skeleton key={i} className="h-28 rounded-xl" />)}
@@ -276,10 +281,6 @@ export default function WatchlistNextPage() {
           </div>
         ) : (
           <>
-            <div className="grid items-start gap-8 lg:grid-cols-2 lg:[&>*:only-child]:col-span-2">
-              <ListEvents key={`events-${activeListId}`} listId={activeListId!} symbols={items.map((i) => i.symbol)} />
-              <ListMovers key={`movers-${activeListId}`} listName={activeList?.name ?? ''} items={items} quotes={quotes} seed={seedQuotes} />
-            </div>
             <div>
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <h2 className="font-(family-name:--font-display) text-[21px] font-medium leading-tight tracking-[-0.02em] sm:text-2xl dark:font-semibold">
@@ -317,6 +318,15 @@ export default function WatchlistNextPage() {
                 onRemove={handleRemove}
               />
             )}
+            {/* The events card hides itself on a quiet week; the bars then take the row. */}
+            <div className="grid items-start gap-5 lg:grid-cols-2 lg:[&>*:only-child]:col-span-2">
+              <SinceAddedCard key={`since-${activeListId}`} listId={activeListId!} picks={pickRows} waiting={waiting} />
+              <ListEvents key={`events-${activeListId}`} listId={activeListId!} symbols={items.map((i) => i.symbol)} paper />
+            </div>
+            <p className="border-t border-border pt-6 text-sm text-(--body)">
+              {t('wlNextGrow')}{' '}
+              <button type="button" onClick={() => setTemplatesOpen(true)} className={textLink}>{t('wlNextTemplates')}</button>
+            </p>
           </>
         )}
       </div>

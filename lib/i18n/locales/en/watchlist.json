@@ -253,5 +253,13 @@
   "wlNextAboveBuyShort": "{{price}}, {{pct}}% above",
   "wlNextStocksToday": "Your stocks today",
   "wlNextStocksLast": "Your stocks last session",
-  "wlNextAddedOn": "Added {{date}}"
+  "wlNextAddedOn": "Added {{date}}",
+  "wlNextBarsLead_one": "{{count}} of {{total}} picks is ahead of the S&P 500 over the same days.",
+  "wlNextBarsLead_other": "{{count}} of {{total}} picks are ahead of the S&P 500 over the same days.",
+  "wlNextBarAria": "{{name}}: {{pct}} since you added it. The S&P 500: {{bench}} over the same days.",
+  "wlNextBarsLegend": "The S&P 500 over the same days",
+  "wlNextBarsWaiting_one": "{{tickers}} was added today. It counts from today's close.",
+  "wlNextBarsWaiting_other": "{{tickers}} were added today. They count from today's close.",
+  "wlNextChartShow": "Show it over time",
+  "wlNextGrow": "Add a stock with the search at the top. Bull can also build you a new list:"
 }
