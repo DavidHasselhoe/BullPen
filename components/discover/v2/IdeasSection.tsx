@@ -26,7 +26,7 @@ type ListKey = 'trending' | 'quality' | 'highs' | 'lows';
  * THEME_DISPLAY_ORDER's own prominence order so the result is deterministic.
  * Only ever surfaces one match: this is a discovery hook, not a second grid.
  */
-function findOwnershipHighlight(
+export function findOwnershipHighlight(
   ownedSymbols: Set<string>
 ): { ticker: string; slug: string } | null {
   if (ownedSymbols.size === 0) return null;
@@ -43,7 +43,7 @@ function findOwnershipHighlight(
   return null;
 }
 
-const ICON_BY_SLUG = new Map(THEME_DISPLAY_ORDER.map((t) => [t.slug, t.icon]));
+export const ICON_BY_SLUG = new Map(THEME_DISPLAY_ORDER.map((t) => [t.slug, t.icon]));
 
 /**
  * Discover's one "find something to research" section. It used to be two

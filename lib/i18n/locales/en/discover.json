@@ -924,5 +924,12 @@
   "discoverNextSectorMoved_1M_flat": "{{sector}} was flat over the past month.",
   "discoverNextSectorMoved_YTD_up": "{{sector}} rose {{pct}} this year.",
   "discoverNextSectorMoved_YTD_down": "{{sector}} fell {{pct}} this year.",
-  "discoverNextSectorMoved_YTD_flat": "{{sector}} is flat this year."
+  "discoverNextSectorMoved_YTD_flat": "{{sector}} is flat this year.",
+  "discoverNextIdeasTitle": "Ideas to look into",
+  "discoverNextBigMoneyTitle": "Follow the big money",
+  "discoverNextFundsTitle": "Big investors",
+  "discoverNextFundsLine_one": "What {{count}} well-known fund bought and sold last quarter.",
+  "discoverNextFundsLine_other": "What {{count}} well-known funds bought and sold last quarter.",
+  "discoverNextCongressLine_one": "The stock trades {{count}} politician disclosed.",
+  "discoverNextCongressLine_other": "The stock trades {{count}} politicians disclosed."
 }

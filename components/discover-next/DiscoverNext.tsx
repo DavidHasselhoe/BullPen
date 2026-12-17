@@ -9,16 +9,13 @@ import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useCommandPalette } from '@/components/command-palette/CommandPaletteProvider';
-import { IdeasSection, IdeasSkeleton } from '@/components/discover/v2/IdeasSection';
 import { LivePriceContext } from '@/components/discover/v2/LivePriceContext';
 import { SessionPill } from '@/components/holdings-next/Headline';
 import { ThemeButton } from '@/components/holdings-next/HeaderControls';
 import { useCalm } from '@/components/holdings-next/first-visit';
 import { SearchIcon } from '@/components/icons/search';
-import { InstitutionalHoldingsSection } from '@/components/institutions/InstitutionalHoldingsSection';
-import { CongressSection } from '@/components/congress/CongressSection';
 import { OvernightNotice } from '@/components/market/OvernightNotice';
-import { CURRENT_PICK_QUERY, WeeklyPickHero } from '@/components/picks/WeeklyPickHero';
+import { CURRENT_PICK_QUERY } from '@/components/picks/WeeklyPickHero';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/use-auth';
 import { useLivePrices } from '@/hooks/use-live-prices';
@@ -26,6 +23,7 @@ import { useSearchShortcut } from '@/hooks/use-search-shortcut';
 import { useIsOvernight, useTradingSession } from '@/hooks/use-trading-session';
 import { MARKET_INDICES } from '@/lib/discover/discover-config';
 import { useDiscoverFeed, useMarketMood, useMarketMovers } from './data';
+import { BigMoney, Ideas, PickCard } from './Below';
 import { MoneyMoved } from './MoneyMoved';
 import { MarketBullNote, MarketHeadline, MarketLedger, useIndexMoves } from './Opening';
 
@@ -105,13 +103,9 @@ export function DiscoverNext() {
 
         <MoneyMoved feed={feed} movers={moversData} when={when} day={day} />
 
-        {/* The old page's sections, until the next phase remakes them. */}
-        <div className="mt-12 sm:mt-16">
-          <WeeklyPickHero />
-          {feed || !isLoading ? <IdeasSection collections={feed?.collections} /> : <IdeasSkeleton />}
-          <InstitutionalHoldingsSection preview />
-          <CongressSection preview />
-        </div>
+        <PickCard />
+        <Ideas collections={feed?.collections} />
+        <BigMoney />
       </div>
     </LivePriceContext.Provider>
   );
