@@ -133,6 +133,25 @@ Left:
 4. Not remade: `/etf/[ticker]` and the stock subpages (dividends, congress, funds). Their "as of" dates must stay.
 5. Cost note: the page adds requests for YTD candles (ledger) and SPY candles (stage sentence), both cached server side.
 
+### Watchlist (3 phases built and polished 2026-12-17, direction A + B's bars + C's buy-price line from https://claude.ai/artifact/JBhMTDpVAkUBXNfxen2G8N)
+
+David picked A (Today on your list), with B's since-added bars for every account and C's buy-price line. Built in phases, each reviewed by David: phase 1 be3a0139, phase 2 0bd791a9 + 85ba121f, phase 3 df1bad22, polish c84214a8 (all on `preview`). `npm run smoke-writes` passes. It waits for his yes to swap in, with the rest of `/next`.
+
+How it is wired:
+- `app/watchlist/next/page.tsx` (client) copies the old page's data plumbing (lists, items, live prices, seed quotes, enhanced data, sparklines, since-added, alerts). `layout.tsx` adds `.paper-night`. `middleware.ts`: `REMADE_PAGES` has `/watchlist`.
+- `components/watchlist-next/ListControls.tsx`: list tabs (New list goes through `useWatchlistLimits`, so the gate and the server agree) and the More menu (rename, share, start a list from a theme, delete with a failure alert). `ShareListDialog` took optional `open`/`onOpenChange` for this.
+- `AddStock.tsx`: the search combobox on `useInstantSearch`. An add that fails shows an alert.
+- `ListOpening.tsx`: the h1 sentence (today, pre-market or last session), Bull's note (cached Why Today first via `useInlineWhy`, then best/worst, near or under the buy price, beating the S&P), and the ledger (today, since added, S&P same days, health grades that filter the stocks).
+- `StockTiles.tsx`: tiles tinted on the Holdings map's scale (`boxTint`, `hn-box-up/down`); a tap opens one row with the why, buy line, earnings, health, sparkline, plan, alert, open and remove. The table view is the shared `WatchlistTable` with a `buyBelow` prop (compact mode: Buy price column, thesis beside the ticker, added date under Since added; gain/loss colours now carry ▲/▼).
+- `SinceAddedCard.tsx`: one bar per stock with a dashed S&P mark for that stock's own days, for every account; "Show it over time" opens `ListScoreChart` (Pro, gated inside; now on tokens). `ListEvents` has a `paper` look beside it. The old ListMovers card is not on the new page: Bull's note and the tiles carry Why Today.
+- Also fixed on the old page: `watchlistPaywallBody` said "3 watchlist" (now "up to {{max}} watchlists").
+
+Left:
+1. The `wlNext*` keys are English only. `npm run i18n:translate -- --ns=watchlist` is a paid run: ask David first, then review the diff.
+2. None of David's stocks has a buy price, so the buy line was only checked in code. The over-time chart was only seen as the Pro placeholder.
+3. List colour presets include green and red (user-picked list dots). Left as they are: it is the list's name colour, not a gain or loss.
+4. The public shared list page (`/watchlist/shared/...`) is not remade.
+
 ## What is left (2026-12-14)
 
 The list below is the swap. With the new plan it happens once, at the switch, when every page is done.
