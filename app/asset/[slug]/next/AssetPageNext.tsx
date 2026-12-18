@@ -24,6 +24,7 @@ import { StockBullNote } from '../../../stock/[ticker]/next/StockOpening';
 import { StockStage } from '../../../stock/[ticker]/next/StockStage';
 import { AssetHeadline, AssetLedger, priceFormatter, quoteCurrency, useAssetFacts, useAssetMove, useMarketStatus } from './AssetOpening';
 import { OwnView } from './AssetOwn';
+import { AssetNextTo, AssetUpClose } from './AssetUpClose';
 
 export default function AssetPageNext() {
   const params = useParams();
@@ -120,6 +121,9 @@ export default function AssetPageNext() {
             second={commodity ? { label: t('assetNextViewOwn'), render: (toggle) => <OwnView ticker={ticker} commodity={commodity} move={move} fmt={fmt} toggle={toggle} /> } : undefined}
           />
         </div>
+
+        <AssetNextTo ticker={ticker} symbol={symbol} name={name} type={type} commodity={commodity} move={move} />
+        <AssetUpClose ticker={ticker} name={name} type={type} commodity={commodity} move={move} fmt={fmt} />
       </main>
     </div>
   );

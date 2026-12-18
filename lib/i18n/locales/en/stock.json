@@ -1119,5 +1119,21 @@
   "assetNextFactLong_one": "{{name}} moved {{pct}} over the past year, and the S&P 500 {{sp}}.",
   "assetNextFactLong_other": "{{name}} moved {{pct}} over the past {{count}} years, and the S&P 500 {{sp}}.",
   "assetNextFactForexUp": "Since January, {{base}} has gained {{pct}} against {{quote}}.",
-  "assetNextFactForexDown": "Since January, {{base}} has lost {{pct}} against {{quote}}."
+  "assetNextFactForexDown": "Since January, {{base}} has lost {{pct}} against {{quote}}.",
+  "assetNextNextToTitle": "Today, next to {{name}}",
+  "assetNextNextToTitleClosed": "Last session, next to {{name}}",
+  "assetNextUpYearTitle": "Its year",
+  "assetNextUpYearSub": "{{below}}% under the year's high, {{above}}% over its low.",
+  "assetNextUpYearAtHigh": "At its highest in a year, {{above}}% over its low.",
+  "assetNextUpYearAtLow": "At its lowest in a year, {{below}}% under its high.",
+  "assetNextUpYearSr": "Over the past year it closed between {{low}} and {{high}}. Now {{price}}.",
+  "assetNextUpLongTitle": "{{name}} or the S&P 500",
+  "assetNextUpLongTitleFx": "{{name}} over the years",
+  "assetNextUpLongPeriod": "Period",
+  "assetNextUpLongFxSub": "How much more or less {{quote}} one {{base}} buys than it did then.",
+  "assetNextUpLongAllAhead": "Ahead of the S&P 500 over every period here.",
+  "assetNextUpLongAllBehind": "Behind the S&P 500 over every period here.",
+  "assetNextUpLongAheadBehind": "Ahead over {{short}}, behind over {{long}}.",
+  "assetNextUpLongBehindAhead": "Behind over {{short}}, ahead over {{long}}.",
+  "assetNextUpEventsSub": "Releases that tend to move {{name}}."
 }

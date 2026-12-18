@@ -45,7 +45,7 @@ const DRIVERS: Record<Commodity['id'], { set: string; count: number }> = {
 };
 
 /** Releases that move each family. All come from the economic calendar except the weekly EIA report. */
-const EVENT_KINDS: Record<Commodity['group'], EconomicKind[]> = {
+export const EVENT_KINDS: Record<Commodity['group'], EconomicKind[]> = {
   metal: ['fomc', 'cpi', 'pce', 'jobs'],
   oil: ['fomc', 'cpi', 'jobs'],
 };

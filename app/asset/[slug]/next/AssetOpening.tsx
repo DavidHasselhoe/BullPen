@@ -144,7 +144,7 @@ export function AssetHeadline({ name, symbol, type, commodity, status, move, cal
 
 interface Candles { candles: { t: number[]; c: number[] } | null }
 /** The chart's own requests (same keys), so the ledger and the facts cost nothing extra. */
-function useCandles(ticker: string, range: 'YTD' | '1Y') {
+export function useCandles(ticker: string, range: 'YTD' | '1Y' | 'MAX', enabled = true) {
   return useQuery<Candles>({
     queryKey: ['stock-candles', ticker, range],
     queryFn: async () => {
@@ -152,12 +152,12 @@ function useCandles(ticker: string, range: 'YTD' | '1Y') {
       if (!res.ok) throw new Error(`candles ${res.status}`);
       return res.json();
     },
-    enabled: !!ticker,
+    enabled: enabled && !!ticker,
     staleTime: 5 * 60 * 1000,
   });
 }
 
-/** Figures worked out from price history: this year (and the S&P 500's), and the past year's highest close. */
+/** Figures worked out from price history: this year (and the S&P 500's), and the past year's highest and lowest close. */
 export function usePriceFigures(ticker: string, price: number) {
   const { data: ytd } = useCandles(ticker, 'YTD');
   const { data: spy } = useCandles('SPY', 'YTD');
@@ -166,11 +166,13 @@ export function usePriceFigures(ticker: string, price: number) {
   const spyC = spy?.candles?.c;
   const closes = year?.candles?.c ?? [];
   const high = closes.length > 20 ? Math.max(...closes, price) : null;
+  const low = closes.length > 20 ? Math.min(...closes, price) : null;
   return {
     ytd: first && price > 0 ? (price / first - 1) * 100 : null,
     ytdFrom: ytd?.candles?.t?.[0] ?? null,
     spYtd: spyC && spyC.length > 1 ? (spyC[spyC.length - 1] / spyC[0] - 1) * 100 : null,
     high,
+    low,
     fromHigh: high && price > 0 ? (price / high - 1) * 100 : null,
     loading: !ytd && !year,
   };
