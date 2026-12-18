@@ -194,6 +194,29 @@ Left:
 3. Go deeper's Dividends link opens the stock subpage `/stock/<T>/dividends` (not remade, works for funds). The old `app/etf/[ticker]/page.tsx` has one pre-existing tsc error at line 95, left alone; it goes away when the old page is deleted at the swap.
 4. Peers could later come from computed overlap instead of the hand-kept list (`ponytail:` note in `peers.ts`).
 
+### Screener (3 phases built and polished 2026-12-18, direction A "Say it in a sentence" from https://claude.ai/artifact/NRrXrvxvEuPsKHopXchVdN)
+
+David picked A. Built in phases, each reviewed by David: phase 1 968bf5c2, phase 2 3528c88b, phase 3 43e43633, polish aeb9baf9, translation a5da88d5 (all on `preview`). It waits for his yes to swap in, with the rest of `/next`.
+
+The idea: the filters are a sentence ("Companies in [the S&P 500] that [are in good health or better] and [pay at least 2.5% a year], [highest pay first].") and the page title is its answer ("66 companies in the S&P 500 are in good health..."). No sidebar.
+
+How it is wired:
+- `app/tools/screener/next/page.tsx` is the old page's filter, scope and live-price plumbing (copied, `ponytail:` note at the top) under a new face. `layout.tsx` adds `.paper-night`; `middleware.ts`: `REMADE_PAGES` has `/tools/screener`; `lib/i18n/namespaces.ts` loads `tools` + `holdings` for it.
+- The address holds everything, so a screen is a link: the filter params as before, `?sort=key.dir`, `?view=` (nasdaq100, dow30, all, holdings, watchlist, or a list's id), `?symbols=AAPL,NVDA` (companies picked by name), `?screen=<id>` (a saved screen). `readScope()` and `urlFor()` are the two directions; the address is followed by adjusting state while rendering (`seenAddress`), not in an effect.
+- `lib/screener/sentence.ts`: `conditions()` turns filter values into sentence parts (named bands read as words: "are in good health or better"), `COND_VIEW` gives each condition its sort and the columns it brings forward, `headlineKind()` picks the title's shape. The title is built from `data.filters`, the filters its count was fetched for, so it never shows an old count with new words.
+- `components/screener-next/Sentence.tsx` (the slots and their popovers; the range pickers are the old sidebar's `RangeFilter` / `SectorFilter`, now exported from `ScreenerFilters.tsx`), `ScopeSlot.tsx` ("Companies in": indexes, holdings, watchlist, your lists, pick by name; scopes `list:<id>` and `picked:A,B`), `parts.tsx` (shared slot pieces, split out to avoid a circular import).
+- `lib/screener/insights.ts` + `Findings.tsx` (phase 2): `figures()` gives up to four figures (match, a figure per condition, health, biggest group, P/E, size) and `watchOuts()` the "Bull noticed" notes, all worked out in code from the rows, no model call. "Ask Bull about these" sends a real (paid) chat; the "Describe it" entry in the Add menu only prefills Bull.
+- Phase 3: `SavedButton.tsx` puts the old `SavedScreens` (save, reopen, Pro morning alert, delete) in a header popover, signed in only. `SummaryBar.tsx` keeps the answer under the site header once the sentence scrolls away (IntersectionObserver; the app scrolls inside `.app-scroll`, which the viewport observer handles). Lists are the old custom views (`hooks/use-screener-views.ts`, no tier limit); picked companies can be kept as one.
+- No match: one button per part of the sentence that alone brings companies back ("Without "score 95 or more on health": 1 company"), from the API's `relax`.
+- Shared changes the old page also gets: `ScreenerResults` table has `bg-background` (in Paper the pinned columns covered the grain and read as a strip); `ScreenerSearchBar` takes an optional `placeholder`; `displayCompanyName` drops a trailing "/The".
+- Checks: `npx tsx scripts/test-screener-sentence.ts` (sentence, headline, figures and notes), `npx tsx scripts/test-display-names.ts`.
+
+Left:
+1. Lists and saved screens were never tried signed in (the test browser was signed out): create, change, keep picked companies as a list, delete, save a screen, reopen it, the alert bell.
+2. Not carried over from the old page: renaming a list (the old `ScreenerViewBar` pencil) and the add-a-stock row under a list's table (`ScreenerViewStockPicker`). A list is changed through "Change this list" in the scope menu.
+3. When the table's top sits right under the site header, the summary bar covers its column titles. Fixing it means hiding the bar by the table's position; not done.
+4. Done 2026-12-18 (a5da88d5): `scrNext*` translated into all six languages. Hand-written, later runs keep them: the Ask Bull chip everywhere, the P/E lines and the boom note in de/ja/zh (Haiku swapped P/E for local names), the zh S&P 500 scope, the Norwegian P/E lines (they said krone; the figures are dollars).
+
 ## What is left (2026-12-14)
 
 The list below is the swap. With the new plan it happens once, at the switch, when every page is done.
