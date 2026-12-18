@@ -24,9 +24,9 @@ export function SavedButton({ filters, saveScope, onOpen }: { filters: ScreenerF
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger className="hn-hit inline-flex h-9 items-center gap-1.5 rounded-full border border-border px-3.5 text-sm font-medium text-foreground transition-colors hover:border-muted-foreground aria-expanded:border-foreground">
-        <svg viewBox="0 0 16 16" aria-hidden className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round"><path d="M4 2.5h8v11l-4-3-4 3z" /></svg>
-        {hasFilters ? t('scrNextSaveScreen') : t('scrNextSavedScreens')}
+      <PopoverTrigger className="hn-hit inline-flex h-9 items-center gap-1.5 rounded-lg border border-border px-3 text-xs font-medium text-foreground transition-colors hover:border-muted-foreground aria-expanded:border-foreground">
+        <svg viewBox="0 0 16 16" aria-hidden className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round"><path d="M4 2.5h8v11l-4-3-4 3z" /></svg>
+        <span className="max-sm:sr-only">{hasFilters ? t('scrNextSaveScreen') : t('scrNextSavedScreens')}</span>
         {presets.length > 0 && <span className="tabular-nums text-muted-foreground">{presets.length}</span>}
       </PopoverTrigger>
       <PopoverContent align="end" className="w-[min(20rem,calc(100vw-2rem))] p-4">

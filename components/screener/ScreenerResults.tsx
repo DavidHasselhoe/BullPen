@@ -510,7 +510,7 @@ export function ScreenerResults({
           the horizontal scrollbar sat under row 100. Capped, the header, the
           scrollbar and the pagination below are all on screen at once.
           10rem: the 64px nav, the gaps, and the pagination row. */}
-      <div ref={trackOverflow} className="relative hidden md:block scroll-mt-20 rounded-md border overflow-clip">
+      <div ref={trackOverflow} className="relative hidden md:block scroll-mt-20 rounded-md border overflow-clip bg-background">
         {hiddenRight > 0 && (
           <div className="pointer-events-none absolute inset-y-0 right-0 z-40 flex w-20 items-center justify-end bg-gradient-to-l from-background via-background/70 to-transparent pr-2">
             <div>

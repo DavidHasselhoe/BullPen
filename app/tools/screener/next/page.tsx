@@ -16,7 +16,7 @@ import { SessionPill } from '@/components/holdings-next/Headline';
 import { OvernightNotice } from '@/components/market/OvernightNotice';
 import { ColumnChooser } from '@/components/screener/ColumnChooser';
 import { ScreenerResults } from '@/components/screener/ScreenerResults';
-import { EMPTY_FILTERS, describeActiveFilters, type ScreenerFilterValues } from '@/components/screener/ScreenerFilters';
+import { EMPTY_FILTERS, type ScreenerFilterValues } from '@/components/screener/ScreenerFilters';
 import { getScreenerColumns } from '@/components/screener/screener-columns';
 import { BullFinding, Figures } from '@/components/screener-next/Findings';
 import { listIdOf, pickedOf, scopeLabel } from '@/components/screener-next/ScopeSlot';
@@ -24,7 +24,6 @@ import { SavedButton } from '@/components/screener-next/SavedButton';
 import { SummaryBar } from '@/components/screener-next/SummaryBar';
 import { Sentence, type Sort } from '@/components/screener-next/Sentence';
 import { ToolBackLink } from '@/components/tools/ToolHeader';
-import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useAuth } from '@/hooks/use-auth';
 import { useDebounce } from '@/hooks/use-debounce';
@@ -280,19 +279,11 @@ function ScreenerNext() {
     : t('scrNextAnswer_many', { count, scope: scopeText, n: settled.length });
 
   const columnLabel = getScreenerColumns(t).find((c) => c.key === tableSort[0])?.label ?? tableSort[0];
-  const active = useMemo(() => describeActiveFilters(t, filters), [t, filters]);
-  const relax = data?.relax?.length ? (
-    <div className="flex flex-col items-center gap-2">
-      {data.relax.map((r) => {
-        const chip = active.find((f) => f.keys[0] === r.keys[0]);
-        return chip ? (
-          <Button key={chip.label} variant="outline" size="sm" onClick={() => handleFilterChange({ ...filters, ...Object.fromEntries(r.keys.map((k) => [k, ''])) })}>
-            {t('screenerRelaxAction', { label: chip.label, count: r.count })}
-          </Button>
-        ) : null;
-      })}
-    </div>
-  ) : undefined;
+  // No match: the way out, in the sentence's own words. One button per condition that alone brings companies back.
+  const ways = (data?.relax ?? []).flatMap((r) => {
+    const c = settled.find((x) => x.keys.includes(r.keys[0]));
+    return c ? [{ c, count: r.count, keys: r.keys }] : [];
+  });
 
   return (
     <div className="container isolate mx-auto max-w-6xl px-4 pb-8 pt-5 sm:px-6 sm:pb-24 sm:pt-8 lg:px-8">
@@ -355,10 +346,29 @@ function ScreenerNext() {
         </div>
       )}
 
+      {!loading && total === 0 ? (
+        <div className="mt-10 max-w-2xl sm:mt-14">
+          <p className="text-[15px] leading-relaxed text-(--body)">{ways.length ? t('scrNextNoneWays') : t('scrNextNoneHint')}</p>
+          {ways.length > 0 && (
+            <div className="mt-4 flex flex-wrap gap-2">
+              {ways.map(({ c, count: n, keys }) => (
+                <button
+                  key={c.id}
+                  type="button"
+                  onClick={() => handleFilterChange({ ...filters, ...Object.fromEntries(keys.map((k) => [k, ''])) })}
+                  className="hn-hit min-h-10 rounded-full bg-muted px-4 text-left text-sm font-medium text-foreground transition-colors hover:bg-border"
+                >
+                  {t('scrNextNoneWay', { cond: t(c.key, c.values), count: n })}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      ) : (
       <section aria-labelledby="scr-results" className="mt-10 sm:mt-14">
         <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
           <h2 id="scr-results" className="font-(family-name:--font-display) text-2xl font-medium tracking-[-0.015em] text-foreground sm:text-[28px]">
-            {loading ? <Skeleton className="w-48">&nbsp;</Skeleton> : total > 0 ? t('scrNextResults', { count: total, n: count }) : t('scrNextResultsNone')}
+            {loading ? <Skeleton className="w-48">&nbsp;</Skeleton> : t('scrNextResults', { count: total, n: count })}
           </h2>
           <ColumnChooser columns={screenerColumns} />
         </div>
@@ -378,11 +388,11 @@ function ScreenerNext() {
               onVisibleRowsChange={setShown}
               initialSortKey={sort.by[0]}
               initialSortDir={sort.by[1]}
-              emptyAction={relax}
             />
           </div>
         )}
       </section>
+      )}
     </div>
   );
 }

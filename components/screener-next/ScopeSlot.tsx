@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { useQuery } from '@tanstack/react-query';
@@ -81,6 +81,9 @@ function Picker({ scope, lists, onScope, onBack }: { scope: string; lists: Scree
   const [naming, setNaming] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const nameRef = useRef<HTMLInputElement>(null);
+  const searchRef = useRef<HTMLDivElement>(null);
+  // Opening the picker is asking to type a name: put the cursor there.
+  useEffect(() => { searchRef.current?.querySelector('input')?.focus(); }, []);
   const list = lists.find((l) => l.id === listIdOf(scope));
   const value = list ? list.tickers : pickedOf(scope);
 
@@ -123,7 +126,7 @@ function Picker({ scope, lists, onScope, onBack }: { scope: string; lists: Scree
         {t('scrNextBack')}
       </button>
       <p className="mb-2 text-sm font-medium text-foreground">{list ? list.name : t('scrNextPickByName')}</p>
-      <ScreenerSearchBar universe={universe} value={value} onChange={change} placeholder={t('scrNextPickPlaceholder')} />
+      <div ref={searchRef}><ScreenerSearchBar universe={universe} value={value} onChange={change} placeholder={t('scrNextPickPlaceholder')} /></div>
 
       <div className="mt-3 flex flex-wrap items-center gap-2">
         {!list && isAuthenticated && value.length > 0 && (naming ? (

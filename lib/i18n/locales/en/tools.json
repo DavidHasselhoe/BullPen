@@ -1102,7 +1102,6 @@
   "scrNextAnswer_many": "{{count}} companies in {{scope}} meet all {{n}} conditions.",
   "scrNextResults_one": "The one company",
   "scrNextResults_other": "The {{n}} companies",
-  "scrNextResultsNone": "No matches",
   "scrNextTry": "Try",
   "scrNextTry_dividend": "Healthy dividend payers",
   "scrNextTry_quality": "Strong and not expensive",
@@ -1191,5 +1190,9 @@
   "scrNextSavedEmpty": "Add a condition to the sentence, then save it here to open it again later.",
   "scrNextChange": "Change",
   "scrNextAnswer_both": "Both companies in {{scope}}.",
-  "scrNextPickPlaceholder": "Type a company or ticker"
+  "scrNextPickPlaceholder": "Type a company or ticker",
+  "scrNextNoneWays": "Drop one part of the sentence and some come back:",
+  "scrNextNoneHint": "Loosen a part of the sentence above, or look in a wider group of companies.",
+  "scrNextNoneWay_one": "Without \"{{cond}}\": 1 company",
+  "scrNextNoneWay_other": "Without \"{{cond}}\": {{count}} companies"
 }
