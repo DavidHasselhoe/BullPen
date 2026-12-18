@@ -130,7 +130,7 @@ Left:
 1. The sections that open from Go deeper are the old components as they were (some old chart colours). Remake each when its turn comes.
 2. Checks not done: a real phone, Pro gating on the opened sections.
 3. The `stockNext*` keys are translated into all six languages (85d7178d, 2026-12-17). A few are hand-written (Ask Bull why, marker letters, zh S&P 500 sentences): later runs keep them.
-4. Not remade: `/etf/[ticker]` and the stock subpages (dividends, congress, funds). Their "as of" dates must stay.
+4. Not remade: the stock subpages (dividends, congress, funds). Their "as of" dates must stay. `/etf/[ticker]` was remade 2026-12-18 (see ETF page below).
 5. Cost note: the page adds requests for YTD candles (ledger) and SPY candles (stage sentence), both cached server side.
 
 ### Watchlist (3 phases built and polished 2026-12-17, direction A + B's bars + C's buy-price line from https://claude.ai/artifact/JBhMTDpVAkUBXNfxen2G8N)
@@ -168,6 +168,31 @@ Left:
 2. Done 2026-12-18 (b77ffa2f): `discoverNext*` and Home's `homeNext*` translated into all six languages. Hand-written: the Ask Bull chip everywhere, four zh S&P 500 lines, the fr singular funds line, German Startseite and Handelstag; later runs keep them. Index names stay English on purpose.
 3. Tiny sectors on a phone (Utilities, Materials) have no room for a name: the box says it on hover and in its accessible name, and a tap opens it.
 4. Not remade: the Discover subpages (ideas, indexes, institutions, politicians).
+
+### ETF page (3 phases built and polished 2026-12-18, direction A "the stock page, with what's inside" from https://claude.ai/artifact/W83qB75Peg2iFNQoUdDq1P)
+
+David picked A. Built in phases, each reviewed by David: phase 1 58293ade, phase 2 6486c6a4, phase 3 908c4bf7, translation and polish 81c14ccf, robots 6a175255 (all on `preview`). It waits for his yes to swap in, with the rest of `/next`.
+
+Where the data comes from (TwelveData's ETF endpoints are 403 on our plan, so none of this costs credits):
+- `lib/etf/fund-inside.ts`: the fund's latest SEC N-PORT filing, holdings repriced with `daily_closes` (raw N-PORT weights are a quarter old and up to 9.5% off; repriced, about 1.4%), and the yearly fee from the 485BPOS XBRL. Only `assetCat = 'EC'` counts as stock (IWM's securities-lending cash would push it past 100%). Bond funds get a type mix (government, company, mortgage...), not sectors. SPY and DIA are trusts with no N-PORT: they come from `index_weights` (State Street), so they have no fund size, fee or countries. GLD has no holdings at all.
+- Cache `etf-inside:v4` in Redis, 12h, with stale fallback. The full weight map stays server-side: `getFundInside` strips it, `compareFunds` uses it.
+- A cold fund waits on SEC: QQQ took 11s, a cold compare of three bond funds 35s (`maxDuration` 60 on the compare route).
+
+How it is wired:
+- `app/etf/[ticker]/next/page.tsx` prefetches the holdings and the snapshot, and renders `EtfPageNext` plus the server section `EtfSeo` (count, top 10 share, fee, size, sectors, the 10 biggest as a list, the filing date) and the `InvestmentFund` JSON-LD. Signed out, the snapshot prefetch runs inside `runCacheOnly`, as `/api/stock` does for guests, so a crawler costs at most a quote credit a minute per fund. `layout.tsx` adds `.paper-night`. `middleware.ts`: `REMADE_PAGES` has `/etf/[ticker]`.
+- `EtfPageNext.tsx` reuses the stock page's parts with fund props: `StockHeadline`, `StockBullNote` (code-built facts from the holdings: the 10 biggest, which holding did the most today), `StockLedger` with `fund` (fund size, yearly fee, this year, from the 1-year high), `StockStage` with a second view, `StockPosition`, `StockDeeper` with `fund` and `fundamentals={false}`, and `ThesesIfAny` (now exported from `StockPageNext`). `FundOverlap` says how much of this fund you already own through other ETFs you hold.
+- `EtfInside.tsx` (phase 2): "What's inside", a treemap of the holdings (`lib/etf/treemap.ts`; check `npx tsx scripts/test-etf-treemap.ts`), tinted by today's move from `/api/etf/[ticker]/moves` (guests cache-only).
+- `EtfUpClose.tsx` (phase 3): "QQQ, up close": the top 10, kinds of business (or the type mix for bond funds), where the companies are based (SEC funds only), and a fee card with the cost on $10,000 and, when one exists, a cheaper fund holding 90%+ of the same companies. Then "Funds like QQQ": fee on $10,000, holdings, and % the same; a table from `sm` up, one line of figures per fund on a phone. Bond funds drop the overlap column.
+- Overlap = the sum of the smaller weight of each company both funds hold, over every holding, not the 120 the page loads (`compareFunds`, `/api/etf/[ticker]/compare`). Checked: SPY/VOO 98.9%, SPY/VTI 88.7%, QQQ/QQQM 98%.
+- The peer lists are hand-kept groups in `lib/etf/peers.ts`. A fund in no group has no "Funds like" table. Every peer must also be in `KNOWN_ETF_TICKERS` (`lib/assets/asset-type.ts`).
+- `holdingName()` and `secFundName()` in `lib/etf/fund-name.ts` clean SEC names ("Goldman Sachs Group Inc/The" to "Goldman Sachs"), for both the client and `EtfSeo`.
+- `app/robots.ts` allows `/etf/<T>` for every ticker in `KNOWN_ETF_TICKERS` (216 funds); other `/etf/` paths stay disallowed. Until the swap, crawlers get the old client-only page, so the facts section reaches search engines only after it.
+
+Left:
+1. Done 2026-12-18 (81c14ccf): `etfNext*` translated into all six languages. Hand-written, later runs keep them: Norwegian fee lines say "10 000 USD" (to match Intl's "18 USD"), no/de option notes, the French countries title (reworded so it works for any country).
+2. The "you also own" overlap line was only checked with a script, never seen on the page: it needs an account holding two or more ETFs.
+3. Go deeper's Dividends link opens the stock subpage `/stock/<T>/dividends` (not remade, works for funds). The old `app/etf/[ticker]/page.tsx` has one pre-existing tsc error at line 95, left alone; it goes away when the old page is deleted at the swap.
+4. Peers could later come from computed overlap instead of the hand-kept list (`ponytail:` note in `peers.ts`).
 
 ## What is left (2026-12-14)
 
