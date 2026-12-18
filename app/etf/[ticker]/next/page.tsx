@@ -5,7 +5,7 @@
  *
  * As the stock page, the price and the fund's holdings come in the first
  * render (no wait after hydration), with the JSON-LD that says which fund
- * this is. The old client-only page had neither.
+ * this is and its facts as text under the page. The old client-only page had none of it.
  */
 
 import { HydrationBoundary, QueryClient, dehydrate } from '@tanstack/react-query';
@@ -13,21 +13,27 @@ import { BreadcrumbJsonLd, JsonLd } from '@/components/seo/JsonLd';
 import { slugToSymbol } from '@/lib/assets/asset-type';
 import { getFundInside } from '@/lib/etf/fund-inside';
 import { secFundName } from '@/lib/etf/fund-name';
+import { getRequestLocale, getServerT } from '@/lib/i18n/server';
 import { getDisplayNames } from '@/lib/market-data/display-names';
 import { buildSnapshot } from '@/lib/stock/snapshot';
+import { getTickerCoverage } from '@/lib/stock/subpage-data';
 import EtfPageNext from './EtfPageNext';
+import { EtfSeo } from './EtfSeo';
 
 export default async function EtfNextPage({ params }: { params: Promise<{ ticker: string }> }) {
   const ticker = (await params).ticker.toUpperCase();
   const queryClient = new QueryClient();
   // Same keys the client reads, so neither is fetched again after hydration. A failure only costs the prefetch.
-  const [inside, name] = await Promise.all([
+  const [inside, name, coverage, locale] = await Promise.all([
     queryClient.fetchQuery({ queryKey: ['etf-inside', ticker], queryFn: () => getFundInside(ticker) }).catch(() => null),
     getDisplayNames([ticker]).then((m) => m.get(ticker)).catch(() => undefined),
+    getTickerCoverage(ticker).catch(() => null),
+    getRequestLocale(),
     queryClient.prefetchQuery({ queryKey: ['stock-snapshot', ticker], queryFn: () => buildSnapshot(slugToSymbol(ticker)) }),
   ]);
   // The market-data name ("Vanguard S&P 500 ETF") over the SEC series name, which is the whole fund for Vanguard.
   const fundName = name ?? (inside ? secFundName(inside.fundName) : undefined);
+  const t = inside ? await getServerT(locale, `/etf/${ticker}`) : null;
 
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
@@ -42,7 +48,12 @@ export default async function EtfNextPage({ params }: { params: Promise<{ ticker
           }}
         />
       )}
-      <EtfPageNext initialName={name} />
+      <EtfPageNext initialName={name} dividends={coverage?.dividends.has(ticker) ?? false} />
+      {inside && t && (
+        <div className="sn-seo mx-auto max-w-[1104px] px-5 pb-16 sm:px-8">
+          <EtfSeo ticker={ticker} name={fundName ?? ticker} inside={inside} locale={locale} t={t} />
+        </div>
+      )}
     </HydrationBoundary>
   );
 }

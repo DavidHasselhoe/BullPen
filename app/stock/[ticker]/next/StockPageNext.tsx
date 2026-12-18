@@ -293,7 +293,7 @@ export default function StockPageNext({ initialName, delisted = false, indices =
 }
 
 /** The Community card: fetched once a reader scrolls near it, shown only when the stock has a thesis. */
-function ThesesIfAny({ symbol }: { symbol: string }) {
+export function ThesesIfAny({ symbol }: { symbol: string }) {
   const { data: theses } = useQuery({ queryKey: ['theses', symbol, 'all'], queryFn: () => fetchTheses(symbol), staleTime: 60_000 });
   if (!theses?.length) return null;
   return (

@@ -15,9 +15,9 @@ import { useSize } from '@/hooks/use-size';
 import { useTradingSession } from '@/hooks/use-trading-session';
 import { fmtTradingDate } from '@/lib/dates/clock';
 import type { FundHolding, FundInside } from '@/lib/etf/fund-inside';
+import { holdingName } from '@/lib/etf/fund-name';
 import { treemap } from '@/lib/etf/treemap';
 import { direction } from '@/lib/holdings/day-move';
-import { displayCompanyName } from '@/lib/market-data/company-name';
 import { cn } from '@/lib/utils';
 import { StageTitle } from '../../../stock/[ticker]/next/StockStage';
 
@@ -43,8 +43,6 @@ export function useFundMoves(ticker: string, enabled: boolean) {
   });
 }
 
-/** A company's readable name: the SEC's is "NVIDIA Corp", State Street's the market-data one. */
-export const holdingName = (h: FundHolding) => (h.kind === 'stock' ? displayCompanyName(h.name, h.tickers[0]) : h.name);
 
 /** Points of the fund's move a holding accounts for: its share of the fund times its own move. */
 export const pointsOf = (weight: number, move: number) => (weight * move) / 100;

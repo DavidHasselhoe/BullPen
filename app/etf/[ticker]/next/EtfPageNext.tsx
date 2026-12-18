@@ -11,7 +11,7 @@ import { useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
-import { useQueries, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { AlertDialog } from '@/components/alerts/AlertDialog';
 import { useAIPanel } from '@/components/ai/AIPanelProvider';
 import { CompanyLogo } from '@/components/company/CompanyLogo';
@@ -20,12 +20,14 @@ import { IfYouBoughtHereIcon } from '@/components/icons/if-you-bought-here';
 import { MoreIcon } from '@/components/icons/more';
 import { PinToggleButton } from '@/components/navigation/PinToggleButton';
 import { ExperienceOnboardingBanner } from '@/components/stock/ExperienceOnboardingBanner';
+import { LazySection } from '@/components/stock/LazySection';
 import { StockSectionBoundary } from '@/components/stock/StockSectionBoundary';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { ExperienceLevelToggle } from '@/components/ui/ExperienceLevelToggle';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { AddToListPicker } from '@/components/watchlist/AddToListPicker';
+import { useAuth } from '@/hooks/use-auth';
 import { useHoldings } from '@/hooks/use-holdings';
 import { useIntlLocale } from '@/hooks/use-intl-locale';
 import { useRecentlyViewed } from '@/hooks/use-recently-viewed';
@@ -33,13 +35,16 @@ import { useStockSnapshot } from '@/hooks/use-stock-snapshot';
 import { fundLabel, inferAssetType, slugToSymbol } from '@/lib/assets/asset-type';
 import { postStockVisit } from '@/lib/discover/post-stock-visit';
 import type { FundInside } from '@/lib/etf/fund-inside';
-import { secFundName } from '@/lib/etf/fund-name';
+import { holdingName, secFundName } from '@/lib/etf/fund-name';
 import { displayCompanyName } from '@/lib/market-data/company-name';
 import type { Company } from '@/lib/types/database';
 import { StockBullNote, StockHeadline, StockLedger, useStockMove } from '../../../stock/[ticker]/next/StockOpening';
+import { StockDeeper } from '../../../stock/[ticker]/next/StockDeeper';
+import { ThesesIfAny } from '../../../stock/[ticker]/next/StockPageNext';
 import { StockStage } from '../../../stock/[ticker]/next/StockStage';
 import { StockPosition } from '../../../stock/[ticker]/next/StockUpClose';
-import { InsideView, holdingName, pointsOf, useFundMoves } from './EtfInside';
+import { InsideView, pointsOf, useFundMoves } from './EtfInside';
+import { EtfFundsLike, EtfUpClose, useFundCompare } from './EtfUpClose';
 
 interface CompanyResponse { success: boolean; company?: Company; error?: string }
 
@@ -58,21 +63,14 @@ export function useFundInside(ticker: string) {
   return useQuery({ ...insideQuery(ticker), enabled: !!ticker });
 }
 
-/** Share of two funds that is the same companies in the same amounts: the sum of the smaller weight of each company both hold. */
-function overlap(a: FundInside, b: FundInside): number {
-  const key = (x: FundInside['holdings'][number]) => [...x.tickers].sort()[0];
-  const weights = new Map(b.holdings.filter((x) => x.tickers.length).map((x) => [key(x), x.weight]));
-  return a.holdings.reduce((s, x) => s + (x.tickers.length ? Math.min(x.weight, weights.get(key(x)) ?? 0) : 0), 0);
-}
-
 /** "You also own VOO. 58% of QQQ is already inside VOO." The other fund you hold that shares the most with this one. */
-function FundOverlap({ ticker, inside }: { ticker: string; inside: FundInside }) {
+function FundOverlap({ ticker }: { ticker: string }) {
   const { t } = useTranslation('stock');
   const { data: holdings } = useHoldings();
-  const others = [...new Set((holdings ?? []).filter((h) => h.asset_type === 'etf' && h.symbol.toUpperCase() !== ticker && (h.quantity ?? 0) > 1e-9).map((h) => h.symbol.toUpperCase()))].slice(0, 4);
-  const results = useQueries({ queries: others.map((o) => insideQuery(o)) });
-  const best = results
-    .map((q, i) => ({ other: others[i], pct: q.data ? overlap(inside, q.data) : 0 }))
+  const others = [...new Set((holdings ?? []).filter((h) => h.asset_type === 'etf' && h.symbol.toUpperCase() !== ticker && (h.quantity ?? 0) > 1e-9).map((h) => h.symbol.toUpperCase()))].sort().slice(0, 6);
+  const { data } = useFundCompare(ticker, others);
+  const best = (data ?? [])
+    .map((f) => ({ other: f.ticker, pct: f.overlap ?? 0 }))
     .sort((a, b) => b.pct - a.pct)[0];
   if (!best || best.pct < 10) return null;
   return (
@@ -111,7 +109,7 @@ function useFundFacts(ticker: string, inside: FundInside | null | undefined, mov
   return out;
 }
 
-export default function EtfPageNext({ initialName }: { initialName?: string }) {
+export default function EtfPageNext({ initialName, dividends = false }: { initialName?: string; dividends?: boolean }) {
   const params = useParams();
   const router = useRouter();
   const { t, i18n } = useTranslation('stock');
@@ -125,6 +123,7 @@ export default function EtfPageNext({ initialName }: { initialName?: string }) {
     if (type === 'crypto' || type === 'commodity' || type === 'forex') router.replace(`/asset/${ticker}`);
   }, [rawTicker, ticker, router]);
 
+  const { isAuthenticated } = useAuth();
   const { add: addRecentlyViewed } = useRecentlyViewed();
   const { setAIContext } = useAIPanel();
   const { data: holdings } = useHoldings();
@@ -277,8 +276,32 @@ export default function EtfPageNext({ initialName }: { initialName?: string }) {
               second={inside ? { label: t('etfNextViewInside'), render: (toggle) => <InsideView ticker={ticker} inside={inside} moves={moves} toggle={toggle} /> } : undefined}
             />
           ) : null}
-          {inside && <FundOverlap ticker={ticker} inside={inside} />}
+          {inside && <FundOverlap ticker={ticker} />}
           {isHeld && <StockSectionBoundary><StockPosition ticker={ticker} /></StockSectionBoundary>}
+          {inside && (
+            <StockSectionBoundary>
+              <EtfUpClose ticker={ticker} inside={inside} />
+              <EtfFundsLike ticker={ticker} />
+            </StockSectionBoundary>
+          )}
+          <StockDeeper
+            ticker={ticker}
+            name={fundName}
+            fundamentals={false}
+            fund
+            subpages={{ dividends, congress: false, funds: false }}
+            description={company?.description}
+            currentPrice={move.price || null}
+            sector={null}
+            industry={null}
+          />
+          {isAuthenticated && (
+            <div id="nav-community" className="scroll-mt-20">
+              <LazySection key={`community-${ticker}`} minHeight={1}>
+                <ThesesIfAny symbol={ticker} />
+              </LazySection>
+            </div>
+          )}
         </div>
       </main>
     </div>

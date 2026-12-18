@@ -33,6 +33,8 @@ interface Props {
   name: string;
   /** Statements, the revenue flow and insiders exist for companies, not funds or delisted names. */
   fundamentals: boolean;
+  /** An ETF: the numbers and the profile are about a fund, not a company. */
+  fund?: boolean;
   subpages?: { dividends: boolean; congress: boolean; funds: boolean };
   description?: string | null;
   signals?: Record<string, SignalValue>;
@@ -41,7 +43,7 @@ interface Props {
   industry: string | null;
 }
 
-export function StockDeeper({ ticker, name, fundamentals, subpages, description, signals, currentPrice, sector, industry }: Props) {
+export function StockDeeper({ ticker, name, fundamentals, fund = false, subpages, description, signals, currentPrice, sector, industry }: Props) {
   const { t } = useTranslation('stock');
   const [open, setOpen] = useState<Panel | null>(null);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -70,7 +72,7 @@ export function StockDeeper({ ticker, name, fundamentals, subpages, description,
   const panel = (id: Panel, title: string, desc: string) => ({ kind: 'panel' as const, id, title, desc });
   const link = (href: string, title: string, desc: string) => ({ kind: 'link' as const, href, title, desc });
   const rows = [
-    panel('nav-statistics', t('stockNextDeepNumbers'), t('stockNextDeepNumbersDesc')),
+    panel('nav-statistics', t('stockNextDeepNumbers'), t(fund ? 'etfNextDeepNumbersDesc' : 'stockNextDeepNumbersDesc')),
     ...(fundamentals ? [
       panel('nav-financials', t('stockNextDeepStatements'), t('stockNextDeepStatementsDesc')),
       panel('nav-revenue', t('stockNextDeepFlow'), t('stockNextDeepFlowDesc')),
@@ -80,7 +82,7 @@ export function StockDeeper({ ticker, name, fundamentals, subpages, description,
     ...(subpages?.congress ? [link(`/stock/${ticker}/congress-trades`, t('subnavCongress'), t('stockNextDeepCongressDesc'))] : []),
     ...(subpages?.funds ? [link(`/stock/${ticker}/fund-holders`, t('subnavFunds'), t('stockNextDeepFundsDesc'))] : []),
     { kind: 'alert' as const, title: t('stockNextDeepAlerts'), desc: t('stockNextDeepAlertsDesc') },
-    panel('nav-profile', t('stockNextDeepAbout', { name }), t('stockNextDeepAboutDesc')),
+    panel('nav-profile', t('stockNextDeepAbout', { name }), t(fund ? 'etfNextDeepAboutDesc' : 'stockNextDeepAboutDesc')),
   ];
   const openRow = rows.find((r) => r.kind === 'panel' && r.id === open);
 

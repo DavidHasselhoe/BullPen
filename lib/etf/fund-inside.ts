@@ -76,7 +76,7 @@ export interface FundInside {
 
 const HOLDINGS_KEPT = 120;
 const TTL_SECONDS = 12 * 60 * 60;
-const cacheKey = (ticker: string) => `etf-inside:v3:${ticker}`;
+const cacheKey = (ticker: string) => `etf-inside:v4:${ticker}`;
 /** The name match the 13F resolver uses (lib/institutions/resolve-cusip.ts), stricter: no review step here. */
 const NAME_MATCH_MIN = 0.8;
 const NAME_MATCH_MAX_CALLS = 40;
@@ -215,7 +215,12 @@ function kindOf(r: Row): string {
   return 'other';
 }
 
-async function build(ticker: string): Promise<FundInside | null> {
+/** What the cache holds: FundInside plus every company's weight, for overlap. Server only: VTI has 3,600. */
+type FundFull = FundInside & { weights: Record<string, number> };
+/** One key per company, the same for its share classes in every fund. */
+const companyKey = (tickers: string[]) => [...tickers].sort()[0];
+
+async function build(ticker: string): Promise<FundFull | null> {
   const src = (await fromIssuerFile(ticker)) ?? (await fromSec(ticker));
   if (!src || src.rows.length === 0) return null;
   const { rows, asOf } = src;
@@ -326,19 +331,16 @@ async function build(ticker: string): Promise<FundInside | null> {
       ticker: stockWeight ? round((stocks.filter((r) => tickerFor.has(r)).reduce((s, r) => s + r.pct, 0) / stockWeight) * 100) : 0,
       sector: round(sectorCoverage),
     },
+    weights: Object.fromEntries(all.filter((h) => h.kind === 'stock' && h.tickers.length).map((h) => [companyKey(h.tickers), Math.round(h.weight * 1e4) / 1e4])),
   };
 }
 
-/**
- * The fund's holdings, fee and size, or null when SEC has none for it (a unit
- * or grantor trust, a stock, a typo). Cached 12 hours: the filing changes
- * quarterly, the repricing daily. A failed build serves the last good copy.
- */
-export async function getFundInside(rawTicker: string): Promise<FundInside | null> {
+/** Cached 12 hours: the filing changes quarterly, the repricing daily. A failed build serves the last good copy. */
+async function loadFund(rawTicker: string): Promise<FundFull | null> {
   const ticker = rawTicker.toUpperCase();
   if (!/^[A-Z0-9.\-]{1,12}$/.test(ticker)) return null;
   const key = cacheKey(ticker);
-  const cached = await getCached<FundInside | { none: true }>(key);
+  const cached = await getCached<FundFull | { none: true }>(key);
   if (cached) return 'none' in cached ? null : cached;
   return coalesce(key, async () => {
     try {
@@ -347,8 +349,43 @@ export async function getFundInside(rawTicker: string): Promise<FundInside | nul
       return inside;
     } catch (err) {
       console.error('[etf-inside] build failed', ticker, err);
-      const stale = await getCachedStale<FundInside | { none: true }>(key);
+      const stale = await getCachedStale<FundFull | { none: true }>(key);
       return stale && !('none' in stale) ? stale : null;
     }
+  });
+}
+
+/**
+ * The fund's holdings, fee and size, or null when SEC has none for it (a unit
+ * or grantor trust, a stock, a typo). Without the full weights: those stay on the server.
+ */
+export async function getFundInside(ticker: string): Promise<FundInside | null> {
+  const full = await loadFund(ticker);
+  if (!full) return null;
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- dropped from what the browser gets
+  const { weights, ...inside } = full;
+  return inside;
+}
+
+/** A fund set beside this one: its fee and size, and how much of the two is the same companies. */
+export interface FundPair {
+  ticker: string;
+  fee: number | null;
+  count: number;
+  kind: FundInside['kind'];
+  /** % of the money in both that sits in the same companies in the same amounts (the sum of the smaller weight of each). null for bond funds. */
+  overlap: number | null;
+}
+
+/** Each of `others` beside `ticker`, from every company each fund holds, not only the biggest. Funds SEC has nothing for are left out. */
+export async function compareFunds(ticker: string, others: string[]): Promise<FundPair[]> {
+  const [self, ...rest] = await Promise.all([ticker, ...others].map((t) => loadFund(t).catch(() => null)));
+  const hasStocks = (f: FundFull) => f.kind !== 'bonds' && Object.keys(f.weights).length > 0;
+  return rest.flatMap((f) => {
+    if (!f) return [];
+    const overlap = self && hasStocks(self) && hasStocks(f)
+      ? Object.entries(f.weights).reduce((s, [k, w]) => s + Math.min(w, self.weights[k] ?? 0), 0)
+      : null;
+    return [{ ticker: f.ticker, fee: f.fee, count: f.count, kind: f.kind, overlap: overlap == null ? null : Math.round(overlap * 10) / 10 }];
   });
 }
