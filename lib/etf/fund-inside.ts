@@ -24,6 +24,7 @@ import { getCached, getCachedStale, setCached } from '@/lib/cache/market-data-ca
 import { coalesce } from '@/lib/cache/request-coalesce';
 import { rget, rset } from '@/lib/cache/redis-cache';
 import { secFetch } from '@/lib/edgar/sec-fetch';
+import { getDisplayNames } from '@/lib/market-data/display-names';
 import { selectInChunks } from '@/lib/supabase/paging';
 import { createServerClient } from '@/lib/supabase/client';
 
@@ -43,6 +44,8 @@ export interface FundHolding {
 export interface FundInside {
   ticker: string;
   fundName: string;
+  /** 'sec': the fund's N-PORT filing. 'issuer': the issuer's daily holdings file (SPY, DIA). */
+  source: 'sec' | 'issuer';
   /** The filing's report date (YYYY-MM-DD) and the day SEC published it. */
   asOf: string;
   filed: string;
@@ -73,7 +76,7 @@ export interface FundInside {
 
 const HOLDINGS_KEPT = 120;
 const TTL_SECONDS = 12 * 60 * 60;
-const cacheKey = (ticker: string) => `etf-inside:v2:${ticker}`;
+const cacheKey = (ticker: string) => `etf-inside:v3:${ticker}`;
 /** The name match the 13F resolver uses (lib/institutions/resolve-cusip.ts), stricter: no review step here. */
 const NAME_MATCH_MIN = 0.8;
 const NAME_MATCH_MAX_CALLS = 40;
@@ -133,7 +136,75 @@ async function feeFor(ref: SeriesRef): Promise<number | null> {
   return null;
 }
 
-interface Row { name: string; cusip: string | null; pct: number; assetCat: string | null; issuerCat: string | null; country: string | null }
+interface Row { name: string; cusip: string | null; pct: number; assetCat: string | null; issuerCat: string | null; country: string | null; ticker?: string }
+
+interface Source {
+  rows: Row[];
+  fundName: string | null;
+  asOf: string;
+  filed: string;
+  netAssets: number;
+  allClasses: boolean;
+  fee: number | null;
+  source: FundInside['source'];
+}
+
+/** The fund's latest N-PORT-P and prospectus fee. null when SEC has no series for the ticker. */
+async function fromSec(ticker: string): Promise<Source | null> {
+  const ref = await seriesFor(ticker);
+  if (!ref) return null;
+  const [nport] = await latestFiling(ref.seriesId, 'NPORT-P');
+  if (!nport) return null;
+  const res = await secFetch(nport.href.replace(/[^/]+$/, '') + 'primary_doc.xml');
+  if (!res.ok) throw new Error(`sec nport ${res.status}`);
+  const xml = await res.text();
+  const fee = await feeFor(ref).catch(() => null);
+  // Cash collateral and money funds (IWM lends out its shares: 12.7% of the filing) and derivatives are not what the fund is in.
+  const rows: Row[] = (xml.match(/<(?:\w+:)?invstOrSec>[\s\S]*?<\/(?:\w+:)?invstOrSec>/g) ?? []).map((b) => ({
+    name: decode(tag(b, 'name') ?? tag(b, 'title') ?? ''),
+    cusip: realCusip(tag(b, 'cusip')),
+    pct: Number(tag(b, 'pctVal')) || 0,
+    assetCat: tag(b, 'assetCat'),
+    issuerCat: tag(b, 'issuerCat'),
+    country: tag(b, 'invCountry'),
+  })).filter((r) => r.pct > 0 && r.assetCat !== 'STIV' && r.assetCat !== 'DE' && r.name);
+  return {
+    rows,
+    fundName: decode(tag(xml, 'seriesName') ?? '') || null,
+    asOf: tag(xml, 'repPdDate') ?? '',
+    filed: nport.filed,
+    netAssets: Number(tag(xml, 'netAssets')) || 0,
+    allClasses: ref.classes > 1,
+    fee,
+    source: 'sec',
+  };
+}
+
+/**
+ * SPY and DIA are unit trusts: no N-PORT. Their weights come from State
+ * Street's daily holdings file, which the weekly index sync already stores
+ * (index_weights, lib/market-data/index-events.ts). No country, size or fee.
+ */
+const ISSUER_FILES: Record<string, string> = { SPY: 'sp500', DIA: 'dow30' };
+async function fromIssuerFile(ticker: string): Promise<Source | null> {
+  const indexId = ISSUER_FILES[ticker];
+  if (!indexId) return null;
+  const { data, error } = await createServerClient().from('index_weights').select('ticker, weight_pct, as_of').eq('index_id', indexId);
+  if (error) throw new Error(`index_weights ${error.message}`);
+  if (!data?.length) return null;
+  const names = await getDisplayNames(data.map((r) => r.ticker)).catch(() => new Map<string, string>());
+  const asOf = data.reduce((m, r) => (r.as_of > m ? r.as_of : m), '');
+  return {
+    rows: data.map((r) => ({ name: names.get(r.ticker) ?? r.ticker, cusip: null, pct: Number(r.weight_pct), assetCat: 'EC', issuerCat: null, country: null, ticker: r.ticker })).filter((r) => r.pct > 0),
+    fundName: null,
+    asOf,
+    filed: asOf,
+    netAssets: 0,
+    allClasses: false,
+    fee: null,
+    source: 'issuer',
+  };
+}
 
 const BOND_KINDS: Record<string, string> = { UST: 'government', USGA: 'agency', USGSE: 'agency', MUN: 'municipal', NUSS: 'foreignGovernment', CORP: 'company' };
 function kindOf(r: Row): string {
@@ -145,26 +216,9 @@ function kindOf(r: Row): string {
 }
 
 async function build(ticker: string): Promise<FundInside | null> {
-  const ref = await seriesFor(ticker);
-  if (!ref) return null;
-  const [nport] = await latestFiling(ref.seriesId, 'NPORT-P');
-  if (!nport) return null;
-  const res = await secFetch(nport.href.replace(/[^/]+$/, '') + 'primary_doc.xml');
-  if (!res.ok) throw new Error(`sec nport ${res.status}`);
-  const xml = await res.text();
-  const asOf = tag(xml, 'repPdDate') ?? '';
-  const fee = await feeFor(ref).catch(() => null);
-
-  // Cash collateral and money funds (IWM lends out its shares: 12.7% of the filing) and derivatives are not what the fund is in.
-  const rows: Row[] = (xml.match(/<(?:\w+:)?invstOrSec>[\s\S]*?<\/(?:\w+:)?invstOrSec>/g) ?? []).map((b) => ({
-    name: decode(tag(b, 'name') ?? tag(b, 'title') ?? ''),
-    cusip: realCusip(tag(b, 'cusip')),
-    pct: Number(tag(b, 'pctVal')) || 0,
-    assetCat: tag(b, 'assetCat'),
-    issuerCat: tag(b, 'issuerCat'),
-    country: tag(b, 'invCountry'),
-  })).filter((r) => r.pct > 0 && r.assetCat !== 'STIV' && r.assetCat !== 'DE' && r.name);
-  if (rows.length === 0) return null;
+  const src = (await fromIssuerFile(ticker)) ?? (await fromSec(ticker));
+  if (!src || src.rows.length === 0) return null;
+  const { rows, asOf } = src;
 
   const supabase = createServerClient();
   // Tickers by CUSIP.
@@ -174,7 +228,10 @@ async function build(ticker: string): Promise<FundInside | null> {
   const stocks = rows.filter((r) => kindOf(r) === 'stocks');
   const stockWeight = stocks.reduce((s, r) => s + r.pct, 0);
   const tickerFor = new Map<Row, string>();
-  for (const r of stocks) if (r.cusip && symbolOf.has(r.cusip)) tickerFor.set(r, symbolOf.get(r.cusip)!);
+  for (const r of stocks) {
+    if (r.ticker) tickerFor.set(r, r.ticker);
+    else if (r.cusip && symbolOf.has(r.cusip)) tickerFor.set(r, symbolOf.get(r.cusip)!);
+  }
   // US-listed companies based abroad are often filed with no CUSIP, only an ISIN. Only in a mostly-US fund:
   // in a world fund the name match would pin Samsung on whatever US company is spelled closest.
   const mappedWeight = stocks.filter((r) => tickerFor.has(r)).reduce((s, r) => s + r.pct, 0);
@@ -249,13 +306,14 @@ async function build(ticker: string): Promise<FundInside | null> {
 
   return {
     ticker,
-    fundName: decode(tag(xml, 'seriesName') ?? ticker),
+    fundName: src.fundName ?? ticker,
+    source: src.source,
     asOf,
-    filed: nport.filed,
+    filed: src.filed,
     pricedOn,
-    netAssets: Number(tag(xml, 'netAssets')) || 0,
-    allClasses: ref.classes > 1,
-    fee,
+    netAssets: src.netAssets,
+    allClasses: src.allClasses,
+    fee: src.fee,
     kind: stocksShare >= 80 ? 'stocks' : stocksShare <= 20 ? 'bonds' : 'mixed',
     count: all.length,
     holdings: kept.map((h) => ({ ...h, weight: round(h.weight), filedWeight: round(h.filedWeight) })),

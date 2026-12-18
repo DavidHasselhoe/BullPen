@@ -82,7 +82,13 @@ function at(times: number[], time: number): number {
 }
 
 /** The page's one big picture: the price over time, or the business behind it. */
-export function StockStage({ ticker, name, move, calm, fund = false }: { ticker: string; name: string; move: Move; calm: boolean; /** An ETF: no earnings marks, no business view. */ fund?: boolean }) {
+export function StockStage({ ticker, name, move, calm, fund = false, second }: {
+  ticker: string; name: string; move: Move; calm: boolean;
+  /** An ETF: no earnings marks, and no business view unless `second` replaces it. */
+  fund?: boolean;
+  /** The second view in place of the business one (the ETF page's "What's inside"). */
+  second?: { label: string; render: (toggle: React.ReactNode) => React.ReactNode };
+}) {
   const { t } = useTranslation('stock');
   const [view, setView] = useState<'price' | 'business'>('price');
   const [fullOpen, setFullOpen] = useState(false);
@@ -92,11 +98,12 @@ export function StockStage({ ticker, name, move, calm, fund = false }: { ticker:
   const { isAuthenticated } = useAuth();
   const openSignupGate = useSignupGate();
 
+  const toggle = fund && !second ? null : <ViewToggle view={view} setView={setView} second={second?.label} />;
   return (
     <section aria-label={t('stockNextStageAria', { name })} className="hn-stage relative px-4 pb-5 pt-5 sm:px-6 sm:pb-6 sm:pt-6">
       {view === 'price'
-        ? <PriceView ticker={ticker} name={name} move={move} calm={calm} fund={fund} range={shownRange} setRange={setRange} openFull={() => setFullOpen(true)} toggle={fund ? null : <ViewToggle view={view} setView={setView} />} />
-        : <BusinessView ticker={ticker} name={name} toggle={<ViewToggle view={view} setView={setView} />} />}
+        ? <PriceView ticker={ticker} name={name} move={move} calm={calm} fund={fund} range={shownRange} setRange={setRange} openFull={() => setFullOpen(true)} toggle={toggle} />
+        : second ? second.render(toggle) : <BusinessView ticker={ticker} name={name} toggle={toggle} />}
       {/* The signup hook is what a guest can't get, never the price itself. */}
       {!isAuthenticated && (
         <p className="mt-4 text-xs text-muted-foreground">
@@ -115,7 +122,7 @@ export function StockStage({ ticker, name, move, calm, fund = false }: { ticker:
   );
 }
 
-function ViewToggle({ view, setView }: { view: 'price' | 'business'; setView: (v: 'price' | 'business') => void }) {
+function ViewToggle({ view, setView, second }: { view: 'price' | 'business'; setView: (v: 'price' | 'business') => void; second?: string }) {
   const { t } = useTranslation('stock');
   return (
     <div role="group" aria-label={t('stockNextStageView')} className="relative inline-grid shrink-0 grid-cols-2 rounded-full bg-secondary p-[3px]">
@@ -128,14 +135,14 @@ function ViewToggle({ view, setView }: { view: 'price' | 'business'; setView: (v
           onClick={() => setView(v)}
           className={cn('hn-hit z-[1] inline-flex h-8 items-center justify-center whitespace-nowrap rounded-full px-4 text-[13px] font-medium transition-colors duration-300', v === view ? 'text-foreground' : 'text-muted-foreground hover:text-foreground')}
         >
-          {t(v === 'price' ? 'stockNextViewPrice' : 'stockNextViewBusiness')}
+          {v === 'price' ? t('stockNextViewPrice') : second ?? t('stockNextViewBusiness')}
         </button>
       ))}
     </div>
   );
 }
 
-function StageTitle({ title, sub, toggle }: { title: string | null; sub: string | null; toggle: React.ReactNode }) {
+export function StageTitle({ title, sub, toggle }: { title: string | null; sub: string | null; toggle: React.ReactNode }) {
   return (
     <div className="flex flex-col-reverse gap-4 sm:flex-row sm:items-start sm:justify-between">
       <div className="min-w-0">

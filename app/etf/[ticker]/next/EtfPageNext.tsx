@@ -11,7 +11,7 @@ import { useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
-import { useQuery } from '@tanstack/react-query';
+import { useQueries, useQuery } from '@tanstack/react-query';
 import { AlertDialog } from '@/components/alerts/AlertDialog';
 import { useAIPanel } from '@/components/ai/AIPanelProvider';
 import { CompanyLogo } from '@/components/company/CompanyLogo';
@@ -39,30 +39,66 @@ import type { Company } from '@/lib/types/database';
 import { StockBullNote, StockHeadline, StockLedger, useStockMove } from '../../../stock/[ticker]/next/StockOpening';
 import { StockStage } from '../../../stock/[ticker]/next/StockStage';
 import { StockPosition } from '../../../stock/[ticker]/next/StockUpClose';
+import { InsideView, holdingName, pointsOf, useFundMoves } from './EtfInside';
 
 interface CompanyResponse { success: boolean; company?: Company; error?: string }
 
-/** The fund's holdings, fee and size from its SEC filings. In the first render from the server; null when SEC has none (SPY, GLD). */
+const insideQuery = (ticker: string) => ({
+  queryKey: ['etf-inside', ticker],
+  queryFn: async (): Promise<FundInside | null> => {
+    const res = await fetch(`/api/etf/${encodeURIComponent(ticker)}/inside`);
+    if (!res.ok) throw new Error(`inside ${res.status}`);
+    return ((await res.json()) as { inside: FundInside | null }).inside;
+  },
+  staleTime: 60 * 60 * 1000,
+});
+
+/** The fund's holdings, fee and size from its SEC filings. In the first render from the server; null when there are none (GLD). */
 export function useFundInside(ticker: string) {
-  return useQuery<FundInside | null>({
-    queryKey: ['etf-inside', ticker],
-    queryFn: async () => {
-      const res = await fetch(`/api/etf/${encodeURIComponent(ticker)}/inside`);
-      if (!res.ok) throw new Error(`inside ${res.status}`);
-      return ((await res.json()) as { inside: FundInside | null }).inside;
-    },
-    enabled: !!ticker,
-    staleTime: 60 * 60 * 1000,
-  });
+  return useQuery({ ...insideQuery(ticker), enabled: !!ticker });
+}
+
+/** Share of two funds that is the same companies in the same amounts: the sum of the smaller weight of each company both hold. */
+function overlap(a: FundInside, b: FundInside): number {
+  const key = (x: FundInside['holdings'][number]) => [...x.tickers].sort()[0];
+  const weights = new Map(b.holdings.filter((x) => x.tickers.length).map((x) => [key(x), x.weight]));
+  return a.holdings.reduce((s, x) => s + (x.tickers.length ? Math.min(x.weight, weights.get(key(x)) ?? 0) : 0), 0);
+}
+
+/** "You also own VOO. 58% of QQQ is already inside VOO." The other fund you hold that shares the most with this one. */
+function FundOverlap({ ticker, inside }: { ticker: string; inside: FundInside }) {
+  const { t } = useTranslation('stock');
+  const { data: holdings } = useHoldings();
+  const others = [...new Set((holdings ?? []).filter((h) => h.asset_type === 'etf' && h.symbol.toUpperCase() !== ticker && (h.quantity ?? 0) > 1e-9).map((h) => h.symbol.toUpperCase()))].slice(0, 4);
+  const results = useQueries({ queries: others.map((o) => insideQuery(o)) });
+  const best = results
+    .map((q, i) => ({ other: others[i], pct: q.data ? overlap(inside, q.data) : 0 }))
+    .sort((a, b) => b.pct - a.pct)[0];
+  if (!best || best.pct < 10) return null;
+  return (
+    <p className="mt-6 max-w-[70ch] border-l-2 border-border pl-4 text-[15px] leading-relaxed text-(--body)">
+      {t('etfNextOverlap', { ticker, other: best.other, pct: `${Math.round(best.pct)}%` })}{' '}
+      <Link href={`/etf/${best.other}`} className="font-medium text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground">{t('etfNextOverlapOpen', { other: best.other })}</Link>
+    </p>
+  );
 }
 
 /** What Bull notices about a fund: worked out from its holdings, never written by AI. */
-function useFundFacts(ticker: string, inside: FundInside | null | undefined): string[] {
+function useFundFacts(ticker: string, inside: FundInside | null | undefined, moves: Record<string, number> | undefined): string[] {
   const { t } = useTranslation('stock');
   const locale = useIntlLocale();
   if (!inside) return [];
   const pct = (v: number) => `${v.toLocaleString(locale, { maximumFractionDigits: v >= 10 ? 0 : 1 })}%`;
   const out: string[] = [];
+  // The holding that moved the fund most in the latest session, once it is worth a sentence.
+  const mover = inside.holdings
+    .map((h) => ({ h, points: h.tickers[0] && moves?.[h.tickers[0]] != null ? pointsOf(h.weight, moves[h.tickers[0]]) : 0 }))
+    .sort((a, b) => Math.abs(b.points) - Math.abs(a.points))[0];
+  if (mover && Math.abs(mover.points) >= 0.15) {
+    out.push(t(mover.points > 0 ? 'etfNextFactMover_up' : 'etfNextFactMover_down', {
+      ticker, name: holdingName(mover.h), weight: pct(mover.h.weight), points: Math.abs(mover.points).toLocaleString(locale, { maximumFractionDigits: 2 }),
+    }));
+  }
   const top = inside.holdings[0];
   const top10 = inside.holdings.slice(0, 10).reduce((s, h) => s + h.weight, 0);
   if (inside.kind !== 'bonds' && inside.count > 20) out.push(t('etfNextFactTop10', { ticker, pct: pct(top10), count: inside.count.toLocaleString(locale) }));
@@ -158,7 +194,8 @@ export default function EtfPageNext({ initialName }: { initialName?: string }) {
   const move = useStockMove(ticker);
   const calm = useCalm(move.hasPrice, 'stock');
   const stats = snapshot.data?.statistics as Record<string, unknown> | null | undefined;
-  const facts = useFundFacts(ticker, inside);
+  const { data: moves } = useFundMoves(ticker, !!inside && inside.kind !== 'bonds');
+  const facts = useFundFacts(ticker, inside, moves);
 
   if (isNotFound) {
     return (
@@ -220,7 +257,7 @@ export default function EtfPageNext({ initialName }: { initialName?: string }) {
 
         {/* "QQQ rose 4.48% today.": a fund is known by its ticker, the board's choice. */}
         <StockHeadline name={ticker} ticker={ticker} move={move} delisted={false} calm={calm} />
-        <StockBullNote ticker={ticker} name={ticker} stats={stats} move={move} calm={calm} facts={facts} source={t('etfNextSource')} />
+        <StockBullNote ticker={ticker} name={ticker} stats={stats} move={move} calm={calm} facts={facts} source={t(inside?.source === 'issuer' ? 'etfNextSourceIssuer' : 'etfNextSource')} />
         <StockLedger
           ticker={ticker}
           stats={stats}
@@ -230,7 +267,17 @@ export default function EtfPageNext({ initialName }: { initialName?: string }) {
         />
 
         <div className="mt-10">
-          {hasRealQuote || snapshot.isLoading ? <StockStage ticker={ticker} name={ticker} move={move} calm={calm} fund /> : null}
+          {hasRealQuote || snapshot.isLoading ? (
+            <StockStage
+              ticker={ticker}
+              name={ticker}
+              move={move}
+              calm={calm}
+              fund
+              second={inside ? { label: t('etfNextViewInside'), render: (toggle) => <InsideView ticker={ticker} inside={inside} moves={moves} toggle={toggle} /> } : undefined}
+            />
+          ) : null}
+          {inside && <FundOverlap ticker={ticker} inside={inside} />}
           {isHeld && <StockSectionBoundary><StockPosition ticker={ticker} /></StockSectionBoundary>}
         </div>
       </main>
