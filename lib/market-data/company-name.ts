@@ -33,7 +33,8 @@ const KNOWN_AS: Record<string, string> = { IBM: 'IBM', AMD: 'AMD' };
 export function displayCompanyName(raw: string, ticker?: string): string {
   const known = ticker && KNOWN_AS[ticker.toUpperCase()];
   if (known) return known;
-  let name = raw.trim().replace(/^the\s+/i, '');
+  // "Boeing Co/The" is the data feed's way of writing "The Boeing Company".
+  let name = raw.trim().replace(/^the\s+/i, '').replace(/\/the$/i, '');
   let prev;
   do {
     prev = name;

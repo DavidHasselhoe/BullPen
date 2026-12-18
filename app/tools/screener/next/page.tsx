@@ -19,6 +19,7 @@ import { ColumnChooser } from '@/components/screener/ColumnChooser';
 import { ScreenerResults } from '@/components/screener/ScreenerResults';
 import { EMPTY_FILTERS, describeActiveFilters, type ScreenerFilterValues } from '@/components/screener/ScreenerFilters';
 import { getScreenerColumns } from '@/components/screener/screener-columns';
+import { BullFinding, Figures } from '@/components/screener-next/Findings';
 import { Sentence, type Sort } from '@/components/screener-next/Sentence';
 import { ToolBackLink } from '@/components/tools/ToolHeader';
 import { Button } from '@/components/ui/button';
@@ -197,6 +198,7 @@ function ScreenerNext() {
     sectors: string[];
     industries: string[];
     total: number;
+    universeSize?: number;
     view: string;
     /** The filters this count is for: the answer is built from them, never from a newer edit still loading. */
     filters: ScreenerFilterValues;
@@ -243,6 +245,7 @@ function ScreenerNext() {
 
   const conds = conditions(filters as unknown as Record<string, string>);
   const settled = conditions((data?.filters ?? debouncedFilters) as unknown as Record<string, string>);
+  const condIds = settled.map((c) => c.id);
   const scopeText = t(`scrNextScope_${scope}`);
   const count = total.toLocaleString(i18n.language);
   const kind = headlineKind(total, settled.length);
@@ -313,6 +316,13 @@ function ScreenerNext() {
               {t(`scrNextTry_${x.id}`)}
             </button>
           ))}
+        </div>
+      )}
+
+      {!loading && results.length > 0 && (
+        <div className={cn('mt-10 space-y-8 transition-opacity duration-150 sm:mt-14 sm:space-y-10', isFetching && 'opacity-60')}>
+          <BullFinding key={`${scope}|${qs}`} rows={results} conds={condIds} answer={answer} />
+          <Figures rows={results} universe={data?.universeSize ?? total} conds={condIds} loading={false} />
         </div>
       )}
 

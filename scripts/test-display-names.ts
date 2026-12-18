@@ -50,6 +50,7 @@ const cases: Array<[string, string]> = [
 ];
 for (const [raw, want] of cases) assert.equal(displayCompanyName(raw), want, raw);
 // Known by acronym once the ticker is passed, on the client as well as the server.
+assert.equal(displayCompanyName('Boeing Co/The'), 'Boeing');
 assert.equal(displayCompanyName('International Business Machines Corporation', 'IBM'), 'IBM');
 assert.equal(displayCompanyName('Advanced Micro Devices, Inc.', 'amd'), 'AMD');
 assert.equal(displayCompanyName('Oracle Corporation', 'ORCL'), 'Oracle');
