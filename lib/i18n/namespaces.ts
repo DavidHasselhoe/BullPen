@@ -44,6 +44,8 @@ export const ALWAYS_LOADED: readonly Namespace[] = ['common', 'languages', 'navi
  */
 export function namespacesForPath(pathname: string): Namespace[] {
   if (pathname.startsWith('/tools/economy')) return ['tools', 'economy'];
+  // The new Screener (served at /tools/screener in the Paper and Night preview) also uses the shared remake parts, whose copy lives in 'holdings'.
+  if (pathname === '/tools/screener/next') return ['tools', 'holdings'];
   if (pathname.startsWith('/tools')) return ['tools'];
   // The header's Alert and Watch buttons render on first paint: without these
   // two the server HTML said "triggerButtonLabel" and "watchlistWatch". The

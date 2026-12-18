@@ -216,8 +216,8 @@ export function getScreenerColumns(t: TFunction): ScreenerColumn[] {
         <span
           className={cn(
             'tabular-nums',
-            pct > 0 && (isLive ? 'text-emerald-500' : 'text-emerald-500/60'),
-            pct < 0 && (isLive ? 'text-red-500' : 'text-red-500/60'),
+            pct > 0 && (isLive ? 'text-gain-text' : 'text-gain-text/60'),
+            pct < 0 && (isLive ? 'text-loss-text' : 'text-loss-text/60'),
           )}
           title={isLive ? undefined : t('screenerColLastCloseChangeTitle')}
         >
@@ -256,7 +256,7 @@ export function getScreenerColumns(t: TFunction): ScreenerColumn[] {
       const pct = pctVs(currentPrice(row, live), row.day200_ma);
       if (pct == null) return '—';
       return (
-        <span className={cn(pct > 0 && 'text-emerald-500', pct < 0 && 'text-red-500')}>
+        <span className={cn(pct > 0 && 'text-gain-text', pct < 0 && 'text-loss-text')}>
           {pct > 0 ? '+' : ''}{fmtPct(pct, 1)}
         </span>
       );
@@ -387,7 +387,7 @@ export function getScreenerColumns(t: TFunction): ScreenerColumn[] {
     width: 76,
     getValue: (row) => row.eps_ttm,
     render: (row) => (
-      <span className={cn(row.eps_ttm != null && row.eps_ttm < 0 && 'text-red-500')}>
+      <span className={cn(row.eps_ttm != null && row.eps_ttm < 0 && 'text-loss-text')}>
         {row.eps_ttm != null ? `$${row.eps_ttm.toFixed(2)}` : '—'}
       </span>
     ),
@@ -415,8 +415,8 @@ export function getScreenerColumns(t: TFunction): ScreenerColumn[] {
     getValue: (row) => fractionToPct(row.profit_margin),
     render: (row) => (
       <span className={cn(
-        row.profit_margin != null && row.profit_margin < 0 && 'text-red-500',
-        row.profit_margin != null && row.profit_margin > 0.2 && 'text-emerald-600 dark:text-emerald-400',
+        row.profit_margin != null && row.profit_margin < 0 && 'text-loss-text',
+        row.profit_margin != null && row.profit_margin > 0.2 && 'text-gain-text',
       )}>
         {row.profit_margin != null ? fmtFractionAsPct(row.profit_margin, 1) : '—'}
       </span>
@@ -432,8 +432,8 @@ export function getScreenerColumns(t: TFunction): ScreenerColumn[] {
     getValue: (row) => row.revenue_growth_yoy,
     render: (row) => (
       <span className={cn(
-        row.revenue_growth_yoy != null && row.revenue_growth_yoy < 0 && 'text-red-500',
-        row.revenue_growth_yoy != null && row.revenue_growth_yoy > 10 && 'text-emerald-600 dark:text-emerald-400',
+        row.revenue_growth_yoy != null && row.revenue_growth_yoy < 0 && 'text-loss-text',
+        row.revenue_growth_yoy != null && row.revenue_growth_yoy > 10 && 'text-gain-text',
       )}>
         {row.revenue_growth_yoy != null ? fmtPct(row.revenue_growth_yoy, 1) : '—'}
       </span>
@@ -449,8 +449,8 @@ export function getScreenerColumns(t: TFunction): ScreenerColumn[] {
     getValue: (row) => row.earnings_growth_yoy,
     render: (row) => (
       <span className={cn(
-        row.earnings_growth_yoy != null && row.earnings_growth_yoy < 0 && 'text-red-500',
-        row.earnings_growth_yoy != null && row.earnings_growth_yoy > 10 && 'text-emerald-600 dark:text-emerald-400',
+        row.earnings_growth_yoy != null && row.earnings_growth_yoy < 0 && 'text-loss-text',
+        row.earnings_growth_yoy != null && row.earnings_growth_yoy > 10 && 'text-gain-text',
       )}>
         {row.earnings_growth_yoy != null ? fmtPct(row.earnings_growth_yoy, 1) : '—'}
       </span>

@@ -95,9 +95,9 @@ function getPresets(t: TFunction): Preset[] {
   ];
 }
 
-type RangeId = 'health' | 'marketCap' | 'pe' | 'pb' | 'profitMargin' | 'revenueGrowth' | 'beta' | 'divYield' | 'week52';
+export type RangeId = 'health' | 'marketCap' | 'pe' | 'pb' | 'profitMargin' | 'revenueGrowth' | 'beta' | 'divYield' | 'week52';
 
-interface RangeDef {
+export interface RangeDef {
   label: string;
   unit?: '$B' | '%';
   /** Short "what's a good range" anchor — beginners learn while filtering, power users ignore it. */
@@ -110,7 +110,7 @@ interface RangeDef {
 }
 
 /** One source for the sidebar inputs, the active-filter chips and the zero-result "remove X" button. */
-function getRanges(t: TFunction): Record<RangeId, RangeDef> {
+export function getRanges(t: TFunction): Record<RangeId, RangeDef> {
   return {
     // Bands match the Health Score's own labels (lib/finance/health-score.ts).
     health: { label: t('screenerHealthScoreLabel'), hint: t('screenerHealthScoreHint'), minKey: 'healthScoreMin', maxKey: 'healthScoreMax', step: '5',
@@ -206,7 +206,7 @@ interface ScreenerFiltersProps {
   saveScope?: SavedScreenScope;
 }
 
-function RangeFilter({
+export function RangeFilter({
   def: { label, unit, hint, minKey, maxKey, step, choices },
   filters,
   onChange,
@@ -273,6 +273,48 @@ function RangeFilter({
           step={step}
         />
       </div>
+    </div>
+  );
+}
+
+/** Sector, then the industries inside it. Also the new screener's "kind of business" editor. */
+export function SectorFilter({ filters, sectors, industries, onChange }: Pick<ScreenerFiltersProps, 'filters' | 'sectors' | 'industries' | 'onChange'>) {
+  const { t } = useTranslation('tools');
+  return (
+    <div className="space-y-3">
+      <div className="space-y-1.5">
+        <Label className="text-xs font-medium text-muted-foreground">{t('screenerSectorLabel')}</Label>
+        <Select
+          value={filters.sector || 'all'}
+          onValueChange={(v) => onChange({ ...filters, sector: v === 'all' ? '' : v, industry: '' })}
+        >
+          <SelectTrigger className="h-8 text-xs">
+            <SelectValue placeholder={t('screenerAnySector')} />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">{t('screenerAnySector')}</SelectItem>
+            {sectors.map((s) => (
+              <SelectItem key={s} value={s}>{s}</SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+
+      {industries.length > 0 && (
+        <div className="space-y-1.5">
+          <Label className="text-xs font-medium text-muted-foreground">{t('screenerIndustryLabel')}</Label>
+          {/* 125 industries with no sector picked, so it searches. */}
+          <SearchableSelect
+            size="sm"
+            className="text-xs"
+            value={filters.industry || 'all'}
+            onValueChange={(v) => onChange({ ...filters, industry: v === 'all' ? '' : v })}
+            pinned={[{ value: 'all', label: t('screenerAnyIndustry') }]}
+            options={industries.map((ind) => ({ value: ind, label: ind }))}
+            searchPlaceholder={t('screenerIndustrySearch')}
+          />
+        </div>
+      )}
     </div>
   );
 }
@@ -354,42 +396,7 @@ export function ScreenerFilters({ filters, sectors, industries, onChange, onRese
         />
       )}
 
-      {/* Sector & Industry */}
-      <div className="space-y-3">
-        <div className="space-y-1.5">
-          <Label className="text-xs font-medium text-muted-foreground">{t('screenerSectorLabel')}</Label>
-          <Select
-            value={filters.sector || 'all'}
-            onValueChange={(v) => onChange({ ...filters, sector: v === 'all' ? '' : v, industry: '' })}
-          >
-            <SelectTrigger className="h-8 text-xs">
-              <SelectValue placeholder={t('screenerAnySector')} />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">{t('screenerAnySector')}</SelectItem>
-              {sectors.map((s) => (
-                <SelectItem key={s} value={s}>{s}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-
-        {industries.length > 0 && (
-          <div className="space-y-1.5">
-            <Label className="text-xs font-medium text-muted-foreground">{t('screenerIndustryLabel')}</Label>
-            {/* 125 industries with no sector picked, so it searches. */}
-            <SearchableSelect
-              size="sm"
-              className="text-xs"
-              value={filters.industry || 'all'}
-              onValueChange={(v) => onChange({ ...filters, industry: v === 'all' ? '' : v })}
-              pinned={[{ value: 'all', label: t('screenerAnyIndustry') }]}
-              options={industries.map((ind) => ({ value: ind, label: ind }))}
-              searchPlaceholder={t('screenerIndustrySearch')}
-            />
-          </div>
-        )}
-      </div>
+      <SectorFilter filters={filters} sectors={sectors} industries={industries} onChange={onChange} />
 
       {/* Health Score */}
       <RangeFilter def={ranges.health} filters={filters} onChange={onChange} />
