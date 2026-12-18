@@ -1135,5 +1135,17 @@
   "assetNextUpLongAllBehind": "Behind the S&P 500 over every period here.",
   "assetNextUpLongAheadBehind": "Ahead over {{short}}, behind over {{long}}.",
   "assetNextUpLongBehindAhead": "Behind over {{short}}, ahead over {{long}}.",
-  "assetNextUpEventsSub": "Releases that tend to move {{name}}."
+  "assetNextUpEventsSub": "Releases that tend to move {{name}}.",
+  "assetNextDeepDrivers": "What moves {{name}}",
+  "assetNextDeepDriversDesc": "What pushes the price up and down, in plain words.",
+  "assetNextDeepDiff": "The spot price or a fund",
+  "assetNextDeepDiffDesc": "Why a fund never matches the price exactly.",
+  "assetNextDeepAboutDesc": "What this price is, in two lines.",
+  "assetNextDeepAboutDescProfile": "What it is, in a few lines.",
+  "assetNextDeepLearn": "How the economy moves prices",
+  "assetNextDeepLearnDesc": "A short Academy lesson on rates, jobs, inflation and oil.",
+  "assetNextDeepLearnCrypto": "Crypto and commodities, explained",
+  "assetNextDeepLearnCryptoDesc": "A short Academy lesson for beginners.",
+  "assetNextDeepLearnForex": "What currencies do to your returns",
+  "assetNextDeepLearnForexDesc": "An Academy lesson, part of Pro."
 }

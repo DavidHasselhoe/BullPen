@@ -24,6 +24,7 @@ import { StockBullNote } from '../../../stock/[ticker]/next/StockOpening';
 import { StockStage } from '../../../stock/[ticker]/next/StockStage';
 import { AssetHeadline, AssetLedger, priceFormatter, quoteCurrency, useAssetFacts, useAssetMove, useMarketStatus } from './AssetOpening';
 import { OwnView } from './AssetOwn';
+import { AssetDeeper } from './AssetDeeper';
 import { AssetNextTo, AssetUpClose } from './AssetUpClose';
 
 export default function AssetPageNext() {
@@ -124,6 +125,7 @@ export default function AssetPageNext() {
 
         <AssetNextTo ticker={ticker} symbol={symbol} name={name} type={type} commodity={commodity} move={move} />
         <AssetUpClose ticker={ticker} name={name} type={type} commodity={commodity} move={move} fmt={fmt} />
+        <AssetDeeper symbol={symbol} name={name} type={type} commodity={commodity} description={profile?.description} />
       </main>
     </div>
   );

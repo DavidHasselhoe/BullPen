@@ -35,7 +35,7 @@ const fmtPct = (pct: number, digits = 2) => (isFlat(pct) ? '0.00%' : `${pct > 0 
 const tone = (pct: number) => (isFlat(pct) ? 'text-muted-foreground' : pct > 0 ? 'text-emerald-400' : 'text-red-400');
 
 /** Driver copy is shared within a family: silver adds industry to gold's, platinum and palladium share theirs. */
-const DRIVERS: Record<Commodity['id'], { set: string; count: number }> = {
+export const DRIVERS: Record<Commodity['id'], { set: string; count: number }> = {
   xau: { set: 'gold', count: 4 },
   xag: { set: 'silver', count: 3 },
   xpt: { set: 'pgm', count: 3 },
