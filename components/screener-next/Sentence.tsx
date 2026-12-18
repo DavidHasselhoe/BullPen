@@ -9,14 +9,11 @@ import { RangeFilter, SectorFilter, getRanges, type ScreenerFilterValues } from 
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { SORTS, conditions, sortKeyOf, type Cond, type CondId } from '@/lib/screener/sentence';
 import { cn } from '@/lib/utils';
+import { Option, chev, slot } from './parts';
+import { ScopeSlot } from './ScopeSlot';
 
 export type Sort = [string, 'asc' | 'desc'];
 
-const slot =
-  'hn-hit inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-border bg-card px-3 align-middle text-[17px] leading-tight text-foreground transition-colors hover:border-muted-foreground aria-expanded:border-foreground sm:text-lg';
-const chev = (
-  <svg viewBox="0 0 16 16" aria-hidden className="h-3.5 w-3.5 shrink-0 text-muted-foreground" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4.5 6.5 8 10l3.5-3.5" /></svg>
-);
 const pop = 'w-[min(20rem,calc(100vw-2rem))] p-4';
 const GROUPS: CondId[] = ['sector', 'health', 'divYield', 'revenueGrowth', 'profitMargin', 'pe', 'pb', 'marketCap', 'beta', 'week52'];
 
@@ -43,11 +40,7 @@ export function Sentence({ filters, sectors, industries, onChange, scope, scopes
   return (
     <p className="max-w-[960px] text-pretty text-lg leading-[2.6] text-(--body) sm:text-xl sm:leading-[2.4]">
       {t('scrNextSentenceStart')}{' '}
-      <Pick label={t('scrNextScopeLabel')} text={t(`scrNextScope_${scope}`)}>
-        {(close) => scopes.map((s) => (
-          <Option key={s} on={s === scope} onClick={() => { onScope(s); close(); }}>{t(`scrNextScope_${s}`)}</Option>
-        ))}
-      </Pick>{' '}
+      <ScopeSlot scope={scope} scopes={scopes} onScope={onScope} />{' '}
       {conds.length > 0 && <>{t('scrNextThat')}{' '}</>}
       {conds.map((c, i) => (
         <span key={c.id}>
@@ -80,19 +73,6 @@ function Pick({ label, text, children }: { label: string; text: string; children
   );
 }
 
-function Option({ on, onClick, children }: { on: boolean; onClick: () => void; children: ReactNode }) {
-  return (
-    <button
-      type="button"
-      aria-pressed={on}
-      onClick={onClick}
-      className="flex min-h-10 items-center justify-between gap-3 rounded-lg px-3 text-left text-sm text-foreground transition-colors hover:bg-muted aria-pressed:font-medium"
-    >
-      {children}
-      {on && <svg viewBox="0 0 16 16" aria-hidden className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m3.5 8.5 3 3 6-7" /></svg>}
-    </button>
-  );
-}
 
 type EditorProps = { filters: ScreenerFilterValues; sectors: string[]; industries: string[]; onChange: (next: ScreenerFilterValues) => void };
 

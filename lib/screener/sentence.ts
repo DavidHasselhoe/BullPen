@@ -99,9 +99,9 @@ export const sortKeyOf = ([key, dir]: [string, 'asc' | 'desc']) =>
   SORTS.some(([k, d]) => k === key && d === dir) ? `scrNextSort_${key}_${dir}` : null;
 
 /** Which headline the answer takes. Two conditions still read as one sentence; three and up are counted. */
-export function headlineKind(count: number, conds: number): 'none' | 'one' | 'all' | 'list' | 'many' {
+export function headlineKind(count: number, conds: number): 'none' | 'one' | 'both' | 'all' | 'list' | 'many' {
   if (count === 0) return 'none';
   if (count === 1) return 'one';
-  if (conds === 0) return 'all';
+  if (conds === 0) return count === 2 ? 'both' : 'all';
   return conds <= 2 ? 'list' : 'many';
 }

@@ -24,6 +24,7 @@ assert.deepEqual(conditions({ marketCapMin: '10', marketCapMax: '200' })[0].valu
 assert.equal(headlineKind(0, 2), 'none');
 assert.equal(headlineKind(1, 0), 'one');
 assert.equal(headlineKind(500, 0), 'all');
+assert.equal(headlineKind(2, 0), 'both');
 assert.equal(headlineKind(66, 2), 'list');
 assert.equal(headlineKind(16, 3), 'many');
 

@@ -3,9 +3,8 @@
 // The new Screener (direction A from the Screener board, 2026-12-18): the
 // filters are one sentence you edit, and the headline answers it. Lives beside
 // app/tools/screener until the switch. ponytail: the filter, view and price
-// plumbing is copied from app/tools/screener/page.tsx (custom views and the
-// cherry-pick search come in a later phase); when this replaces the old page,
-// it becomes that page.
+// plumbing is copied from app/tools/screener/page.tsx; when this replaces the
+// old page, it becomes that page.
 
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -20,6 +19,9 @@ import { ScreenerResults } from '@/components/screener/ScreenerResults';
 import { EMPTY_FILTERS, describeActiveFilters, type ScreenerFilterValues } from '@/components/screener/ScreenerFilters';
 import { getScreenerColumns } from '@/components/screener/screener-columns';
 import { BullFinding, Figures } from '@/components/screener-next/Findings';
+import { listIdOf, pickedOf, scopeLabel } from '@/components/screener-next/ScopeSlot';
+import { SavedButton } from '@/components/screener-next/SavedButton';
+import { SummaryBar } from '@/components/screener-next/SummaryBar';
 import { Sentence, type Sort } from '@/components/screener-next/Sentence';
 import { ToolBackLink } from '@/components/tools/ToolHeader';
 import { Button } from '@/components/ui/button';
@@ -29,7 +31,9 @@ import { useDebounce } from '@/hooks/use-debounce';
 import { useHeatmapStream } from '@/hooks/use-heatmap-stream';
 import { useHoldings } from '@/hooks/use-holdings';
 import { useScreenerColumns } from '@/hooks/use-screener-columns';
-import { useScreenerFilterPresets } from '@/hooks/use-screener-filter-presets';
+import { useScreenerFilterPresets, type ScreenerFilterPreset } from '@/hooks/use-screener-filter-presets';
+import type { SavedScreenScope } from '@/lib/screener/saved-screen-limits';
+import { useScreenerViews } from '@/hooks/use-screener-views';
 import { useIsOvernight, useTradingSession } from '@/hooks/use-trading-session';
 import { useWatchlist } from '@/hooks/use-watchlist';
 import { cn } from '@/lib/utils';
@@ -80,7 +84,9 @@ function buildQueryString(filters: ScreenerFilterValues, symbols: string | null,
 /** The address bar is the screen: a link or a reload opens the same sentence. */
 function urlFor(scope: string, filters: ScreenerFilterValues, sort: string) {
   const params = new URLSearchParams();
-  if (scope !== 'sp500') params.set('view', scope);
+  const picked = pickedOf(scope);
+  if (picked.length) params.set('symbols', picked.join(','));
+  else if (scope !== 'sp500') params.set('view', listIdOf(scope) ?? scope);
   for (const key of FILTER_KEYS) if (filters[key]) params.set(key, filters[key]);
   if (sort !== DEFAULT_SORT.join('.')) params.set('sort', sort);
   return params.toString() ? `?${params.toString()}` : window.location.pathname;
@@ -96,7 +102,15 @@ const readSort = (v: string | null): Sort => {
 const columnsFor = (f: ScreenerFilterValues) =>
   [...new Set(conditions(f as unknown as Record<string, string>).flatMap((c) => COND_VIEW[c.id].columns))];
 
-const readScope = (v: string | null) => (v && (SCOPES.includes(v) || v === 'holdings' || v === 'watchlist') ? v : 'sp500');
+/** ?view=nasdaq100, ?view=<a list's id>, or ?symbols=AAPL,MSFT for companies picked by name. */
+function readScope(sp: URLSearchParams): string {
+  const picked = (sp.get('symbols') ?? '').toUpperCase().split(',').filter((x) => /^[A-Z0-9.\-]{1,10}$/.test(x));
+  if (picked.length) return `picked:${[...new Set(picked)].join(',')}`;
+  const v = sp.get('view');
+  if (v && (SCOPES.includes(v) || v === 'holdings' || v === 'watchlist')) return v;
+  if (v && /^[0-9a-f-]{8,40}$/i.test(v)) return `list:${v}`;
+  return 'sp500';
+}
 
 function ScreenerNext() {
   const { t, i18n } = useTranslation('tools');
@@ -106,7 +120,7 @@ function ScreenerNext() {
 
   const [filters, setFilters] = useState<ScreenerFilterValues>(() => filtersFromParams(searchParams));
   const debouncedFilters = useDebounce(filters, 350);
-  const [scope, setScope] = useState(() => readScope(searchParams.get('view')));
+  const [scope, setScope] = useState(() => readScope(searchParams));
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(50);
   // The order the sentence asked for. The table only reads it on mount, so `n` remounts it.
@@ -154,7 +168,7 @@ function ScreenerNext() {
     setSeenAddress(address);
     const next = filtersFromParams(searchParams);
     if (FILTER_KEYS.some((k) => next[k] !== debouncedFilters[k])) { setFilters(next); setPresetColumns(columnsFor(next)); setPage(1); }
-    const v = readScope(searchParams.get('view'));
+    const v = readScope(searchParams);
     if (v !== scope) { setScope(v); setPage(1); }
     const by = readSort(searchParams.get('sort'));
     if (by.join('.') !== tableSort.join('.')) setSort((x) => ({ by, n: x.n + 1 }));
@@ -162,12 +176,16 @@ function ScreenerNext() {
 
   // ?screen=<id> (a saved-screen alert's link): open that screen on the universe its alert checks, once the screens load.
   const { data: savedScreens } = useScreenerFilterPresets();
+  const openScreen = (screen: ScreenerFilterPreset) => {
+    const next = { ...EMPTY_FILTERS, ...screen.filters };
+    setFilters(next); setPresetColumns(columnsFor(next)); setScope(screen.scope); setPage(1);
+  };
   const screenId = searchParams.get('screen');
   const [openedScreen, setOpenedScreen] = useState<string | null>(null);
   if (screenId && savedScreens && openedScreen !== screenId) {
     setOpenedScreen(screenId);
     const screen = savedScreens.find((x) => x.id === screenId);
-    if (screen) { const next = { ...EMPTY_FILTERS, ...screen.filters }; setFilters(next); setPresetColumns(columnsFor(next)); setScope(screen.scope); setPage(1); }
+    if (screen) openScreen(screen);
   }
 
   // The address follows the settled filters and the scope. Not on the first run: it is already right.
@@ -181,12 +199,16 @@ function ScreenerNext() {
 
   const { data: holdings = [], isLoading: holdingsLoading } = useHoldings();
   const { data: watchItems = [], isLoading: watchLoading } = useWatchlist();
-  const listLoading = (scope === 'holdings' && holdingsLoading) || (scope === 'watchlist' && watchLoading);
+  const { data: lists = [], isLoading: listsLoading } = useScreenerViews();
+  const listLoading = (scope === 'holdings' && holdingsLoading) || (scope === 'watchlist' && watchLoading) || (!!listIdOf(scope) && listsLoading);
   const symbols = useMemo(() => {
     if (scope === 'holdings') return [...new Set(holdings.filter(isOpenPosition).map((h) => h.symbol))].join(',') || '__none__';
     if (scope === 'watchlist') return [...new Set(watchItems.map((i) => i.symbol))].join(',') || '__none__';
+    if (pickedOf(scope).length) return pickedOf(scope).join(',');
+    const id = listIdOf(scope);
+    if (id) return lists.find((l) => l.id === id)?.tickers.join(',') || '__none__';
     return null;
-  }, [scope, holdings, watchItems]);
+  }, [scope, holdings, watchItems, lists]);
   const scopes = isAuthenticated ? [...SCOPES, 'holdings', 'watchlist'] : SCOPES;
 
   const qs = useMemo(
@@ -246,12 +268,13 @@ function ScreenerNext() {
   const conds = conditions(filters as unknown as Record<string, string>);
   const settled = conditions((data?.filters ?? debouncedFilters) as unknown as Record<string, string>);
   const condIds = settled.map((c) => c.id);
-  const scopeText = t(`scrNextScope_${scope}`);
+  const scopeText = scopeLabel(t, scope, lists);
   const count = total.toLocaleString(i18n.language);
   const kind = headlineKind(total, settled.length);
   const answer =
     kind === 'none' ? t('scrNextAnswer_none', { scope: scopeText })
     : kind === 'one' ? t('scrNextAnswer_one', { name: results[0] ? displayCompanyName(results[0].name ?? results[0].ticker, results[0].ticker) : '', scope: scopeText })
+    : kind === 'both' ? t('scrNextAnswer_both', { scope: scopeText })
     : kind === 'all' ? t('scrNextAnswer_all', { count, scope: scopeText })
     : kind === 'list' ? t('scrNextAnswer_list', { count, scope: scopeText, conds: settled.map((c) => t(c.key, c.values)).join(` ${t('scrNextAnd')} `) })
     : t('scrNextAnswer_many', { count, scope: scopeText, n: settled.length });
@@ -279,7 +302,10 @@ function ScreenerNext() {
           <h1 className="whitespace-nowrap text-[15px] font-semibold">{t('scrNextTitle')}</h1>
           <SessionPill session={session} overnight={overnight} live={connected} delayed={false} />
         </div>
-        <ThemeButton />
+        <div className="flex items-center gap-2">
+          <SavedButton filters={filters} saveScope={isIndexScope(scope) || scope === 'all' ? scope as SavedScreenScope : 'sp500'} onOpen={openScreen} />
+          <ThemeButton />
+        </div>
       </div>
 
       <section className="pb-6 pt-6 sm:pb-8 sm:pt-10" aria-live="polite" aria-busy={loading}>
@@ -291,6 +317,8 @@ function ScreenerNext() {
       </section>
       {overnight && <OvernightNotice className="-mt-2 mb-6 max-w-[70ch] text-sm" />}
 
+      <SummaryBar targetId="scr-sentence" text={loading ? '' : answer} />
+      <div id="scr-sentence" className="scroll-mt-24">
       <Sentence
         filters={filters}
         sectors={data?.sectors ?? []}
@@ -303,6 +331,7 @@ function ScreenerNext() {
         sortColumn={columnLabel}
         onSort={reorder}
       />
+      </div>
       {conds.length === 0 && (
         <div className="mt-4 flex flex-wrap items-center gap-2">
           <span className="mr-1 text-sm text-muted-foreground">{t('scrNextTry')}</span>

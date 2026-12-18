@@ -17,6 +17,8 @@ interface Props {
   /** Currently picked tickers (uppercase). */
   value: string[];
   onChange: (tickers: string[]) => void;
+  /** Shown while nothing is picked. */
+  placeholder?: string;
 }
 
 interface Option {
@@ -30,7 +32,7 @@ function looksLikeTicker(s: string): boolean {
   return /^[A-Z0-9.\-]{1,6}$/.test(s.toUpperCase());
 }
 
-export function ScreenerSearchBar({ universe, value, onChange }: Props) {
+export function ScreenerSearchBar({ universe, value, onChange, placeholder }: Props) {
   const { t } = useTranslation('tools');
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
@@ -196,7 +198,7 @@ export function ScreenerSearchBar({ universe, value, onChange }: Props) {
           onPaste={handlePaste}
           onFocus={() => setFocused(true)}
           onBlur={() => setTimeout(() => setFocused(false), 120)}
-          placeholder={value.length === 0 ? t('screenerSearchPlaceholderEmpty') : t('screenerSearchPlaceholderMore')}
+          placeholder={value.length === 0 ? (placeholder ?? t('screenerSearchPlaceholderEmpty')) : t('screenerSearchPlaceholderMore')}
           aria-label={t('screenerSearchAriaLabel')}
           aria-expanded={showDropdown}
           role="combobox"
