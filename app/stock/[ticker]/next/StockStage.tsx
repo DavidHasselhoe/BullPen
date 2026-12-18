@@ -82,8 +82,12 @@ function at(times: number[], time: number): number {
 }
 
 /** The page's one big picture: the price over time, or the business behind it. */
-export function StockStage({ ticker, name, move, calm, fund = false, second }: {
+export function StockStage({ ticker, name, move, calm, fund = false, second, price, label }: {
   ticker: string; name: string; move: Move; calm: boolean;
+  /** How a price reads: dollars to the cent by default; a currency pair or a tiny coin needs more digits. */
+  price?: (v: number, digits?: number) => string;
+  /** What the signup line calls it, when the ticker is a slug (XAU-USD reads XAU/USD). */
+  label?: string;
   /** An ETF: no earnings marks, and no business view unless `second` replaces it. */
   fund?: boolean;
   /** The second view in place of the business one (the ETF page's "What's inside"). */
@@ -102,15 +106,15 @@ export function StockStage({ ticker, name, move, calm, fund = false, second }: {
   return (
     <section aria-label={t('stockNextStageAria', { name })} className="hn-stage relative px-4 pb-5 pt-5 sm:px-6 sm:pb-6 sm:pt-6">
       {view === 'price'
-        ? <PriceView ticker={ticker} name={name} move={move} calm={calm} fund={fund} range={shownRange} setRange={setRange} openFull={() => setFullOpen(true)} toggle={toggle} />
+        ? <PriceView ticker={ticker} name={name} move={move} calm={calm} fund={fund} usd={price ?? usd} range={shownRange} setRange={setRange} openFull={() => setFullOpen(true)} toggle={toggle} />
         : second ? second.render(toggle) : <BusinessView ticker={ticker} name={name} toggle={toggle} />}
       {/* The signup hook is what a guest can't get, never the price itself. */}
       {!isAuthenticated && (
         <p className="mt-4 text-xs text-muted-foreground">
-          {t('stockPricePanelGuestPitch', { ticker })}{' '}
+          {t('stockPricePanelGuestPitch', { ticker: label ?? ticker })}{' '}
           <button
             type="button"
-            onClick={() => openSignupGate({ source: 'stock_price', context: t('stockPricePanelGuestContext', { ticker }) })}
+            onClick={() => openSignupGate({ source: 'stock_price', context: t('stockPricePanelGuestContext', { ticker: label ?? ticker }) })}
             className="font-medium text-foreground underline-offset-4 hover:underline"
           >
             {t('stockPricePanelGuestCta')}
@@ -156,8 +160,8 @@ export function StageTitle({ title, sub, toggle }: { title: string | null; sub: 
 
 // ─── The price ────────────────────────────────────────────────────────────────
 
-function PriceView({ ticker, name, move, calm, fund, range, setRange, openFull, toggle }: {
-  ticker: string; name: string; move: Move; calm: boolean; fund: boolean; range: ChartRange;
+function PriceView({ ticker, name, move, calm, fund, usd, range, setRange, openFull, toggle }: {
+  ticker: string; name: string; move: Move; calm: boolean; fund: boolean; usd: (v: number, digits?: number) => string; range: ChartRange;
   setRange: (r: ChartRange) => void; openFull: () => void; toggle: React.ReactNode;
 }) {
   const { t, i18n } = useTranslation('stock');

@@ -82,6 +82,40 @@ export function slugToAssetPath(symbolOrSlug: string, instrumentType?: string): 
 
 // ─── Type inference ───────────────────────────────────────────────────────────
 
+// ─── Big coins and currency pairs ─────────────────────────────────────────────
+// Neither TwelveData's profile nor our search index names a crypto pair, so the
+// biggest coins are named here (proper nouns, never translated). The asset page
+// shows a coin's neighbours from this list, and a pair's from the majors below.
+export const CRYPTO_MAJORS: { ticker: string; name: string }[] = [
+  { ticker: 'BTC/USD', name: 'Bitcoin' },
+  { ticker: 'ETH/USD', name: 'Ethereum' },
+  { ticker: 'XRP/USD', name: 'XRP' },
+  { ticker: 'BNB/USD', name: 'BNB' },
+  { ticker: 'SOL/USD', name: 'Solana' },
+  { ticker: 'DOGE/USD', name: 'Dogecoin' },
+  { ticker: 'ADA/USD', name: 'Cardano' },
+];
+export const FOREX_MAJORS = ['EUR/USD', 'USD/JPY', 'GBP/USD', 'USD/CHF', 'AUD/USD', 'USD/CAD'];
+
+let isoCodes: Set<string> | undefined;
+/**
+ * EUR/USD, USD/JPY: both sides are real currency codes. inferAssetType's
+ * pattern reads every such pair as crypto; the asset page asks this first.
+ */
+export function isCurrencyPair(symbol: string): boolean {
+  const [base, quote] = symbol.toUpperCase().split('/');
+  if (!base || !quote) return false;
+  isoCodes ??= new Set(Intl.supportedValuesOf('currency'));
+  // Gold, silver, platinum and palladium have ISO codes too (XAU...); they are commodities.
+  return isoCodes.has(base) && isoCodes.has(quote) && !base.startsWith('X');
+}
+
+/** "Bitcoin" for BTC/USD; an unlisted pair by its coin ("PEPE"), never "PEPE/USD". */
+export function cryptoName(symbol: string): string {
+  const sym = symbol.toUpperCase();
+  return CRYPTO_MAJORS.find((c) => c.ticker === sym)?.name ?? sym.split('/')[0];
+}
+
 // ─── Commodities ──────────────────────────────────────────────────────────────
 // Spot prices TwelveData quotes. Its symbol search never returns these for
 // "gold" or "oil" (only gold ETFs, mostly foreign), so they are listed here and

@@ -50,7 +50,7 @@ const EVENT_KINDS: Record<Commodity['group'], EconomicKind[]> = {
   oil: ['fomc', 'cpi', 'jobs'],
 };
 
-function useCommodityData(slug: string) {
+export function useCommodityData(slug: string, enabled = true) {
   return useQuery<CommodityData | null>({
     queryKey: ['commodity-insights', slug],
     queryFn: async () => {
@@ -60,6 +60,7 @@ function useCommodityData(slug: string) {
     },
     staleTime: 60 * 1000,
     refetchInterval: 2 * 60 * 1000,
+    enabled,
   });
 }
 
