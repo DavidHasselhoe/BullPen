@@ -2,20 +2,21 @@ export type AssetType = 'stock' | 'crypto' | 'commodity' | 'forex' | 'etf' | 'un
 
 // Well-known ETF tickers — used as a heuristic fallback when instrumentType is absent.
 // Covers the vast majority of ETFs users will encounter in watchlists / trending / search.
-const KNOWN_ETF_TICKERS = new Set([
+// Also the ETF pages robots.ts lets crawlers in on, so every fund in lib/etf/peers.ts belongs here.
+export const KNOWN_ETF_TICKERS = new Set([
   // Broad market
-  'SPY','IVV','VOO','VTI','ITOT','SCHB','SPTM','ESGU',
+  'SPY','IVV','VOO','VTI','ITOT','SCHB','SPTM','ESGU','SPLG',
   // Nasdaq / growth
-  'QQQ','QQQM','TQQQ','SQQQ','VUG','IWF','SCHG','SPYG',
+  'QQQ','QQQM','TQQQ','SQQQ','VUG','IWF','SCHG','SPYG','MGK',
   // Small / mid cap
-  'IWM','IWO','IWN','IJR','IJH','MDY','VBR','VBK',
+  'IWM','IWO','IWN','IJR','IJH','MDY','VBR','VBK','VB','VO','SCHA',
   // International
-  'VEA','IEFA','EFA','SPDW','VWO','EEM','IEMG','GWL',
+  'VEA','IEFA','EFA','SPDW','VWO','EEM','IEMG','GWL','VXUS','IXUS','SCHF','SCHE',
   'EWG','EWU','EWA','EWC','EWH','EWS','EWT','EWY','EWI','EWP','EWQ','EWJ','EWZ','EWW','EWX',
   'MCHI','INDA','FXI','ASHR','EWT',
   // Bonds
   'AGG','BND','TLT','IEF','SHY','GOVT','LQD','HYG','JNK','BIL','VCIT','VCSH','BNDX','SGOV',
-  'VGLT','VGIT','VGSH','SCHZ','MUB','TIP','VTIP','EMB','SPAB',
+  'VGLT','VGIT','VGSH','SCHZ','MUB','TIP','VTIP','EMB','SPAB','IUSB','SPTL',
   // Commodities / Gold
   'GLD','IAU','GLDM','SLV','PDBC','GSG','DJP','COMB',
   'GDX','GDXJ','USO','UNG','DBA','MOO',
@@ -25,7 +26,7 @@ const KNOWN_ETF_TICKERS = new Set([
   'XLF','XLK','XLE','XLV','XLU','XLI','XLB','XLP','XLRE','XLY','XLC','XLY',
   // Sector (iShares / Vanguard / Invesco)
   'VFH','VGT','VDE','VHT','VPU','VIS','VAW','VDC','VCR','VOX',
-  'IBB','XBI','ARKG','IHI','SOXX','SMH',
+  'IBB','XBI','ARKG','IHI','SOXX','SMH','SOXQ','FTEC','IYW',
   'KRE','KBE','KIE','IAI',
   'ITB','XHB','JETS','AWAY',
   'ITA','PPA','DFEN',
@@ -37,7 +38,7 @@ const KNOWN_ETF_TICKERS = new Set([
   'SPXL','SPXS','UPRO','SPXU','SSO','SDS','TQQQ','SQQQ','UVXY','SVXY','VXX',
   'FAS','FAZ','TNA','TZA','LABU','LABD',
   // Dividend / income
-  'JEPI','JEPQ','SVOL','QYLD','XYLD','RYLD',
+  'JEPI','JEPQ','SVOL','QYLD','XYLD','RYLD','VYM','DIVO',
   // Thematic
   'BOTZ','AIQ','ROBO','IRBO','WCLD','CLOU','SKYY','BUG','HACK',
   'ICLN','TAN','QCLN','FAN','PBW','ACES',

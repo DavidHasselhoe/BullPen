@@ -1,6 +1,6 @@
 import type { MetadataRoute } from 'next';
 import { SIGNIFICANT_TICKERS } from '@/lib/market-data/significant-tickers';
-import { COMMODITIES, symbolToSlug } from '@/lib/assets/asset-type';
+import { COMMODITIES, KNOWN_ETF_TICKERS, symbolToSlug } from '@/lib/assets/asset-type';
 
 import { SITE_URL } from '@/lib/site';
 /**
@@ -36,6 +36,12 @@ import { SITE_URL } from '@/lib/site';
  * $ anchors each entry to the exact bare URL (no query string) so this can't
  * be used to crawl-allow an arbitrary query-stringed variant of the page.
  *
+ * Exception #3: the fixed KNOWN_ETF_TICKERS list (lib/assets/asset-type.ts, ~200
+ * funds, every peer in lib/etf/peers.ts included) is allowed under /etf/. A crawler
+ * is a guest, so the snapshot skips the expensive endpoints and a visit costs about
+ * one quote credit; the holdings come from free SEC filings. Other /etf/ tickers
+ * stay blocked for the same open-ended-cost reason as /stock/.
+ *
  * Note: robots.txt only steers well-behaved crawlers (Google/Bing/Meta).
  * Abuse protection lives in auth + rate limiting + caching, not here.
  */
@@ -46,13 +52,15 @@ export default function robots(): MetadataRoute.Robots {
   const allowedStockPaths = [...SIGNIFICANT_TICKERS].flatMap((ticker) => [`/stock/${ticker}$`, `/stock/${ticker}/`]);
   // The six spot commodities: a fixed set, so no open-ended crawl cost, and
   // "gold price" is a search people make daily. Crypto and forex pairs stay out.
+  // The fund page and its subpages, as for stocks above.
+  const allowedEtfPaths = [...KNOWN_ETF_TICKERS].flatMap((ticker) => [`/etf/${ticker}$`, `/etf/${ticker}/`]);
   const allowedCommodityPaths = COMMODITIES.map((c) => `/asset/${symbolToSlug(c.ticker)}$`);
 
   return {
     rules: {
       userAgent: '*',
       // /api/og/: the pictures social sites fetch for a shared link, blocked like Exception #1 was.
-      allow: ['/', '/api/instagram/render/', '/api/og/', ...allowedStockPaths, ...allowedCommodityPaths],
+      allow: ['/', '/api/instagram/render/', '/api/og/', ...allowedStockPaths, ...allowedEtfPaths, ...allowedCommodityPaths],
       // /users: member profiles carry real names. Opt-in visibility (lib/social/visibility.ts)
       // decides who can see them in the app; it is not consent to be indexed.
       // /login?, /register?: every stock subpage links /register?redirect=<page>, and the two
