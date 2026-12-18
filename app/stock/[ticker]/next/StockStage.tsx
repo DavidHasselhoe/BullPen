@@ -82,7 +82,7 @@ function at(times: number[], time: number): number {
 }
 
 /** The page's one big picture: the price over time, or the business behind it. */
-export function StockStage({ ticker, name, move, calm }: { ticker: string; name: string; move: Move; calm: boolean }) {
+export function StockStage({ ticker, name, move, calm, fund = false }: { ticker: string; name: string; move: Move; calm: boolean; /** An ETF: no earnings marks, no business view. */ fund?: boolean }) {
   const { t } = useTranslation('stock');
   const [view, setView] = useState<'price' | 'business'>('price');
   const [fullOpen, setFullOpen] = useState(false);
@@ -95,7 +95,7 @@ export function StockStage({ ticker, name, move, calm }: { ticker: string; name:
   return (
     <section aria-label={t('stockNextStageAria', { name })} className="hn-stage relative px-4 pb-5 pt-5 sm:px-6 sm:pb-6 sm:pt-6">
       {view === 'price'
-        ? <PriceView ticker={ticker} name={name} move={move} calm={calm} range={shownRange} setRange={setRange} openFull={() => setFullOpen(true)} toggle={<ViewToggle view={view} setView={setView} />} />
+        ? <PriceView ticker={ticker} name={name} move={move} calm={calm} fund={fund} range={shownRange} setRange={setRange} openFull={() => setFullOpen(true)} toggle={fund ? null : <ViewToggle view={view} setView={setView} />} />
         : <BusinessView ticker={ticker} name={name} toggle={<ViewToggle view={view} setView={setView} />} />}
       {/* The signup hook is what a guest can't get, never the price itself. */}
       {!isAuthenticated && (
@@ -149,8 +149,8 @@ function StageTitle({ title, sub, toggle }: { title: string | null; sub: string 
 
 // ─── The price ────────────────────────────────────────────────────────────────
 
-function PriceView({ ticker, name, move, calm, range, setRange, openFull, toggle }: {
-  ticker: string; name: string; move: Move; calm: boolean; range: ChartRange;
+function PriceView({ ticker, name, move, calm, fund, range, setRange, openFull, toggle }: {
+  ticker: string; name: string; move: Move; calm: boolean; fund: boolean; range: ChartRange;
   setRange: (r: ChartRange) => void; openFull: () => void; toggle: React.ReactNode;
 }) {
   const { t, i18n } = useTranslation('stock');
@@ -225,7 +225,7 @@ function PriceView({ ticker, name, move, calm, range, setRange, openFull, toggle
     retry: false,
   });
 
-  const { data: earnings } = useEarningsHistory(ticker);
+  const { data: earnings } = useEarningsHistory(ticker, !fund);
   const reportDays = useMemo(() => new Set((earnings ?? []).map((e) => e.date)), [earnings]);
   const earningsMarks = useMemo(() => {
     if (!prefs.showEarnings || range === '1D' || !n) return [];

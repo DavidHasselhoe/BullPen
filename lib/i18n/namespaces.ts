@@ -48,7 +48,7 @@ export function namespacesForPath(pathname: string): Namespace[] {
   // The header's Alert and Watch buttons render on first paint: without these
   // two the server HTML said "triggerButtonLabel" and "watchlistWatch". The
   // CDN-cached copy (app/cached-stock) bundles the same set by hand.
-  if (pathname.startsWith('/stock') || pathname.startsWith('/asset')) return ['stock', 'alerts', 'watchlist'];
+  if (pathname.startsWith('/stock') || pathname.startsWith('/asset') || pathname.startsWith('/etf')) return ['stock', 'alerts', 'watchlist'];
   if (pathname.startsWith('/holdings')) return ['holdings'];
   // /notifications: the Following chip renders Feed rows, whose copy lives in 'user'.
   if (pathname.startsWith('/users') || pathname.startsWith('/notifications')) return ['user'];

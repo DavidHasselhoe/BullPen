@@ -974,5 +974,20 @@
   "stockNextDeepClose": "Close",
   "stockNextDeepDividendsDesc": "Every payment, the totals by year and the yield.",
   "stockNextDeepCongressDesc": "Trades reported by members of Congress.",
-  "stockNextDeepFundsDesc": "Which well-known funds own it."
+  "stockNextDeepFundsDesc": "Which well-known funds own it.",
+  "stockNextLedgerFundSize": "Fund size",
+  "stockNextLedgerFundSizeTip": "What everything the fund owns was worth on the day of its latest SEC filing.",
+  "stockNextLedgerFundSizeSub": "On {{date}}, from its SEC filing",
+  "stockNextLedgerFundSizeAllSub": "All share classes, on {{date}}",
+  "stockNextLedgerFee": "Yearly fee",
+  "stockNextLedgerFeeTip": "What the fund charges each year, as a share of what you have in it. Also called the expense ratio.",
+  "stockNextLedgerFeeSub": "{{cost}} a year on $10,000",
+  "etfNextFactTop10": "The 10 biggest of the {{count}} companies in {{ticker}} make up {{pct}} of it.",
+  "etfNextFactBiggest": "{{name}} alone is {{pct}} of {{ticker}}. When it moves, {{ticker}} feels it.",
+  "etfNextFactGovernment": "{{pct}} of {{ticker}} is money lent to the US government.",
+  "etfNextFactAbroad": "{{pct}} of {{ticker}} is in companies based outside the US.",
+  "etfNextFactFee": "Owning {{ticker}} costs {{cost}} a year for every $10,000 you have in it. The fund takes it out of its value, so you never see a bill.",
+  "etfNextSource": "Worked out from the fund's SEC filings and market prices. Not investment advice.",
+  "etfNextNotFoundTitle": "No fund found for {{ticker}}",
+  "etfNextNotFoundBody": "We couldn't find a fund with that symbol. Check the ticker, or search for the fund's name."
 }

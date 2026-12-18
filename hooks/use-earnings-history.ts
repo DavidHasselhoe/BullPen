@@ -13,7 +13,8 @@ interface EarningsCalendarResponse {
  * Shared earnings-history query — same queryKey used by EarningsCalendar and
  * FinancialsSection so both consume one fetch/cache instead of two.
  */
-export function useEarningsHistory(ticker: string) {
+/** `enabled` false for a fund: an ETF has no earnings, and the calendar returns stray rows for some. */
+export function useEarningsHistory(ticker: string, enabled = true) {
   return useQuery<EarningsItem[]>({
     queryKey: ['earnings-history', ticker],
     queryFn: async () => {
@@ -28,7 +29,7 @@ export function useEarningsHistory(ticker: string) {
       // decade-old record (seen on some ETFs) can't slip into "Recent Reports".
       return result.earnings.filter((e) => e.date >= historyFrom);
     },
-    enabled: !!ticker,
+    enabled: enabled && !!ticker,
     staleTime: 1000 * 60 * 60 * 6,
     gcTime: 1000 * 60 * 60 * 6,
   });

@@ -210,7 +210,12 @@ function useInsights(name: string, stats: Stats, price: number): string[] {
  * (never generated here), then facts worked out from the numbers. "Why did it
  * move?" asks for the answer under the same gate as before.
  */
-export function StockBullNote({ ticker, name, stats, move, calm }: { ticker: string; name: string; stats: Stats; move: Move; calm: boolean }) {
+export function StockBullNote({ ticker, name, stats, move, calm, facts: given, source }: {
+  ticker: string; name: string; stats: Stats; move: Move; calm: boolean;
+  /** Sentences that replace the company ones (a fund's are about what it holds), and where they come from. */
+  facts?: string[];
+  source?: string;
+}) {
   const { t, i18n } = useTranslation('stock');
   const { isAuthenticated } = useAuth();
   const { open } = useAIPanel();
@@ -238,7 +243,8 @@ export function StockBullNote({ ticker, name, stats, move, calm }: { ticker: str
     refetchOnWindowFocus: false,
   });
   const why = cachedWhy?.why?.text ?? null;
-  const insights = useInsights(name, stats, move.price);
+  const companyInsights = useInsights(name, stats, move.price);
+  const insights = given ?? companyInsights;
   const [i, setI] = useState(0);
   const total = insights.length + (why ? 1 : 0);
   if (total === 0 && !bigMove) return null;
@@ -295,7 +301,7 @@ export function StockBullNote({ ticker, name, stats, move, calm }: { ticker: str
           )}
         </div>
         <p className="hn-after mt-2 text-xs text-muted-foreground" style={{ '--delay': '1200ms' } as CSSProperties}>
-          {t(showWhy ? 'stockNextSourceWhy' : 'stockNextSource')}
+          {showWhy ? t('stockNextSourceWhy') : source ?? t('stockNextSource')}
         </p>
       </div>
       <AiPaywallDialog
@@ -310,8 +316,11 @@ export function StockBullNote({ ticker, name, stats, move, calm }: { ticker: str
   );
 }
 
-/** The four figures, as Holdings' ruled line: company value, this year, from the high, sales growth. */
-export function StockLedger({ ticker, stats, price, isLoading }: { ticker: string; stats: Stats; price: number; isLoading: boolean }) {
+/** What a fund's ledger shows in place of company value and sales growth: its size and its yearly fee, from SEC filings. */
+export interface FundFigures { netAssets: number | null; allClasses: boolean; asOf: string; fee: number | null }
+
+/** The four figures, as Holdings' ruled line: company value, this year, from the high, sales growth. A fund: size, fee, this year, from the high. */
+export function StockLedger({ ticker, stats, price, isLoading, fund }: { ticker: string; stats: Stats; price: number; isLoading: boolean; fund?: FundFigures }) {
   const { t } = useTranslation('stock');
   const locale = useIntlLocale();
   const clock = useClock();
@@ -333,8 +342,21 @@ export function StockLedger({ ticker, stats, price, isLoading }: { ticker: strin
   const big = (v: number) => `$${new Intl.NumberFormat(locale, { notation: 'compact', compactDisplay: 'long', maximumFractionDigits: v >= 1e12 ? 2 : 1 }).format(v)}`;
   const signed = (v: number) => `${v > 0 ? '+' : v < 0 ? '-' : ''}${Math.abs(v).toFixed(Math.abs(v) >= 100 ? 0 : 1)}%`;
 
+  const fundCells = fund ? [
+    fund.netAssets != null && fund.netAssets > 0 && (
+      <Cell key="size" label={t('stockNextLedgerFundSize')} tip={t('stockNextLedgerFundSizeTip')} value={big(fund.netAssets)} isLoading={false}>
+        {t(fund.allClasses ? 'stockNextLedgerFundSizeAllSub' : 'stockNextLedgerFundSizeSub', { date: fmtTradingDate(new Date(`${fund.asOf}T12:00:00-05:00`), { month: 'short', day: 'numeric' }, clock) })}
+      </Cell>
+    ),
+    fund.fee != null && (
+      <Cell key="fee" label={t('stockNextLedgerFee')} tip={t('stockNextLedgerFeeTip')} value={`${fund.fee.toLocaleString(locale, { maximumFractionDigits: 3 })}%`} isLoading={false}>
+        {t('stockNextLedgerFeeSub', { cost: usd(fund.fee * 100).replace(/\.00$/, '') })}
+      </Cell>
+    ),
+  ] : [];
   const cells = [
-    f.marketCap != null && (
+    ...fundCells,
+    !fund && f.marketCap != null && (
       <Cell key="cap" label={t('stockNextLedgerWorth')} tip={t('stockNextLedgerWorthTip')} value={big(f.marketCap)} isLoading={isLoading}>
         {t('stockNextLedgerWorthSub')}
       </Cell>
@@ -349,7 +371,7 @@ export function StockLedger({ ticker, stats, price, isLoading }: { ticker: strin
         {t('stockNextLedgerHighSub', { price: usd(f.high) })}
       </Cell>
     ),
-    f.growth != null && (
+    !fund && f.growth != null && (
       <Cell key="sales" label={t('stockNextLedgerSales')} tip={t('stockNextLedgerSalesTip')} value={signed(f.growth * 100)} dir={direction(f.growth * 100, 1)} isLoading={isLoading}>
         {t('stockNextLedgerSalesSub')}
       </Cell>
