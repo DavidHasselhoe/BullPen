@@ -159,8 +159,7 @@ function FeeCard({ ticker, fee }: { ticker: string; fee: number }) {
   return (
     <section aria-labelledby="etf-fee-title" className="hn-card mt-3 flex flex-wrap items-center justify-between gap-x-6 gap-y-4 p-5 sm:mt-4 sm:px-[26px] sm:py-6">
       <div className="max-w-[60ch]">
-        <p className="text-sm text-muted-foreground">{t('etfNextUpFeeKicker')}</p>
-        <h3 id="etf-fee-title" className="mt-1.5 font-(family-name:--font-display) text-[19px] font-medium leading-tight tracking-[-0.02em] sm:text-[21px] dark:font-semibold">
+        <h3 id="etf-fee-title" className="font-(family-name:--font-display) text-[19px] font-medium leading-tight tracking-[-0.02em] sm:text-[21px] dark:font-semibold">
           {t('etfNextUpFeeTitle', { ticker, cost: cost(fee) })}
           {twin && <> {t('etfNextUpFeeTwin', { other: twin.ticker, cost: cost(twin.fee!) })}</>}
         </h3>
@@ -194,8 +193,28 @@ export function EtfFundsLike({ ticker }: { ticker: string }) {
         {rows[0] && <Link href={`/tools/compare?tickers=${ticker},${rows[0].ticker}`} className={textLink}>{t('etfNextLikeCompare')}</Link>}
       </div>
       <p className="mt-3 max-w-[68ch] text-[15px] leading-relaxed text-(--body)">{t(showOverlap ? 'etfNextLikeIntro' : 'etfNextLikeIntroBonds', { ticker })}</p>
-      <div className="hn-card mt-4 overflow-x-auto px-5 py-2 sm:px-[26px]">
-        <table className="w-full min-w-[17rem] text-sm">
+      <div className="hn-card mt-4 px-5 py-2 sm:px-[26px]">
+        {/* A phone has no room for four columns: each fund is its name, then one line of figures. */}
+        <ul aria-busy={isPending} className="text-sm sm:hidden">
+          {isPending
+            ? peers.map((p) => <li key={p} className="space-y-2 border-b border-border py-3"><Skeleton className="h-4 w-48 max-w-full" /><Skeleton className="h-3.5 w-56 max-w-full" /></li>)
+            : rows.map((r) => (
+              <li key={r.ticker} className="border-b border-border py-3">
+                <Link href={`/etf/${r.ticker}`} className="group block">
+                  <span className="font-medium text-foreground decoration-1 underline-offset-4 group-hover:underline">{r.name}</span>{' '}
+                  <span className="font-mono text-xs text-muted-foreground">{r.ticker}</span>
+                </Link>
+                <p className="mt-1 tabular-nums text-(--body)">
+                  {[
+                    r.fee != null ? t('etfNextLikeRowFee', { cost: cost(r.fee) }) : t('etfNextLikeNoFee'),
+                    t('etfNextLikeRowCount', { count: r.count, n: r.count.toLocaleString(locale) }),
+                    r.overlap != null && t('etfNextLikeRowSame', { pct: `${Math.round(r.overlap)}%`, ticker }),
+                  ].filter(Boolean).join(' · ')}
+                </p>
+              </li>
+            ))}
+        </ul>
+        <table className="hidden w-full text-sm sm:table">
           <thead>
             <tr className="border-b border-border align-bottom text-xs text-muted-foreground">
               <th scope="col" className="py-3 text-left font-normal">{t('etfNextLikeFund')}</th>

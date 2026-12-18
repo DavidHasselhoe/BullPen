@@ -33,7 +33,7 @@ export default async function EtfNextPage({ params }: { params: Promise<{ ticker
   ]);
   // The market-data name ("Vanguard S&P 500 ETF") over the SEC series name, which is the whole fund for Vanguard.
   const fundName = name ?? (inside ? secFundName(inside.fundName) : undefined);
-  const t = inside ? await getServerT(locale, `/etf/${ticker}`) : null;
+  const [t, th] = inside ? await Promise.all([getServerT(locale, `/etf/${ticker}`), getServerT(locale, '/holdings')]) : [null, null];
 
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
@@ -49,9 +49,9 @@ export default async function EtfNextPage({ params }: { params: Promise<{ ticker
         />
       )}
       <EtfPageNext initialName={name} dividends={coverage?.dividends.has(ticker) ?? false} />
-      {inside && t && (
+      {inside && t && th && (
         <div className="sn-seo mx-auto max-w-[1104px] px-5 pb-16 sm:px-8">
-          <EtfSeo ticker={ticker} name={fundName ?? ticker} inside={inside} locale={locale} t={t} />
+          <EtfSeo ticker={ticker} name={fundName ?? ticker} inside={inside} locale={locale} t={t} th={th} />
         </div>
       )}
     </HydrationBoundary>

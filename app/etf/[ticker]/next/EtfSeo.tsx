@@ -9,11 +9,14 @@ import type { TFunction } from 'i18next';
 import type { FundInside } from '@/lib/etf/fund-inside';
 import { holdingName } from '@/lib/etf/fund-name';
 
-export function EtfSeo({ ticker, name, inside, locale, t }: { ticker: string; name: string; inside: FundInside; locale: string; t: TFunction }) {
+/** `th`: a t loaded with the holdings namespace, where the sector names live. */
+export function EtfSeo({ ticker, name, inside, locale, t, th }: { ticker: string; name: string; inside: FundInside; locale: string; t: TFunction; th: TFunction }) {
   const top = inside.holdings.slice(0, 10);
   const pct = (v: number, digits = 1) => `${v.toLocaleString(locale, { minimumFractionDigits: digits, maximumFractionDigits: digits })}%`;
   const day = (d: string) => new Intl.DateTimeFormat(locale, { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${d}T12:00:00Z`));
-  const usd = (v: number, compact = false) => new Intl.NumberFormat(locale, { style: 'currency', currency: 'USD', ...(compact ? { notation: 'compact', maximumFractionDigits: 1 } : { minimumFractionDigits: 0, maximumFractionDigits: 2 }) }).format(v);
+  const usd = (v: number) => new Intl.NumberFormat(locale, { style: 'currency', currency: 'USD', minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(v);
+  // "$498.9 billion", as the ledger above says it.
+  const size = (v: number) => `$${new Intl.NumberFormat(locale, { notation: 'compact', compactDisplay: 'long', maximumFractionDigits: v >= 1e12 ? 2 : 1 }).format(v)}`;
   const sectors = inside.kind === 'stocks' ? inside.sectors.slice(0, 6) : [];
 
   return (
@@ -25,9 +28,9 @@ export function EtfSeo({ ticker, name, inside, locale, t }: { ticker: string; na
           {inside.count > 10 && <> {t('stock:etfNextSeoTop', { pct: pct(top.reduce((s, h) => s + h.weight, 0), 0) })}</>}
         </p>
         {inside.fee != null && <p>{t('stock:etfNextSeoFee', { ticker, fee: pct(inside.fee, 2), cost: usd(inside.fee * 100) })}</p>}
-        {inside.netAssets > 0 && <p>{t(inside.allClasses ? 'stock:etfNextSeoSizeAll' : 'stock:etfNextSeoSize', { size: usd(inside.netAssets, true), date: day(inside.asOf) })}</p>}
+        {inside.netAssets > 0 && <p>{t(inside.allClasses ? 'stock:etfNextSeoSizeAll' : 'stock:etfNextSeoSize', { size: size(inside.netAssets), date: day(inside.asOf) })}</p>}
         {sectors.length > 0 && (
-          <p>{t('stock:etfNextSeoSectors', { ticker, list: sectors.map((s) => `${t(`holdings:nextSector_${s.name.replace(/ /g, '')}`, { defaultValue: s.name })} ${pct(s.weight)}`).join(', ') })}</p>
+          <p>{t('stock:etfNextSeoSectors', { ticker, list: sectors.map((s) => `${th(`holdings:nextSector_${s.name.replace(/ /g, '')}`, { defaultValue: s.name })} ${pct(s.weight)}`).join(', ') })}</p>
         )}
       </div>
       {inside.count > 1 && (
