@@ -217,6 +217,29 @@ Left:
 3. When the table's top sits right under the site header, the summary bar covers its column titles. Fixing it means hiding the bar by the table's position; not done.
 4. Done 2026-12-18 (a5da88d5): `scrNext*` translated into all six languages. Hand-written, later runs keep them: the Ask Bull chip everywhere, the P/E lines and the boom note in de/ja/zh (Haiku swapped P/E for local names), the zh S&P 500 scope, the Norwegian P/E lines (they said krone; the figures are dollars).
 
+### Asset page (3 phases built and polished 2026-12-19, direction A + C's "Today, next to gold" tiles from https://claude.ai/artifact/3YgHDhV8q4c9uAc4LH2iR1)
+
+The crypto, currency and commodity page (`/asset/[slug]`). David picked A (the stock page's shape) and added C's tiles of related assets, without C's GLD tile. Built in phases, each reviewed by David: phase 1 de41c923, phase 2 82b3925b, phase 3 6405a1dd, polish and translation b46d423d (all on `preview`). It waits for his yes to swap in, with the rest of `/next`.
+
+Top to bottom: the headline ("Gold closed down ▼ 0.03% today.") with a line about these markets' hours, Bull noticed facts, a ledger of four figures, the stock page's chart stage, "Today, next to gold" tiles, "Gold, up close" cards, then Go deeper.
+
+How it is wired:
+- `app/asset/[slug]/next/` (`page.tsx`, `layout.tsx` adds `.paper-night` plus the stock page's `stock-next.css`); `middleware.ts`: `REMADE_PAGES` has `/asset/[slug]`. Copy is `assetNext*` in the `stock` namespace, plus `tools` for event names.
+- `AssetOpening.tsx`: `useMarketStatus` (open, break, weekend), `useAssetMove` (these trade around the clock, so no pre-market: live price against the previous daily close, Friday's close over a weekend), the headline, the ledger (this year, from the 1-year high, then per gram and the gold/silver ratio for metals, today's swing otherwise) and `useAssetFacts` (Bull noticed, worked out in code from candles, no model call).
+- The chart is the stock page's `StockStage` with two new optional props: `price` (a formatter, so a pair shows 1.0668 and not $1.07) and `label` (the name in the guest signup line). Commodities keep the old "ways to own it" as the stage's second view (`AssetOwn.tsx`).
+- `AssetUpClose.tsx`: `AssetNextTo` tiles (commodities from the commodity route's peers, crypto and currencies from the new `app/api/asset/majors` route: `getStockQuotes` on 7 coins or 6 pairs, Redis 60s), Its year (RangeBar of the 1Y closes), the long run against the S&P 500 (commodity history, or MAX weekly candles via `returnOver`; currencies show no S&P column) and Coming up (commodities only: the old economic-events query plus the EIA report for oil).
+- `AssetDeeper.tsx`: What moves it, The spot price or a fund, About (commodities, or the profile's description when there is one) are native `<details>`, so their copy is in the server HTML; Price alerts opens `AlertDialog`; one Academy lesson per kind (commodity: the macro lesson, crypto: the free intro, currencies: a Pro lesson, said in the row). Two separate column lists, so an opened row pushes only its own column.
+- Names and types: `lib/assets/asset-type.ts` gained `CRYPTO_MAJORS`, `FOREX_MAJORS`, `cryptoName()` and `isCurrencyPair()` (both sides ISO codes). This page checks `isCurrencyPair` before the profile, because the app-wide guess called EUR/USD crypto; the app-wide guess is unchanged.
+- Shared changes the old page also gets: `useCommodityData(slug, enabled)` and `EVENT_KINDS`, `DRIVERS` exported from `components/asset/CommodityInsights.tsx`.
+- Every old feature has a place: the price panel's numbers are in the chart; ways to own is the chart's second view; the year, per gram, ratio, spread and returns are in the ledger and up close; related metals are the tiles; drivers, spot or a fund, about, events and the Academy link are in Go deeper and up close; "not found" and Bull's page context are unchanged. The old page had no "your position" block, so this one has none.
+- Costs: the majors route is about 7 credits (crypto) or 6 (forex) a minute while someone views a coin or pair, shared and cached; MAX candles are about 1 credit per symbol when the cache is empty. Commodities add nothing.
+
+Left:
+1. The tab title still says "BTC/USD Price". It comes from `app/asset/[slug]/layout.tsx`, which the old page shares, so it waits for the swap: use `cryptoName()` there.
+2. Signed out, a cold quote cache 429s on `/api/stock/[slug]/quote` and the page shows little more than Coming up. Same as the stock page; in production the guest cache is usually warm for these symbols.
+3. Bitcoin's long-run card has no 10-year row: TwelveData's history starts in 2017.
+4. Done 2026-12-19 (b46d423d): `assetNext*` translated into all six languages. Hand-written, later runs keep them: the seven zh sentences with "S&P 500" (they failed the run's check) and the "{{ratio}} oz" figure in es/fr/de/no.
+
 ## What is left (2026-12-14)
 
 The list below is the swap. With the new plan it happens once, at the switch, when every page is done.
