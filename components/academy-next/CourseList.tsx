@@ -1,5 +1,6 @@
 'use client';
 
+import type { CSSProperties } from 'react';
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -75,7 +76,7 @@ function SkipAhead({ course, children }: { course: CourseWithProgress; children:
   );
 }
 
-function CourseRow({ course, current, member }: { course: CourseWithProgress; current: boolean; member: boolean }) {
+function CourseRow({ course, current, member, index }: { course: CourseWithProgress; current: boolean; member: boolean; index: number }) {
   const { t } = useTranslation('academy');
   const name = (
     <span className="min-w-0">
@@ -88,7 +89,7 @@ function CourseRow({ course, current, member }: { course: CourseWithProgress; cu
   );
   const shut = member && course.lockedReason === 'progression' && !course.isCompleted;
   return (
-    <li className={row(member)}>
+    <li className={cn(row(member), 'an-row')} style={{ '--i': index } as CSSProperties}>
       {shut ? <SkipAhead course={course}>{name}</SkipAhead> : <Link href={`/academy/${course.slug}`} className="group">{name}</Link>}
       <span className="text-right text-sm tabular-nums text-muted-foreground max-sm:hidden">{t('academyNextBandLessons', { count: course.totalLessons })}</span>
       {member && <span className="flex justify-end text-right text-sm"><Status course={course} current={current} member={member} /></span>}
@@ -129,17 +130,17 @@ export function CourseList({ chapters, parts, current, member }: {
               ? t('academyNextListPartDone', { done: p.coursesDone, total: p.courses })
               : t('academyNextGuestCount', { count: p.courses });
           return (
-            <details key={ch.label ?? i} id={`part-${i + 1}`} open={i === openIndex} className="group/part scroll-mt-24 border-b border-border">
-              <summary className="flex min-h-14 cursor-pointer list-none items-baseline gap-x-3 py-4 [&::-webkit-details-marker]:hidden">
+            <details key={ch.label ?? i} id={`part-${i + 1}`} open={i === openIndex} className="an-part group/part scroll-mt-24 border-b border-border">
+              <summary className="flex min-h-14 cursor-pointer list-none items-baseline gap-x-3 py-4 transition-colors duration-150 hover:text-foreground/80 [&::-webkit-details-marker]:hidden">
                 <span className="font-(family-name:--font-display) text-lg tracking-[-0.01em] sm:text-xl">{i + 1} · {ch.label}</span>
                 <span className="text-[13px] text-muted-foreground">
                   {summary}
                   {p.pro && <> · {t('academyNextBandPro')}</>}
                 </span>
-                <ChevronRightIcon aria-hidden className="ml-auto h-4 w-4 shrink-0 self-center text-muted-foreground transition-transform duration-200 group-open/part:rotate-90 motion-reduce:transition-none" />
+                <ChevronRightIcon aria-hidden className="ml-auto h-4 w-4 shrink-0 self-center text-muted-foreground transition-transform duration-300 ease-[cubic-bezier(0.2,0,0,1)] group-open/part:rotate-90 motion-reduce:transition-none" />
               </summary>
               <ol className="-mt-1 border-t border-border [&>li:last-child]:border-b-0">
-                {ch.courses.map((c) => <CourseRow key={c.id} course={c} current={current?.id === c.id} member={member} />)}
+                {ch.courses.map((c, n) => <CourseRow key={c.id} course={c} current={current?.id === c.id} member={member} index={n} />)}
               </ol>
             </details>
           );

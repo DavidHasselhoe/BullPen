@@ -229,6 +229,28 @@
   }
 }
 
+/* ---- Academy: a folded part opens and closes smoothly --------------
+   The height slides where the browser can animate to auto (Chromium);
+   everywhere the rows fade down one after another as the part opens. */
+
+.an-part { interpolate-size: allow-keywords; }
+.an-part::details-content {
+  block-size: 0;
+  overflow-y: clip;
+  transition: block-size 280ms cubic-bezier(0.2, 0, 0, 1), content-visibility 280ms allow-discrete;
+}
+.an-part[open]::details-content { block-size: auto; }
+.an-part[open] .an-row {
+  animation: an-row-in 320ms cubic-bezier(0.2, 0, 0, 1) both;
+  animation-delay: calc(var(--i, 0) * 30ms);
+}
+@keyframes an-row-in { from { opacity: 0; transform: translateY(-6px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .an-part::details-content { transition: none; }
+  .an-part[open] .an-row { animation: none; }
+}
+
 /* ---- Later visits of the day open settled ----------------------- */
 
 .hn-still :is(.hn-digit-col, .hn-light, .hn-word, .hn-after, .hn-line, .hn-area, .hn-bench, .hn-end, .hn-box),
