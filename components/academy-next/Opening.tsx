@@ -14,6 +14,7 @@ import { trackEvent } from '@/lib/analytics/track';
 import { displayCompanyName } from '@/lib/market-data/company-name';
 import { cn } from '@/lib/utils';
 import { xpToNextLevel, type AcademyStats, type CourseWithProgress } from '@/types/academy';
+import type { NextStep } from './UpNext';
 
 /** Lessons a course counts as done: all of them once the course is complete (a passed final quiz or a skip). */
 export const lessonsDone = (c: CourseWithProgress) => (c.isCompleted ? c.totalLessons : c.completedLessons);
@@ -49,12 +50,12 @@ export type Opening =
   | { kind: 'allDone' };
 
 /** The headline: where the reader is, in one sentence. */
-export function AcademyHeadline({ opening, courses, parts, nextLesson, calm }: {
+export function AcademyHeadline({ opening, courses, parts, next, calm }: {
   opening: Opening;
   courses: CourseWithProgress[];
   parts: Part[];
-  /** Title of the first unfinished lesson of the current course, once it has loaded. */
-  nextLesson: string | null;
+  /** The current course's next step, once its lessons have loaded. */
+  next: NextStep | null;
   calm: boolean;
 }) {
   const { t } = useTranslation('academy');
@@ -79,7 +80,12 @@ export function AcademyHeadline({ opening, courses, parts, nextLesson, calm }: {
       opening.kind === 'in'
         ? t('academyNextHeadlineIn', { count: c.completedLessons, course: c.title })
         : t(opening.kind === 'start' ? 'academyNextHeadlineStart' : 'academyNextHeadlineNext', { course: c.title });
-    const lessonLine = nextLesson ? t('academyNextSubLesson', { lesson: nextLesson }) : t('academyNextSubLessons', { count: c.totalLessons });
+    const lessonLine =
+      next?.kind === 'lesson'
+        ? t('academyNextSubLesson', { lesson: next.lesson.title })
+        : next?.kind === 'quiz'
+          ? t('academyNextSubQuiz')
+          : t('academyNextSubLessons', { count: c.totalLessons });
     const partLine = part && part.label && part.coursesDone > 0 ? ` ${t('academyNextSubPart', { part: part.label, done: part.coursesDone, total: part.courses })}` : '';
     sub = lessonLine + partLine;
   }

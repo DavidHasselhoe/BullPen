@@ -7,7 +7,6 @@
 
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
-import { DailyChallengeCard } from '@/components/academy/DailyChallengeCard';
 import { AcademyPath } from '@/components/academy/path/AcademyPath';
 import { UpgradeCTA } from '@/components/billing/UpgradeCTA';
 import { ThemeButton } from '@/components/holdings-next/HeaderControls';
@@ -19,6 +18,8 @@ import { useEntitlements } from '@/hooks/use-entitlements';
 import { useAcademyCourses, useUserProgress } from '@/hooks/use-user-progress';
 import { findCurrentCourse, groupIntoChapters } from '@/lib/academy/path-chapters';
 import type { CourseWithProgress } from '@/types/academy';
+import { DailyQuestion } from './DailyQuestion';
+import { nextStepOf, secondaryButton, UpNextStage } from './UpNext';
 import { AcademyBullNote, AcademyHeadline, AcademyLedger, GuestLedger, ProgressBand, toParts, type Opening } from './Opening';
 
 function openingFor(courses: CourseWithProgress[], member: boolean): Opening {
@@ -44,7 +45,7 @@ export function AcademyNext() {
   const opening = openingFor(list, member);
   const course = 'course' in opening ? opening.course : null;
   const { data: progress } = useUserProgress(course?.slug ?? null);
-  const nextLesson = progress?.lessons.find((l) => !l.completed)?.title ?? null;
+  const step = progress && member ? nextStepOf(progress) : null;
   const parts = toParts(groupIntoChapters(list), isPro);
   const calm = useCalm(list.length > 0, 'academy');
 
@@ -80,14 +81,25 @@ export function AcademyNext() {
         <p className="hn-headline max-w-[880px] pb-10 pt-10 text-balance">{t('homePageNoCourses')}</p>
       ) : (
         <>
-          <AcademyHeadline opening={opening} courses={list} parts={parts} nextLesson={nextLesson} calm={calm} />
+          <AcademyHeadline opening={opening} courses={list} parts={parts} next={step} calm={calm} />
           {course && <AcademyBullNote course={course} calm={calm} />}
           <ProgressBand parts={parts} started={member} />
           {isAuthenticated ? <AcademyLedger stats={stats} isLoading={statsLoading} /> : <GuestLedger courses={list} parts={parts} />}
         </>
       )}
 
-      {/* The old page's sections, until phases 2 and 3 remake them. */}
+      {(progress && step && step.kind !== 'done') || isAuthenticated ? (
+        <div className="mt-10 grid gap-4 sm:mt-12">
+          {progress && step && step.kind !== 'done' && (
+            <UpNextStage data={progress} step={step} showList>
+              <Link href={`/academy/${progress.course.slug}`} className={secondaryButton}>{t('academyNextSeeCourse')}</Link>
+            </UpNextStage>
+          )}
+          {isAuthenticated && <DailyQuestion />}
+        </div>
+      ) : null}
+
+      {/* The old page's sections, until phase 3 remakes them. */}
       <div className="mx-auto mt-12 max-w-2xl space-y-6">
         {finishedFoundations && (
           <div className="flex flex-col items-start gap-4 rounded-2xl border border-border bg-card px-5 py-4 sm:flex-row sm:items-center">
@@ -98,7 +110,6 @@ export function AcademyNext() {
             <UpgradeCTA label={t('homePageUnlockProCourses')} className="shrink-0" />
           </div>
         )}
-        {isAuthenticated && <div id="daily-question" className="scroll-mt-24"><DailyChallengeCard /></div>}
         {list.length > 0 && <AcademyPath courses={list} />}
       </div>
     </div>
