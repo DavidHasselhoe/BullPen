@@ -31,7 +31,7 @@ const right = <ChevronRightIcon aria-hidden className="size-[18px] shrink-0 text
 function Opens({ title, desc, children }: { title: string; desc: string; children: ReactNode }) {
   return (
     <details className="group/d">
-      <summary className={`${rowClass} list-none [&::-webkit-details-marker]:hidden`}>
+      <summary className={`${rowClass} list-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ring) [&::-webkit-details-marker]:hidden`}>
         <RowText title={title} desc={desc} />
         <ChevronDownIcon aria-hidden className="size-[18px] shrink-0 text-muted-foreground transition-transform duration-200 group-open/d:rotate-180" />
       </summary>
@@ -110,14 +110,18 @@ export function AssetDeeper({ symbol, name, type, commodity, description }: {
     );
   }
 
+  const half = Math.ceil(rows.length / 2);
   return (
     <section aria-labelledby="go-deeper-title" className="mt-14 sm:mt-16">
       <h2 id="go-deeper-title" className="font-(family-name:--font-display) text-2xl font-medium leading-[1.1] tracking-[-0.025em] sm:text-[30px] dark:font-semibold">
         {t('stockNextDeepTitle')}
       </h2>
-      <ul className="mt-4 grid items-start gap-x-12 md:grid-cols-2">
-        {rows.map((row, i) => <li key={i}>{row}</li>)}
-      </ul>
+      {/* Two separate lists, not one grid: a row that opens then pushes down only its own column, with no gap beside it. */}
+      <div className="mt-4 grid items-start gap-x-12 md:grid-cols-2">
+        {[rows.slice(0, half), rows.slice(half)].map((col, c) => (
+          <ul key={c}>{col.map((row, i) => <li key={i}>{row}</li>)}</ul>
+        ))}
+      </div>
     </section>
   );
 }
