@@ -13,6 +13,7 @@ import { getFundInside } from '@/lib/etf/fund-inside';
 import { seedPrices } from '@/lib/market-data/seed-prices';
 import { withRateLimit } from '@/lib/security/api-security';
 import { runCacheOnly } from '@/lib/twelvedata/twelvedata-client';
+import { getCurrentUserId } from '@/lib/auth/server-session';
 
 /** The map tints this many: past it a tile is too small to read a colour from. */
 const MOVES_KEPT = 60;
@@ -20,7 +21,8 @@ const MOVES_KEPT = 60;
 async function handler(request: NextRequest, context: unknown): Promise<NextResponse> {
   const { ticker: raw } = await (context as { params: Promise<{ ticker: string }> }).params;
   const ticker = raw.toUpperCase();
-  const signedIn = request.cookies.getAll().some((c) => c.name.startsWith('sb-'));
+  // A checked session, not a cookie's name: anyone can send an `sb-` cookie.
+  const signedIn = !!(await getCurrentUserId().catch(() => null));
   const key = `etf-moves:${ticker}`;
   const kept = await rget<Record<string, number>>(key);
   if (kept) return NextResponse.json({ moves: kept });
