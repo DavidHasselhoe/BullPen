@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { ArrowRightIcon } from '@/components/icons/arrow';
 import { CheckIcon } from '@/components/icons/check';
 import type { useUserProgress } from '@/hooks/use-user-progress';
 import { cn } from '@/lib/utils';
@@ -25,6 +26,21 @@ export function nextStepOf({ lessons, progress, hasFinalQuiz }: CourseData): Nex
   return hasFinalQuiz && !progress?.completed_at ? { kind: 'quiz' } : { kind: 'done' };
 }
 
+/** Done, here, or still to come: drawn marks, one size, in the lesson list beside the stage. */
+function Mark({ state }: { state: 'done' | 'current' | 'todo' }) {
+  return (
+    <span aria-hidden className="flex h-5 w-4 shrink-0 items-center justify-center">
+      {state === 'done' ? (
+        <CheckIcon className="h-3.5 w-3.5" />
+      ) : state === 'current' ? (
+        <ArrowRightIcon className="h-3.5 w-3.5" />
+      ) : (
+        <span className="h-1 w-1 rounded-full bg-muted-foreground/60" />
+      )}
+    </span>
+  );
+}
+
 /**
  * The one thing to do next, as a stage: the lesson's name large, its kind and
  * XP, and the button. On Academy home the course's lessons sit beside it; on
@@ -40,15 +56,12 @@ export function UpNextStage({ data, step, showList, children }: {
   const { t } = useTranslation('academy');
   const { course, lessons } = data;
   const started = lessons.some((l) => l.completed);
-  const label =
-    step.kind === 'lesson'
-      ? t('academyNextUpNextLesson', { n: step.index + 1, total: lessons.length })
-      : t('academyNextUpNextQuiz');
   const title = step.kind === 'lesson' ? step.lesson.title : t('academyNextQuizTitle', { course: course.title });
+  // What it is goes under the name, not above it as a label.
   const meta =
     step.kind === 'lesson'
-      ? `${t(typeKey(step.lesson.type))} · ${t('academyNextXp', { xp: step.lesson.xpReward })}`
-      : t('courseOverviewFinalQuizPrompt');
+      ? `${t('academyNextUpNextLesson', { n: step.index + 1, total: lessons.length })} · ${t(typeKey(step.lesson.type))} · ${t('academyNextXp', { xp: step.lesson.xpReward })}`
+      : `${t('academyNextUpNextQuiz')} · ${t('courseOverviewFinalQuizPrompt')}`;
   const href = step.kind === 'lesson' ? lessonHref(course.slug, step.lesson) : quizHref(course.slug, course.title);
   const cta =
     step.kind === 'quiz' ? t('courseOverviewTakeFinalQuiz') : started ? t('pathNodeContinue') : t('courseOverviewStartCourse');
@@ -62,8 +75,7 @@ export function UpNextStage({ data, step, showList, children }: {
       )}
     >
       <div className="min-w-0">
-        <p className="text-xs font-medium text-muted-foreground">{label}</p>
-        <h2 id="an-up-next" className="mt-2 text-balance font-(family-name:--font-display) text-[28px] leading-[1.1] tracking-[-0.015em] sm:text-[34px]">
+        <h2 id="an-up-next" className="text-balance font-(family-name:--font-display) text-[28px] leading-[1.1] tracking-[-0.015em] sm:text-[34px]">
           {title}
         </h2>
         <p className="mt-2.5 max-w-[60ch] text-pretty text-[15px] leading-[1.55] text-(--body)">{meta}</p>
@@ -74,15 +86,13 @@ export function UpNextStage({ data, step, showList, children }: {
       </div>
       {showList && (
         <div className="min-w-0">
-          <p className="mb-2.5 text-xs font-medium text-muted-foreground">{course.title}</p>
+          <h3 className="mb-2.5 text-sm font-semibold">{course.title}</h3>
           <ol className="grid gap-2 text-sm">
             {lessons.map((l) => {
               const current = step.kind === 'lesson' && step.lesson.id === l.id;
               return (
                 <li key={l.id} className={cn('flex gap-2.5', l.completed && 'text-muted-foreground', current && 'font-semibold')}>
-                  <span aria-hidden className="w-4 shrink-0 text-center">
-                    {l.completed ? <CheckIcon className="mt-0.5 h-3.5 w-3.5" /> : current ? '→' : '·'}
-                  </span>
+                  <Mark state={l.completed ? 'done' : current ? 'current' : 'todo'} />
                   <span className="min-w-0">
                     {l.title}
                     {l.completed && <span className="sr-only">, {t('courseOverviewLessonDone')}</span>}
@@ -93,7 +103,7 @@ export function UpNextStage({ data, step, showList, children }: {
             })}
             {data.hasFinalQuiz && (
               <li className={cn('flex gap-2.5', step.kind === 'quiz' && 'font-semibold')}>
-                <span aria-hidden className="w-4 shrink-0 text-center">{step.kind === 'quiz' ? '→' : '·'}</span>
+                <Mark state={step.kind === 'quiz' ? 'current' : 'todo'} />
                 <span>{t('academyNextFinalQuiz')}</span>
               </li>
             )}

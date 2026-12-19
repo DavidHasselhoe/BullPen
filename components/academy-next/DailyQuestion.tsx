@@ -89,21 +89,21 @@ export function DailyQuestion() {
                 type="button"
                 disabled={done || submit.isPending}
                 onClick={() => pick(i)}
-                aria-pressed={picked === i}
                 className={cn(
                   'hn-hit flex min-h-11 items-center gap-2.5 rounded-lg border px-3.5 py-2.5 text-left text-sm transition-colors',
                   short && 'justify-center text-center',
                   right
                     ? 'border-foreground font-medium text-foreground'
                     : wrong
-                      ? 'border-border text-muted-foreground line-through'
+                      ? 'border-border text-muted-foreground'
                       : done
                         ? 'border-border text-muted-foreground'
                         : 'border-border hover:border-muted-foreground',
                 )}
               >
-                <span className="min-w-0">{challenge.options[i]}</span>
-                {right && <CheckIcon className="h-4 w-4 shrink-0" aria-label={t('academyNextDailyCorrectMark')} />}
+                <span className="min-w-0 flex-1">{challenge.options[i]}</span>
+                {right && <CheckIcon className="ml-auto h-4 w-4 shrink-0" aria-label={t('academyNextDailyCorrectMark')} />}
+                {wrong && <CloseIcon className="ml-auto h-4 w-4 shrink-0" aria-label={t('academyNextDailyYourPick')} />}
               </button>
             );
           })}

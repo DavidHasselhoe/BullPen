@@ -7,6 +7,7 @@ import type { NextCourseCountdownResponse } from '@/app/api/academy/next-course-
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { CheckIcon } from '@/components/icons/check';
+import { ChevronRightIcon } from '@/components/icons/chevron';
 import { LockIcon } from '@/components/icons/lock';
 import type { PathChapter } from '@/lib/academy/path-chapters';
 import { intlLocale } from '@/lib/i18n/intl-locale';
@@ -14,7 +15,10 @@ import { cn } from '@/lib/utils';
 import type { CourseWithProgress } from '@/types/academy';
 import type { Part } from './Opening';
 
-const row = 'grid min-h-14 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 border-b border-border py-3 sm:grid-cols-[minmax(0,1fr)_7rem_9rem]';
+// Name, then two right-aligned columns that line up down the list like a table.
+// Signed out there is no status to show, so that column goes.
+const row = (member: boolean) =>
+  cn('grid min-h-14 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 border-b border-border py-3', member ? 'sm:grid-cols-[minmax(0,1fr)_6rem_8rem]' : 'sm:grid-cols-[minmax(0,1fr)_6rem]');
 
 /** What a course row says on the right: done, how far in, next, or why it is shut. */
 function Status({ course, current, member }: { course: CourseWithProgress; current: boolean; member: boolean }) {
@@ -84,10 +88,10 @@ function CourseRow({ course, current, member }: { course: CourseWithProgress; cu
   );
   const shut = member && course.lockedReason === 'progression' && !course.isCompleted;
   return (
-    <li className={row}>
+    <li className={row(member)}>
       {shut ? <SkipAhead course={course}>{name}</SkipAhead> : <Link href={`/academy/${course.slug}`} className="group">{name}</Link>}
-      <span className="text-sm text-muted-foreground max-sm:hidden">{t('academyNextBandLessons', { count: course.totalLessons })}</span>
-      <span className="text-right text-sm sm:text-left"><Status course={course} current={current} member={member} /></span>
+      <span className="text-right text-sm tabular-nums text-muted-foreground max-sm:hidden">{t('academyNextBandLessons', { count: course.totalLessons })}</span>
+      {member && <span className="flex justify-end text-right text-sm"><Status course={course} current={current} member={member} /></span>}
     </li>
   );
 }
@@ -132,7 +136,7 @@ export function CourseList({ chapters, parts, current, member }: {
                   {summary}
                   {p.pro && <> · {t('academyNextBandPro')}</>}
                 </span>
-                <span aria-hidden className="ml-auto text-sm text-muted-foreground transition-transform group-open/part:rotate-90">›</span>
+                <ChevronRightIcon aria-hidden className="ml-auto h-4 w-4 shrink-0 self-center text-muted-foreground transition-transform duration-200 group-open/part:rotate-90 motion-reduce:transition-none" />
               </summary>
               <ol className="-mt-1 border-t border-border [&>li:last-child]:border-b-0">
                 {ch.courses.map((c) => <CourseRow key={c.id} course={c} current={current?.id === c.id} member={member} />)}

@@ -37,7 +37,7 @@ export function AcademyNext() {
   const { t } = useTranslation('academy');
   const { user, isAuthenticated } = useAuth();
   const { isPro } = useEntitlements();
-  const { data: courses, isLoading } = useAcademyCourses();
+  const { data: courses, isLoading, isError } = useAcademyCourses();
   const { data: stats, isLoading: statsLoading } = useAcademyStats(isAuthenticated);
 
   const list = courses ?? [];
@@ -46,7 +46,7 @@ export function AcademyNext() {
   const member = isAuthenticated || list.some((c) => c.completedLessons > 0 || c.isCompleted);
   const opening = openingFor(list, member);
   const course = 'course' in opening ? opening.course : null;
-  const { data: progress } = useUserProgress(course?.slug ?? null);
+  const { data: progress, isError: progressFailed } = useUserProgress(course?.slug ?? null);
   const step = progress && member ? nextStepOf(progress) : null;
   const chapters = groupIntoChapters(list);
   const parts = toParts(chapters, isPro);
@@ -77,7 +77,9 @@ export function AcademyNext() {
           <Skeleton className="mt-4 h-5 w-80 max-w-full" />
         </div>
       ) : list.length === 0 ? (
-        <p className="hn-headline max-w-[880px] pb-10 pt-10 text-balance">{t('homePageNoCourses')}</p>
+        <p role={isError ? 'alert' : undefined} className="hn-headline max-w-[880px] pb-10 pt-10 text-balance">
+          {isError ? t('academyNextCoursesFailed') : t('homePageNoCourses')}
+        </p>
       ) : (
         <>
           <AcademyHeadline opening={opening} courses={list} parts={parts} next={step} calm={calm} />
@@ -93,7 +95,7 @@ export function AcademyNext() {
         </>
       )}
 
-      {(progress && step && step.kind !== 'done') || isAuthenticated ? (
+      {(course && member) || isAuthenticated ? (
         <div className="mt-10 grid gap-4 sm:mt-12">
           {finishedFoundations && (
             <section aria-labelledby="an-pro" className="flex flex-col items-start gap-5 rounded-[20px] border border-border bg-card p-5 sm:flex-row sm:items-center sm:p-7">
@@ -104,6 +106,8 @@ export function AcademyNext() {
               <UpgradeCTA label={t('homePageUnlockProCourses')} className="h-11 shrink-0" />
             </section>
           )}
+          {/* Holds the card's place while its lessons load, so today's question doesn't jump. */}
+          {course && member && !progress && !progressFailed && <Skeleton className="h-[236px] w-full rounded-[20px]" />}
           {progress && step && step.kind !== 'done' && (
             <UpNextStage data={progress} step={step} showList>
               <Link href={`/academy/${progress.course.slug}`} className={secondaryButton}>{t('academyNextSeeCourse')}</Link>

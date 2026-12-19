@@ -94,19 +94,16 @@ export function CourseNext({ slug }: { slug: string }) {
       {header}
 
       <section className="pb-7 pt-4 sm:pb-9 sm:pt-10">
-        <p className="text-xs font-medium text-muted-foreground">
-          {course.unitLabel && position >= 0
-            ? t('academyNextCoursePosition', { part: course.unitLabel, n: position + 1, total: inPart.length })
-            : course.unitLabel}
-          {course.isOptional && <> · {t('pathNodeOptional')}</>}
-          {course.requiresPro && <> · {t('academyNextBandPro')}</>}
-        </p>
-        <h2 className="hn-headline mt-3 max-w-[820px] text-balance">{course.title}</h2>
+        <h2 className="hn-headline max-w-[820px] text-balance">{course.title}</h2>
         {course.description && <p className="mt-4 max-w-[70ch] text-pretty text-sm leading-[1.55] text-(--body) sm:text-base">{course.description}</p>}
+        {/* Where it sits and how far in: under the title, not a label above it. */}
         <p className="mt-3 text-sm tabular-nums text-muted-foreground">
+          {course.unitLabel && position >= 0 && <>{t('academyNextCoursePosition', { part: course.unitLabel, n: position + 1, total: inPart.length })} · </>}
           {done > 0
             ? t('academyNextCourseDone', { done, total: lessons.length, xp })
             : t('academyNextCourseTotal', { count: lessons.length, xp })}
+          {course.isOptional && <> · {t('pathNodeOptional')}</>}
+          {course.requiresPro && <> · {t('academyNextBandPro')}</>}
         </p>
       </section>
 

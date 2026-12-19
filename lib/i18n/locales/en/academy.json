@@ -253,8 +253,8 @@
   "academyNextGuestProTip": "Research, strategies and advanced courses. The first lesson of each one is free to try.",
   "academyNextGuestProSub": "first lesson of each free",
   "academyNextSubQuiz": "Next is the final quiz.",
-  "academyNextUpNextLesson": "Up next · Lesson {{n}} of {{total}}",
-  "academyNextUpNextQuiz": "Up next · The final quiz",
+  "academyNextUpNextLesson": "Up next, lesson {{n}} of {{total}}",
+  "academyNextUpNextQuiz": "Up next",
   "academyNextQuizTitle": "Final quiz: {{course}}",
   "academyNextXp": "{{xp}} XP",
   "academyNextFinalQuiz": "Final quiz",
@@ -289,5 +289,7 @@
   "academyNextBoardYou": "You're number {{rank}}, with {{xp}} XP.",
   "academyNextBoardYouOff": "You have {{xp}} XP.",
   "academyNextBoardLearner": "Learner",
-  "academyNextBoardYouTag": "you"
+  "academyNextBoardYouTag": "you",
+  "academyNextDailyYourPick": "your answer",
+  "academyNextCoursesFailed": "The courses didn't load. Refresh the page to try again."
 }

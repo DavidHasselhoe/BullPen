@@ -189,7 +189,9 @@ export function ProgressBand({ parts, started }: { parts: Part[]; started: boole
               className="block rounded-sm pr-2 outline-offset-2 hover:underline">
               {/* clamp-ok: a part name in a narrow band slot; the band's accessible name says it in full */}
               <span className="block truncate text-xs font-semibold text-foreground sm:text-[13px]" title={p.label}>
-                <span className="max-sm:hidden">{i + 1} · </span>{p.label}
+                {/* A phone has room for the number only; the list below names each numbered part. */}
+                <span aria-hidden className="sm:hidden">{i + 1}</span>
+                <span className="max-sm:sr-only">{i + 1} · {p.label}</span>
               </span>
               {/* clamp-ok: a short count under the name */}
               <span className="block truncate text-xs text-muted-foreground max-sm:hidden">

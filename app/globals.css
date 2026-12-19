@@ -394,7 +394,7 @@ html.look-next::view-transition-new(root) { animation-duration: 600ms; }
 html.look-next ::selection { background: color-mix(in oklab, var(--gain) 26%, transparent); }
 
 /* The app's own ring is half see-through and one pixel wide: under 3:1 on ivory. */
-html.look-next :is(a, button, [role='slider']):focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+html.look-next :is(a, button, summary, [role='slider']):focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 
 /* The faint paper grain, light only. Drop the class in app/layout.tsx to lose it. */
 html.look-next.paper-grain body::before {
