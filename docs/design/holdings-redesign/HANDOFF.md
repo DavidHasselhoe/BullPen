@@ -240,6 +240,39 @@ Left:
 3. Bitcoin's long-run card has no 10-year row: TwelveData's history starts in 2017.
 4. Done 2026-12-19 (b46d423d): `assetNext*` translated into all six languages. Hand-written, later runs keep them: the seven zh sentences with "S&P 500" (they failed the run's check) and the "{{ratio}} oz" figure in es/fr/de/no.
 
+### Academy (3 phases built and polished 2026-12-19, direction A + B's progress band from https://claude.ai/artifact/CNg9EfnCGNsxNDhbE1kK5e)
+
+The Academy home, a course's page and the leaderboard. Lesson and quiz pages are not remade; they keep the old player. David picked A and added B's progress band. Built in phases, each reviewed by David: phase 1 2a54a013, phase 2 44ce4f1b, phase 3 27cc4ed2, polish 23fb9cf6, translation 04861a31, smooth part folding 80d5e02c (all on `preview`). It waits for his yes to swap in, with the rest of `/next`.
+
+Top to bottom (home): the headline ("You're 3 lessons into Company Fundamentals."), Bull noticed (the course tied to a stock you own), the progress band (five parts sized by their lessons, filled in ink, each label jumps to its part), a ledger of four figures (streak, this week, level, today's question), Up next (the next lesson or final quiz, with the course's lessons beside it), today's question as one full-width card, then Every course. Signed out: the same headline shape, Start free and "Try What is a Stock?", and a ledger of what the Academy holds.
+
+How it is wired:
+- Routes: `app/academy/next/`, `app/academy/[courseSlug]/next/`, `app/academy/leaderboard/next/` (each `layout.tsx` adds `.paper-night`). `middleware.ts`: `REMADE_PAGES` has `/academy`, `/academy/[course]` (a regex that leaves out `leaderboard` and `next`) and `/academy/leaderboard`. `lib/i18n/namespaces.ts` loads `academy` + `holdings` for them. Copy is `academyNext*` in the `academy` namespace.
+- `app/academy/layout.tsx` (the old sidebar, XP bar and sign-in wall) steps aside when the last selected segment is `next` (`useSelectedLayoutSegments`, because `usePathname` returns the browser's address under the rewrite). The step-aside comes after the sign-in checks, so the leaderboard stays signed-in only, as before.
+- `components/academy-next/`:
+  - `Opening.tsx`: the headline, Bull note, `ProgressBand` and both ledgers. `lib/academy/course-in-the-app.ts` is a hand-written table of 12 courses and the app page each one points at.
+  - `UpNext.tsx`: `nextStepOf()` (next lesson, else the final quiz, else done) and `UpNextStage`, shared by the home and the course page.
+  - `DailyQuestion.tsx`: answers are graded by the server, as before. A right answer is marked in ink, not emerald, because emerald means money.
+  - `CourseNext.tsx` (signed in) and `PublicCourseNext.tsx` (signed out, a server component, so lesson titles are in the HTML).
+  - `CourseList.tsx`: Every course. Each part is a native `<details>`, open on your current part. It also holds the skip-ahead dialog (the old order locks, unchanged) and the countdown line for the next course.
+  - `LeaderboardNext.tsx`: the headline and your rank on top, the top 20 public profiles as a table below.
+- `shared.ts` holds plain values (`lessonHref`, `quizHref`, `typeKey`, button classes), because a server component cannot import values from a `'use client'` file.
+- Data: the same hooks as the old page (`useAcademyCourses` prefetched on the server, `useUserProgress`, `useAcademyStats`, `useDailyChallenge`). One change: the stats API now also returns `lessonsThisWeek`, counted from Monday, New York time. The old page ignores it.
+- `app/holdings/next/paper-night.css` gained the `.an-part` / `.an-row` rules: the part slides open where the browser can animate to auto height (Chromium), and the rows fade in everywhere. `app/globals.css` adds `summary` to the new look's focus ring.
+
+Every old feature has a place:
+- the path's chapters and locks are now Every course;
+- the path's Start button on your current course is Up next;
+- the daily challenge is today's question;
+- the XP bar from the old layout is the ledger's Level;
+- the leaderboard link is in the header;
+- the Pro nudge (once Foundations is finished, without Pro) sits above Up next.
+
+Left:
+1. Signed in was never seen by Claude, because the test browser was signed out. Check: Up next on the home and on a course page, answering today's question (right and wrong), skip ahead, the ledger figures, the leaderboard with you in and out of the top 20.
+2. Part names and course titles come from the database and stay English in every language, as on the old page.
+3. Done 2026-12-19 (04861a31): `academyNext*` translated into all six languages. Hand-written, later runs keep them: "Ask Bull about this course" everywhere (the run's check rejects it), Norwegian streak as "Dager på rad" (now in `lib/i18n/glossaries/no.json`), the de/ja "lessons into" headline, two de/ja Bull notes.
+
 ## What is left (2026-12-14)
 
 The list below is the swap. With the new plan it happens once, at the switch, when every page is done.
