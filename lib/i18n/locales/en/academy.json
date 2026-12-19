@@ -274,5 +274,20 @@
   "academyNextSkipFailed": "Skipping didn't work. Try again.",
   "academyNextLessons": "Lessons",
   "academyNextQuizPassed": "Passed",
-  "academyNextQuizAfter": "after the lessons"
+  "academyNextQuizAfter": "after the lessons",
+  "academyNextListLater": "Later",
+  "academyNextListPartDone": "{{done}} of {{total}} courses done",
+  "academyNextEveryCourse": "Every course",
+  "academyNextEveryCourseSub": "Five parts. Inside a part, a course opens when you finish the one before it, or you can skip ahead if you already know it. Every Pro course has one free lesson to try.",
+  "academyNextGuestTry": "Try {{course}}",
+  "academyNextPublicMeta_one": "{{count}} short lesson. No account needed to read it.",
+  "academyNextPublicMeta_other": "{{count}} short lessons. No account needed to read them.",
+  "academyNextPublicSave": "Sign up to save your progress",
+  "academyNextBoardLoading": "Loading the leaderboard",
+  "academyNextBoardFailed": "The leaderboard didn't load. Refresh the page to try again.",
+  "academyNextBoardLeads": "{{name}} leads with {{xp}} XP.",
+  "academyNextBoardYou": "You're number {{rank}}, with {{xp}} XP.",
+  "academyNextBoardYouOff": "You have {{xp}} XP.",
+  "academyNextBoardLearner": "Learner",
+  "academyNextBoardYouTag": "you"
 }

@@ -21,8 +21,6 @@ export default function AcademyLayout({ children }: { children: React.ReactNode 
   // leaderboard stay gated here.
   const isPublicCatalog = pathname === '/academy' || isPublicAcademyRoute(pathname);
 
-  if (segments[segments.length - 1] === 'next') return <main className="min-h-screen">{children}</main>;
-
   // The catalog renders its signed-out shape while auth resolves. On the server
   // a signed-out visitor is always "loading", and this blank div was the whole
   // page a search engine got for /academy.
@@ -33,6 +31,10 @@ export default function AcademyLayout({ children }: { children: React.ReactNode 
   if (!isAuthenticated && !isPublicCatalog) {
     return <AcademySignInGate />;
   }
+
+  // After the sign-in checks, which read the address the reader sees, so the
+  // remade leaderboard stays signed-in only like the old one.
+  if (segments[segments.length - 1] === 'next') return <main className="min-h-screen">{children}</main>;
 
   if (!isAuthenticated) {
     return <main className="min-h-screen"><div className="mx-auto max-w-2xl px-4 py-6 sm:px-6 lg:py-8">{children}</div></main>;

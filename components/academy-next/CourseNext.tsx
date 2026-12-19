@@ -19,7 +19,8 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useAcademyCourses, useUserProgress } from '@/hooks/use-user-progress';
 import { trackEvent } from '@/lib/analytics/track';
 import { cn } from '@/lib/utils';
-import { lessonHref, nextStepOf, primaryButton, quizHref, secondaryButton, typeKey, UpNextStage } from './UpNext';
+import { lessonHref, primaryButton, quizHref, secondaryButton, typeKey } from './shared';
+import { nextStepOf, UpNextStage } from './UpNext';
 
 export function CourseNext({ slug }: { slug: string }) {
   const { t } = useTranslation('academy');

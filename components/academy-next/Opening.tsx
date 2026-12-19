@@ -182,7 +182,11 @@ export function ProgressBand({ parts, started }: { parts: Part[]; started: boole
       <ol className="mt-2.5 flex gap-1">
         {parts.map((p, i) => (
           <li key={p.label || i} className="min-w-0" style={{ flex: p.total }}>
-            <a href={`#part-${i + 1}`} className="block rounded-sm pr-2 outline-offset-2 hover:underline">
+            <a
+              href={`#part-${i + 1}`}
+              // A folded part opens when the band jumps to it.
+              onClick={() => document.getElementById(`part-${i + 1}`)?.setAttribute('open', '')}
+              className="block rounded-sm pr-2 outline-offset-2 hover:underline">
               {/* clamp-ok: a part name in a narrow band slot; the band's accessible name says it in full */}
               <span className="block truncate text-xs font-semibold text-foreground sm:text-[13px]" title={p.label}>
                 <span className="max-sm:hidden">{i + 1} · </span>{p.label}
