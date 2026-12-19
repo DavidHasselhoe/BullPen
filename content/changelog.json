@@ -1,5 +1,28 @@
 [
   {
+    "date": "2026-12-17",
+    "entries": [
+      {
+        "type": "fixed",
+        "text": "\"This week\" on a watchlist now shows one line per politician's filing, naming the stocks in it, instead of repeating the same trade line over and over",
+        "highlight": true
+      }
+    ]
+  },
+  {
+    "date": "2026-12-16",
+    "entries": [
+      {
+        "type": "improved",
+        "text": "A stock's Dividends, Congress trades and Fund holders pages now say how recent their data is"
+      },
+      {
+        "type": "improved",
+        "text": "A stock's company description now sits under a plain question: What does this company do?"
+      }
+    ]
+  },
+  {
     "date": "2026-12-15",
     "entries": [
       {
