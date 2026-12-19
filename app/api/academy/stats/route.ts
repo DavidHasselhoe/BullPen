@@ -7,7 +7,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { withAuth } from '@/lib/security/api-security';
 import { createServerClient } from '@/lib/supabase/client';
 import { levelForXp } from '@/types/academy';
-import { liveStreak } from '@/lib/academy/streak';
+import { liveStreak, todayInET } from '@/lib/academy/streak';
+import { weekRangeOf } from '@/lib/dates/calendar-format';
 import type { AcademyStats } from '@/types/academy';
 
 interface StatsRow {
@@ -39,8 +40,22 @@ async function handler(
     .eq('user_id', session.userId)
     .maybeSingle<StatsRow>();
 
+  // Lessons finished since Monday, on the same New York days as the streak.
+  // Eight days back is enough to hold any week; the ET date of each row decides.
+  const monday = weekRangeOf(todayInET()).from;
+  const { data: recent } = await supabase
+    .from('academy_user_lesson_progress')
+    .select('completed_at')
+    .eq('user_id', session.userId)
+    .gte('completed_at', new Date(Date.now() - 8 * 86_400_000).toISOString());
+  const lessonsThisWeek = (recent ?? []).filter(
+    (r: { completed_at: string | null }) =>
+      r.completed_at != null && new Date(r.completed_at).toLocaleDateString('en-CA', { timeZone: 'America/New_York' }) >= monday,
+  ).length;
+
   const stats: AcademyStats = data
     ? {
+        lessonsThisWeek,
         totalXp: data.total_xp,
         currentStreak: liveStreak(data.current_streak, data.last_activity_date),
         longestStreak: data.longest_streak,

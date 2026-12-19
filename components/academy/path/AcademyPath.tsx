@@ -151,7 +151,8 @@ export function AcademyPath({ courses }: Props) {
         className="relative z-[1] flex list-none flex-col"
       >
         {chapters.map((chapter, ci) => (
-          <li key={chapter.label ?? `chapter-${ci}`}>
+          // part-N: where the new Academy's progress band jumps to.
+          <li key={chapter.label ?? `chapter-${ci}`} id={`part-${ci + 1}`} className="scroll-mt-24">
             {chapter.label && (
               <ChapterBanner
                 label={chapter.label}

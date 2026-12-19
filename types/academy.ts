@@ -201,6 +201,8 @@ export interface AcademyStats {
   longestStreak: number;
   lastActivityDate: string | null;
   level: number;
+  /** Lessons finished since Monday (New York days). Only /api/academy/stats sends it. */
+  lessonsThisWeek?: number;
 }
 
 export interface CourseWithProgress extends Course {

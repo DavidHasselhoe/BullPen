@@ -1,6 +1,6 @@
 'use client';
 
-import { usePathname } from 'next/navigation';
+import { usePathname, useSelectedLayoutSegment } from 'next/navigation';
 import { useAuth } from '@/hooks/use-auth';
 import { useBackground } from '@/hooks/use-background';
 import { AcademySignInGate } from '@/components/academy/AcademySignInGate';
@@ -11,11 +11,17 @@ export default function AcademyLayout({ children }: { children: React.ReactNode 
   const { isAuthenticated, isLoading } = useAuth();
   const { hasAnimatedBackground } = useBackground();
   const pathname = usePathname();
+  // The Paper and Night remake (app/academy/next) brings its own width and drops
+  // the XP bar. The preview serves it at /academy, so the pathname can't tell;
+  // the matched segment can.
+  const segment = useSelectedLayoutSegment();
   // Public to signed-out visitors: the catalog, and a course or lesson page,
   // whose server page decides (free course: a readable copy for visitors and
   // search engines; Pro course: AcademySignInGate). Final quizzes and the
   // leaderboard stay gated here.
   const isPublicCatalog = pathname === '/academy' || isPublicAcademyRoute(pathname);
+
+  if (segment === 'next') return <main className="min-h-screen">{children}</main>;
 
   // The catalog renders its signed-out shape while auth resolves. On the server
   // a signed-out visitor is always "loading", and this blank div was the whole

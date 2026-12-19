@@ -14,7 +14,7 @@ const PATHNAME_HEADER = 'x-bp-pathname';
 const LOCALE_COOKIE_MAX_AGE = 60 * 60 * 24 * 365; // 1 year
 const LOOK_COOKIE = 'bp_look';
 /** Pages remade in Paper and Night: each is built beside the old one as <page>/next and served at <page> in the preview. */
-const REMADE_PAGES = ['/holdings', '/dashboard', '/stock/[ticker]', '/watchlist', '/discover', '/etf/[ticker]', '/tools/screener', '/asset/[slug]'];
+const REMADE_PAGES = ['/holdings', '/dashboard', '/stock/[ticker]', '/watchlist', '/discover', '/etf/[ticker]', '/tools/screener', '/asset/[slug]', '/academy'];
 const isRemade = (path: string) =>
   REMADE_PAGES.some((p) => p === path
     || (p === '/stock/[ticker]' && /^\/stock\/[A-Za-z0-9.\-]{1,15}$/.test(path))
