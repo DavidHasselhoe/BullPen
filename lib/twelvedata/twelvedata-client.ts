@@ -909,7 +909,7 @@ export async function getEarningsCalendar(
       // archive lists a company only on the day it actually reported, so it picks.
       // Free, and only reached on this rare path. Still ambiguous: leave unmatched.
       const listed = await Promise.all(
-        candidates.map(async (c) => (await fetchNasdaqEarningsDay(c.date)).some((r) => r.symbol === symbol.toUpperCase()))
+        candidates.map(async (c) => (await fetchNasdaqEarningsDay(c.date))?.some((r) => r.symbol === symbol.toUpperCase()) ?? false)
       );
       const real = candidates.filter((_, i) => listed[i]);
       if (real.length === 1) matchByItem.set(real[0], period);

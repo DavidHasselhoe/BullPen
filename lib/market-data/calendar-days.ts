@@ -292,16 +292,29 @@ export function mergeNasdaqIntoEarningsDay(
  * missing, fills `time` (TD returns "" on effectively every row), and its
  * EPS, including a past date's actual via the "PAST-DATE BONUS" (see
  * nasdaq-earnings-calendar.ts's file header), wins. Nasdaq's own fetch fails soft (see
- * its file header), so a scrape breakage degrades this to "TD-only for that
- * day" (fabricated fields still stripped, just left blank instead of
- * backfilled), never a thrown error.
+ * its file header), so a scrape breakage degrades this to TD's rows plus the
+ * Nasdaq rows already cached for the day (fabricated fields still stripped,
+ * just left blank instead of backfilled), never a thrown error.
  */
-async function fetchEarningsDayWithNasdaqFill(date: string): Promise<EarningsCalendarItem[]> {
+async function fetchEarningsDayWithNasdaqFill(date: string): Promise<ProviderResult> {
   const [tdRowsRaw, nasdaqRows] = await Promise.all([
     getEarningsCalendarRange(date, date, COUNTRY),
     fetchNasdaqEarningsDay(date),
   ]);
-  return mergeNasdaqIntoEarningsDay(tdRowsRaw, nasdaqRows, date);
+  if (nasdaqRows) return { rows: mergeNasdaqIntoEarningsDay(tdRowsRaw, nasdaqRows, date), nasdaqDown: false };
+  const cached = await getCachedStale<EarningsCalendarItem[]>(calendarDayKey('earnings', date));
+  return { rows: keepCachedNasdaqRows(mergeNasdaqIntoEarningsDay(tdRowsRaw, [], date), cached), nasdaqDown: true };
+}
+
+interface ProviderResult {
+  rows: CalendarRow[];
+  /** Nasdaq was needed for this day and did not answer. */
+  nasdaqDown: boolean;
+}
+
+/** Nasdaq did not answer: its rows from the last good fetch stay, over TD's bare ones. Pure. */
+export function keepCachedNasdaqRows(fresh: EarningsCalendarItem[], cached: EarningsCalendarItem[] | null): EarningsCalendarItem[] {
+  return mergeSettledEarningsDay(fresh, (cached ?? []).filter(isNasdaqConfirmed));
 }
 
 /**
@@ -411,7 +424,8 @@ async function fetchFromProvider(
   from: string,
   to: string,
   today: string
-): Promise<CalendarRow[]> {
+): Promise<ProviderResult> {
+  const only = (rows: CalendarRow[]): ProviderResult => ({ rows, nasdaqDown: false });
   switch (kind) {
     case 'earnings':
       // Earnings is always fetched one day at a time (see PER_DAY_KINDS), so
@@ -423,13 +437,13 @@ async function fetchFromProvider(
       // fabricated field just ends up blank rather than backfilled.
       // ponytail: a blanked clone keeps its (likely fake) date here, and a past
       // day's merge with its cached rows keeps it too. Drop instead if they show up.
-      return stripFabricatedEpsStubs(await getEarningsCalendarRange(from, to, COUNTRY));
+      return only(stripFabricatedEpsStubs(await getEarningsCalendarRange(from, to, COUNTRY)));
     case 'dividends':
-      return getDividendsCalendar(from, to, DIVIDENDS_OUTPUTSIZE);
+      return only(await getDividendsCalendar(from, to, DIVIDENDS_OUTPUTSIZE));
     case 'splits':
-      return getSplitsCalendar(from, to);
+      return only(await getSplitsCalendar(from, to));
     case 'ipo':
-      return getIPOCalendar(from, to);
+      return only(await getIPOCalendar(from, to));
   }
 }
 
@@ -448,8 +462,8 @@ async function fetchAndCacheUnit(
   from: string,
   to: string,
   today: string
-): Promise<Map<string, CalendarRow[]>> {
-  const rows = await fetchFromProvider(kind, from, to, today);
+): Promise<{ byDate: Map<string, CalendarRow[]>; nasdaqDown: boolean }> {
+  const { rows, nasdaqDown } = await fetchFromProvider(kind, from, to, today);
   const dates = datesBetween(from, to);
 
   const byDate = new Map<string, CalendarRow[]>();
@@ -477,10 +491,10 @@ async function fetchAndCacheUnit(
     const perDay = new Map<string, CalendarRow[]>(byDate);
     for (const d of dates) {
       if (!(await tryReserveCredits(CALENDAR_CREDITS_PER_REQUEST))) break;
-      const dayRows = await fetchAndCacheUnit(kind, d, d, today);
-      for (const [k, v] of dayRows) perDay.set(k, v);
+      const day = await fetchAndCacheUnit(kind, d, d, today);
+      for (const [k, v] of day.byDate) perDay.set(k, v);
     }
-    return perDay;
+    return { byDate: perDay, nasdaqDown };
   }
 
   await Promise.all(
@@ -496,12 +510,13 @@ async function fetchAndCacheUnit(
         '_market',
         dataTypeFor(kind),
         rowsToWrite,
-        calendarDayTtl(date, today)
+        // Without Nasdaq a past day has no actuals yet, so it must not settle for 90 days.
+        nasdaqDown ? Math.min(calendarDayTtl(date, today), DAY) : calendarDayTtl(date, today)
       );
     })
   );
 
-  return byDate;
+  return { byDate, nasdaqDown };
 }
 
 // ── Public reads ─────────────────────────────────────────────────────────────
@@ -649,7 +664,7 @@ async function readCalendarRange<T = CalendarRow>(
       }
       continue;
     }
-    for (const [d, rows] of r.value) {
+    for (const [d, rows] of r.value.byDate) {
       if (dates.includes(d)) byDate.set(d, rows as T[]);
     }
   }
@@ -769,7 +784,7 @@ export function buildWarmPlan(today: string = todayET()): WarmUnit[] {
 export async function warmCalendarUnit(
   unit: WarmUnit,
   today: string = todayET()
-): Promise<{ warmed: number; skipped: boolean }> {
+): Promise<{ warmed: number; skipped: boolean; nasdaqDown?: boolean }> {
   const dates = datesBetween(unit.from, unit.to);
   const keys = dates.map((d) => calendarDayKey(unit.kind, d));
   const cached = await getCachedMany<CalendarRow[]>(keys);
@@ -777,8 +792,8 @@ export async function warmCalendarUnit(
   if (cached.size === dates.length) return { warmed: 0, skipped: true };
 
   await waitForCronCreditBudget(CALENDAR_CREDITS_PER_REQUEST);
-  const byDate = await fetchAndCacheUnit(unit.kind, unit.from, unit.to, today);
-  return { warmed: byDate.size, skipped: false };
+  const { byDate, nasdaqDown } = await fetchAndCacheUnit(unit.kind, unit.from, unit.to, today);
+  return { warmed: byDate.size, skipped: false, nasdaqDown };
 }
 
 // ── Stock page ───────────────────────────────────────────────────────────────

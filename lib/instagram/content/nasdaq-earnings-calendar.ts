@@ -42,7 +42,7 @@ export async function fetchNasdaqEarningsCalendar(
   const hits: WebSearchEarningsHit[] = [];
   perDay.forEach((rows, i) => {
     const date = dates[i];
-    for (const row of rows) {
+    for (const row of rows ?? []) {
       if (!allowlist.has(row.symbol)) continue;
       hits.push({
         symbol: row.symbol,

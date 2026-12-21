@@ -9,8 +9,8 @@
  */
 
 import assert from 'node:assert/strict';
-import { stripFabricatedEpsStubs, mergeNasdaqIntoEarningsDay, mergeCalendarIntoSymbolEarnings, mergeNasdaqEpsHistory, applyReleaseEps } from '../lib/market-data/calendar-days';
-import type { NasdaqEarningsRow } from '../lib/market-data/nasdaq-earnings-calendar';
+import { stripFabricatedEpsStubs, mergeNasdaqIntoEarningsDay, mergeCalendarIntoSymbolEarnings, mergeNasdaqEpsHistory, applyReleaseEps, keepCachedNasdaqRows } from '../lib/market-data/calendar-days';
+import { fetchNasdaqEarningsDay, type NasdaqEarningsRow } from '../lib/market-data/nasdaq-earnings-calendar';
 import type { EarningsCalendar } from '../lib/finnhub/finnhub-client';
 import type { EarningsCalendarItem } from '../lib/twelvedata/twelvedata-client';
 
@@ -236,3 +236,37 @@ assert.equal(nbisMay.epsActual, -0.23);
 assert.equal(nbis.filter((r) => r.quarter === 2 && r.year === 2026).length, 1, 'only one Q2');
 
 console.log('Nasdaq EPS history: all assertions passed');
+
+// ── 2026-12-18: Nasdaq stalled every request from Vercel. Each day was cached
+// as if nobody reported, which wiped the PAYX and KBH rows for Dec 22. ──────
+const dec22 = (symbol: string, extra: Partial<EarningsCalendarItem> = {}): EarningsCalendarItem =>
+  ({ symbol, date: '2026-12-22', time: '', eps_estimate: null, eps_actual: null, ...extra });
+const kept = keepCachedNasdaqRows(
+  [dec22('TDCO'), dec22('PAYX')],
+  [dec22('PAYX', { nasdaq_confirmed: true, eps_estimate: 1.23 }), dec22('KBH', { nasdaq_confirmed: true }), dec22('GONE')],
+);
+assert.deepEqual(kept.map((r) => r.symbol).sort(), ['KBH', 'PAYX', 'TDCO'], 'Nasdaq rows survive an outage, stale TD-only rows do not');
+assert.equal(kept.find((r) => r.symbol === 'PAYX')!.eps_estimate, 1.23, 'the cached Nasdaq row beats a bare TD row');
+assert.equal(keepCachedNasdaqRows([dec22('TDCO')], null).length, 1, 'nothing cached yet');
+
+async function testNasdaqOutage() {
+  const realFetch = globalThis.fetch;
+  const realError = console.error;
+  console.error = () => {};
+  try {
+    // Never answers, only ends when the caller aborts: what Vercel sees.
+    globalThis.fetch = ((_url: string, init?: RequestInit) =>
+      new Promise((_, reject) => init?.signal?.addEventListener('abort', () => reject(init.signal!.reason)))) as typeof fetch;
+    const guard = new Promise<string>((r) => setTimeout(() => r('hung'), 10_000));
+    assert.equal(await Promise.race([fetchNasdaqEarningsDay('2026-12-22'), guard]), null, 'a stalled request gives up and reports failure');
+    globalThis.fetch = (async () => new Response('', { status: 503 })) as typeof fetch;
+    assert.equal(await fetchNasdaqEarningsDay('2026-12-22'), null, 'an error status is a failure, not a quiet day');
+    globalThis.fetch = (async () => Response.json({ data: { rows: null } })) as typeof fetch;
+    assert.deepEqual(await fetchNasdaqEarningsDay('2026-12-25'), [], 'a real quiet day is empty');
+  } finally {
+    globalThis.fetch = realFetch;
+    console.error = realError;
+  }
+  console.log('Nasdaq outage: all assertions passed');
+}
+testNasdaqOutage().then(() => process.exit(0), (e) => { console.error(e); process.exit(1); });

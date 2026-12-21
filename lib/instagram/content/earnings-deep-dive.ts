@@ -396,7 +396,7 @@ export async function completeEarningsDeepDiveFromFiling(
   // Nasdaq's consensus for this report, so the EPS bars compare this quarter on
   // the same basis as their history. One free call; a miss just hides that row.
   const epsEstimateNasdaq = draft.epsEstimateNasdaq
-    ?? (await fetchNasdaqEarningsDay(reportDate)).find((r) => r.symbol === ticker.toUpperCase())?.epsEstimate
+    ?? (await fetchNasdaqEarningsDay(reportDate))?.find((r) => r.symbol === ticker.toUpperCase())?.epsEstimate
     ?? null;
 
   const merged: EarningsDeepDiveData = {

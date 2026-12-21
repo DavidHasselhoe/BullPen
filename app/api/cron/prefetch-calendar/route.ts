@@ -93,6 +93,8 @@ async function handleGET(request: NextRequest): Promise<NextResponse> {
       const result = await warmCalendarUnit(unit, today);
       if (result.skipped) skipped++;
       else warmed += result.warmed;
+      // Warmed, but from TwelveData and the cache only: keep it visible in the run's record.
+      if (result.nasdaqDown) errors.push(`earnings ${unit.from}: Nasdaq did not answer`);
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
       errors.push(`${unit.kind} ${unit.from}..${unit.to}: ${msg}`);

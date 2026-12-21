@@ -18,9 +18,8 @@
  *
  * Also unofficial: this is Nasdaq's own internal API backing their public
  * earnings calendar page, not a documented/licensed developer product — it
- * could change shape or start blocking scraping without notice. Fails soft
- * (a request error or empty day just yields no hits, same as a genuinely
- * quiet day) rather than throwing, so a format change degrades gracefully.
+ * could change shape or start blocking scraping without notice. Never throws:
+ * a failed day is null and a genuinely quiet one is [].
  *
  * PAST-DATE BONUS (verified live 2026-08-22): the same endpoint, queried for
  * a date that already happened, returns `eps` (actual) and `surprise` (%)
@@ -82,13 +81,21 @@ interface NasdaqCalendarResponse {
 }
 
 /** All rows for one date, unfiltered (global — every exchange, every market
- *  cap). Callers filter to whatever universe/allowlist they care about. */
-export async function fetchNasdaqEarningsDay(date: string): Promise<NasdaqEarningsRow[]> {
+ *  cap). Callers filter to whatever universe/allowlist they care about.
+ *  Null means Nasdaq did not answer, which is not the same as [] (nobody
+ *  reports): caching the first as the second wiped real days 2026-12-18.
+ *  The timeout is why: from 2026-12-17 Nasdaq accepted connections from Vercel
+ *  and never replied, ~71s each, so two days outlived the cron's 120s limit. */
+export async function fetchNasdaqEarningsDay(date: string): Promise<NasdaqEarningsRow[] | null> {
   try {
     const res = await fetch(`https://api.nasdaq.com/api/calendar/earnings?date=${date}`, {
       headers: { 'User-Agent': USER_AGENT, Accept: 'application/json' },
+      signal: AbortSignal.timeout(6000),
     });
-    if (!res.ok) return [];
+    if (!res.ok) {
+      console.error(`[nasdaq-earnings-calendar] HTTP ${res.status} for ${date}`);
+      return null;
+    }
     const body = (await res.json()) as NasdaqCalendarResponse;
     const rows = body.data?.rows ?? [];
     return rows
@@ -103,7 +110,7 @@ export async function fetchNasdaqEarningsDay(date: string): Promise<NasdaqEarnin
       }));
   } catch (err) {
     console.error(`[nasdaq-earnings-calendar] fetch failed for ${date}:`, err);
-    return [];
+    return null;
   }
 }
 
