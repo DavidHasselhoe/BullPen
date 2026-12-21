@@ -1,6 +1,7 @@
 'use client';
 
 import * as TabsPrimitive from '@radix-ui/react-tabs';
+import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { CompanyLogo } from '@/components/company/CompanyLogo';
 import { StockMark } from '@/components/company/StockMark';
@@ -30,10 +31,8 @@ export function DayTabs({ days, today, isIncomplete }: { days: DayModel[]; today
   );
 }
 
-function DayTab({ day, today, isIncomplete }: { day: DayModel; today: string; isIncomplete: boolean }) {
-  const { t } = useTranslation('tools');
-  useClock(); // re-render when the time zone or 12/24h clock changes
-  const [weekday] = fmtDayHeader(day.date).split(',');
+/** What one day's tab says: the biggest release, the earnings line, the companies' logos, and the one fact a phone has room for. */
+export function tabFacts(day: DayModel, today: string, isIncomplete: boolean, t: TFunction<'tools'>) {
   const { total, beat, missed } = earningsSummary(day, day.date < today);
   const releases = [...day.economic].sort((a, b) => ECONOMIC_KIND_ORDER.indexOf(a.kind) - ECONOMIC_KIND_ORDER.indexOf(b.kind));
   const lead = releases[0];
@@ -51,6 +50,14 @@ function DayTab({ day, today, isIncomplete }: { day: DayModel; today: string; is
     : total > 0 ? t('calendarTabReportsShort', { count: total })
     : lead ? t(`economicShort_${lead.kind}`)
     : '';
+  return { total, releases, lead, earnings, phoneLine, logos: (reporting.length > 0 ? reporting : companies).slice(0, TAB_LOGOS) };
+}
+
+function DayTab({ day, today, isIncomplete }: { day: DayModel; today: string; isIncomplete: boolean }) {
+  const { t } = useTranslation('tools');
+  useClock(); // re-render when the time zone or 12/24h clock changes
+  const [weekday] = fmtDayHeader(day.date).split(',');
+  const { total, releases, lead, logos, earnings, phoneLine } = tabFacts(day, today, isIncomplete, t);
 
   return (
     <TabsPrimitive.Trigger
@@ -94,7 +101,7 @@ function DayTab({ day, today, isIncomplete }: { day: DayModel; today: string; is
       {!(day.market?.closed && total === 0) && <span className="hidden text-xs text-muted-foreground sm:block">{earnings}</span>}
       {/* One row: logos that don't fit wrap out of sight. */}
       <span className="mt-auto hidden h-6 flex-wrap gap-1.5 overflow-hidden sm:flex">
-        {(reporting.length > 0 ? reporting : companies).slice(0, TAB_LOGOS).map((e) => (
+        {logos.map((e) => (
           <CompanyLogo key={`${e.type}-${e.symbol}`} name={e.name || e.symbol} ticker={e.symbol} logoUrl={e.logoUrl} size={24} loading="eager" decorative />
         ))}
       </span>

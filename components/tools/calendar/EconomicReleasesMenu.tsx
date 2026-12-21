@@ -1,5 +1,6 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { EconomyIcon } from '@/components/icons/economy';
 import { ChevronDownIcon } from '@/components/icons/chevron';
@@ -16,10 +17,12 @@ interface EconomicReleasesMenuProps {
   onChange: (kinds: EconomicKind[]) => void;
   /** Open on arrival: the economy hub's "Choose which releases" link lands here. */
   defaultOpen: boolean;
+  /** The button that opens it, instead of the old page's. */
+  trigger?: ReactNode;
 }
 
 /** People follow specific releases ("just the jobs report"), and the same picks decide which releases notify them. */
-export function EconomicReleasesMenu({ kinds, onChange, defaultOpen }: EconomicReleasesMenuProps) {
+export function EconomicReleasesMenu({ kinds, onChange, defaultOpen, trigger }: EconomicReleasesMenuProps) {
   const { t } = useTranslation('tools');
   const selected = new Set(kinds);
   const toggleKind = (kind: EconomicKind) =>
@@ -28,15 +31,15 @@ export function EconomicReleasesMenu({ kinds, onChange, defaultOpen }: EconomicR
   return (
     <Popover defaultOpen={defaultOpen}>
       <PopoverTrigger asChild>
-        <Button variant="outline" className="max-sm:h-11">
+        {trigger ?? <Button variant="outline" className="max-sm:h-11">
           <EconomyIcon className="text-muted-foreground" aria-hidden />
           {t('calendarEconomicMenuTitle')}
           <span className="tabular-nums text-muted-foreground">{kinds.length}/{ECONOMIC_KIND_ORDER.length}</span>
           <ChevronDownIcon className="text-muted-foreground" aria-hidden />
-        </Button>
+        </Button>}
       </PopoverTrigger>
       {/* Capped to the room Radix measured: on a short screen the menu (opened on arrival from the economy hub) otherwise runs off the top. */}
-      <PopoverContent align="end" collisionPadding={8} className="w-72 p-3 max-h-[var(--radix-popover-content-available-height)] overflow-y-auto">
+      <PopoverContent align={trigger ? 'start' : 'end'} collisionPadding={8} className="w-72 p-3 max-h-[var(--radix-popover-content-available-height)] overflow-y-auto">
         <p className="text-sm font-semibold text-foreground">{t('calendarEconomicMenuTitle')}</p>
         <p className="mt-0.5 text-xs text-muted-foreground">{t('calendarEconomicMenuHint')}</p>
         <div className="mt-3 flex flex-col">

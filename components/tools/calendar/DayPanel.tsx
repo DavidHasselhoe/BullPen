@@ -15,14 +15,14 @@ import type { DayModel, UnifiedEvent } from './types';
 
 const LIST_LIMIT = 10;
 
-const GROUP_TITLES = {
+export const GROUP_TITLES = {
   results: 'calendarGroupResults',
   before: 'calendarGroupBefore',
   after: 'calendarGroupAfter',
   unknown: 'calendarGroupUnknown',
 } as const satisfies Record<EarningsGroup['key'], string>;
 
-const SIDE_SECTIONS = [
+export const SIDE_SECTIONS = [
   { type: 'dividends', title: 'calendarDividendTitle', hint: 'calendarDividendHint' },
   { type: 'splits', title: 'calendarFilterSplits', hint: null },
   { type: 'ipo', title: 'calendarFilterIpos', hint: null },
@@ -132,7 +132,7 @@ function SideCard({ title, children }: { title?: string; children: ReactNode }) 
 }
 
 /** Ten rows, then a button that opens the rest in place. */
-function ExpandableList({ events, render, className }: { events: UnifiedEvent[]; render: (e: UnifiedEvent) => ReactNode; className?: string }) {
+export function ExpandableList({ events, render, className }: { events: UnifiedEvent[]; render: (e: UnifiedEvent) => ReactNode; className?: string }) {
   const { t } = useTranslation('tools');
   const [expanded, setExpanded] = useState(false);
   return (

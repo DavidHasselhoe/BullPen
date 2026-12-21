@@ -97,6 +97,16 @@ export function heatFill(score: number): string {
 /** Stocks with no value for the chosen metric: neutral and striped, never coloured as a 0. */
 export const NOT_RATED_FILL = `repeating-linear-gradient(135deg, oklch(${ZERO.l} ${ZERO.c} 260) 0 6px, oklch(0.30 0.004 260) 6px 12px)`;
 
+// Paper and Night: the same score as a tint on the page's own card. No change is
+// the card itself and full colour is just over half gain or loss, so the page's
+// ink stays readable on every box (5:1 or better in both themes).
+const softMix = (score: number) => Math.round(8 + 47 * Math.min(1, Math.abs(score)) ** 0.75);
+export function softFill(score: number): string {
+  if (score === 0) return 'var(--card)';
+  return `color-mix(in oklab, var(${score > 0 ? '--gain' : '--loss'}) ${softMix(score)}%, var(--card))`;
+}
+export const NOT_RATED_SOFT = 'repeating-linear-gradient(135deg, var(--card) 0 6px, var(--border) 6px 7px)';
+
 export type ColorBy = 'today' | 'high' | 'health' | 'yield' | 'pe';
 
 export interface ColorInput {

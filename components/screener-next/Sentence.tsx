@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAIPanel } from '@/components/ai/AIPanelProvider';
 import { BullAiIcon } from '@/components/ai/BullAiIcon';
@@ -9,7 +9,7 @@ import { RangeFilter, SectorFilter, getRanges, type ScreenerFilterValues } from 
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { SORTS, conditions, sortKeyOf, type Cond, type CondId } from '@/lib/screener/sentence';
 import { cn } from '@/lib/utils';
-import { Option, chev, slot } from './parts';
+import { Option, Pick, chev, slot } from './parts';
 import { ScopeSlot } from './ScopeSlot';
 
 export type Sort = [string, 'asc' | 'desc'];
@@ -59,20 +59,6 @@ export function Sentence({ filters, sectors, industries, onChange, scope, scopes
     </p>
   );
 }
-
-/** A bracket with a list of choices: the scope and the order. */
-function Pick({ label, text, children }: { label: string; text: string; children: (close: () => void) => ReactNode }) {
-  const [open, setOpen] = useState(false);
-  return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger className={slot} aria-label={`${label}: ${text}`}>{text}{chev}</PopoverTrigger>
-      <PopoverContent align="start" className="w-[min(18rem,calc(100vw-2rem))] p-1.5">
-        <div role="group" aria-label={label} className="flex flex-col">{children(() => setOpen(false))}</div>
-      </PopoverContent>
-    </Popover>
-  );
-}
-
 
 type EditorProps = { filters: ScreenerFilterValues; sectors: string[]; industries: string[]; onChange: (next: ScreenerFilterValues) => void };
 

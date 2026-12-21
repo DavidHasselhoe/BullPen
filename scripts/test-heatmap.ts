@@ -3,6 +3,7 @@
  */
 import assert from 'node:assert/strict';
 import { squarify, colorScore, heatFill, baseDate } from '../lib/heatmap/layout';
+import { heatCount, moveWhen } from '../lib/heatmap/answer';
 import { isTradingDay, previousTradingDay } from '../lib/market-data/trading-day';
 
 const rect = { x: 10, y: 20, w: 400, h: 300 };
@@ -56,3 +57,14 @@ assert.ok(!isTradingDay('2026-12-25') && isTradingDay('2026-12-24'));
 console.log('timeframes: ok');
 assert.equal(colorScore('today', { change: 1, price: 1, move: 15 }, 'YTD'), 0.5);
 assert.equal(colorScore('today', { change: 1, price: 1, move: null }, '1W'), null);
+
+// The new page's headline: counted over the stocks that have the figure.
+const s = (x: object) => ({ change: 0, price: 100, ...x });
+assert.deepEqual(heatCount('high', [s({ week52High: 105 }), s({ week52High: 120 }), s({ week52High: null })]), { n: 1, total: 2 });
+assert.deepEqual(heatCount('health', [s({ healthScore: 84.6 }), s({ healthScore: 60 }), s({ healthScore: null })]), { n: 1, total: 2 });
+assert.deepEqual(heatCount('yield', [s({ dividendYield: 0.02 }), s({ dividendYield: null })]), { n: 1, total: 2 });
+assert.deepEqual(heatCount('pe', [s({ pe: 24 }), s({ pe: 25 }), s({ pe: -3 })]), { n: 1, total: 2 });
+assert.equal(moveWhen('regular', '2026-12-21', '2026-12-21'), 'now');
+assert.equal(moveWhen('closed', '2026-12-18', '2026-12-20'), 'last');
+assert.equal(moveWhen('closed', '2026-12-21', '2026-12-21'), 'today');
+console.log('heatmap answer: ok');

@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { buildDayModel } from '../components/tools/calendar/day-model';
 import { QueryClient, QueryObserver } from '@tanstack/react-query';
 import { startDay, validDay, tabDays, withMine, epsVerdict, earningsGroups, earningsSummary, nextRelease, isFirstLoad, hasFailed } from '../components/tools/calendar/day-view';
+import { calendarAnswer } from '../components/tools/calendar/answer';
 import { onePerCompany } from '../lib/market-data/calendar-share-classes';
 import { parseCalendarPrefs } from '../lib/market-data/calendar-prefs';
 import type { UnifiedEvent } from '../components/tools/calendar/types';
@@ -186,6 +187,27 @@ async function main() {
   assert.equal(nextRelease(releases, '2026-08-03', new Date('2026-08-06T00:00:00Z'))?.date, '2026-08-07');
   assert.equal(nextRelease(releases, '2026-08-07', new Date('2026-08-06T00:00:00Z')), null);
   console.log('PASS: day view rules');
+
+  // The new page's headline: your own first, then the big ones, never a guessed date or a report already out.
+  const due = (symbol: string, date: string, marketCap: number, raw: object = {}) => ev({ symbol, date, type: 'earnings', marketCap, raw: { eps_actual: null, eps_estimate: 1, ...raw } as never });
+  const gdp = { id: 'gdp', kind: 'gdp', date: '2026-08-05', release_at: '2026-08-05T12:30:00Z' } as never;
+  const claims = { id: 'claims', kind: 'claims', date: '2026-08-04', release_at: '2026-08-04T12:30:00Z' } as never;
+  const answer = (list: UnifiedEvent[], mine: string[] = [], today = '2026-08-03', totals?: Record<string, { earnings: number }>) =>
+    calendarAnswer(buildDayModel(list, weekDates, new Set(mine), 6, totals, [claims, gdp]), today, new Date(`${today}T10:00:00Z`));
+  const week = [
+    due('GUESS', '2026-08-04', 9e11, { date_estimated: true }), due('OUT', '2026-08-03', 8e11, { eps_actual: 2 }),
+    due('BIG', '2026-08-06', 5e11), due('NEXT', '2026-08-04', 4e11), due('TINY', '2026-08-04', 1e9),
+  ];
+  const picks = (a: ReturnType<typeof calendarAnswer>) => [a.leads, a.companies.map((e) => e.symbol).join(), a.releases.map((e) => e.kind).join()];
+  assert.deepEqual(picks(answer(week)), ['companies', 'NEXT,BIG', 'gdp']);
+  assert.deepEqual(picks(answer(week, ['TINY'])), ['companies', 'TINY,BIG', 'gdp']);
+  assert.deepEqual(picks(answer([due('TINY', '2026-08-04', 1e9)])), ['releases', 'TINY', 'gdp']);
+  assert.deepEqual(picks(answer(week, [], '2026-08-06')), ['companies', 'BIG', '']); // days gone by drop out
+  assert.deepEqual(picks(answer([], [], '2026-08-07')), ['none', '', '']);
+  const done = answer([due('A', '2026-08-04', 5e11, { eps_actual: 2 }), due('B', '2026-08-05', 4e11, { eps_actual: 0.5 })], [], '2026-08-20');
+  assert.deepEqual([done.past, done.count, done.results], [true, 2, { beat: 1, missed: 1 }]);
+  assert.equal(answer([due('A', '2026-08-04', 5e11, { eps_actual: 2 })], [], '2026-08-20', { '2026-08-04': { earnings: 90 } }).results, null);
+  console.log('PASS: calendar headline picks');
 
   // Someone who once switched the Earnings chip off has that saved; the chips are gone, so it must not hide anything.
   const saved = parseCalendarPrefs({ types: ['dividends'], scope: 'mine', economicKinds: ['jobs'] });

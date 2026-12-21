@@ -7,7 +7,7 @@ import { ToolBackLink } from '@/components/tools/ToolHeader';
 import { useAuth } from '@/hooks/use-auth';
 
 /** The new look's frame for every tool page: "All tools", the page's name, then the opening. */
-export function ToolFrame({ title, note, back = true, children }: { title: string; note?: string; back?: boolean; children: ReactNode }) {
+export function ToolFrame({ title, note, aside, back = true, children }: { title: string; note?: string; aside?: ReactNode; back?: boolean; children: ReactNode }) {
   const { user } = useAuth();
   return (
     // Bottom room on phones for the floating Ask Bull button.
@@ -18,7 +18,7 @@ export function ToolFrame({ title, note, back = true, children }: { title: strin
           <h1 className="text-[15px] font-semibold">{title}</h1>
           {note && <p className="text-[13px] text-muted-foreground">{note}</p>}
         </div>
-        {user && <ThemeButton />}
+        <div className="flex items-center gap-3">{aside}{user && <ThemeButton />}</div>
       </div>
       {children}
     </div>
