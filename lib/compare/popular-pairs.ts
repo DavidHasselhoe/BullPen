@@ -68,3 +68,9 @@ export function relatedPairs(a: string, b: string, limit = 6): Array<[string, st
     .slice(0, limit)
     .map(([x, y]) => [x, y]);
 }
+
+/** Where a comparison lives: its own page for a listed pair, the tool for anything else. */
+export function compareHref(tickers: string[]): string {
+  const pair = tickers.length === 2 ? curatedOrder(tickers[0], tickers[1]) : null;
+  return pair ? `/tools/compare/${pairSlug(...pair)}` : `/tools/compare?tickers=${tickers.join(',')}`;
+}

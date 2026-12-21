@@ -1,12 +1,9 @@
 import type { Metadata } from 'next';
 import type { TFunction } from 'i18next';
-import { cache } from 'react';
-import { notFound, permanentRedirect, redirect } from 'next/navigation';
 import { BreadcrumbJsonLd } from '@/components/seo/JsonLd';
-import { fetchCompareCompany } from '@/lib/compare/fetch-compare-company';
+import { loadPair, pairForPage, resolvePair } from '@/lib/compare/pair-page';
 import { buildVerdict } from '@/lib/compare/verdict';
-import { curatedOrder, pairSlug, parsePairSlug, relatedPairs } from '@/lib/compare/popular-pairs';
-import { SIGNIFICANT_TICKERS } from '@/lib/market-data/significant-tickers';
+import { relatedPairs } from '@/lib/compare/popular-pairs';
 import { getRequestLocale, getServerT } from '@/lib/i18n/server';
 import { ToolPage, ToolBackLink } from '@/components/tools/ToolHeader';
 import { CompareResults } from '@/components/tools/compare/CompareResults';
@@ -24,29 +21,13 @@ import { CompareResults } from '@/components/tools/compare/CompareResults';
  * Curated pairs (lib/compare/popular-pairs.ts) are indexed and in the sitemap;
  * any other pair renders for people but is noindex.
  */
-const load = cache(async (a: string, b: string) => {
-  const [ca, cb] = await Promise.all([
-    fetchCompareCompany(a, { cacheOnly: true }).catch(() => null),
-    fetchCompareCompany(b, { cacheOnly: true }).catch(() => null),
-  ]);
-  return ca && cb ? [ca, cb] : null;
-});
-
 type Props = { params: Promise<{ pair: string }> };
-
-function resolve(slug: string) {
-  const parsed = parsePairSlug(slug);
-  if (!parsed) return null;
-  const curated = curatedOrder(parsed[0], parsed[1]);
-  const [a, b] = curated ?? parsed;
-  return { a, b, curated: !!curated, canonical: pairSlug(a, b) };
-}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { pair } = await params;
-  const r = resolve(pair);
+  const r = resolvePair(pair);
   if (!r) return {};
-  const companies = await load(r.a, r.b);
+  const companies = await loadPair(r.a, r.b);
   if (!companies) return {};
   const serverT = await getServerT(await getRequestLocale(), `/tools/compare/${r.canonical}`);
   // buildVerdict uses bare 'tools' keys; the server t defaults to 'common'.
@@ -67,20 +48,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ComparePairPage({ params }: Props) {
   const { pair } = await params;
-  const r = resolve(pair);
-  if (!r) notFound();
-  // One URL per pair: lower case, in the curated order.
-  if (decodeURIComponent(pair) !== r.canonical) permanentRedirect(`/tools/compare/${r.canonical}`);
-  if (!SIGNIFICANT_TICKERS.has(r.a) || !SIGNIFICANT_TICKERS.has(r.b)) redirect(`/tools/compare?tickers=${r.a},${r.b}`);
-
-  const companies = await load(r.a, r.b);
-  if (!companies) redirect(`/tools/compare?tickers=${r.a},${r.b}`);
+  const { a, b, canonical, companies } = await pairForPage(pair);
 
   return (
     <ToolPage width="wide">
-      <BreadcrumbJsonLd items={[{ name: 'Compare stocks', path: '/tools/compare' }, { name: `${companies[0].name} vs ${companies[1].name}`, path: `/tools/compare/${r.canonical}` }]} />
+      <BreadcrumbJsonLd items={[{ name: 'Compare stocks', path: '/tools/compare' }, { name: `${companies[0].name} vs ${companies[1].name}`, path: `/tools/compare/${canonical}` }]} />
       <ToolBackLink />
-      <CompareResults companies={companies} related={relatedPairs(r.a, r.b)} />
+      <CompareResults companies={companies} related={relatedPairs(a, b)} />
     </ToolPage>
   );
 }

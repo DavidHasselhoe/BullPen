@@ -72,6 +72,9 @@ export interface IndexMovers {
   asOf: string | null;
   /** How many index members had a usable quote for that day. */
   ranked: number;
+  /** How many of them rose, and how many fell. Missing on lists cached before 2026-12-21. */
+  up?: number;
+  down?: number;
   gainers: IndexMover[];
   losers: IndexMover[];
 }
@@ -171,6 +174,8 @@ async function computeMovers(): Promise<IndexMovers> {
     session: live ? 'live' : 'last',
     asOf,
     ranked: rows.length,
+    up: rows.filter((r) => r.changePercent > 0).length,
+    down: rows.filter((r) => r.changePercent < 0).length,
     gainers: g.map(strip),
     losers: l.map(strip),
   };
