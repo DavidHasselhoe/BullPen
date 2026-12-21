@@ -9,6 +9,7 @@ import { useSignupGate } from '@/components/auth/SignupGate';
 import { DeepDivePaywallPreview } from '@/components/billing/DeepDivePaywallPreview';
 import { QuotaIndicator } from '@/components/billing/QuotaIndicator';
 import { DeepDiveDialogs } from '@/components/deep-dive/DeepDiveDialogs';
+import { ToolLookNext } from '@/components/tools/ToolHeader';
 import { errorBody, errorTitle, useDeepDive, type DeepDive } from '@/components/deep-dive/useDeepDive';
 import { HoldingsContextToggle } from '@/components/holdings/HoldingsContextToggle';
 import { textLink } from '@/components/holdings-next/UpCard';
@@ -33,7 +34,7 @@ export function DeepDivePageNext() {
       <AskSentence ticker={symbol} name={name} />
       {guest ? <Guest symbol={symbol} /> : <Body dive={dive} />}
       {phase === 'done' && report && !guest && <FitToggle dive={dive} again />}
-      <DeepDiveDialogs dive={dive} />
+      <ToolLookNext><DeepDiveDialogs dive={dive} /></ToolLookNext>
     </ToolFrame>
   );
 }

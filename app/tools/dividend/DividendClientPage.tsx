@@ -426,12 +426,12 @@ export default function DividendClientPage({
           <div data-tour="dividend-holdings" className="space-y-3">
             <div className="flex items-center justify-between flex-wrap gap-2">
               <ToolSectionTitle as="h3" className="mb-0">{t('dividendYourPortfolio', 'Your portfolio')}</ToolSectionTitle>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 {myHoldings && myHoldings.length > 0 && (
                   <button
                     type="button"
                     onClick={loadFromHoldings}
-                    className="flex items-center gap-1.5 rounded-md border border-border bg-background px-2.5 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                    className="flex items-center gap-1.5 whitespace-nowrap rounded-md border border-border bg-background px-2.5 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
                     title={t('dividendLoadFromHoldingsTitle', 'Replace the portfolio below with your real holdings')}
                   >
                     <HoldingsIcon className="h-3.5 w-3.5" />
@@ -444,7 +444,7 @@ export default function DividendClientPage({
                   onSave={(name) => savePreset(name, validHoldings)}
                   onDelete={deletePreset}
                 />
-                <span className="text-xs text-muted-foreground">
+                <span className="whitespace-nowrap text-xs text-muted-foreground">
                   {t('dividendStockCount', '{{count}}/{{max}} stocks', { count: pickedTickers.size, max: MAX_HOLDINGS })}
                 </span>
               </div>

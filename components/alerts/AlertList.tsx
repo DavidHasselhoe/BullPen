@@ -66,8 +66,8 @@ export function AlertList({ alerts, failed, onToggle, onDelete, onAddCondition }
     <div className="space-y-3">
       {/* Section header + filter chips */}
       <div className="flex items-center justify-between gap-3 px-1">
-        <div className="flex items-baseline gap-2">
-          <h2 className="text-sm font-semibold text-foreground">
+        <div className="flex flex-wrap items-baseline gap-x-2">
+          <h2 className="whitespace-nowrap text-sm font-semibold text-foreground">
             {t('sectionTitle')}
           </h2>
           <span className="text-xs text-muted-foreground tabular-nums">
@@ -83,7 +83,8 @@ export function AlertList({ alerts, failed, onToggle, onDelete, onAddCondition }
               onClick={() => setFilter(f)}
               aria-pressed={filter === f}
               className={cn(
-                'rounded px-2 py-0.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                // The after: box is the 44px touch area; the chip itself stays small.
+                'relative rounded px-2 py-0.5 text-xs font-medium transition-colors after:absolute after:-inset-x-0.5 after:-inset-y-3 after:content-[\'\'] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                 filter === f
                   ? 'bg-foreground/10 text-foreground'
                   : 'text-muted-foreground hover:text-foreground'

@@ -15,6 +15,8 @@ import { useBackground } from '@/hooks/use-background';
  * of its own to be previewed. Off everywhere else, so the live pages are unchanged.
  */
 const NextLook = createContext(false);
+/** Whether this render is inside a tool page's new look, for parts that pick their own colours. */
+export const useToolLookNext = () => useContext(NextLook);
 export function ToolLookNext({ children }: { children: ReactNode }) {
   return <NextLook.Provider value>{children}</NextLook.Provider>;
 }

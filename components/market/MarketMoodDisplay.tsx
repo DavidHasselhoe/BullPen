@@ -4,8 +4,14 @@ import { useEffect, useState, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Skeleton } from '@/components/ui/skeleton';
 import type { MoodSignal } from '@/app/api/market/mood/route';
+import { useToolLookNext } from '@/components/tools/ToolHeader';
 
 // ─── Score → color (slightly desaturated, less neon) ─────────────────────────
+
+/** Fear to greed is not gain or loss: in the new look the mood is drawn in ink, as on Discover. */
+function useMoodColor(score: number): string {
+  return useToolLookNext() ? 'var(--foreground)' : moodColor(score);
+}
 
 export function moodColor(score: number): string {
   if (score <= 20) return '#dc6464';  // extreme fear  — muted red
@@ -51,7 +57,7 @@ export function signalTourId(name: string): string {
 export function MoodHero({ score, label, animated }: { score: number; label: string; animated: boolean }) {
   const { t } = useTranslation('market');
   const eased = useEased(score / 100, animated); // 0..1
-  const color = moodColor(score);
+  const color = useMoodColor(score);
   const pct = `${(eased * 100).toFixed(2)}%`;
 
   return (
@@ -87,7 +93,7 @@ export function MoodHero({ score, label, animated }: { score: number; label: str
             className="absolute left-0 top-0 h-full rounded-full transition-none"
             style={{
               width: pct,
-              background: `linear-gradient(to right, ${color}55, ${color})`,
+              background: `linear-gradient(to right, color-mix(in oklab, ${color} 33%, transparent), ${color})`,
             }}
           />
 
@@ -102,7 +108,7 @@ export function MoodHero({ score, label, animated }: { score: number; label: str
             className="absolute top-1/2 h-3.5 w-3.5 rounded-full border-[1.5px] shadow-sm"
             style={{
               left: pct,
-              background: 'hsl(var(--background))',
+              background: 'var(--background)',
               borderColor: color,
               transform: 'translate(-50%, -50%)',
             }}
@@ -122,7 +128,7 @@ export function MoodHero({ score, label, animated }: { score: number; label: str
 // ─── Signal card — neutral card surface, accent only on score + bar ──────────
 
 export function SignalCard({ signal }: { signal: MoodSignal }) {
-  const color = moodColor(signal.score);
+  const color = useMoodColor(signal.score);
   return (
     <div
       className="rounded-2xl border border-border/40 bg-card/30 px-4 py-4 transition-colors hover:border-border/70"
@@ -135,7 +141,7 @@ export function SignalCard({ signal }: { signal: MoodSignal }) {
         </span>
         <span
           className="shrink-0 rounded px-1.5 py-0.5 text-xs font-medium leading-none"
-          style={{ color, background: `${color}14` }}
+          style={{ color, background: `color-mix(in oklab, ${color} 8%, transparent)` }}
         >
           {signal.label}
         </span>
@@ -162,7 +168,7 @@ export function SignalCard({ signal }: { signal: MoodSignal }) {
           className="absolute top-1/2 h-2 w-2 rounded-full border"
           style={{
             left: `${signal.score}%`,
-            background: 'hsl(var(--background))',
+            background: 'var(--background)',
             borderColor: color,
             transform: 'translate(-50%, -50%)',
           }}

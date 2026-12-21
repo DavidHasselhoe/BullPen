@@ -78,7 +78,8 @@ export function DeepDiveReportNext({ dive, report }: { dive: DeepDive; report: D
           {groupSections(report).map(([key, blocks]) => (
             <Fold key={key} title={t(SECTIONS[key].label)} hint={summarize(key, blocks, t) ?? undefined}>
               <div className={cn('max-w-3xl space-y-8', INK)}>
-                {blocks.map((block, i) => <BlockRenderer key={i} block={block} currentPrice={price.price} />)}
+                {/* A fold holding one block already names it: its own title ("Bull vs bear" under Bull vs bear) would repeat. */}
+                {blocks.map((block, i) => <BlockRenderer key={i} block={blocks.length === 1 ? ({ ...block, title: '' } as typeof block) : block} currentPrice={price.price} />)}
               </div>
             </Fold>
           ))}

@@ -33,6 +33,7 @@ import { PriceTargetIcon } from '@/components/icons/price-target';
 import { ReportIcon } from '@/components/icons/report';
 import type { IconComponent } from '@/components/icons/create-icon';
 import { WarningIcon } from '@/components/icons/warning';
+import { useToolLookNext } from '@/components/tools/ToolHeader';
 import {
   Accordion,
   AccordionContent,
@@ -167,14 +168,15 @@ export function groupSections(report: Report): Array<[SectionKey, Block[]]> {
 /** Each section's header without its contents: the Deep Dive paywall's "also inside" list. */
 export function SectionHeading({ sectionKey, hint }: { sectionKey: SectionKey; hint: string | null }) {
   const { t } = useTranslation('tools');
-  const spec = SECTIONS[sectionKey];
-  const Icon = spec.icon;
+  // The new look draws every section's chip in ink (Bull vs bear's colours are the ink ones); the paywall dialog is portaled past the page's own ink colours.
+  const { label, icon: Icon } = SECTIONS[sectionKey];
+  const spec = useToolLookNext() ? SECTIONS.bullBear : SECTIONS[sectionKey];
   return (
     <span className="flex items-center gap-2.5">
       <span className={cn('flex h-7 w-7 shrink-0 items-center justify-center rounded-lg', spec.chip)} aria-hidden>
         <Icon className={cn('h-4 w-4', spec.iconColor)} />
       </span>
-      <span className="text-sm font-semibold text-foreground">{t(spec.label)}</span>
+      <span className="text-sm font-semibold text-foreground">{t(label)}</span>
       {hint && <span className="text-[11px] font-normal text-muted-foreground">{hint}</span>}
     </span>
   );
