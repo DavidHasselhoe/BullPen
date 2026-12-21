@@ -273,6 +273,33 @@ Left:
 2. Part names and course titles come from the database and stay English in every language, as on the old page.
 3. Done 2026-12-19 (04861a31): `academyNext*` translated into all six languages. Hand-written, later runs keep them: "Ask Bull about this course" everywhere (the run's check rejects it), Norwegian streak as "Dager på rad" (now in `lib/i18n/glossaries/no.json`), the de/ja "lessons into" headline, two de/ja Bull notes.
 
+### Tools (4 phases built and polished 2026-12-21, direction A "start with a question" from https://claude.ai/artifact/5gE4rFdkSi8d7aqzR7Emxc)
+
+The tools page and every tool under `/tools` except the Screener (remade earlier) and `tools/[tool]` (a fallback page only). David picked A: every page opens with the question it answers, and where the data allows, the headline is the answer. Built in phases, each reviewed by David: phase 1 f4052362 (tools page, Compare, pair pages), phase 2 1d0c8f50 (Calendar, Heatmap), phase 3 c81e09e5 (Deep Dive, Portfolio Builder), phase 4 47579f7a (the light pages), polish 7fd460b5, translation 90504a72 (all on `preview`). It waits for his yes to swap in, with the rest of `/next`.
+
+Two kinds of page:
+- **Remade** (phases 1-3): own components in `components/tools-next/`, sharing `parts.tsx` (`ToolFrame`, `BullBadge`, `Fold` on native `<details>`, `Figure`, `RowDelete`, `sectionTitle`). Each opens with a sentence you edit in place (`CompareSentence`'s `Bracket` is the company picker, reused by Deep Dive's `AskSentence`), then a headline that answers it.
+  - Tools page (`HubNext.tsx`): "What do you want to know?" as a list of questions, some with today's answer beside them (`lib/tools/hub-answers.ts`, 30 minute cache, 1 TwelveData credit per refresh).
+  - Compare (`compare/`): "Compare [Coca-Cola] with [PepsiCo]", a headline written from the numbers ("Coca-Cola keeps more profit..."), then the table as plain questions. The 212 SEO pair pages use the same view.
+  - Calendar (`calendar/CalendarNext.tsx`) and Heatmap (`heatmap/HeatmapNext.tsx`): a "Show [...]" sentence for the filters and a headline from `components/tools/calendar/answer.ts` and `lib/heatmap/answer.ts`.
+  - Deep Dive (`deep-dive/`): "What should I know about [company]", the list of your reports, and the report as headline, Bull's line, four figures, three things, the bottom line, then every section folded.
+  - Portfolio Builder (`portfolio-builder/`): "What do you think will happen?", examples that fill the box, then the answer grouped by each stock's role.
+- **Frame only** (phase 4): Economy and its six release pages, If You Bought Here, Dividends, Alerts, Ask Bull, Market Mood. No copies: each `app/tools/<x>/next/page.tsx` re-exports the live page, and its layout wraps it in `ToolLookNext` (`components/tools/ToolHeader.tsx`). Inside it, `ToolPage`, `ToolHeader` and `ToolSectionTitle` draw the new look: the title row with the theme switch, the `question` prop as the headline, display-face section titles, sans numbers. `useToolLookNext()` lets a part pick ink instead of its own colours (Market Mood, the Deep Dive paywall's section chips).
+
+How it is wired:
+- Routes: `app/tools/next`, and `app/tools/<tool>/next` for compare, `compare/[pair]`, calendar, heatmap, deep-dive, `deep-dive/[ticker]`, portfolio-builder, economy, `economy/[kind]`, buy-here, dividend, alerts, ai-chat, market-mood. Each `layout.tsx` adds `.paper-night`. `middleware.ts`: all of them are in `REMADE_PAGES`, with regexes for `compare/[pair]`, `deep-dive/[ticker]` and `economy/[kind]` that leave out `next`.
+- `lib/i18n/namespaces.ts`: `/tools/**/next` loads `tools` + `holdings` (economy also loads `economy`). Copy is `hubNext*`, `cmpNext*`, `calNext*`, `heatNext*`, `ddNext*`, `pbNext*` and the `*NextQuestion` keys in `tools`, `nextQuestion_*` in `economy`.
+- Old and new share the logic, so the live pages are unchanged: `components/tools/calendar/useMarketCalendar.ts`, `components/tools/heatmap/*` (`useHeatmapBoard`, `HeatmapMap` with `soft` for the Paper tints), `components/deep-dive/{useDeepDive,useSavedDives}.ts` and `DeepDiveDialogs.tsx`, `components/tools/portfolio-builder/usePortfolioBuilder.ts`.
+- Fixed on both looks along the way: a failed Deep Dive or Portfolio Builder delete now says so (both DELETE routes answer 500 on a database error); Market Mood's markers have a real fill; Alerts filter buttons have a 44px tap area.
+
+At the swap: delete the old client pages and layouts (Calendar's `DayTab` and `DayPanel` layout but keep `tabFacts`, `ExpandableList`, `GROUP_TITLES`, `SIDE_SECTIONS`; `DeepDiveHero`'s and `VerdictBar`'s layout but keep `useTimeline`, `STANCE_STYLE`, `CONFIDENCE_KEY`, `mismatchKey`, `useReportHealth`; `PortfolioResult`'s layout but keep `buildAskBullQuery`, `saveAsWatchlist`, `RiskScenarioAction`), then drop the old branches in `ToolHeader.tsx` and the `ToolLookNext` context.
+
+Left:
+1. Signed in was seen only with a made-up user and sample answers in a local browser, never a real account, and no paid AI run was made. Check: a real new Deep Dive and Portfolio Builder run, your own saved reports, a report with a portfolio-fit section, the Alerts list and composer, a real Ask Bull chat, Calendar and Heatmap with your own holdings or watchlist, the tools page's signed-in rows (latest Deep Dive, active alerts).
+2. The tools page's market row needs `up`/`down` from `index-movers.ts`; lists written before the merge lack them, and the row then shows its plain line until the next refresh.
+3. The Alerts and Ask Bull sign-in screens keep their old card.
+4. Translated 2026-12-21 (90504a72). Hand-written, later runs keep them: the four "Ask Bull ..." lines in every language (the run's check rejects them), zh S&P 500 mode and pricier-one note, es/no interest-rate question, zh If You Bought Here question and full-width question marks.
+
 ## What is left (2026-12-14)
 
 The list below is the swap. With the new plan it happens once, at the switch, when every page is done.
