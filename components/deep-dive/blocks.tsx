@@ -82,6 +82,8 @@ function SectionTitle({ children }: { children: React.ReactNode }) {
   );
 }
 
+// The new look draws every bar in one ink through --dd-bar: the labels carry the difference, not a rainbow.
+const BAR = 'var(--dd-bar, #3b82f6)';
 const SEGMENT_COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899', '#6b7280'];
 
 // ─── kpi_grid ───────────────────────────────────────────────────────────────
@@ -143,9 +145,9 @@ function BarChartBlock({ block }: { block: Extract<Block, { type: 'bar_chart' }>
     <section>
       <SectionTitle>{block.title}</SectionTitle>
       <div className="flex items-center gap-4 mb-2 text-[11px] text-muted-foreground">
-        <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-sm bg-[#3b82f6]" aria-hidden /> {t('deepDiveChartActual')}</span>
+        <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-sm" style={{ background: BAR }} aria-hidden /> {t('deepDiveChartActual')}</span>
         {block.series.some((s) => s.projected) && (
-          <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-sm bg-[#3b82f6]/40" aria-hidden /> {t('deepDiveChartProjected')}</span>
+          <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-sm opacity-40" style={{ background: BAR }} aria-hidden /> {t('deepDiveChartProjected')}</span>
         )}
       </div>
       <ResponsiveContainer width="100%" height={240}>
@@ -161,7 +163,7 @@ function BarChartBlock({ block }: { block: Extract<Block, { type: 'bar_chart' }>
           />
           <Bar dataKey="value" radius={[4, 4, 0, 0]} isAnimationActive={false}>
             {block.series.map((s, i) => (
-              <Cell key={i} fill="#3b82f6" fillOpacity={s.projected ? 0.4 : 1} />
+              <Cell key={i} fill={BAR} fillOpacity={s.projected ? 0.4 : 1} />
             ))}
             <LabelList dataKey="value" position="top" formatter={(v) => fmt(Number(v))} style={{ fill: axis, fontSize: 10 }} />
           </Bar>
@@ -185,7 +187,7 @@ function SegmentBars({ block }: { block: Extract<Block, { type: 'segment_bars' }
             <div className="flex-1 h-2.5 rounded-full bg-muted overflow-hidden">
               <div
                 className="h-full rounded-full transition-all"
-                style={{ width: `${(item.pct / max) * 100}%`, background: SEGMENT_COLORS[i % SEGMENT_COLORS.length] }}
+                style={{ width: `${(item.pct / max) * 100}%`, background: `var(--dd-bar, ${SEGMENT_COLORS[i % SEGMENT_COLORS.length]})` }}
               />
             </div>
             <span className="text-xs font-semibold tabular-nums text-foreground w-12 text-right shrink-0">

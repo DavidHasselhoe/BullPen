@@ -75,7 +75,7 @@ interface SectionSpec {
 /** Render order. Deliberately fixed, not model order. */
 const SECTION_ORDER: SectionKey[] = ['financials', 'bullBear', 'risks', 'catalysts', 'analysts', 'more'];
 
-const SECTIONS: Record<SectionKey, SectionSpec> = {
+export const SECTIONS: Record<SectionKey, SectionSpec> = {
   financials: {
     label: 'deepDiveSectionFinancials',
     icon: FinancialsIcon,
@@ -119,7 +119,7 @@ const SECTIONS: Record<SectionKey, SectionSpec> = {
  * worth opening without opening it. Plain words over analyst register: a bull
  * and bear count reads as "for" and "against".
  */
-function summarize(key: SectionKey, blocks: Block[], t: TFunction): string | null {
+export function summarize(key: SectionKey, blocks: Block[], t: TFunction): string | null {
 
   switch (key) {
     case 'risks': {
@@ -153,7 +153,7 @@ function summarize(key: SectionKey, blocks: Block[], t: TFunction): string | nul
 }
 
 /** The report's blocks grouped into its sections, in render order, empty ones left out. */
-function groupSections(report: Report): Array<[SectionKey, Block[]]> {
+export function groupSections(report: Report): Array<[SectionKey, Block[]]> {
   const grouped = new Map<SectionKey, Block[]>();
   for (const block of report.blocks) {
     const key = BLOCK_SECTION[block.type];

@@ -33,13 +33,13 @@ export function fmtAbsolute(dateStr: string, locale: string): string {
   return new Date(y, m - 1, d).toLocaleDateString(locale, { month: 'short', day: 'numeric', year: 'numeric' });
 }
 
-const STALE_DAYS = 14;
+export const STALE_DAYS = 14;
 /** A quarter is reported within ~6-10 weeks of ending. Stored statements whose
  *  latest quarter ended longer than this before the latest report predate it. */
 const REPORT_LAG_DAYS = 75;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-function daysSince(dateStr: string): number {
+export function daysSince(dateStr: string): number {
   return (Date.now() - new Date(dateStr).getTime()) / DAY_MS;
 }
 
@@ -75,7 +75,7 @@ function releasedAfter(e: EarningsItem, written: { day: string; minutes: number 
  * Freshness is now "does it include the latest results", and the stored-data
  * date only appears when it actually lags those results.
  */
-function useTimeline(report: Report, when: string) {
+export function useTimeline(report: Report, when: string) {
   const { data: earnings } = useEarningsHistory(report.ticker);
   const now = etParts(new Date().toISOString());
   const written = etParts(when);

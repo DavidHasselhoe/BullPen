@@ -60,7 +60,8 @@ async function deleteHandler(
   if (!id) return NextResponse.json({ error: 'Missing id' }, { status: 400 });
 
   const supabase = createServerClient();
-  await supabase.from('stock_deep_dives').delete().eq('id', id).eq('user_id', session.userId);
+  const { error } = await supabase.from('stock_deep_dives').delete().eq('id', id).eq('user_id', session.userId);
+  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
   return NextResponse.json({ ok: true });
 }
 

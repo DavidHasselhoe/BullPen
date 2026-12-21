@@ -15,6 +15,7 @@
   --color-red-500: var(--loss-text);
   --color-red-600: var(--loss-text);
   --color-red-700: var(--loss-text);
+  --color-amber-300: var(--neutral-text);
   --color-amber-400: var(--neutral-text);
   --color-amber-500: var(--neutral);
   --color-amber-600: var(--neutral-text);

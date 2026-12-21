@@ -48,7 +48,7 @@ interface Props {
 }
 
 // [display:...] is stripped in BullpenChat before rendering — the full prompt still reaches the AI.
-function buildAskBullQuery(portfolio: Portfolio, thesis: string, t: TFunction): string {
+export function buildAskBullQuery(portfolio: Portfolio, thesis: string, t: TFunction): string {
   const tickers = portfolio.holdings.map((h) => h.ticker).join(', ');
   const topRisk = portfolio.key_risks?.[0];
   const riskNote = topRisk
@@ -64,13 +64,13 @@ function buildAskBullQuery(portfolio: Portfolio, thesis: string, t: TFunction): 
 }
 
 // ── Save-as-Watchlist state machine ──────────────────────────────────────────
-type SaveState =
+export type SaveState =
   | { kind: 'idle' }
   | { kind: 'saving' }
   | { kind: 'saved'; listId: string }
   | { kind: 'error'; message: string };
 
-async function saveAsWatchlist(portfolio: Portfolio, t: TFunction): Promise<{ listId: string }> {
+export async function saveAsWatchlist(portfolio: Portfolio, t: TFunction): Promise<{ listId: string; missed: string[] }> {
   const listRes = await fetch('/api/watchlist/lists', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -85,8 +85,8 @@ async function saveAsWatchlist(portfolio: Portfolio, t: TFunction): Promise<{ li
   }
   const { list } = (await listRes.json()) as { list: { id: string } };
 
-  // Add each holding sequentially — symbol regex is strict, skip silently on failures
-  await Promise.allSettled(
+  // The symbol regex is strict, so one can be refused: the caller gets the names of those left out.
+  const added = await Promise.allSettled(
     portfolio.holdings.map((h) =>
       fetch(`/api/watchlist/lists/${list.id}/items`, {
         method: 'POST',
@@ -96,7 +96,8 @@ async function saveAsWatchlist(portfolio: Portfolio, t: TFunction): Promise<{ li
     )
   );
 
-  return { listId: list.id };
+  const missed = portfolio.holdings.filter((_, i) => { const r = added[i]; return r.status === 'rejected' || !r.value.ok; }).map((h) => h.ticker);
+  return { listId: list.id, missed };
 }
 
 /**
@@ -113,11 +114,13 @@ async function saveAsWatchlist(portfolio: Portfolio, t: TFunction): Promise<{ li
  * flagged as a what-if so it never becomes the baseline a later real analysis
  * is compared against.
  */
-function RiskScenarioAction({
+export function RiskScenarioAction({
   generationId,
   open,
   onOpenChange,
+  className = 'flex items-center gap-1.5 rounded-lg border border-border bg-muted/40 px-2.5 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground',
 }: {
+  className?: string;
   generationId: string;
   open: boolean;
   onOpenChange: (next: boolean) => void;
@@ -167,7 +170,7 @@ function RiskScenarioAction({
     <>
       <button
         onClick={() => onOpenChange(true)}
-        className="flex items-center gap-1.5 rounded-lg border border-border bg-muted/40 px-2.5 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+        className={className}
       >
         <RiskCheckIcon className="h-3 w-3" />
         {t('portfolioBuilderRiskScenarioButton')}

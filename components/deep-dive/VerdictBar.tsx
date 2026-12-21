@@ -29,7 +29,7 @@ import type { DeepDivePrice } from '@/hooks/use-deep-dive-price';
 import type { HealthScore } from '@/lib/finance/health-score';
 import type { Verdict } from '@/lib/ai/deep-dive/schema';
 
-const STANCE_STYLE: Record<Verdict['stance'], { key: string; cls: string }> = {
+export const STANCE_STYLE: Record<Verdict['stance'], { key: string; cls: string }> = {
   bullish: { key: 'deepDiveStanceBullish', cls: 'text-emerald-500' },
   bearish: { key: 'deepDiveStanceBearish', cls: 'text-red-500' },
   neutral: { key: 'deepDiveStanceNeutral', cls: 'text-muted-foreground' },
@@ -38,7 +38,7 @@ const STANCE_STYLE: Record<Verdict['stance'], { key: string; cls: string }> = {
   mixed: { key: 'deepDiveStanceMixed', cls: 'text-foreground' },
 };
 
-const CONFIDENCE_KEY: Record<Verdict['confidence'], string> = {
+export const CONFIDENCE_KEY: Record<Verdict['confidence'], string> = {
   high: 'deepDiveConfidenceHigh',
   medium: 'deepDiveConfidenceMedium',
   low: 'deepDiveConfidenceLow',
@@ -49,7 +49,7 @@ const CONFIDENCE_KEY: Record<Verdict['confidence'], string> = {
  * ways. Thresholds match the health score's own grade bands (see
  * scoreToGrade): A/B is 70+, D/F is under 55.
  */
-function mismatchKey(score: number, stance: Verdict['stance']): string | null {
+export function mismatchKey(score: number, stance: Verdict['stance']): string | null {
   if (score >= 70 && stance === 'bearish') return 'deepDiveMismatchStrongBearish';
   if (score < 55 && stance === 'bullish') return 'deepDiveMismatchWeakBullish';
   return null;
@@ -72,17 +72,9 @@ function Cell({ label, children }: { label: string; children: React.ReactNode })
   );
 }
 
-export function VerdictBar({
-  ticker,
-  verdict,
-  price: priceInfo,
-}: {
-  ticker: string;
-  verdict: Verdict;
-  /** Resolved once per report by the parent, so every price on the page agrees. */
-  price: DeepDivePrice;
-}) {
-  const { data: health, isLoading: healthLoading } = useQuery({
+/** BullPen's own health score for the company, same key as the stock page's card. */
+export function useReportHealth(ticker: string) {
+  return useQuery({
     queryKey: ['health-score', ticker],
     queryFn: async (): Promise<HealthScore | null> => {
       const res = await fetch(`/api/stock/${ticker}/health-score`);
@@ -94,6 +86,19 @@ export function VerdictBar({
     refetchOnWindowFocus: false,
     retry: false,
   });
+}
+
+export function VerdictBar({
+  ticker,
+  verdict,
+  price: priceInfo,
+}: {
+  ticker: string;
+  verdict: Verdict;
+  /** Resolved once per report by the parent, so every price on the page agrees. */
+  price: DeepDivePrice;
+}) {
+  const { data: health, isLoading: healthLoading } = useReportHealth(ticker);
 
   const { t } = useTranslation('tools');
   const { price, changePct, isLive, session } = priceInfo;

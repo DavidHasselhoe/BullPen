@@ -56,15 +56,15 @@ interface ToolHeaderProps {
 }
 
 /** "All tools". Exported alone for the Screener, whose toolbar-style header is its own. */
-export function ToolBackLink() {
+export function ToolBackLink({ href = '/tools', label }: { href?: string; label?: string }) {
   const { t } = useTranslation('tools');
   return (
     <Link
-      href="/tools"
+      href={href}
       className="group mb-5 inline-flex items-center gap-1.5 rounded text-xs text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       <ArrowLeftIcon className="h-3 w-3 transition-transform group-hover:-translate-x-0.5" aria-hidden />
-      {t('allToolsLink', 'All tools')}
+      {label ?? t('allToolsLink', 'All tools')}
     </Link>
   );
 }

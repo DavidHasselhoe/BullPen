@@ -71,8 +71,8 @@ export function CompareSentence({ companies }: { companies: Picked[] }) {
   );
 }
 
-/** One bracket and the company search it opens. */
-function Bracket({ before, label, taken, dashed, disabled, onPick, onRemove, removeLabel, children }: {
+/** One bracket and the company search it opens. Also Deep Dive's "What should I know about [a company]". */
+export function Bracket({ before, label, taken, dashed, disabled, onPick, onRemove, removeLabel, children }: {
   before?: ReactNode;
   label?: string;
   taken: string[];

@@ -4,7 +4,6 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -21,6 +20,7 @@ import { ToolPage, ToolHeader, ToolSectionTitle } from '@/components/tools/ToolH
 import { TickerSelector, type SearchResult } from '@/components/tools/buy-here/TickerSelector';
 import type { Verdict } from '@/lib/ai/deep-dive/schema';
 import type { SavedDivePreview } from '@/app/api/ai/deep-dive/route';
+import { useSavedDives } from '@/components/deep-dive/useSavedDives';
 import { displayCompanyName } from '@/lib/market-data/company-name';
 
 const POPULAR = [
@@ -49,25 +49,9 @@ const STANCE_LABEL: Record<Verdict['stance'], [key: string, fallback: string]> =
 export default function DeepDiveLanding() {
   const { t } = useTranslation('tools');
   const router = useRouter();
-  const queryClient = useQueryClient();
   const [selected, setSelected] = useState<SearchResult | null>(null);
 
-  const { data, isLoading } = useQuery<{ dives: SavedDivePreview[] }>({
-    queryKey: ['deep-dive-list'],
-    queryFn: () => fetch('/api/ai/deep-dive').then((r) => r.json()),
-    staleTime: 30_000,
-  });
-  const dives = data?.dives ?? [];
-
-  const deleteMutation = useMutation({
-    mutationFn: (id: string) =>
-      fetch('/api/ai/deep-dive', {
-        method: 'DELETE',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id }),
-      }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['deep-dive-list'] }),
-  });
+  const { dives, isLoading, remove, removeFailedId } = useSavedDives();
 
   const go = (sym: string) => {
     const clean = sym.trim().toUpperCase().replace(/[^A-Z0-9.\-]/g, '');
@@ -141,7 +125,7 @@ export default function DeepDiveLanding() {
       ) : (
         <ul className="space-y-2">
           {dives.map((d) => (
-            <SavedDiveRow key={d.id} dive={d} onDelete={() => deleteMutation.mutate(d.id)} />
+            <SavedDiveRow key={d.id} dive={d} failed={removeFailedId === d.id} onDelete={() => remove(d.id)} />
           ))}
         </ul>
       )}
@@ -149,7 +133,7 @@ export default function DeepDiveLanding() {
   );
 }
 
-function SavedDiveRow({ dive: d, onDelete }: { dive: SavedDivePreview; onDelete: () => void }) {
+function SavedDiveRow({ dive: d, failed, onDelete }: { dive: SavedDivePreview; failed: boolean; onDelete: () => void }) {
   const { t } = useTranslation('tools');
   const locale = useIntlLocale();
   const [confirm, setConfirm] = useState(false);
@@ -189,6 +173,7 @@ function SavedDiveRow({ dive: d, onDelete }: { dive: SavedDivePreview; onDelete:
           )}
           <time dateTime={d.createdAt} className="tabular-nums">{date}</time>
         </div>
+        {failed && <p role="alert" className="mt-1.5 text-xs text-destructive">{t('deepDiveDeleteFailed')}</p>}
       </div>
       <div className="relative z-10 flex shrink-0 items-center gap-1 self-center">
         {confirm ? (

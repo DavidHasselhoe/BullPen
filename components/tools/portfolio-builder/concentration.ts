@@ -13,8 +13,8 @@ export interface SectorConcentration {
   pct: number;
 }
 
-/** Largest sector by allocation share, or null if holdings don't clear the warning threshold. */
-export function topSectorConcentration(holdings: PortfolioHolding[]): SectorConcentration | null {
+/** Largest sector by allocation share. */
+export function topSector(holdings: PortfolioHolding[]): SectorConcentration | null {
   const bySector = new Map<string, number>();
   for (const h of holdings) {
     const key = h.sector.trim();
@@ -27,5 +27,11 @@ export function topSectorConcentration(holdings: PortfolioHolding[]): SectorConc
     if (!top || pct > top.pct) top = { sector, pct };
   }
 
+  return top;
+}
+
+/** The same, or null if holdings don't clear the warning threshold. */
+export function topSectorConcentration(holdings: PortfolioHolding[]): SectorConcentration | null {
+  const top = topSector(holdings);
   return top && top.pct > CONCENTRATION_WARNING_THRESHOLD ? top : null;
 }
