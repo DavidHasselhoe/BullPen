@@ -115,9 +115,16 @@
   "weekTimesLocal": "Klokkeslett i din tidssone",
   "awaitingNumbers": "Dagens rapport er ute. Tallene vises her snart",
   "yearAverage": "Snitt siste år {{value}}",
-  "historyGapNote": "En strek betyr at det ikke finnes tall for den perioden. Noen tall for oktober 2025 ble aldri samlet inn mens USAs føderale myndigheter var stengt ned.",
   "sparkYears_one": "{{count}} år",
   "sparkYears_other": "{{count}} år",
   "sparkMonths_one": "{{count}} måned",
-  "sparkMonths_other": "{{count}} måneder"
+  "sparkMonths_other": "{{count}} måneder",
+  "historyGapNote": "En strek betyr at det ikke finnes tall for den perioden. Noen tall for oktober 2025 ble aldri samlet inn mens USAs føderale myndigheter var stengt ned.",
+  "nextQuestion_hub": "Hvordan går det med den amerikanske økonomien?",
+  "nextQuestion_fomc": "Hvor høy er renten nå?",
+  "nextQuestion_cpi": "Hvor raskt stiger prisene?",
+  "nextQuestion_pce": "Hvor raskt stiger prisene, målt etter Fedens egen måling?",
+  "nextQuestion_jobs": "Hvor mange jobber la USA til?",
+  "nextQuestion_gdp": "Hvor raskt vokser økonomien?",
+  "nextQuestion_claims": "Hvor mange søkte om dagpenger forrige uke?"
 }

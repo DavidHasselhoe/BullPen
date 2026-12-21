@@ -119,5 +119,12 @@
   "sparkMonths_one": "{{count}} mois",
   "sparkMonths_other": "{{count}} mois",
   "historyGapNote": "Un tiret indique qu'il n'existe aucun chiffre pour cette période. Certaines données d'octobre 2025 n'ont jamais été collectées pendant la fermeture du gouvernement.",
-  "force_inflation": "Inflation"
+  "force_inflation": "Inflation",
+  "nextQuestion_hub": "Comment se porte l'économie américaine ?",
+  "nextQuestion_fomc": "Où en sont les taux d'intérêt aujourd'hui ?",
+  "nextQuestion_cpi": "À quelle vitesse les prix augmentent-ils ?",
+  "nextQuestion_pce": "À quelle vitesse les prix augmentent-ils, selon la propre mesure de la Fed ?",
+  "nextQuestion_jobs": "Combien d'emplois les États-Unis ont-ils créés ?",
+  "nextQuestion_gdp": "À quelle vitesse l'économie croît-elle ?",
+  "nextQuestion_claims": "Combien de personnes ont demandé des allocations chômage la semaine dernière ?"
 }

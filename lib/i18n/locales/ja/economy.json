@@ -115,9 +115,16 @@
   "weekTimesLocal": "時刻はお使いのタイムゾーンで表示されています",
   "awaitingNumbers": "本日の決算発表は済んでいます。数字はまもなくここに表示されます",
   "yearAverage": "過去1年の平均 {{value}}",
-  "historyGapNote": "「-」は、その期間の数字がないことを示します。2025年10月の一部のデータは、政府機関の閉鎖中に収集されなかったため、ありません。",
   "sparkYears_one": "{{count}}年",
   "sparkYears_other": "{{count}}年",
   "sparkMonths_one": "{{count}}か月",
-  "sparkMonths_other": "{{count}}か月"
+  "sparkMonths_other": "{{count}}か月",
+  "historyGapNote": "「-」は、その期間の数字がないことを示します。2025年10月の一部のデータは、政府機関の閉鎖中に収集されなかったため、ありません。",
+  "nextQuestion_hub": "米国経済は今どのような状況ですか？",
+  "nextQuestion_fomc": "今の金利はどのくらいですか？",
+  "nextQuestion_cpi": "物価はどのくらいの速さで上昇していますか？",
+  "nextQuestion_pce": "FRBが重視する指標で見ると、物価はどのくらいの速さで上昇していますか？",
+  "nextQuestion_jobs": "米国では何人の雇用が増えましたか？",
+  "nextQuestion_gdp": "経済はどのくらいの速さで成長していますか？",
+  "nextQuestion_claims": "先週、何人が失業給付を申請しましたか？"
 }

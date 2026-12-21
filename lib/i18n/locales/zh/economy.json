@@ -115,9 +115,16 @@
   "weekTimesLocal": "时间已按你的时区显示",
   "awaitingNumbers": "今日财报已发布，数据将很快显示在这里",
   "yearAverage": "过去一年平均值 {{value}}",
-  "historyGapNote": "破折号表示该时段没有数据。2025 年 10 月的部分数据因政府停摆期间未能收集而缺失。",
   "sparkYears_one": "{{count}} 年",
   "sparkYears_other": "{{count}} 年",
   "sparkMonths_one": "{{count}} 个月",
-  "sparkMonths_other": "{{count}} 个月"
+  "sparkMonths_other": "{{count}} 个月",
+  "historyGapNote": "破折号表示该时段没有数据。2025 年 10 月的部分数据因政府停摆期间未能收集而缺失。",
+  "nextQuestion_hub": "美国经济表现如何？",
+  "nextQuestion_fomc": "现在的利率是多少？",
+  "nextQuestion_cpi": "物价上涨的速度有多快？",
+  "nextQuestion_pce": "按美联储自己的衡量标准，物价上涨的速度有多快？",
+  "nextQuestion_jobs": "美国新增了多少个就业岗位？",
+  "nextQuestion_gdp": "经济增长的速度有多快？",
+  "nextQuestion_claims": "上周有多少人申请了失业救济金？"
 }

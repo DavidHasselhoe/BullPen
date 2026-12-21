@@ -115,9 +115,16 @@
   "weekTimesLocal": "Horas en tu zona horaria",
   "awaitingNumbers": "El informe de hoy ya salió. Sus números aparecerán aquí en breve",
   "yearAverage": "Promedio del último año {{value}}",
-  "historyGapNote": "Un guion indica que no hay un número para ese período. Parte de los datos de octubre de 2025 nunca se recopilaron durante el cierre del gobierno.",
   "sparkYears_one": "{{count}} año",
   "sparkYears_other": "{{count}} años",
   "sparkMonths_one": "{{count}} mes",
-  "sparkMonths_other": "{{count}} meses"
+  "sparkMonths_other": "{{count}} meses",
+  "historyGapNote": "Un guion indica que no hay un número para ese período. Parte de los datos de octubre de 2025 nunca se recopilaron durante el cierre del gobierno.",
+  "nextQuestion_hub": "¿Cómo le va a la economía de EE. UU.?",
+  "nextQuestion_fomc": "¿En qué nivel están hoy las tasas de interés?",
+  "nextQuestion_cpi": "¿Qué tan rápido están subiendo los precios?",
+  "nextQuestion_pce": "¿Qué tan rápido están subiendo los precios, según la medida propia de la Fed?",
+  "nextQuestion_jobs": "¿Cuántos empleos añadió EE. UU.?",
+  "nextQuestion_gdp": "¿Qué tan rápido está creciendo la economía?",
+  "nextQuestion_claims": "¿Cuántas personas solicitaron subsidio por desempleo la semana pasada?"
 }
