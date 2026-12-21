@@ -3,9 +3,21 @@
 import Link from 'next/link';
 import { ArrowLeftIcon } from '@/components/icons/arrow';
 import { useTranslation } from 'react-i18next';
-import type { ReactNode } from 'react';
+import { createContext, useContext, type ReactNode } from 'react';
+import { ThemeButton } from '@/components/holdings-next/HeaderControls';
+import { useAuth } from '@/hooks/use-auth';
 import { cn } from '@/lib/utils';
 import { useBackground } from '@/hooks/use-background';
+
+/**
+ * True inside a tool page's /next route (its layout wraps it in <ToolLookNext>):
+ * the frame below then draws the Paper and Night look, so a page needs no copy
+ * of its own to be previewed. Off everywhere else, so the live pages are unchanged.
+ */
+const NextLook = createContext(false);
+export function ToolLookNext({ children }: { children: ReactNode }) {
+  return <NextLook.Provider value>{children}</NextLook.Provider>;
+}
 
 /**
  * The shared frame for every /tools page. Two widths only, so moving between
@@ -28,6 +40,14 @@ export function ToolPage({
   children: ReactNode;
 }) {
   const { hasAnimatedBackground } = useBackground();
+  if (useContext(NextLook)) {
+    return (
+      // Same frame as the remade tools (components/tools-next/parts.tsx ToolFrame); narrow tools keep their one column.
+      <main className="container isolate mx-auto max-w-6xl px-4 pb-24 pt-5 sm:px-6 sm:pt-8 lg:px-8" style={maxWidth ? { maxWidth } : undefined}>
+        <div className={cn('[--font-geist-mono:var(--font-geist-sans)]', width === 'narrow' && 'max-w-4xl', className)}>{children}</div>
+      </main>
+    );
+  }
   return (
     <div className={cn('min-h-screen', !hasAnimatedBackground && 'bg-background')}>
       <main
@@ -50,6 +70,8 @@ interface ToolHeaderProps {
   title: ReactNode;
   description: ReactNode;
   actions?: ReactNode;
+  /** The page's opening question, shown only in the new look above the description. */
+  question?: ReactNode;
   /** The "All tools" link. Off only on /tools itself. */
   back?: boolean;
   className?: string;
@@ -69,7 +91,22 @@ export function ToolBackLink({ href = '/tools', label }: { href?: string; label?
   );
 }
 
-export function ToolHeader({ icon, title, description, actions, back = true, className }: ToolHeaderProps) {
+export function ToolHeader({ icon, title, description, question, actions, back = true, className }: ToolHeaderProps) {
+  const next = useContext(NextLook);
+  const { user } = useAuth();
+  if (next) {
+    return (
+      <div className={cn('mb-9 sm:mb-12', className)}>
+        {back && <ToolBackLink />}
+        <div className="flex min-h-9 flex-wrap items-center justify-between gap-3">
+          <h1 className="text-[15px] font-semibold">{title}</h1>
+          <div className="flex items-center gap-3">{actions}{user && <ThemeButton />}</div>
+        </div>
+        {question && <p className="hn-headline mt-7 max-w-[880px] text-balance sm:mt-10">{question}</p>}
+        <p className={cn('max-w-[62ch] text-pretty text-[15px] leading-[1.55] text-(--body) sm:text-base', question ? 'mt-4' : 'mt-2')}>{description}</p>
+      </div>
+    );
+  }
   return (
     <div className={cn('mb-8', className)}>
       {back && <ToolBackLink />}
@@ -101,9 +138,11 @@ export function ToolSectionTitle({
   className?: string;
   as?: 'h2' | 'h3' | 'p';
 }) {
+  const next = useContext(NextLook);
   return (
     <div className={cn('mb-3 flex items-baseline gap-2', className)}>
-      <Tag className="text-sm font-semibold text-foreground">{children}</Tag>
+      {/* The new look's section titles are the display face; small labels (h3, p) stay as they are. */}
+      <Tag className={next && Tag === 'h2' ? 'font-(family-name:--font-display) text-xl font-medium tracking-[-0.01em] text-foreground sm:text-2xl' : 'text-sm font-semibold text-foreground'}>{children}</Tag>
       {meta != null && <span className="text-xs text-muted-foreground tabular-nums">{meta}</span>}
     </div>
   );

@@ -47,6 +47,7 @@ export default function MarketMoodClientPage() {
       <ToolHeader
         icon={<MarketMoodIcon />}
         title={t('marketMoodTitle', 'Market Mood')}
+        question={t('mmNextQuestion')}
         description={t('marketMoodTagline', 'How fearful or greedy the market is right now, from 4 signals')}
         back={false}
         actions={

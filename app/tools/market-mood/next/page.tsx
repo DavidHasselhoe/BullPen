@@ -1,0 +1,2 @@
+// The same page as the live one: only the frame around it changes (see layout.tsx).
+export { default } from '../page';

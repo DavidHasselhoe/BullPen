@@ -1463,5 +1463,10 @@
   "pbNextSaved": "Saved. Open watchlist",
   "pbNextSaveMissed": "The list is saved, but these could not be added: {{tickers}}.",
   "pbNextAnother": "Try another idea",
-  "ddNextByAi": "Written by AI from BullPen data and the sources cited above. It can be wrong. Research, not investment advice."
+  "ddNextByAi": "Written by AI from BullPen data and the sources cited above. It can be wrong. Research, not investment advice.",
+  "mmNextQuestion": "Is the market scared or greedy today?",
+  "askNextQuestion": "What do you want to know?",
+  "alertsNextQuestion": "Which price are you waiting for?",
+  "buyNextQuestion": "What would it be worth today?",
+  "divNextQuestion": "How much could your stocks pay you?"
 }

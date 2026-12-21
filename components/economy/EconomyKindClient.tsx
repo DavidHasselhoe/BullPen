@@ -55,7 +55,7 @@ export function EconomyKindClient({ data }: { data: EconomyPageData }) {
         <ArrowLeftIcon className="h-3 w-3 transition-transform group-hover:-translate-x-0.5" aria-hidden />
         {t('backToEconomy')}
       </Link>
-      <ToolHeader back={false} icon={<Icon />} title={t(`name_${kind}`)} description={t(`about_${kind}`)} />
+      <ToolHeader back={false} icon={<Icon />} title={t(`name_${kind}`)} question={t(`nextQuestion_${kind}`)} description={t(`about_${kind}`)} />
 
       <div className="space-y-10">
         {latest ? (

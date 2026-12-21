@@ -109,6 +109,7 @@ export default function AlertsClientPage() {
       <ToolHeader
         icon={<PriceAlertIcon />}
         title={t('alertsTitle', 'Price Alerts')}
+        question={t('alertsNextQuestion')}
         description={t('alertsSubtitle', 'Get notified when a stock hits a target price, daily move, 52-week extreme, or new high.')}
         actions={
           <div className="flex flex-col items-end gap-2">

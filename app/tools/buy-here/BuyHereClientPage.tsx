@@ -386,6 +386,7 @@ export default function BuyHereClientPage({ initialStock }: { initialStock?: { t
       <ToolHeader
         icon={<IfYouBoughtHereIcon />}
         title={t('buyHereTitle', 'If You Bought Here')}
+        question={t('buyNextQuestion')}
         description={t('buyHereSubtitle', 'See how an investment would have performed based on historical prices')}
       />
 

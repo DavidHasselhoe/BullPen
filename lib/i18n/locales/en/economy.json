@@ -130,5 +130,13 @@
   "sparkYears_other": "{{count}} years",
   "sparkMonths_one": "{{count}} month",
   "sparkMonths_other": "{{count}} months",
-  "historyGapNote": "A dash means there is no number for that period. Some October 2025 data was never collected during the government shutdown."
+  "historyGapNote": "A dash means there is no number for that period. Some October 2025 data was never collected during the government shutdown.",
+
+  "nextQuestion_hub": "How is the US economy doing?",
+  "nextQuestion_fomc": "Where are interest rates now?",
+  "nextQuestion_cpi": "How fast are prices rising?",
+  "nextQuestion_pce": "How fast are prices rising, by the Fed's own measure?",
+  "nextQuestion_jobs": "How many jobs did the US add?",
+  "nextQuestion_gdp": "How fast is the economy growing?",
+  "nextQuestion_claims": "How many people asked for jobless benefits last week?"
 }

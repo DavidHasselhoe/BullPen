@@ -364,6 +364,7 @@ export default function DividendClientPage({
     <ToolHeader
       icon={<DividendsIcon />}
       title={t('dividendTitle', 'Dividend Calculator')}
+      question={t('divNextQuestion')}
       description={t('dividendSubtitle', 'Build a dividend portfolio and project income, reinvestment growth, and break-even')}
     />
   );

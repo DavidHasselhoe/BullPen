@@ -38,6 +38,7 @@ export default function AIChatClientPage() {
       <ToolHeader
         icon={<AskBullIcon />}
         title={'Ask Bull'}
+        question={t('askNextQuestion')}
         description={t('aiChatSubtitle', 'Investment research assistant. Ask about SEC filings, metrics, or concepts')}
       />
       {needsSignIn ? (

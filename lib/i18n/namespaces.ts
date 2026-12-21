@@ -43,7 +43,7 @@ export const ALWAYS_LOADED: readonly Namespace[] = ['common', 'languages', 'navi
  * effectively instant.
  */
 export function namespacesForPath(pathname: string): Namespace[] {
-  if (pathname.startsWith('/tools/economy')) return ['tools', 'economy'];
+  if (pathname.startsWith('/tools/economy')) return pathname.endsWith('/next') ? ['tools', 'economy', 'holdings'] : ['tools', 'economy'];
   // The new tool pages (each served at its own address in the Paper and Night preview) also use the shared remake parts, whose copy lives in 'holdings'.
   if (pathname.startsWith('/tools/') && pathname.endsWith('/next')) return ['tools', 'holdings'];
   if (pathname.startsWith('/tools')) return ['tools'];
