@@ -1,5 +1,5 @@
 /* The windows and panels in Paper and Night: sign in and sign up, settings,
-   profile, Ask Bull, search, the fullscreen chart's bar and the error pages.
+   profile, every other dialog and sheet, Ask Bull, search, the fullscreen chart's bar and the error pages.
    Same markup as the live look: everything here waits for html.look-next
    (app/layout.tsx), so production is untouched. At the switch, drop the
    html.look-next prefix. */
@@ -18,6 +18,23 @@ html.look-next .win [data-slot='dialog-description'] { font-size: 15px; line-hei
 html.look-next .win > [data-slot='dialog-close'] { z-index: 2; opacity: 1; color: var(--muted-foreground); }
 html.look-next .win > [data-slot='dialog-close']:hover { color: var(--foreground); }
 html.look-next .win > [data-slot='dialog-close']::after { content: ''; position: absolute; inset: -14px; }
+
+/* Titles start at the left edge, unless the window is a centred message. */
+html.look-next .win [data-slot='dialog-header']:not(.items-center) { text-align: left; }
+html.look-next .win.text-center [data-slot='dialog-header'] { text-align: center; }
+/* An icon beside a title is a label, not a gain. */
+html.look-next .win [data-slot='dialog-title'] svg { color: var(--muted-foreground); }
+html.look-next .win :is(.text-\[10px\], .text-\[11px\]) { font-size: 12px; }
+html.look-next .win [data-slot='dialog-title'] .font-mono { font-family: inherit; }
+html.look-next :is(.win, [data-slot='sheet-content']) .uppercase { font-size: 13px; letter-spacing: 0; text-transform: none; }
+/* In a layer, so a window that sets its own height or scrolling keeps it. */
+@layer components { html.look-next .win { max-height: calc(100dvh - 24px); overflow-y: auto; overscroll-behavior: contain; } }
+/* The earnings story fills a phone's screen on purpose. */
+@media (max-width: 639px) { html.look-next .win.rounded-none { max-height: none; border-radius: 0; } }
+/* The phone's More sheet and the heatmap's stock sheet. */
+html.look-next [data-slot='sheet-title'] { font-family: var(--font-display); font-size: 22px; font-weight: 500; letter-spacing: -0.015em; }
+html.dark.look-next [data-slot='sheet-title'] { font-weight: 600; }
+html.look-next [data-slot='sheet-content'].bottom-0.inset-x-0 { border-radius: 20px 20px 0 0; background: var(--card); }
 
 /* ---- Sign in and sign up ------------------------------------------ */
 /* Taller than a short screen: the sheet scrolls inside and keeps its edges and its way out. */
@@ -55,10 +72,13 @@ html.look-next .win-settings [role='radio'] { border-radius: 12px; }
 html.look-next .win-settings [role='radio'][aria-checked='true'] { background: var(--muted); }
 html.look-next .win-settings li.bg-background { border-radius: 12px; background: none; }
 html.look-next .win-settings input:not([type='file']) { background: none; }
-html.look-next .win [data-slot='dialog-header'] { text-align: left; }
 @media (pointer: coarse), (max-width: 639px) {
-  html.look-next .win :is([data-slot='button'], [data-slot='select-trigger'], input:not([type='checkbox'], [type='file']), #default-homepage, #time-zone),
+  html.look-next .win :is([data-slot='button'], [data-slot='select-trigger'], input:not([type='checkbox'], [type='radio'], [type='range'], [type='file']), #default-homepage, #time-zone),
   html.look-next .win-settings nav button { min-height: 44px; }
+  html.look-next .win :is([data-slot='popover-trigger'], button.rounded-full.text-xs, button.w-full.text-xs) { min-height: 44px; }
+  html.look-next .win button.rounded-full.text-xs { padding-inline: 14px; }
+  html.look-next .win button.h-6.w-6 { position: relative; }
+  html.look-next .win button.h-6.w-6::after { content: ''; position: absolute; inset: -12px -6px; }
   html.look-next .win-settings li button { width: 40px; height: 44px; }
   html.look-next .win-settings .rounded-xl button:not([role='switch'], .absolute) { min-height: 44px; }
   html.look-next .win-settings [role='switch'] { position: relative; }

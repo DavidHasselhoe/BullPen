@@ -631,7 +631,7 @@ export function SettingsModal({ open, onOpenChange, initialTab }: SettingsModalP
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="win win-settings w-[94vw] !max-w-[1000px] sm:!max-w-[1000px] h-[88vh] sm:h-[85vh] overflow-hidden flex flex-col gap-0 p-0">
+      <DialogContent className="win-settings w-[94vw] !max-w-[1000px] sm:!max-w-[1000px] h-[88vh] sm:h-[85vh] overflow-hidden flex flex-col gap-0 p-0">
         <DialogHeader className="px-5 pt-5 pb-4 border-b text-left sm:px-6 sm:pt-6">
           <DialogTitle>{t('title')}</DialogTitle>
           <DialogDescription>{t('description')}</DialogDescription>

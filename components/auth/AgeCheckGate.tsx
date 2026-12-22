@@ -83,7 +83,7 @@ export function AgeCheckGate() {
   if (tooYoung) {
     return (
       <Dialog open>
-        <DialogContent showCloseButton={false} className="win sm:max-w-md">
+        <DialogContent showCloseButton={false} className="sm:max-w-md">
           <DialogTitle>{t('ageCheckTooYoungTitle')}</DialogTitle>
           <DialogDescription>{t('ageCheckTooYoungBody', { minAge: MIN_SIGNUP_AGE_YEARS })}</DialogDescription>
         </DialogContent>
@@ -101,7 +101,7 @@ export function AgeCheckGate() {
         // put an un-aged account straight back into the app.
         onEscapeKeyDown={(e) => e.preventDefault()}
         onInteractOutside={(e) => e.preventDefault()}
-        className="win sm:max-w-md"
+        className="sm:max-w-md"
       >
         <DialogTitle>{t('ageCheckTitle')}</DialogTitle>
         <DialogDescription>{t('ageCheckBody', { minAge: MIN_SIGNUP_AGE_YEARS })}</DialogDescription>
