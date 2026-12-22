@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import '@/components/discover-next/subpages.css';
 import { WeeklyPickIcon } from '@/components/icons/weekly-pick';
 import { ErrorIcon } from '@/components/icons/error';
 import { ArrowLeftIcon } from '@/components/icons/arrow';
@@ -42,7 +43,7 @@ export default function PicksClientPage() {
   const quarters = data?.quarters ?? [];
 
   return (
-    <div className={cn('min-h-screen', hasAnimatedBackground ? '' : 'bg-background')}>
+    <div className={cn('sp-page min-h-screen', hasAnimatedBackground ? '' : 'bg-background')}>
       <main className="container mx-auto min-w-0 max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
         <Link
           href="/discover"
@@ -54,14 +55,14 @@ export default function PicksClientPage() {
 
         <header className="mb-8">
           <div className="mb-2 flex items-center gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10">
+            <div className="sp-tile flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10">
               <WeeklyPickIcon className="h-5 w-5 text-primary" aria-hidden />
             </div>
             <h1 className="text-2xl font-bold tracking-tight text-foreground">
               {t('pickTrackRecordTitle')}
             </h1>
           </div>
-          <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
+          <p className="sp-intro max-w-2xl text-sm leading-relaxed text-muted-foreground">
             {t('pickTrackRecordIntro')}
           </p>
         </header>
@@ -107,7 +108,7 @@ export default function PicksClientPage() {
             )}
 
             <section aria-labelledby="all-picks-heading">
-              <h2 id="all-picks-heading" className="mb-3 text-base font-semibold text-foreground">
+              <h2 id="all-picks-heading" className="sp-h mb-3 text-base font-semibold text-foreground">
                 {t('pickEveryPickHeading')}
               </h2>
               <PicksTable picks={data.picks} />

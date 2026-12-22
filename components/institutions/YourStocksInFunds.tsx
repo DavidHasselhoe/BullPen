@@ -101,10 +101,10 @@ export function YourStocksInFunds() {
     const symbols = byOwnership(data.symbols ?? [], ownership, (s) => heldSet.has(s));
     const funds = data.funds ?? [];
     return (
-      <section aria-labelledby="fund-overlap-heading" className="mb-6 rounded-xl border border-border/50 bg-card/40 p-4 sm:p-5">
+      <section aria-labelledby="fund-overlap-heading" className="sp-card mb-6 rounded-xl border border-border/50 bg-card/40 p-4 sm:p-5">
         <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
           <div className="min-w-0">
-            <h3 id="fund-overlap-heading" className="text-sm font-semibold text-foreground">
+            <h3 id="fund-overlap-heading" className="sp-h text-sm font-semibold text-foreground">
               {t('instOverlapTitleLocked', { count: data.symbolCount })} <ProBadge className="ml-1 align-middle" />
             </h3>
             <p className="mt-1 text-sm text-muted-foreground">{t('instOverlapLockedBody', { count: funds.length })}</p>
@@ -173,9 +173,9 @@ export function YourStocksInFunds() {
     });
 
   return (
-    <section aria-labelledby="fund-overlap-heading" className="mb-6 rounded-xl border border-border/50 bg-card/40">
+    <section aria-labelledby="fund-overlap-heading" className="sp-card mb-6 rounded-xl border border-border/50 bg-card/40">
       <div className="px-4 pt-4 sm:px-5">
-        <h3 id="fund-overlap-heading" className="text-sm font-semibold text-foreground">
+        <h3 id="fund-overlap-heading" className="sp-h text-sm font-semibold text-foreground">
           {t('instOverlapTitle', { count: groups.length, quarter })}
         </h3>
         <p className="mt-1 text-sm text-muted-foreground">{t('instOverlapSub', { count: fundCount })}</p>

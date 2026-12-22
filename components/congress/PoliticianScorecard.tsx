@@ -81,7 +81,7 @@ export function PoliticianScorecard({
 
   if (!isPro) {
     return (
-      <section className="mb-8 flex items-center justify-between gap-4 rounded-xl border border-border/50 bg-card/40 px-4 py-3.5">
+      <section className="sp-card mb-8 flex items-center justify-between gap-4 rounded-xl border border-border/50 bg-card/40 px-4 py-3.5">
         <div className="flex min-w-0 items-center gap-2.5">
           <ChartLineIcon className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
           <div className="min-w-0">
@@ -105,7 +105,7 @@ export function PoliticianScorecard({
 
   return (
     <section aria-labelledby="congress-scorecard-heading" className="mb-10">
-      <h2 id="congress-scorecard-heading" className="mb-1 text-sm font-semibold uppercase tracking-widest text-muted-foreground">
+      <h2 id="congress-scorecard-heading" className="sp-h mb-1 text-sm font-semibold uppercase tracking-widest text-muted-foreground">
         {t('scoreTitle')}
       </h2>
       <p className="mb-3 text-sm text-muted-foreground">

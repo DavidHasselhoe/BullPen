@@ -548,6 +548,7 @@
   "pickStatsRemaining_one": "{{count}} more to go, about {{count}} week.",
   "pickStatsRemaining_other": "{{count}} more to go, about {{count}} weeks.",
   "pickStatsAllInTable": "Every pick made so far is in the table below, including the ones that are down.",
+  "pickRecordSentence": "Bull's picks have returned <0>{{total}}</0>. The S&P 500, bought on the same days, returned <1>{{benchmark}}</1>.",
   "pickStatAllPicks": "All picks",
   "pickStatBenchmark": "S&P, same dates",
   "pickStatDifference": "Difference",

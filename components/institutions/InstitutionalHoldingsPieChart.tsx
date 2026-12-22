@@ -18,6 +18,7 @@ import { CompanyLogo } from '@/components/company/CompanyLogo';
 import { ALLOCATION_OTHER_COLOR } from '@/lib/charts/allocation-colors';
 import { allocationHeadline, friendlyIssuerName, quarterHeadline } from '@/lib/institutions/allocation';
 import { useTranslation } from 'react-i18next';
+import { cn } from '@/lib/utils';
 import { fmtUsd } from '@/lib/institutions/format';
 import type { Allocation } from '@/lib/institutions/allocation';
 import type { HoldingsDiff } from '@/lib/institutions/compute-diff';
@@ -139,10 +140,10 @@ export function InstitutionalHoldingsPieChart({
   });
 
   return (
-    <Card className={className}>
-      <CardContent className="pt-6">
+    <Card className={cn('sp-stage', className)}>
+      <CardContent className="sp-flush pt-6">
         {headline && (
-          <p className="mb-6 max-w-prose text-base leading-snug text-foreground/90">{headline}</p>
+          <p className="sp-lead mb-6 max-w-prose text-base leading-snug text-foreground/90">{headline}</p>
         )}
 
         <div

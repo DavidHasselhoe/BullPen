@@ -1,5 +1,6 @@
 'use client';
 
+import '@/components/discover-next/subpages.css';
 import Link from 'next/link';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -33,7 +34,7 @@ const SEVERITY_KEY: Record<string, string> = {
   low: 'pickRiskLow', medium: 'pickRiskMedium', high: 'pickRiskHigh',
 };
 
-const SECTION_HEADING = 'text-base font-semibold text-foreground';
+const SECTION_HEADING = 'sp-h text-base font-semibold text-foreground';
 
 export default function PickDetailClient({ date }: { date: string }) {
   const { t } = useTranslation('discover');
@@ -70,8 +71,8 @@ export default function PickDetailClient({ date }: { date: string }) {
   });
 
   return (
-    <div className={cn('min-h-screen', hasAnimatedBackground ? '' : 'bg-background')}>
-      <main className="container mx-auto min-w-0 max-w-4xl px-4 py-8 sm:px-6 lg:px-8">
+    <div className={cn('sp-page min-h-screen', hasAnimatedBackground ? '' : 'bg-background')}>
+      <main className="sp-page sp-pick container mx-auto min-w-0 max-w-4xl px-4 py-8 sm:px-6 lg:px-8">
         <Link
           href="/picks"
           className="mb-6 inline-flex items-center gap-1.5 rounded text-xs text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
@@ -147,7 +148,7 @@ function PickBody({
         <h1 className="text-2xl font-bold leading-tight tracking-tight text-foreground text-balance sm:text-3xl">
           {pick.headline}
         </h1>
-        <p className="mt-3 max-w-prose text-[15px] leading-relaxed text-muted-foreground">
+        <p className="sp-intro mt-3 max-w-prose text-[15px] leading-relaxed text-muted-foreground">
           {pick.oneLiner}
         </p>
 
@@ -161,7 +162,7 @@ function PickBody({
 
       {/* ── Scoreboard ───────────────────────────────────────────────────────── */}
       <section aria-label={t('pickScoreboardLabel')} className="mb-8">
-        <dl className="grid grid-cols-2 gap-4 rounded-xl border border-border/50 bg-card/40 px-5 py-4 sm:grid-cols-4">
+        <dl className="sp-stage sp-figures grid grid-cols-2 gap-4 rounded-xl border border-border/50 bg-card/40 px-5 py-4 sm:grid-cols-4">
           <div>
             <dt className="text-xs font-medium text-muted-foreground">{t('pickEntry')}</dt>
             <dd className="mt-1 font-mono text-sm tabular-nums text-foreground/90">
@@ -252,11 +253,11 @@ function UnlockedThesis({ pick }: { pick: PickDetail }) {
   return (
     <>
       {thesis && thesis.sections.length > 0 && (
-        <section aria-labelledby="thesis-heading" className="mb-8">
+        <section aria-labelledby="thesis-heading" className="sp-split mb-8">
           <h2 id="thesis-heading" className={cn(SECTION_HEADING, 'mb-4')}>
             {t('pickCaseHeading')}
           </h2>
-          <div className="space-y-6">
+          <div className="sp-prose space-y-6">
             {thesis.sections.map((s, i) => (
               <div key={i}>
                 <h3 className="text-[15px] font-semibold text-foreground">{s.title}</h3>
@@ -268,14 +269,14 @@ function UnlockedThesis({ pick }: { pick: PickDetail }) {
       )}
 
       {thesis && thesis.evidence.length > 0 && (
-        <section aria-labelledby="evidence-heading" className="mb-8">
+        <section aria-labelledby="evidence-heading" className="sp-split mb-8">
           <h2 id="evidence-heading" className={cn(SECTION_HEADING, 'mb-1')}>
             {t('pickEvidenceHeading')}
           </h2>
           <p className="mb-3 text-xs text-muted-foreground">
             {t('pickEvidenceAsOf', { date: fmtDateLong(pick.pickDate, locale) })}
           </p>
-          <div className="overflow-x-auto rounded-xl border border-border/50 bg-card/40">
+          <div className="sp-card overflow-x-auto rounded-xl border border-border/50 bg-card/40">
             <table className="w-full min-w-[420px] border-collapse text-sm">
               <tbody>
                 {thesis.evidence.map((row, i) => (
@@ -298,13 +299,13 @@ function UnlockedThesis({ pick }: { pick: PickDetail }) {
       )}
 
       {risks.length > 0 && (
-        <section aria-labelledby="risks-heading" className="mb-8">
+        <section aria-labelledby="risks-heading" className="sp-split mb-8">
           <h2 id="risks-heading" className={cn(SECTION_HEADING, 'mb-3')}>
             {t('pickRisksHeading')}
           </h2>
           <div className="space-y-3">
             {risks.map((r, i) => (
-              <div key={i} className="rounded-xl border border-border/50 bg-card/40 px-4 py-3.5">
+              <div key={i} className="sp-card rounded-xl border border-border/50 bg-card/40 px-4 py-3.5">
                 <div className="flex items-start gap-2.5">
                   <WarningIcon className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" aria-hidden />
                   <div className="min-w-0">
@@ -325,22 +326,22 @@ function UnlockedThesis({ pick }: { pick: PickDetail }) {
       )}
 
       {thesis?.invalidation && (
-        <section aria-labelledby="invalidation-heading" className="mb-8">
+        <section aria-labelledby="invalidation-heading" className="sp-split mb-8">
           <h2 id="invalidation-heading" className={cn(SECTION_HEADING, 'mb-2')}>
             {t('pickWatchHeading')}
           </h2>
-          <p className="max-w-prose rounded-xl border border-border/50 bg-card/40 px-4 py-3.5 text-sm leading-relaxed text-foreground/85">
+          <p className="sp-card max-w-prose rounded-xl border border-border/50 bg-card/40 px-4 py-3.5 text-sm leading-relaxed text-foreground/85">
             <TickerText text={thesis.invalidation} />
           </p>
         </section>
       )}
 
       {thesis?.quarterCheckpoint && (
-        <section aria-labelledby="checkpoint-heading" className="mb-8">
+        <section aria-labelledby="checkpoint-heading" className="sp-split mb-8">
           <h2 id="checkpoint-heading" className={cn(SECTION_HEADING, 'mb-2')}>
             {t('pickCheckpointHeading', { quarter: quarterLabel(quarterOf(pick.pickDate)) })}
           </h2>
-          <p className="max-w-prose rounded-xl border border-border/50 bg-card/40 px-4 py-3.5 text-sm leading-relaxed text-foreground/85">
+          <p className="sp-card max-w-prose rounded-xl border border-border/50 bg-card/40 px-4 py-3.5 text-sm leading-relaxed text-foreground/85">
             <TickerText text={thesis.quarterCheckpoint} />
           </p>
         </section>
@@ -379,11 +380,11 @@ function LockedThesis({ pickDate, reason }: { pickDate: string; reason?: LockRea
     'mt-4 inline-flex items-center gap-1.5 rounded-md bg-primary px-3.5 py-2 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary/90 active:scale-[0.97] disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background';
 
   return (
-    <section aria-labelledby="locked-heading" className="mb-8">
+    <section aria-labelledby="locked-heading" className="sp-split mb-8">
       <h2 id="locked-heading" className={cn(SECTION_HEADING, 'mb-3')}>
         {t('pickCaseHeading')}
       </h2>
-      <div className="rounded-xl border border-border/50 bg-card/40 px-5 py-6">
+      <div className="sp-card rounded-xl border border-border/50 bg-card/40 px-5 py-6">
         <div className="flex items-start gap-3">
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10">
             <LockIcon className="h-4 w-4 text-primary" aria-hidden />

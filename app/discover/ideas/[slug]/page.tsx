@@ -49,8 +49,8 @@ export default async function ThemeIdeaPage({
       {/* The table above loads in the browser from /api/screener, which robots.txt
           blocks, so search engines saw a title and one paragraph. These links put
           the basket's companies in the first HTML and lead to their stock pages. */}
-      <section aria-labelledby="idea-companies-heading" className="mx-auto max-w-6xl px-4 pb-12">
-        <h2 id="idea-companies-heading" className="text-sm font-medium text-foreground">
+      <section aria-labelledby="idea-companies-heading" className="sp-page sp-idea mx-auto max-w-6xl px-4 pb-12">
+        <h2 id="idea-companies-heading" className="sp-h text-sm font-medium text-foreground">
           {t('discover:ideasThemeCompaniesCount', { count: theme.tickers.length })}
         </h2>
         <ul className="mt-3 flex flex-wrap gap-2">

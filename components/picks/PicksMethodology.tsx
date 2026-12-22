@@ -38,7 +38,7 @@ export function PicksMethodology() {
       <h2 id="methodology-heading" className="text-base font-semibold text-foreground">
         {t('pickMethodHeading')}
       </h2>
-      <Accordion type="single" collapsible className="rounded-xl border border-border/50 bg-card/40 px-4">
+      <Accordion type="single" collapsible className="sp-card rounded-xl border border-border/50 bg-card/40 px-4">
         {ITEMS.map(([value, title, body]) => (
           <AccordionItem key={value} value={value} className="last:border-b-0">
             <AccordionTrigger className="text-sm font-semibold text-foreground">{t(title)}</AccordionTrigger>

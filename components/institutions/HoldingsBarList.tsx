@@ -252,7 +252,7 @@ export function HoldingsBarList({ allocation, options, diff, highlightedKey, onH
   const exited = searching ? (diff?.exited ?? []).filter(matchesHolding) : (diff?.exited ?? []);
 
   return (
-    <div className="overflow-hidden rounded-xl border border-border/50">
+    <div className="sp-card overflow-hidden rounded-xl border border-border/50">
       <div className="flex items-center justify-between gap-3 border-b border-border/50 px-4 py-2.5">
         {/* Only worth a box once there is a tail to hide a position in. */}
         {allocation.rest.length > 0 ? (

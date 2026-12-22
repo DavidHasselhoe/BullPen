@@ -95,7 +95,7 @@ export function ThemeDetailClient({ slug }: { slug: string }) {
   const Icon = theme.icon;
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8">
+    <div className="sp-page sp-idea mx-auto max-w-6xl px-4 py-8">
       <Link
         href="/discover"
         className="mb-6 inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
@@ -105,19 +105,19 @@ export function ThemeDetailClient({ slug }: { slug: string }) {
       </Link>
 
       <div className="mb-8 flex items-start gap-3">
-        <Icon className="mt-0.5 h-7 w-7 shrink-0 text-primary" aria-hidden />
+        <Icon className="sp-tile mt-0.5 h-7 w-7 shrink-0 text-primary" aria-hidden />
         <div>
           <h1 className="text-2xl font-bold text-foreground">{theme.title}</h1>
-          <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted-foreground">{theme.description}</p>
+          <p className="sp-intro mt-2 max-w-3xl text-sm leading-relaxed text-muted-foreground">{theme.description}</p>
           {stats && (
-            <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
+            <p className="sp-facts mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
               <span>{t('ideasThemeCompaniesCount', { count: stats.count })}</span>
               {stats.avgHealth != null && (
-                <span>· {t('ideasThemeAvgHealth', { score: Math.round(stats.avgHealth) })}</span>
+                <span><span aria-hidden>· </span>{t('ideasThemeAvgHealth', { score: Math.round(stats.avgHealth) })}</span>
               )}
-              {stats.avgPe != null && <span>· {t('ideasThemeAvgPe', { pe: stats.avgPe.toFixed(1) })}</span>}
+              {stats.avgPe != null && <span><span aria-hidden>· </span>{t('ideasThemeAvgPe', { pe: stats.avgPe.toFixed(1) })}</span>}
               {stats.avgYieldPct != null && (
-                <span>· {t('ideasThemeAvgYield', { pct: stats.avgYieldPct.toFixed(2) })}</span>
+                <span><span aria-hidden>· </span>{t('ideasThemeAvgYield', { pct: stats.avgYieldPct.toFixed(2) })}</span>
               )}
             </p>
           )}

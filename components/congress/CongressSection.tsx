@@ -133,15 +133,15 @@ export function CongressSection({ preview = false, initialMembers }: { preview?:
   if (!isLoading && members.length === 0) return null;
 
   return (
-    <section id="washington-trading" aria-labelledby="washington-heading" className="mt-12 mb-10 scroll-mt-20">
+    <section id="washington-trading" aria-labelledby="washington-heading" className="sp-dir mt-12 mb-10 scroll-mt-20">
       <h2
         id="washington-heading"
-        className="mb-1 text-lg font-semibold tracking-tight text-foreground"
+        className="sp-title mb-1 text-lg font-semibold tracking-tight text-foreground"
       >
         {t('congHeading')}
       </h2>
 
-      <div className="mb-3">
+      <div className="sp-note mb-3">
         <DisclosureNote compact={preview} />
       </div>
 
@@ -212,13 +212,13 @@ export function CongressSection({ preview = false, initialMembers }: { preview?:
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="sp-list grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {cards.map((m) => {
             const lastTrade = formatDate(m.lastTradeDate, i18n.language);
             return (
               <div
                 key={m.slug}
-                className="group relative flex items-center gap-3 rounded-xl border border-border/50 bg-card/40 p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-border hover:bg-card/70 active:translate-y-0 active:scale-[0.99] focus-within:ring-2 focus-within:ring-primary focus-within:ring-offset-2 focus-within:ring-offset-background"
+                className="sp-row group relative flex items-center gap-3 rounded-xl border border-border/50 bg-card/40 p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-border hover:bg-card/70 active:translate-y-0 active:scale-[0.99] focus-within:ring-2 focus-within:ring-primary focus-within:ring-offset-2 focus-within:ring-offset-background"
               >
                 <Link
                   href={`/discover/politicians/${m.slug}`}

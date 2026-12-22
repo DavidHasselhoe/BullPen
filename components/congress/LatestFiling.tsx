@@ -248,7 +248,7 @@ export function LatestFiling({ trades, day, displayName }: { trades: Trade[]; da
   }
 
   return (
-    <section id="latest-filing" aria-labelledby="latest-filing-heading" className="mb-10 scroll-mt-20">
+    <section id="latest-filing" aria-labelledby="latest-filing-heading" className="sp-stage mb-10 scroll-mt-20">
       <div className="mb-1 flex items-center gap-2">
         {isNew && (
           <span className="rounded-full bg-foreground px-2 py-0.5 text-[11px] font-medium text-background">
@@ -263,7 +263,7 @@ export function LatestFiling({ trades, day, displayName }: { trades: Trade[]; da
         </span>
       </div>
 
-      <p className="max-w-2xl text-sm leading-relaxed text-foreground/90">{sentences.join(' ')}</p>
+      <p className="sp-story max-w-2xl text-sm leading-relaxed text-foreground/90"><span className="sp-lead">{sentences[0]}</span> {sentences.slice(1).join(' ')}</p>
       <Learn />
 
       {yours.length > 0 && (
@@ -271,7 +271,7 @@ export function LatestFiling({ trades, day, displayName }: { trades: Trade[]; da
           <h3 className="mb-2 mt-6 text-sm font-medium text-foreground">
             {t('filingGroupYours', { count: yours.length })}
           </h3>
-          <ul className="rounded-xl border border-border/60 px-4">
+          <ul className="sp-ruled rounded-xl border border-border/60 px-4">
             {yours.map((s) => <StockRow key={s.symbol} stock={s} />)}
           </ul>
         </>
@@ -289,7 +289,7 @@ export function LatestFiling({ trades, day, displayName }: { trades: Trade[]; da
       {earlier.length > 0 && (
         <>
           <h3 className="mb-2 mt-8 text-sm font-medium text-foreground">{t('filingEarlierTitle')}</h3>
-          <ul className="rounded-xl border border-border/60 px-4">
+          <ul className="sp-ruled rounded-xl border border-border/60 px-4">
             {earlier.map((d) => (
               <EarlierFiling key={d} trades={trades} day={d} owned={owned} watched={watched} />
             ))}
@@ -306,7 +306,7 @@ function PagedStocks({ stocks, nested = false }: { stocks: FilingStock[]; nested
   const [shown, setShown] = useState(REST_FIRST);
   return (
     <>
-      <ul className={nested ? 'border-t border-border/50' : 'rounded-xl border border-border/60 px-4'}>
+      <ul className={nested ? 'border-t border-border/50' : 'sp-ruled rounded-xl border border-border/60 px-4'}>
         {stocks.slice(0, shown).map((s) => <StockRow key={s.symbol} stock={s} />)}
       </ul>
       {stocks.length > shown && (

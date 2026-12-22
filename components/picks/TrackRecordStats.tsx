@@ -1,6 +1,6 @@
 'use client';
 
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 import { PriceUpIcon } from '@/components/icons/price-up';
 import { PriceDownIcon } from '@/components/icons/price-down';
 import { PriceFlatIcon } from '@/components/icons/price-flat';
@@ -35,7 +35,7 @@ export function TrackRecordStats({ summary }: { summary: PerformanceSummary }) {
     // "1 pick so far, 8 more to go" would just look like it can't count.
     const remaining = Math.max(0, MIN_PICKS_FOR_HEADLINE - summary.pickCount);
     return (
-      <div className="rounded-xl border border-border/50 bg-card/40 px-5 py-6 sm:px-6">
+      <div className="sp-stage rounded-xl border border-border/50 bg-card/40 px-5 py-6 sm:px-6">
         <p className="text-sm font-medium text-foreground">
           {t('pickStatsYoung', { count: summary.pickCount, date: fmtDate(summary.trackingSince, locale) })}
         </p>
@@ -53,7 +53,18 @@ export function TrackRecordStats({ summary }: { summary: PerformanceSummary }) {
   const DirIcon = dir === 'up' ? PriceUpIcon : dir === 'down' ? PriceDownIcon : PriceFlatIcon;
 
   return (
-    <div className="rounded-xl border border-border/50 bg-card/40 px-5 py-5 sm:px-6">
+    <div className="sp-stage sp-figures sp-record rounded-xl border border-border/50 bg-card/40 px-5 py-5 sm:px-6">
+      {/* The record in one sentence, in the new look only (subpages.css). */}
+      {summary.totalReturnPct != null && summary.benchmarkReturnPct != null && (
+        <p className="sp-only sp-lead">
+          <Trans
+            t={t}
+            i18nKey="pickRecordSentence"
+            values={{ total: fmtPct(summary.totalReturnPct), benchmark: fmtPct(summary.benchmarkReturnPct) }}
+            components={[<span key="total" className={cn('whitespace-nowrap', DIRECTION_TEXT[dir])} />, <span key="benchmark" className="whitespace-nowrap" />]}
+          />
+        </p>
+      )}
       <dl className="grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-3 lg:grid-cols-5">
         <div>
           <dt className={LABEL}>{t('pickStatAllPicks')}</dt>

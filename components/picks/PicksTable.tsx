@@ -118,7 +118,7 @@ export function PicksTable({ picks }: Props) {
             <li>
               <Link
                 href={`/picks/${p.pickDate}`}
-                className="flex items-center gap-3 rounded-xl border border-border/50 bg-card/40 px-4 py-3 transition-colors hover:bg-muted/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                className="sp-card flex items-center gap-3 rounded-xl border border-border/50 bg-card/40 px-4 py-3 transition-colors hover:bg-muted/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               >
                 <CompanyLogo name={p.companyName ?? p.symbol} ticker={p.symbol} logoUrl={p.logoUrl} size={32} className="shrink-0" />
                 <span className="min-w-0 flex-1">
@@ -145,7 +145,7 @@ export function PicksTable({ picks }: Props) {
         })}
       </ul>
 
-      <div className="hidden overflow-x-auto rounded-xl border border-border/50 bg-card/40 md:block">
+      <div className="sp-card hidden overflow-x-auto rounded-xl border border-border/50 bg-card/40 md:block">
         <table className="w-full min-w-[720px] border-collapse text-sm">
           <caption className="sr-only">{t('pickTableCaption')}</caption>
           <thead>

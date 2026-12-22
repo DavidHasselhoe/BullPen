@@ -171,7 +171,7 @@ export function InstitutionalFundDetailClient({
         {t('backToDiscover')}
       </Link>
 
-      <div className="mb-2 flex items-center gap-3">
+      <div className="sp-who mb-2 flex items-center gap-3">
         <FundAvatar
           displayName={displayName}
           size={44}
@@ -212,13 +212,13 @@ export function InstitutionalFundDetailClient({
         </div>
       )}
 
-      <div className="mb-6 space-y-2">
+      <div className="sp-note mb-6 space-y-2">
         <NextFilingNote />
         <Filing13FDisclaimer />
       </div>
 
       {locked && teaser?.success && teaser.top.length > 0 && (
-        <div className="mb-4 rounded-xl border border-border/50 bg-card/40 p-5">
+        <div className="sp-card mb-4 rounded-xl border border-border/50 bg-card/40 p-5">
           {teaser.headline && (
             <p className="mb-4 text-base font-medium leading-snug text-foreground">{teaser.headline}</p>
           )}
@@ -284,7 +284,7 @@ export function InstitutionalFundDetailClient({
             onHighlight={setHighlightedKey}
           />
           {limited && (
-            <div className="mt-6 flex flex-col gap-3 rounded-xl border border-border/50 bg-card/40 p-5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="sp-card mt-6 flex flex-col gap-3 rounded-xl border border-border/50 bg-card/40 p-5 sm:flex-row sm:items-center sm:justify-between">
               <div className="min-w-0">
                 <p className="text-sm font-medium text-foreground">
                   {teaser?.success && teaser.headline ? teaser.headline : t('fundChangesTitle')}

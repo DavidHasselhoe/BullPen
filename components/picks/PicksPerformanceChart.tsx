@@ -81,7 +81,7 @@ export function PicksPerformanceChart({ series, normalized, className }: Props) 
   const active = mode === 'calendar' ? hasCalendar : hasNormalized;
 
   return (
-    <div className={cn('rounded-xl border border-border/50 bg-card/40', className)}>
+    <div className={cn('sp-card rounded-xl border border-border/50 bg-card/40', className)}>
       {/* ── Controls ───────────────────────────────────────────────────────── */}
       <div className="flex flex-wrap items-center justify-between gap-3 px-4 pt-4 sm:px-5">
         <div role="tablist" aria-label={t('pickChartViewLabel')} className="flex items-center gap-0.5 rounded-md bg-muted/50 p-0.5">

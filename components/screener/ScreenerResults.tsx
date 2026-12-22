@@ -678,7 +678,7 @@ export function ScreenerResults({
 
       {/* Pagination. md:pr-28 keeps the page arrows clear of the floating Ask Bull
           button, which now sits beside this row instead of far below it. */}
-      <div className="flex items-center justify-between px-1 md:pr-28">
+      <div className="flex flex-wrap items-center justify-between gap-y-2 px-1 md:pr-28">
         <div className="flex items-center gap-3">
           <p className="text-xs text-muted-foreground">
             {t('screenerShowingResults', { start: startItem, end: endItem, total: sorted.length })}

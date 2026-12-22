@@ -1,3 +1,4 @@
+import '@/components/discover-next/subpages.css';
 import Link from 'next/link';
 import type { TFunction } from 'i18next';
 import { ArrowLeftIcon, ArrowRightIcon } from '@/components/icons/arrow';
@@ -52,7 +53,7 @@ export async function StockSubpageShell({
   const here = tabs.find((tab) => tab.key === active)!;
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="sp-page sp-sub min-h-screen bg-background">
       <BreadcrumbJsonLd
         items={[
           { name: 'Stocks', path: '/stocks' },

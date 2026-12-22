@@ -74,7 +74,7 @@ export function PickPriceChart({
   )?.label;
 
   return (
-    <div className="rounded-xl border border-border/50 bg-card/40 px-1 py-3">
+    <div className="sp-card rounded-xl border border-border/50 bg-card/40 px-1 py-3">
       <ResponsiveContainer width="100%" height={220}>
         <AreaChart data={data} margin={{ top: 12, right: 16, bottom: 0, left: 8 }}>
           <defs>

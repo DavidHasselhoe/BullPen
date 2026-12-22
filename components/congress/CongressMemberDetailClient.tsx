@@ -345,7 +345,7 @@ export function CongressMemberDetailClient({ slug, initialMember }: { slug: stri
         {t('headerTitle')}
       </Link>
 
-      <header className="mb-6 flex items-center gap-4">
+      <header className="sp-who mb-6 flex items-center gap-4">
         <PoliticianAvatar displayName={member.displayName} slug={member.slug} size={64} />
         <div className="min-w-0 flex-1">
           {/* Weight and tracking match InstitutionalFundDetailClient's h1, so
@@ -366,7 +366,7 @@ export function CongressMemberDetailClient({ slug, initialMember }: { slug: stri
       <section aria-labelledby="congress-holdings-heading" className={cn("mb-10", !allocation && "order-last")}>
         <h2
           id="congress-holdings-heading"
-          className="mb-1 text-base font-semibold text-foreground"
+          className="sp-h mb-1 text-base font-semibold text-foreground"
         >
           {t('memberEstimatedPortfolio')}
         </h2>
@@ -524,7 +524,7 @@ export function CongressMemberDetailClient({ slug, initialMember }: { slug: stri
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
           <h2
             id="congress-trades-heading"
-            className="text-base font-semibold text-foreground"
+            className="sp-h text-base font-semibold text-foreground"
           >
             {t('memberDisclosedTrades')}
           </h2>
@@ -578,7 +578,7 @@ export function CongressMemberDetailClient({ slug, initialMember }: { slug: stri
         {/* The member pages are publicly crawlable, so a reader can land here
             from search without ever passing the Discover section that carries
             this. The lag is the single most misreadable thing about the data. */}
-        <div className="mb-3">
+        <div className="sp-note mb-3">
           <DisclosureNote compact />
         </div>
 
@@ -622,7 +622,7 @@ export function CongressMemberDetailClient({ slug, initialMember }: { slug: stri
             )}
           </div>
         ) : (
-          <ul className="rounded-xl border border-border/60 px-4">
+          <ul className="sp-ruled rounded-xl border border-border/60 px-4">
             {(tradeQuery ? visibleTrades : visibleTrades.slice(0, tradesShown)).map((t) => (
               <TradeRow key={t.id} t={t} isNew={!!newDay && arrivalDay(t) === newDay} />
             ))}

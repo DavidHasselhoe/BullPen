@@ -22,7 +22,7 @@ export const metadata: Metadata = {
 export default async function PoliticiansPage() {
   const members = await loadCongressMembers().catch(() => undefined);
   return (
-    <main className="container mx-auto max-w-6xl py-8 px-4 sm:px-6 lg:px-8 min-w-0">
+    <main className="sp-page container mx-auto max-w-6xl py-8 px-4 sm:px-6 lg:px-8 min-w-0">
       <Link
         href="/discover"
         className="mb-2 inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"

@@ -442,19 +442,19 @@ export function InstitutionalHoldingsSection({ preview = false, initialFunds }: 
   };
 
   return (
-    <section aria-labelledby="institutional-holdings-heading" className="mt-12 mb-10">
+    <section aria-labelledby="institutional-holdings-heading" className="sp-dir mt-12 mb-10">
       <div className="flex items-end justify-between mb-1 gap-3">
         <div className="flex items-center gap-2">
           <h2
             id="institutional-holdings-heading"
-            className="text-lg font-semibold tracking-tight text-foreground"
+            className="sp-title text-lg font-semibold tracking-tight text-foreground"
           >
             {t('instHeading')}
           </h2>
           <ProBadge />
         </div>
       </div>
-      <div className="mb-3 space-y-1.5">
+      <div className="sp-note mb-3 space-y-1.5">
         <Filing13FDisclaimer compact />
         {!preview && <NextFilingNote />}
       </div>
@@ -538,7 +538,7 @@ export function InstitutionalHoldingsSection({ preview = false, initialFunds }: 
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="sp-list grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {cards.map((row) => {
             const { fund, color, concentration: read } = row;
             const quarter = formatQuarter(fund.lastPeriodOfReport);
@@ -553,7 +553,7 @@ export function InstitutionalHoldingsSection({ preview = false, initialFunds }: 
             return (
               <div
                 key={fund.slug}
-                className="group relative flex items-center gap-3 rounded-xl border border-border/50 bg-card/40 p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-border hover:bg-card/70 active:translate-y-0 active:scale-[0.99] focus-within:ring-2 focus-within:ring-primary focus-within:ring-offset-2 focus-within:ring-offset-background"
+                className="sp-row group relative flex items-center gap-3 rounded-xl border border-border/50 bg-card/40 p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-border hover:bg-card/70 active:translate-y-0 active:scale-[0.99] focus-within:ring-2 focus-within:ring-primary focus-within:ring-offset-2 focus-within:ring-offset-background"
               >
                 <Link
                   href={`/discover/institutions/${fund.slug}`}

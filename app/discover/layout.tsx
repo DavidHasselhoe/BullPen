@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import '@/components/discover-next/subpages.css';
 
 // DiscoverPage (./page.tsx) is a client component, so metadata has to live
 // here — Next.js only reads `export const metadata` from server components.

@@ -56,7 +56,7 @@ export default async function CongressMemberPage({
   // Same container as /discover and the 13F fund page — without it the
   // allocation rows stretch across the full viewport on a wide screen.
   return (
-    <main className="container mx-auto max-w-6xl py-8 px-4 sm:px-6 lg:px-8 min-w-0">
+    <main className="sp-page container mx-auto max-w-6xl py-8 px-4 sm:px-6 lg:px-8 min-w-0">
       {member && <BreadcrumbJsonLd items={[{ name: 'Washington Trading', path: '/discover/politicians' }, { name: member.displayName, path: `/discover/politicians/${slug}` }]} />}
       <CongressMemberDetailClient slug={slug} initialMember={member} />
     </main>

@@ -163,7 +163,7 @@ export function YourStocksInWashington() {
   if (isError) {
     // Only where the panel was expected; nobody needs an error for a panel they never had.
     return remembered ? (
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border/50 bg-card/40 px-4 py-3 sm:px-5">
+      <div className="sp-card mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border/50 bg-card/40 px-4 py-3 sm:px-5">
         <p className="text-sm text-muted-foreground">{t('congOverlapError')}</p>
         <button
           type="button"
@@ -207,10 +207,10 @@ export function YourStocksInWashington() {
     const people = data.people ?? [];
     const newStocks = data.newStocks ?? 0;
     return (
-      <section ref={observe} aria-labelledby="overlap-heading" className="mb-6 rounded-xl border border-border/50 bg-card/40 p-4 sm:p-5">
+      <section ref={observe} aria-labelledby="overlap-heading" className="sp-card mb-6 rounded-xl border border-border/50 bg-card/40 p-4 sm:p-5">
         <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
           <div className="min-w-0">
-            <h3 id="overlap-heading" className="text-sm font-semibold text-foreground">
+            <h3 id="overlap-heading" className="sp-h text-sm font-semibold text-foreground">
               {title} <ProBadge className="ml-1 align-middle" />
             </h3>
             {newStocks > 0 && (
@@ -289,9 +289,9 @@ export function YourStocksInWashington() {
     });
 
   return (
-    <section ref={observe} aria-labelledby="overlap-heading" className="mb-6 rounded-xl border border-border/50 bg-card/40">
+    <section ref={observe} aria-labelledby="overlap-heading" className="sp-card mb-6 rounded-xl border border-border/50 bg-card/40">
       <div className="px-4 pt-4 sm:px-5">
-        <h3 id="overlap-heading" className="text-sm font-semibold text-foreground">{title}</h3>
+        <h3 id="overlap-heading" className="sp-h text-sm font-semibold text-foreground">{title}</h3>
         {data.peekUntil && <PeekNotice until={data.peekUntil} />}
         {newTrades > 0 && (
           <NewLine>
@@ -505,7 +505,7 @@ function NewLine({ children }: { children: ReactNode }) {
 function OverlapSkeleton({ shape }: { shape: Shape }) {
   if (shape.kind === 'locked') {
     return (
-      <div aria-hidden className="mb-6 rounded-xl border border-border/50 bg-card/40 p-4 sm:p-5">
+      <div aria-hidden className="sp-card mb-6 rounded-xl border border-border/50 bg-card/40 p-4 sm:p-5">
         <Skeleton className="h-4 w-2/3 max-w-md" />
         {shape.news && <Skeleton className="mt-2.5 h-4 w-1/3 max-w-xs" />}
         <Skeleton className="mt-2.5 h-4 w-1/2 max-w-sm" />
@@ -518,7 +518,7 @@ function OverlapSkeleton({ shape }: { shape: Shape }) {
     );
   }
   return (
-    <div aria-hidden className="mb-6 rounded-xl border border-border/50 bg-card/40">
+    <div aria-hidden className="sp-card mb-6 rounded-xl border border-border/50 bg-card/40">
       <div className="px-4 pt-4 sm:px-5">
         <Skeleton className="h-4 w-2/3 max-w-md" />
         {shape.news && <Skeleton className="mt-2.5 h-4 w-1/3 max-w-xs" />}

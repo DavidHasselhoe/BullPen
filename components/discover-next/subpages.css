@@ -1,0 +1,90 @@
+/* The pages behind Discover (politicians, funds, ideas, indexes), Weekly Pick and
+   the stock subpages in Paper and Night. Same markup as the live look: everything
+   here waits for html.look-next (app/layout.tsx), so production is untouched. */
+.sp-only { display: none; }
+
+html.look-next .sp-only { display: block; }
+html.look-next .sp-page { background: transparent; }
+html.look-next .sp-page .font-mono { font-family: var(--font-geist-sans), sans-serif; font-variant-numeric: tabular-nums; }
+html.look-next .sp-page :is(h1, .sp-title, .sp-h, .sp-lead) { font-family: var(--font-display); font-weight: 500; text-transform: none; color: var(--foreground); text-wrap: balance; }
+html.dark.look-next .sp-page :is(h1, .sp-title, .sp-h, .sp-lead) { font-weight: 600; }
+html.look-next .sp-page :is(h1, .sp-title):not(.sr-only) { font-size: clamp(36px, 5.4vw, 60px); line-height: 1.04; letter-spacing: -0.03em; }
+html.look-next .sp-page .sp-h { font-size: clamp(24px, 2.6vw, 30px); line-height: 1.15; letter-spacing: -0.02em; }
+html.look-next .sp-page .sp-lead { font-size: clamp(22px, 2.6vw, 30px); line-height: 1.25; letter-spacing: -0.015em; max-width: 34ch; }
+html.look-next .sp-page .sp-intro { margin-top: 16px; max-width: 62ch; font-size: 17px; line-height: 1.55; color: var(--body); text-wrap: pretty; }
+html.look-next .sp-page .sp-note :is(p, button, span) { font-size: 14px; line-height: 1.55; }
+
+/* The page's one raised sheet. */
+html.look-next .sp-page .sp-stage { padding: 32px; border: 1px solid var(--border); border-radius: 20px; background: var(--card); box-shadow: none; }
+html.look-next .sp-page .sp-stage > .sp-flush { padding: 0; }
+html.look-next .sp-page .sp-card { border: 1px solid var(--border); border-radius: 18px; background: var(--card); box-shadow: none; }
+
+/* Members and funds: a directory of ruled lines, not a wall of cards. */
+html.look-next .sp-page .sp-dir { margin-top: 20px; }
+html.look-next .sp-page .sp-list { gap: 0 56px; border-bottom: 1px solid var(--border); }
+html.look-next .sp-page .sp-row { gap: 18px; padding: 20px 0; border: 0; border-top: 1px solid var(--border); border-radius: 0; background: none; transform: none; }
+html.look-next .sp-page .sp-row > a { border-radius: 8px; }
+html.look-next .sp-page .sp-row > div:nth-child(3) > p:first-child { font-size: 18px; font-weight: 600; letter-spacing: -0.01em; }
+html.look-next .sp-page .sp-row > div:nth-child(3) > p:not(:first-child) { font-size: 14px; }
+@media (hover: hover) {
+  html.look-next .sp-page .sp-row:hover > div:nth-child(3) > p:first-child { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+}
+
+/* One person or fund: who they are, large. */
+html.look-next .sp-page .sp-who { gap: 22px; margin: 12px 0 28px; }
+html.look-next .sp-page .sp-who > :first-child { width: 88px !important; height: 88px !important; font-size: 28px !important; }
+html.look-next .sp-page .sp-who h1 { font-size: clamp(32px, 5vw, 56px); }
+html.look-next .sp-page .sp-who h1 + p { margin-top: 6px; font-size: 17px; }
+/* The first sentence says what happened; the rest explains it. */
+html.look-next .sp-page .sp-story { max-width: 62ch; margin-top: 14px; font-size: 16px; line-height: 1.6; color: var(--body); }
+html.look-next .sp-page .sp-story > .sp-lead { display: block; margin-bottom: 12px; }
+html.look-next .sp-page .sp-ruled { padding: 0; border: 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); border-radius: 0; background: none; }
+
+/* What came into and left an index. */
+html.look-next .sp-page .sp-changes { margin-top: 32px; padding: 0; border: 0; border-radius: 0; }
+html.look-next .sp-page .sp-changes ul { margin-top: 14px; border-bottom: 1px solid var(--border); }
+html.look-next .sp-page .sp-changes li { margin: 0; padding: 11px 0; border-top: 1px solid var(--border); font-size: 15px; }
+html.look-next .sp-page .sp-facts { gap: 6px 28px; margin-top: 20px; font-size: 16px; font-weight: 600; color: var(--foreground); font-variant-numeric: tabular-nums; }
+html.look-next .sp-page .sp-facts [aria-hidden] { display: none; }
+
+/* Weekly Pick. */
+html.look-next .sp-page .sp-figures dd { font-size: 24px; font-weight: 600; letter-spacing: -0.015em; }
+html.look-next .sp-page .sp-figures dt { font-size: 14px; }
+html.look-next .sp-page .sp-figures dd + p { font-size: 13px; }
+html.look-next .sp-page .sp-record dl { padding-top: 26px; border-top: 1px solid var(--border); }
+html.look-next .sp-page .sp-record .sp-lead { max-width: 30ch; margin-bottom: 30px; font-size: clamp(26px, 3.4vw, 40px); line-height: 1.16; letter-spacing: -0.025em; }
+html.look-next .sp-page.sp-pick { max-width: 1152px; }
+html.look-next .sp-page.sp-pick h1 { max-width: 20ch; }
+html.look-next .sp-page .sp-prose :is(p, h3) { font-size: 17px; line-height: 1.65; }
+html.look-next .sp-page .sp-prose h3 { font-size: 19px; line-height: 1.35; }
+
+/* Stock subpages. */
+html.look-next .sp-page.sp-sub > main { max-width: 960px; }
+html.look-next .sp-page.sp-sub h1 { font-size: clamp(34px, 5vw, 52px); }
+html.look-next .sp-page.sp-sub main h2 { font-family: var(--font-display); font-size: clamp(22px, 2.4vw, 27px); font-weight: 500; line-height: 1.2; letter-spacing: -0.02em; }
+html.dark.look-next .sp-page.sp-sub main h2 { font-weight: 600; }
+html.look-next .sp-page.sp-sub main .rounded-xl { border-radius: 18px; background: var(--card); }
+
+@media (min-width: 1024px) {
+  html.look-next .sp-page .sp-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  html.look-next .sp-page .sp-changes ul { columns: 2; column-gap: 56px; }
+  html.look-next .sp-page .sp-changes li { break-inside: avoid; }
+  /* Heading in the margin, reading column beside it. */
+  html.look-next .sp-page .sp-split { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); column-gap: 56px; padding-top: 32px; border-top: 1px solid var(--border); }
+  html.look-next .sp-page .sp-split > * { grid-column: 2; }
+  html.look-next .sp-page .sp-split > h2 { grid-column: 1; grid-row: 1 / span 3; }
+}
+@media (max-width: 640px) {
+  html.look-next .sp-page .sp-stage { padding: 22px 18px; }
+  html.look-next .sp-page .sp-who { flex-wrap: wrap; gap: 14px; }
+  html.look-next .sp-page .sp-who > :first-child { width: 64px !important; height: 64px !important; font-size: 22px !important; }
+  html.look-next .sp-page .sp-who > :nth-child(2) { flex: 1 1 200px; }
+}
+html.look-next .sp-page .sp-tile { display: none; }
+html.look-next .sp-page .sp-note { margin: 14px 0 24px; }
+html.look-next .sp-page .sp-list { margin-top: 20px; }
+html.look-next .sp-page nav + h1 { margin-top: 28px; }
+/* The shared screener table keeps the page colour: its pinned column has it too. */
+html.look-next .sp-page .bg-background.rounded-md.border { border-radius: 18px; }
+@media (min-width: 1024px) { html.look-next .sp-idea { padding-inline: 32px; } }
+@media (max-width: 640px) { html.look-next .sp-page .sp-split table { min-width: 0; } }

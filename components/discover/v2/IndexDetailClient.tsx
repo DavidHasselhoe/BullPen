@@ -78,7 +78,7 @@ export function IndexDetailClient({ id, rows, weights, events }: Props) {
   const indexName = t(`indexName_${id}`);
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
+    <div className="sp-page mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
       <Link
         href="/discover"
         className="mb-6 inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
@@ -106,8 +106,8 @@ export function IndexDetailClient({ id, rows, weights, events }: Props) {
       </nav>
 
       <h1 className="text-2xl font-bold tracking-tight text-foreground">{t('indexPageTitle', { index: indexName })}</h1>
-      <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted-foreground">{t(`indexPageIntro_${id}`)}</p>
-      <p className="mt-3 flex flex-wrap gap-x-2 gap-y-1 text-sm text-muted-foreground">
+      <p className="sp-intro mt-2 max-w-3xl text-sm leading-relaxed text-muted-foreground">{t(`indexPageIntro_${id}`)}</p>
+      <p className="sp-facts mt-3 flex flex-wrap gap-x-2 gap-y-1 text-sm text-muted-foreground">
         <span>{t('ideasThemeCompaniesCount', { count: rows.length })}</span>
         {topTenPct != null && weights && (
           <>
@@ -119,8 +119,8 @@ export function IndexDetailClient({ id, rows, weights, events }: Props) {
       </p>
 
       {events.length > 0 && (
-        <section aria-labelledby="index-changes-heading" className="mt-6 rounded-xl border border-border/60 px-4 py-3">
-          <h2 id="index-changes-heading" className="text-sm font-semibold text-foreground">
+        <section aria-labelledby="index-changes-heading" className="sp-changes mt-6 rounded-xl border border-border/60 px-4 py-3">
+          <h2 id="index-changes-heading" className="sp-h text-sm font-semibold text-foreground">
             {t('indexPageChangesHeading')}
           </h2>
           <ul className="mt-2 space-y-1.5">
