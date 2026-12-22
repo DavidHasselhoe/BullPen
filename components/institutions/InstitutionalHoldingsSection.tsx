@@ -270,7 +270,7 @@ function ConcentrationDots({ read }: { read: ConcentrationRead }) {
           // also navigate to the fund.
           onClick={(e) => e.stopPropagation()}
           aria-label={t('instConcentrationAria', { label })}
-          className="group/conc relative z-10 -mx-1 inline-flex items-center gap-1.5 rounded px-1 py-0.5 transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="sp-hit group/conc relative z-10 -mx-1 inline-flex items-center gap-1.5 rounded px-1 py-0.5 transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <span className="flex items-center gap-[3px]" aria-hidden>
             {[0, 1, 2, 3].map((i) => (
@@ -444,7 +444,7 @@ export function InstitutionalHoldingsSection({ preview = false, initialFunds }: 
   return (
     <section aria-labelledby="institutional-holdings-heading" className="sp-dir mt-12 mb-10">
       <div className="flex items-end justify-between mb-1 gap-3">
-        <div className="flex items-center gap-2">
+        <div className="sp-titled flex items-center gap-2">
           <h2
             id="institutional-holdings-heading"
             className="sp-title text-lg font-semibold tracking-tight text-foreground"

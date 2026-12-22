@@ -134,7 +134,7 @@ function TradeRow({ t, isNew = false }: { t: CongressTradeRow & { symbol: string
           <div className="flex min-w-0 items-baseline gap-2">
             <Link
               href={`/stock/${t.symbol}`}
-              className="shrink-0 rounded-sm font-mono text-sm font-semibold tabular-nums text-foreground underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="sp-hit shrink-0 rounded-sm font-mono text-sm font-semibold tabular-nums text-foreground underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               {t.symbol}
             </Link>
@@ -339,7 +339,7 @@ export function CongressMemberDetailClient({ slug, initialMember }: { slug: stri
     <div className="flex flex-col">
       <Link
         href="/discover"
-        className="mb-5 inline-flex self-start items-center gap-1.5 rounded-sm text-sm text-muted-foreground underline-offset-2 transition-colors hover:text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="sp-hit sp-back mb-5 inline-flex self-start items-center gap-1.5 rounded-sm text-sm text-muted-foreground underline-offset-2 transition-colors hover:text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         <ArrowLeftIcon className="h-4 w-4" aria-hidden />
         {t('headerTitle')}
@@ -441,7 +441,7 @@ export function CongressMemberDetailClient({ slug, initialMember }: { slug: stri
                   <CompanyLogo size={22} ticker={h.symbol ?? h.name} name={h.name} className="shrink-0" />
                   <Link
                     href={`/stock/${h.symbol}`}
-                    className="w-16 shrink-0 rounded-sm font-mono text-sm font-semibold tabular-nums text-foreground underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="sp-hit w-16 shrink-0 rounded-sm font-mono text-sm font-semibold tabular-nums text-foreground underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     {h.symbol}
                   </Link>

@@ -451,12 +451,15 @@ export function ScreenerResults({
             <div key={row.ticker} className="rounded-xl border bg-card p-3">
               <div className="flex items-start justify-between gap-2">
                 <div className="flex min-w-0 items-center gap-2.5">
-                  <Checkbox
-                    checked={selected.has(row.ticker)}
-                    onCheckedChange={() => toggleSelected(row.ticker)}
-                    aria-label={t('screenerSelectRow', { ticker: row.ticker })}
-                    className="shrink-0"
-                  />
+                  {/* The label is the 44px tap area around a 16px box. */}
+                  <label className="-m-3.5 inline-flex shrink-0 p-3.5">
+                    <Checkbox
+                      checked={selected.has(row.ticker)}
+                      onCheckedChange={() => toggleSelected(row.ticker)}
+                      aria-label={t('screenerSelectRow', { ticker: row.ticker })}
+                      className="shrink-0"
+                    />
+                  </label>
                   <Link href={slugToAssetPath(row.ticker)} className="flex min-w-0 items-center gap-2.5">
                     <CompanyLogo name={row.name} ticker={row.ticker} logoUrl={row.logo_url} size={32} className="shrink-0 rounded" />
                     <div className="min-w-0">
@@ -703,7 +706,7 @@ export function ScreenerResults({
                 key={sz}
                 onClick={() => { onPageSizeChange(sz); scrollBoxRef.current?.scrollTo({ top: 0 }); }}
                 className={cn(
-                  'px-2 py-0.5 text-xs rounded transition-colors',
+                  'sp-hit px-2 py-0.5 text-xs rounded transition-colors',
                   pageSize === sz
                     ? 'bg-primary text-primary-foreground'
                     : 'text-muted-foreground hover:text-foreground'
@@ -718,7 +721,8 @@ export function ScreenerResults({
             <Button
               variant="outline"
               size="icon"
-              className="h-7 w-7"
+              className="sp-hit h-7 w-7"
+              aria-label={t('pagePrevious')}
               disabled={page <= 1}
               onClick={() => changePage(page - 1)}
             >
@@ -730,7 +734,8 @@ export function ScreenerResults({
             <Button
               variant="outline"
               size="icon"
-              className="h-7 w-7"
+              className="sp-hit h-7 w-7"
+              aria-label={t('pageNext')}
               disabled={page >= totalPages}
               onClick={() => changePage(page + 1)}
             >

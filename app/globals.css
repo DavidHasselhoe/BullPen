@@ -444,6 +444,7 @@ html.look-next .auth-sheet span.bg-background { background: var(--card); font-si
 html.look-next .note-page { background: transparent; }
 html.look-next .note-page :not(a, button) > svg { color: var(--foreground) !important; }
 html.look-next :is(.auth-sheet, .note-page) h1 { font-family: var(--font-display); font-size: 34px; font-weight: 500; line-height: 1.1; letter-spacing: -0.025em; text-wrap: balance; }
+html.look-next .auth-gate-title { font-family: var(--font-display); font-size: 28px; font-weight: 500; line-height: 1.15; letter-spacing: -0.02em; text-wrap: balance; }
 html.dark.look-next :is(.auth-sheet, .note-page) h1 { font-weight: 600; }
 html.look-next :is(.auth-sheet, .note-page) h1 + p { font-size: 16px; line-height: 1.5; text-wrap: pretty; }
 @media (max-width: 560px) {

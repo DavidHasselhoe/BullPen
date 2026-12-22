@@ -81,7 +81,7 @@ export function IndexDetailClient({ id, rows, weights, events }: Props) {
     <div className="sp-page mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
       <Link
         href="/discover"
-        className="mb-6 inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
+        className="sp-hit sp-back mb-6 inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
       >
         <ArrowLeftIcon className="h-4 w-4" aria-hidden />
         {t('ideasThemeBackToDiscover')}

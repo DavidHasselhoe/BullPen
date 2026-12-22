@@ -83,7 +83,7 @@ export default function NotificationsPage({ searchParams }: { searchParams: Prom
       <main className="container mx-auto max-w-3xl px-4 py-6 sm:px-6 sm:py-10 lg:px-8">
         <Link
           href="/dashboard"
-          className="group mb-4 inline-flex items-center gap-1.5 text-xs text-muted-foreground transition-colors hover:text-foreground"
+          className="sp-hit sp-back group mb-4 inline-flex items-center gap-1.5 text-xs text-muted-foreground transition-colors hover:text-foreground"
         >
           <ArrowLeftIcon className="h-3 w-3 transition-transform group-hover:-translate-x-0.5" />
           {t('navHome')}

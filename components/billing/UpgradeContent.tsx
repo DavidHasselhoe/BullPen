@@ -289,7 +289,7 @@ function UpgradeContent({ live }: { live?: UpgradeLive }) {
     >
       {isAnnual ? t('upgradeAnnual') : t('upgradeMonthly')}
       {isAnnual && (
-        <span className={cn('rounded-full px-1.5 py-0.5 text-xs font-semibold', next ? 'bg-secondary text-foreground' : 'bg-[var(--brand)]/15 text-[var(--brand)]')}>{t('upgradeAnnualSavePct')}</span>
+        <span className={cn('whitespace-nowrap rounded-full px-1.5 py-0.5 text-xs font-semibold', next ? 'bg-secondary text-foreground' : 'bg-[var(--brand)]/15 text-[var(--brand)]')}>{t('upgradeAnnualSavePct')}</span>
       )}
     </button>
   );

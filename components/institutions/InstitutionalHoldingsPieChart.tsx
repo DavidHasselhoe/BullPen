@@ -233,7 +233,8 @@ export function InstitutionalHoldingsPieChart({
                     </div>
                   ) : (
                     <span
-                      className="flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full text-xs font-semibold text-white"
+                      className="flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full text-xs font-semibold text-white dark:text-background"
+                      aria-hidden
                       style={{ backgroundColor: s.color }}
                     >
                       &hellip;

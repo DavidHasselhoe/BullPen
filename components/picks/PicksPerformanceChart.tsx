@@ -102,7 +102,7 @@ export function PicksPerformanceChart({ series, normalized, className }: Props) 
                 onClick={() => setRange(r)}
                 aria-pressed={r === range}
                 className={cn(
-                  'rounded px-2 py-1 text-[11px] font-medium tabular-nums transition-colors duration-150',
+                  'sp-hit rounded px-2 py-1 text-[11px] font-medium tabular-nums transition-colors duration-150',
                   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 focus-visible:ring-offset-background',
                   r === range
                     ? 'bg-background text-foreground shadow-sm'
@@ -289,7 +289,7 @@ function ModeTab({
       aria-selected={active}
       onClick={onClick}
       className={cn(
-        'rounded px-3 py-1 text-xs font-medium transition-colors duration-150',
+        'sp-hit rounded px-3 py-1 text-xs font-medium transition-colors duration-150',
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 focus-visible:ring-offset-background',
         active ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground',
       )}

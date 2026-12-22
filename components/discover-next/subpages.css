@@ -105,3 +105,18 @@ html.look-next .sp-review .sp-modes { padding: 20px; }
 html.look-next .sp-review .sp-modes :is(p, .font-medium) { font-size: 14px; }
 html.look-next .sp-review .sp-modes button span span + span { font-size: 13px; line-height: 1.45; }
 html.look-next .sp-review td .uppercase { text-transform: none; letter-spacing: 0; }
+
+/* Small shared pieces: way back, filter labels, badges, and nothing under 12px. */
+html.look-next .sp-page .sp-back { font-size: 14px; }
+html.look-next .sp-page .sp-label { text-transform: none; letter-spacing: 0; font-size: 13px; }
+html.look-next .sp-page .text-\[11px\] { font-size: 12px; }
+/* Grows a small control's tap area without changing how it looks (.hn-hit). */
+html.look-next .sp-hit { position: relative; }
+@media (pointer: coarse), (max-width: 639px) {
+  html.look-next .sp-hit::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 44px; transform: translateY(-50%); }
+}
+/* A badge follows the last word of a wrapped title. */
+html.look-next .sp-page .sp-titled { display: block; }
+html.look-next .sp-page .sp-titled .sp-title { display: inline; }
+html.look-next .sp-page .sp-titled .sp-title { margin-right: 10px; }
+html.look-next .sp-page .sp-titled > span { vertical-align: 0.35em; }

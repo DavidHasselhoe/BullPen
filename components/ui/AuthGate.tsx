@@ -47,7 +47,7 @@ export function AuthGate({ icon, title, description, source, returnTo, preview }
           )}
   
           <div className="space-y-2">
-            <h2 className="text-xl font-semibold text-foreground">{title}</h2>
+            <h2 className="auth-gate-title text-xl font-semibold text-foreground">{title}</h2>
             <p className="text-sm text-muted-foreground leading-relaxed">{description}</p>
           </div>
   

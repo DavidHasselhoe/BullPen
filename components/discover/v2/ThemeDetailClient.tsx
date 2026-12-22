@@ -98,7 +98,7 @@ export function ThemeDetailClient({ slug }: { slug: string }) {
     <div className="sp-page sp-idea mx-auto max-w-6xl px-4 py-8">
       <Link
         href="/discover"
-        className="mb-6 inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
+        className="sp-hit sp-back mb-6 inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
       >
         <ArrowLeftIcon className="h-4 w-4" aria-hidden />
         {t('ideasThemeBackToDiscover')}
@@ -146,7 +146,7 @@ export function ThemeDetailClient({ slug }: { slug: string }) {
                   }}
                   aria-pressed={selected}
                   className={cn(
-                    'rounded-full border px-3 py-1 text-xs font-medium transition-colors',
+                    'sp-hit rounded-full border px-3 py-1 text-xs font-medium transition-colors',
                     selected
                       ? 'border-primary bg-primary/10 text-primary'
                       : 'border-border/60 text-muted-foreground hover:border-border hover:text-foreground',

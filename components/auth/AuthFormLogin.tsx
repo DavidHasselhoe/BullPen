@@ -136,7 +136,7 @@ export function AuthFormLogin({ onSuccess, onError, onForgotPassword, source = '
             <button
               type="button"
               onClick={onForgotPassword}
-              className="rounded-sm text-xs text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="-my-3.5 rounded-sm py-3.5 text-xs text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               {t('forgotPasswordLink')}
             </button>

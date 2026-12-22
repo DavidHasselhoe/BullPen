@@ -165,7 +165,7 @@ export function InstitutionalFundDetailClient({
     <div>
       <Link
         href="/discover"
-        className="mb-6 inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
+        className="sp-hit sp-back mb-6 inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
       >
         <ArrowLeftIcon className="h-4 w-4" aria-hidden />
         {t('backToDiscover')}

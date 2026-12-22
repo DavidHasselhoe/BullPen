@@ -167,3 +167,9 @@ html.dark .landing-next :is(.headline, .benefit-title, .explore-title, .ln-facts
   .landing-next .ln-clock, .landing-next .ln-pause { display: none; }
   .landing-next .ln-pick-label { transition: none; }
 }
+
+/* The company links in the demo cards: a full tap area on phones. */
+@media (pointer: coarse), (max-width: 639px) {
+  .landing-next :is(.demo-co-link, .wdemo-link) { position: relative; }
+  .landing-next :is(.demo-co-link, .wdemo-link)::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 44px; transform: translateY(-50%); }
+}

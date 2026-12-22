@@ -97,7 +97,7 @@ export function SubpagePriceStrip({ ticker, name, seed, promise }: {
             </span>
             {pct != null && (
               // Arrow and sign as well as colour (PRODUCT.md: never colour alone).
-              <span className={cn('inline-flex items-center gap-0.5 text-sm', pct >= 0 ? 'text-gain' : 'text-loss')}>
+              <span className={cn('inline-flex items-center gap-0.5 text-sm', pct >= 0 ? 'text-gain-text' : 'text-loss-text')}>
                 {pct >= 0 ? <PriceUpIcon className="h-3.5 w-3.5" aria-hidden /> : <PriceDownIcon className="h-3.5 w-3.5" aria-hidden />}
                 {new Intl.NumberFormat(locale, { style: 'percent', minimumFractionDigits: 2, maximumFractionDigits: 2, signDisplay: 'always' }).format(pct / 100)}
               </span>

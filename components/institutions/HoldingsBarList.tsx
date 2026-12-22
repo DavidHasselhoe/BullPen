@@ -148,7 +148,7 @@ function HoldingRow({ entry, hasDiff, owned, change, highlighted, onHighlight }:
             {entry.symbol ? (
               <Link
                 href={`/stock/${entry.symbol}`}
-                className="shrink-0 font-mono text-sm font-semibold text-foreground transition-colors hover:text-primary"
+                className="sp-hit shrink-0 font-mono text-sm font-semibold text-foreground transition-colors hover:text-primary"
               >
                 {entry.symbol}
               </Link>
@@ -387,9 +387,11 @@ export function HoldingsBarList({ allocation, options, diff, highlightedKey, onH
           >
             <AccordionItem value="options" className="border-none">
               <AccordionTrigger className="px-4 py-3 text-xs font-medium text-muted-foreground hover:no-underline">
-                {t('barOptions')}
-                <span className="ml-2 font-mono text-muted-foreground">
-                  {shownOptions.length}
+                <span>
+                  {t('barOptions')}
+                  <span className="ml-2 font-mono text-muted-foreground">
+                    {shownOptions.length}
+                  </span>
                 </span>
               </AccordionTrigger>
               <AccordionContent className="pb-0">

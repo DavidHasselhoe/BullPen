@@ -25,7 +25,7 @@ export default async function PoliticiansPage() {
     <main className="sp-page container mx-auto max-w-6xl py-8 px-4 sm:px-6 lg:px-8 min-w-0">
       <Link
         href="/discover"
-        className="mb-2 inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
+        className="sp-hit sp-back mb-2 inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
       >
         <ArrowLeftIcon className="h-4 w-4" aria-hidden />
         Back to Discover

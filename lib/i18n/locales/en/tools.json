@@ -1468,5 +1468,7 @@
   "askNextQuestion": "What do you want to know?",
   "alertsNextQuestion": "Which price are you waiting for?",
   "buyNextQuestion": "What would it be worth today?",
-  "divNextQuestion": "How much could your stocks pay you?"
+  "divNextQuestion": "How much could your stocks pay you?",
+  "pagePrevious": "Previous page",
+  "pageNext": "Next page"
 }
