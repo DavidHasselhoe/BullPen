@@ -172,11 +172,6 @@
   "courseOverviewLessonDone": "Erledigt",
   "courseOverviewUpNext": "Kommt als nächstes",
   "courseOverviewLockedPro": "gesperrt, Teil von Pro",
-  "pathNodePro": "PRO",
-  "pathNodeOptional": "Optional",
-  "pathNodeStart": "Start",
-  "courseOverviewTypeQuiz": "Quiz",
-  "courseOverviewTypeDemo": "Demo",
   "academyNextHeadlineGuest": "Lerne in {{count}} kurzen Kursen, wie man investiert.",
   "academyNextSubGuest": "{{lessons}} Lektionen in {{parts}} Teilen, jeweils ein paar Minuten. Die ersten {{free}} Kurse sind kostenlos.",
   "academyNextHeadlineStart": "Fang mit {{course}} an.",
@@ -256,7 +251,6 @@
   "academyNextUpNextLesson": "Als Nächstes: Lektion {{n}} von {{total}}",
   "academyNextUpNextQuiz": "Als Nächstes",
   "academyNextQuizTitle": "Abschlussquiz: {{course}}",
-  "academyNextXp": "{{xp}} XP",
   "academyNextFinalQuiz": "Abschlussquiz",
   "academyNextSeeCourse": "Kurs ansehen",
   "academyNextDailyXp": "{{xp}} XP für eine richtige Antwort",
@@ -291,5 +285,12 @@
   "academyNextBoardLearner": "Lernende/r",
   "academyNextBoardYouTag": "du",
   "academyNextDailyYourPick": "deine Antwort",
-  "academyNextCoursesFailed": "Die Kurse konnten nicht geladen werden. Lade die Seite neu, um es erneut zu versuchen."
+  "academyNextCoursesFailed": "Die Kurse konnten nicht geladen werden. Lade die Seite neu, um es erneut zu versuchen.",
+  "pathNodePro": "PRO",
+  "pathNodeOptional": "Optional",
+  "pathNodeStart": "Start",
+  "courseFinalQuizSaveFailed": "Deine Antworten wurden nicht gespeichert. Prüfe deine Verbindung und tippe dann erneut auf Beenden.",
+  "courseOverviewTypeQuiz": "Quiz",
+  "courseOverviewTypeDemo": "Demo",
+  "academyNextXp": "{{xp}} XP"
 }

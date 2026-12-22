@@ -49,6 +49,7 @@
   "navTryProFree": "Prueba Pro gratis por {{days}} días",
   "navTryProFreeSub": "$0 hoy. Cancela cuando quieras.",
   "navInviteFriends": "Invita amigos",
+  "navInviteFriendsSub": "Los dos recibís un mes de Pro gratis",
   "inviteTitle": "Invita amigos a BullPen",
   "inviteDescription": "Envía tu enlace a un amigo. Su prueba gratuita de Pro dura 30 días en lugar de 7, y tú obtienes un mes gratis de Pro cuando la empiece.",
   "inviteLinkLabel": "Tu enlace de invitación",
@@ -274,5 +275,10 @@
   "panelToggleAriaLabel": "Ask Bull: abrir Asistente de IA",
   "sidePanelClose": "Cerrar panel de IA",
   "navHelpCenter": "Centro de ayuda",
-  "navInviteFriendsSub": "Los dos recibís un mes de Pro gratis"
+  "notifOpenTitleUp": "Tu cartera sube {{pct}} en la apertura",
+  "notifOpenTitleDown": "Tu cartera baja {{pct}} en la apertura",
+  "notifOpenTitleFlat": "Tu cartera se mantiene sin cambios en la apertura",
+  "notifRecapTitleUp": "Tu cartera sube {{pct}} hoy",
+  "notifRecapTitleDown": "Tu cartera baja {{pct}} hoy",
+  "notifRecapTitleFlat": "Tu cartera se mantiene sin cambios hoy"
 }

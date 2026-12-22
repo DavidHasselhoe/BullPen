@@ -173,10 +173,6 @@
   "courseOverviewLessonDone": "已完成",
   "courseOverviewUpNext": "接下来",
   "courseOverviewLockedPro": "已锁定，需要 Pro 版本",
-  "pathNodePro": "PRO",
-  "lessonPlayerXpReward": "{{xp}} XP",
-  "dailyChallengeXpReward": "+{{xp}} XP",
-  "leaderboardXpUnit": "XP",
   "academyNextHeadlineGuest": "用 {{count}} 门短课程学会投资。",
   "academyNextSubGuest": "共 {{parts}} 个部分、{{lessons}} 节课，每节只需几分钟。前 {{free}} 门课程免费。",
   "academyNextHeadlineStart": "从《{{course}}》开始。",
@@ -256,7 +252,6 @@
   "academyNextUpNextLesson": "接下来：第 {{n}} 课，共 {{total}} 课",
   "academyNextUpNextQuiz": "接下来",
   "academyNextQuizTitle": "结业测验：{{course}}",
-  "academyNextXp": "{{xp}} XP",
   "academyNextFinalQuiz": "结业测验",
   "academyNextSeeCourse": "查看课程",
   "academyNextDailyXp": "答对可获得 {{xp}} XP",
@@ -291,5 +286,11 @@
   "academyNextBoardLearner": "学员",
   "academyNextBoardYouTag": "你",
   "academyNextDailyYourPick": "你的答案",
-  "academyNextCoursesFailed": "课程加载失败，请刷新页面重试。"
+  "academyNextCoursesFailed": "课程加载失败，请刷新页面重试。",
+  "pathNodePro": "PRO",
+  "courseFinalQuizSaveFailed": "你的答案未能保存。请检查网络连接，然后再次点击“完成”。",
+  "lessonPlayerXpReward": "{{xp}} XP",
+  "dailyChallengeXpReward": "+{{xp}} XP",
+  "leaderboardXpUnit": "XP",
+  "academyNextXp": "{{xp}} XP"
 }

@@ -1224,6 +1224,7 @@
   "hubNextA_alerts_active_one": "Tienes una alerta sobre {{count}} acción.",
   "hubNextA_alerts_active_other": "Tienes alertas sobre {{count}} acciones.",
   "hubNextAskTitle": "¿Algo más?",
+  "hubNextAskSub": "Pregúntale a Bull con tus propias palabras.",
   "hubNextAskFull": "Abrir el chat completo",
   "hubNextAskLabel": "Tu pregunta",
   "hubNextAskPlaceholder": "¿Por qué subió Tesla hoy?",
@@ -1268,6 +1269,8 @@
   "cmpNextNotePrice_group": "{{a}} es la más cara: {{av}} por cada $1 de beneficio anual. {{b}} es la más barata, con {{bv}}.",
   "cmpNextNotePriceAlso_pair": "{{a}} también es la más cara: {{av}} por cada $1 de beneficio anual, frente a {{bv}}.",
   "cmpNextNotePriceAlso_group": "{{a}} también es la más cara: {{av}} por cada $1 de beneficio anual. {{b}} es la más barata, con {{bv}}.",
+  "cmpNextAsk_pair": "Pregunta a Bull por estas dos",
+  "cmpNextAsk_group": "Pregunta a Bull por estas",
   "cmpNextQ_health_pair": "¿Cuál está más sana?",
   "cmpNextQ_health_group": "¿Cuál está más sana?",
   "cmpNextQ_size_pair": "¿Cuál es más grande?",
@@ -1410,6 +1413,7 @@
   "ddNextWriting": "Investigando sobre {{symbol}}. Esto suele tardar entre 1 y 2 minutos.",
   "ddNextGuest": "¿Qué deberías saber sobre {{symbol}}?",
   "ddNextBy": "Escrito por IA, {{when}}",
+  "ddNextAskBull": "Pregunta a Bull sobre esto",
   "ddNextRewrite": "Escribe una nueva",
   "ddNextStockPage": "Abrir la página de la acción",
   "ddNextRest": "Todo lo que hay detrás",
@@ -1465,8 +1469,6 @@
   "economicEtTime": "{{time}} ET",
   "deepDiveStanceNeutral": "Neutral",
   "comparePairLink": "{{a}} vs {{b}}",
-  "hubNextAskSub": "Pregúntale a Bull con tus propias palabras.",
-  "cmpNextAsk_pair": "Pregunta a Bull por estas dos",
-  "cmpNextAsk_group": "Pregunta a Bull por estas",
-  "ddNextAskBull": "Pregunta a Bull sobre esto"
+  "pagePrevious": "Página anterior",
+  "pageNext": "Página siguiente"
 }

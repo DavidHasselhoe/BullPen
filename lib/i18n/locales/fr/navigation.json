@@ -48,6 +48,7 @@
   "navTryProFree": "Essayez Pro gratuitement pendant {{days}} jours",
   "navTryProFreeSub": "0 $ aujourd'hui. Annulez à tout moment.",
   "navInviteFriends": "Inviter des amis",
+  "navInviteFriendsSub": "Vous recevez tous les deux un mois de Pro offert",
   "inviteTitle": "Inviter des amis à BullPen",
   "inviteDescription": "Envoyez votre lien à un ami. Son essai gratuit de Pro dure 30 jours au lieu de 7, et vous obtenez un mois de Pro gratuit lorsqu'il le démarre.",
   "inviteLinkLabel": "Votre lien d'invitation",
@@ -272,7 +273,12 @@
   "sidePanelClose": "Fermer le panneau IA",
   "navHelpCenter": "Centre d'aide",
   "navMenuTitle": "Menu",
-  "navInviteFriendsSub": "Vous recevez tous les deux un mois de Pro offert",
   "notifTitle": "Notifications",
-  "notifBellAriaLabel": "Notifications"
+  "notifBellAriaLabel": "Notifications",
+  "notifOpenTitleUp": "Votre portefeuille est en hausse de {{pct}} à l'ouverture",
+  "notifOpenTitleDown": "Votre portefeuille est en baisse de {{pct}} à l'ouverture",
+  "notifOpenTitleFlat": "Votre portefeuille est stable à l'ouverture",
+  "notifRecapTitleUp": "Votre portefeuille est en hausse de {{pct}} aujourd'hui",
+  "notifRecapTitleDown": "Votre portefeuille est en baisse de {{pct}} aujourd'hui",
+  "notifRecapTitleFlat": "Votre portefeuille est stable aujourd'hui"
 }

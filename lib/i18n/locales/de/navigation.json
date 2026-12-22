@@ -43,6 +43,7 @@
   "navTryProFree": "Probiere Pro {{days}} Tage kostenlos",
   "navTryProFreeSub": "$0 heute. Jederzeit kündbar.",
   "navInviteFriends": "Freunde einladen",
+  "navInviteFriendsSub": "Ihr bekommt beide einen Monat Pro gratis",
   "inviteTitle": "Lade Freunde zu BullPen ein",
   "inviteDescription": "Schick deinen Link an einen Freund. Seine kostenlose Pro-Testphase dauert 30 Tage statt 7, und du bekommst einen Monat Pro gratis, sobald er startet.",
   "inviteLinkLabel": "Dein Einladungslink",
@@ -273,6 +274,11 @@
   "navSectionCommunity": "Community",
   "navAdminLabel": "Admin",
   "navFeedbackLabel": "Feedback",
-  "navInviteFriendsSub": "Ihr bekommt beide einen Monat Pro gratis",
+  "notifOpenTitleUp": "Dein Portfolio steht zur Eröffnung {{pct}} im Plus",
+  "notifOpenTitleDown": "Dein Portfolio steht zur Eröffnung {{pct}} im Minus",
+  "notifOpenTitleFlat": "Dein Portfolio ist zur Eröffnung unverändert",
+  "notifRecapTitleUp": "Dein Portfolio steht heute {{pct}} im Plus",
+  "notifRecapTitleDown": "Dein Portfolio steht heute {{pct}} im Minus",
+  "notifRecapTitleFlat": "Dein Portfolio ist heute unverändert",
   "notifSourceScreener": "Screener"
 }

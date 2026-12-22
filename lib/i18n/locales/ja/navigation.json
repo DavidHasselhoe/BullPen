@@ -49,6 +49,7 @@
   "navTryProFree": "{{days}}日間 Pro を無料でお試しください",
   "navTryProFreeSub": "今日は$0。いつでもキャンセルできます。",
   "navInviteFriends": "友達を招待",
+  "navInviteFriendsSub": "お互いに、Proが1か月無料になります",
   "inviteTitle": "BullPenに友達を招待",
   "inviteDescription": "ご友人にあなたのリンクを送ってください。ご友人の無料Proトライアルは7日間ではなく30日間になります。ご友人がトライアルを開始すると、あなたは1か月分のProを無料で受け取れます。",
   "inviteLinkLabel": "あなたの招待リンク",
@@ -274,5 +275,10 @@
   "panelToggleAriaLabel": "Ask Bull: AI アシスタントを開く",
   "sidePanelClose": "AIパネルを閉じる",
   "navHelpCenter": "ヘルプセンター",
-  "navInviteFriendsSub": "お互いに、Proが1か月無料になります"
+  "notifOpenTitleUp": "寄り付きでポートフォリオは {{pct}} 上昇しています",
+  "notifOpenTitleDown": "寄り付きでポートフォリオは {{pct}} 下落しています",
+  "notifOpenTitleFlat": "寄り付きでポートフォリオは横ばいです",
+  "notifRecapTitleUp": "本日、ポートフォリオは {{pct}} 上昇しています",
+  "notifRecapTitleDown": "本日、ポートフォリオは {{pct}} 下落しています",
+  "notifRecapTitleFlat": "本日、ポートフォリオは横ばいです"
 }

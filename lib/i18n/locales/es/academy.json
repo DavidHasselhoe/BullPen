@@ -172,11 +172,6 @@
   "courseOverviewLessonDone": "Completado",
   "courseOverviewUpNext": "Próximo",
   "courseOverviewLockedPro": "bloqueado, parte de Pro",
-  "xpBarXpSuffix": " XP",
-  "pathNodePro": "PRO",
-  "lessonPlayerXpReward": "{{xp}} XP",
-  "dailyChallengeXpReward": "+{{xp}} XP",
-  "leaderboardXpUnit": "XP",
   "academyNextHeadlineGuest": "Aprende a invertir en {{count}} cursos cortos.",
   "academyNextSubGuest": "{{lessons}} lecciones en {{parts}} partes, de unos minutos cada una. Los primeros {{free}} cursos son gratis.",
   "academyNextHeadlineStart": "Empieza con {{course}}.",
@@ -256,7 +251,6 @@
   "academyNextUpNextLesson": "Siguiente: lección {{n}} de {{total}}",
   "academyNextUpNextQuiz": "Siguiente",
   "academyNextQuizTitle": "Examen final: {{course}}",
-  "academyNextXp": "{{xp}} XP",
   "academyNextFinalQuiz": "Examen final",
   "academyNextSeeCourse": "Ver el curso",
   "academyNextDailyXp": "{{xp}} XP por una respuesta correcta",
@@ -291,5 +285,12 @@
   "academyNextBoardLearner": "Estudiante",
   "academyNextBoardYouTag": "tú",
   "academyNextDailyYourPick": "tu respuesta",
-  "academyNextCoursesFailed": "Los cursos no se cargaron. Actualiza la página para intentarlo de nuevo."
+  "academyNextCoursesFailed": "Los cursos no se cargaron. Actualiza la página para intentarlo de nuevo.",
+  "xpBarXpSuffix": " XP",
+  "pathNodePro": "PRO",
+  "courseFinalQuizSaveFailed": "Tus respuestas no se guardaron. Revisa tu conexión y pulsa Finalizar de nuevo.",
+  "lessonPlayerXpReward": "{{xp}} XP",
+  "dailyChallengeXpReward": "+{{xp}} XP",
+  "leaderboardXpUnit": "XP",
+  "academyNextXp": "{{xp}} XP"
 }

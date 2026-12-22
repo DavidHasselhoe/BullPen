@@ -49,6 +49,7 @@
   "navTryProFree": "免费试用 Pro {{days}} 天",
   "navTryProFreeSub": "今天 $0。随时取消。",
   "navInviteFriends": "邀请朋友",
+  "navInviteFriendsSub": "你和好友都可免费获得一个月的 Pro 会员",
   "inviteTitle": "邀请朋友加入 BullPen",
   "inviteDescription": "把你的专属链接发给朋友。他们的免费Pro试用期将从7天延长至30天，朋友开始试用后，你还可以免费获得一个月Pro会员。",
   "inviteLinkLabel": "你的邀请链接",
@@ -274,5 +275,10 @@
   "panelToggleAriaLabel": "Ask Bull: 打开 AI 助手",
   "sidePanelClose": "关闭 AI 面板",
   "navHelpCenter": "帮助中心",
-  "navInviteFriendsSub": "你和好友都可免费获得一个月的 Pro 会员"
+  "notifOpenTitleUp": "开盘时你的投资组合上涨 {{pct}}",
+  "notifOpenTitleDown": "开盘时你的投资组合下跌 {{pct}}",
+  "notifOpenTitleFlat": "开盘时你的投资组合持平",
+  "notifRecapTitleUp": "今日你的投资组合上涨 {{pct}}",
+  "notifRecapTitleDown": "今日你的投资组合下跌 {{pct}}",
+  "notifRecapTitleFlat": "今日你的投资组合持平"
 }

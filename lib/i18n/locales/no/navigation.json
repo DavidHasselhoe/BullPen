@@ -49,6 +49,7 @@
   "navTryProFree": "Prøv BullPen Pro gratis i {{days}} dager",
   "navTryProFreeSub": "$0 i dag. Avbryt når som helst.",
   "navInviteFriends": "Inviter venner",
+  "navInviteFriendsSub": "Dere får begge en gratis måned med Pro",
   "inviteTitle": "Inviter venner til BullPen",
   "inviteDescription": "Send lenken din til en venn. Deres gratis prøveperiode for Pro varer 30 dager i stedet for 7, og du får en gratis måned med Pro når de starter den.",
   "inviteLinkLabel": "Din invitasjonslenke",
@@ -274,5 +275,10 @@
   "panelToggleAriaLabel": "Ask Bull: åpne AI-assistent",
   "sidePanelClose": "Lukk AI-panel",
   "navHelpCenter": "Hjelpesenter",
-  "navInviteFriendsSub": "Dere får begge en gratis måned med Pro"
+  "notifOpenTitleUp": "Porteføljen din er opp {{pct}} ved åpningen",
+  "notifOpenTitleDown": "Porteføljen din er ned {{pct}} ved åpningen",
+  "notifOpenTitleFlat": "Porteføljen din er uendret ved åpningen",
+  "notifRecapTitleUp": "Porteføljen din er opp {{pct}} i dag",
+  "notifRecapTitleDown": "Porteføljen din er ned {{pct}} i dag",
+  "notifRecapTitleFlat": "Porteføljen din er uendret i dag"
 }

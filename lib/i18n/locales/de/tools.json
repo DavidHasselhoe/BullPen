@@ -1220,6 +1220,7 @@
   "hubNextA_alerts_active_one": "Du hast einen Alarm für {{count}} Aktie.",
   "hubNextA_alerts_active_other": "Du hast Alarme für {{count}} Aktien.",
   "hubNextAskTitle": "Etwas anderes?",
+  "hubNextAskSub": "Frag Bull in deinen eigenen Worten.",
   "hubNextAskFull": "Vollständigen Chat öffnen",
   "hubNextAskLabel": "Deine Frage",
   "hubNextAskPlaceholder": "Warum ist Tesla heute gestiegen?",
@@ -1264,6 +1265,8 @@
   "cmpNextNotePrice_group": "{{a}} ist das teuerste: {{av}} für jeden 1 $ Jahresgewinn. {{b}} ist mit {{bv}} das günstigste.",
   "cmpNextNotePriceAlso_pair": "{{a}} ist außerdem das teurere: {{av}} für jeden 1 $ Jahresgewinn, gegenüber {{bv}}.",
   "cmpNextNotePriceAlso_group": "{{a}} ist außerdem das teuerste: {{av}} für jeden 1 $ Jahresgewinn. {{b}} ist mit {{bv}} das günstigste.",
+  "cmpNextAsk_pair": "Bull zu diesen beiden fragen",
+  "cmpNextAsk_group": "Bull dazu fragen",
   "cmpNextQ_health_pair": "Welches ist gesünder?",
   "cmpNextQ_health_group": "Welches ist am gesündesten?",
   "cmpNextQ_size_pair": "Welches ist größer?",
@@ -1405,6 +1408,7 @@
   "ddNextWriting": "Wir lesen uns in {{symbol}} ein. Das dauert meistens 1 bis 2 Minuten.",
   "ddNextGuest": "Was solltest du über {{symbol}} wissen?",
   "ddNextBy": "Von KI geschrieben, {{when}}",
+  "ddNextAskBull": "Bull dazu fragen",
   "ddNextRewrite": "Neuen schreiben",
   "ddNextStockPage": "Zur Aktienseite",
   "ddNextRest": "Alles dahinter",
@@ -1464,9 +1468,7 @@
   "economicShort_pce": "PCE",
   "economicEtTime": "{{time}} ET",
   "deepDiveStanceNeutral": "Neutral",
-  "hubNextAskSub": "Frag Bull in deinen eigenen Worten.",
-  "cmpNextAsk_pair": "Bull zu diesen beiden fragen",
-  "cmpNextAsk_group": "Bull dazu fragen",
   "heatNextIn": "in",
-  "ddNextAskBull": "Bull dazu fragen"
+  "pagePrevious": "Vorherige Seite",
+  "pageNext": "Nächste Seite"
 }

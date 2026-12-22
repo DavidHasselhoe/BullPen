@@ -172,11 +172,6 @@
   "courseOverviewLessonDone": "完了",
   "courseOverviewUpNext": "次",
   "courseOverviewLockedPro": "ロック中、Pro に含まれています",
-  "xpBarXpSuffix": " XP",
-  "pathNodePro": "PRO",
-  "lessonPlayerXpReward": "{{xp}} XP",
-  "dailyChallengeXpReward": "+{{xp}} XP",
-  "leaderboardXpUnit": "XP",
   "academyNextHeadlineGuest": "短いコース{{count}}本で投資を学びましょう。",
   "academyNextSubGuest": "全{{parts}}パート、{{lessons}}レッスン。各レッスンは数分で終わります。最初の{{free}}コースは無料です。",
   "academyNextHeadlineStart": "{{course}}から始めましょう。",
@@ -256,7 +251,6 @@
   "academyNextUpNextLesson": "次は、全{{total}}レッスンのうち{{n}}番目のレッスンです",
   "academyNextUpNextQuiz": "次へ",
   "academyNextQuizTitle": "最終クイズ：{{course}}",
-  "academyNextXp": "{{xp}} XP",
   "academyNextFinalQuiz": "最終クイズ",
   "academyNextSeeCourse": "コースを見る",
   "academyNextDailyXp": "正解で {{xp}} XP",
@@ -291,5 +285,12 @@
   "academyNextBoardLearner": "学習者",
   "academyNextBoardYouTag": "あなた",
   "academyNextDailyYourPick": "あなたの回答",
-  "academyNextCoursesFailed": "コースを読み込めませんでした。ページを再読み込みして、もう一度お試しください。"
+  "academyNextCoursesFailed": "コースを読み込めませんでした。ページを再読み込みして、もう一度お試しください。",
+  "xpBarXpSuffix": " XP",
+  "pathNodePro": "PRO",
+  "courseFinalQuizSaveFailed": "回答を保存できませんでした。接続を確認してから、もう一度「完了」を押してください。",
+  "lessonPlayerXpReward": "{{xp}} XP",
+  "dailyChallengeXpReward": "+{{xp}} XP",
+  "leaderboardXpUnit": "XP",
+  "academyNextXp": "{{xp}} XP"
 }

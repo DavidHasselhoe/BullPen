@@ -1221,6 +1221,7 @@
   "hubNextA_alerts_active_one": "Du har ett varsel på {{count}} aksje.",
   "hubNextA_alerts_active_other": "Du har varsler på {{count}} aksjer.",
   "hubNextAskTitle": "Noe annet?",
+  "hubNextAskSub": "Spør Bull med dine egne ord.",
   "hubNextAskFull": "Åpne hele chatten",
   "hubNextAskLabel": "Spørsmålet ditt",
   "hubNextAskPlaceholder": "Hvorfor steg Tesla i dag?",
@@ -1265,6 +1266,8 @@
   "cmpNextNotePrice_group": "{{a}} er den dyreste: {{av}} for hver $1 i årlig overskudd. {{b}} er billigst med {{bv}}.",
   "cmpNextNotePriceAlso_pair": "{{a}} er også den dyreste: {{av}} for hver $1 i årlig overskudd, mot {{bv}}.",
   "cmpNextNotePriceAlso_group": "{{a}} er også den dyreste: {{av}} for hver $1 i årlig overskudd. {{b}} er billigst med {{bv}}.",
+  "cmpNextAsk_pair": "Spør Bull om disse to",
+  "cmpNextAsk_group": "Spør Bull om disse",
   "cmpNextQ_health_pair": "Hvilken er sunnest?",
   "cmpNextQ_health_group": "Hvilken er sunnest?",
   "cmpNextQ_size_pair": "Hvilken er størst?",
@@ -1407,6 +1410,7 @@
   "ddNextWriting": "Leser om {{symbol}}. Dette tar vanligvis mellom 1 og 2 minutter.",
   "ddNextGuest": "Hva bør du vite om {{symbol}}?",
   "ddNextBy": "Skrevet av AI, {{when}}",
+  "ddNextAskBull": "Spør Bull om det",
   "ddNextRewrite": "Skriv en ny",
   "ddNextStockPage": "Åpne aksjesiden",
   "ddNextRest": "Alt bak dette",
@@ -1465,8 +1469,6 @@
   "economicShort_pce": "PCE",
   "economicEtTime": "{{time}} ET",
   "comparePairLink": "{{a}} vs {{b}}",
-  "hubNextAskSub": "Spør Bull med dine egne ord.",
-  "cmpNextAsk_pair": "Spør Bull om disse to",
-  "cmpNextAsk_group": "Spør Bull om disse",
-  "ddNextAskBull": "Spør Bull om det"
+  "pagePrevious": "Forrige side",
+  "pageNext": "Neste side"
 }
