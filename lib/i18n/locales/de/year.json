@@ -8,6 +8,7 @@
   "seeYear": "Ihr Jahr ansehen",
   "homeLink": "Sieh, wie deine Aktien dieses Jahr liefen.",
   "storyTitle": "2026 in Aktien",
+  "onlyTitle": "Das Jahr 2026 von {{name}}",
   "bestTitle": "{{name}} hatte das beste Jahr",
   "leastBadTitle": "{{name}} fiel am wenigsten",
   "bestWorth": "Aktien für 100 $ Ende 2025 wurden zu {{worth}} $.",

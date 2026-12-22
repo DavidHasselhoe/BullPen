@@ -8,6 +8,7 @@
   "seeYear": "查看它们的一年",
   "homeLink": "看看你的股票今年表现如何。",
   "storyTitle": "2026 股票年度回顾",
+  "onlyTitle": "{{name}} 的 2026 年",
   "bestTitle": "{{name}} 这一年表现最好",
   "leastBadTitle": "{{name}} 跌幅最小",
   "bestWorth": "2025 年底价值 100 美元的股票变成了 {{worth}} 美元。",

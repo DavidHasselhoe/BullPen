@@ -8,6 +8,7 @@
   "seeYear": "Se året deres",
   "homeLink": "Se hvordan det gikk med aksjene dine i år.",
   "storyTitle": "2026 i aksjer",
+  "onlyTitle": "2026 for {{name}}",
   "bestTitle": "{{name}} hadde det beste året",
   "leastBadTitle": "{{name}} falt minst",
   "bestWorth": "Aksjer for $100 på slutten av 2025 ble til ${{worth}}.",

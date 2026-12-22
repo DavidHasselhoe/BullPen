@@ -98,7 +98,8 @@ export function YearDeck({ story, mine }: { story: YearStory & { end: string }; 
   add('best', (
     <Slide company={top}>
       {guess === top.ticker && <GotIt text={t('guessRight')} />}
-      <Big>{t(top.pct >= 0 ? 'bestTitle' : 'leastBadTitle', { name: top.name })}</Big>
+      {/* One stock has nothing to be the best of. */}
+      <Big>{t(companies.length === 1 ? 'onlyTitle' : top.pct >= 0 ? 'bestTitle' : 'leastBadTitle', { name: top.name })}</Big>
       <Count pct={top.pct} />
       <Sparkline data={best.line} baseline={best.line[0]} width={320} height={80} strokeWidth={2.5} className="h-20 w-full max-w-md" ariaLabel={t('lineLabel', { name: top.name })} />
       <Line>{t('bestWorth', { worth: Math.round(best.worth) })}</Line>

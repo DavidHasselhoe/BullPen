@@ -8,6 +8,7 @@
   "seeYear": "See their year",
   "homeLink": "See how your stocks did this year.",
   "storyTitle": "2026 in stocks",
+  "onlyTitle": "{{name}}'s 2026",
   "bestTitle": "{{name}} had the best year",
   "leastBadTitle": "{{name}} fell the least",
   "bestWorth": "$100 of its shares at the end of 2025 became ${{worth}}.",
