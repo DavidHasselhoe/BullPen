@@ -17,6 +17,8 @@ import { LessonComplete, type LessonCompleteResult, type LockedAhead } from '@/c
 import { economyLinkForLesson } from '@/lib/market-data/economic-kinds';
 import { ACADEMY_STATS_QUERY_KEY } from '@/hooks/use-academy-stats';
 import { trackEvent } from '@/lib/analytics/track';
+import { LessonFrame, lessonTitle, useLessonLookNext } from '@/components/academy/lesson-look';
+import { typeKey } from '@/components/academy-next/shared';
 import { PushPrompt } from '@/components/pwa/PushPrompt';
 import {
   ReadContentSchema,
@@ -67,6 +69,7 @@ interface Props {
 
 export function LessonPlayer({ lesson, courseSlug, courseTitle, nextLesson, isSample, position, continueInto, carriedXp, lockedAhead, courseUntouched }: Props) {
   const { t } = useTranslation('academy');
+  const look = useLessonLookNext();
   const router = useRouter();
   const queryClient = useQueryClient();
   // Stats as they were before this lesson, so the reward screen's level bar
@@ -174,8 +177,8 @@ export function LessonPlayer({ lesson, courseSlug, courseTitle, nextLesson, isSa
 
   if (!validatedContent?.success) {
     return (
-      <div className="rounded-2xl border border-red-500/30 bg-red-500/[0.06] p-5">
-        <p className="text-sm text-red-400">
+      <div className={look ? 'mx-auto max-w-2xl px-4 py-16 sm:px-6' : 'rounded-2xl border border-red-500/30 bg-red-500/[0.06] p-5'}>
+        <p className={look ? 'text-base text-destructive' : 'text-sm text-red-400'} role="alert">
           {t('lessonPlayerInvalidContent')}
         </p>
       </div>
@@ -213,34 +216,8 @@ export function LessonPlayer({ lesson, courseSlug, courseTitle, nextLesson, isSa
     );
   }
 
-  return (
-    <div className="space-y-6">
-      {/* Top bar */}
-      <div className="flex items-center justify-between gap-3">
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => router.push(`/academy/${courseSlug}`)}
-          className="gap-1.5 -ml-2 text-muted-foreground hover:text-foreground"
-        >
-          <ArrowLeftIcon className="h-4 w-4" />
-          {t('lessonPlayerBack')}
-        </Button>
-        <div className="flex items-center gap-3 text-xs tabular-nums text-muted-foreground">
-          <span>{t('lessonPlayerPosition', { current: position.current, total: position.total })}</span>
-          <span className="flex items-center gap-1">
-            <XpIcon className="h-3 w-3" aria-hidden />
-            {t('lessonPlayerXpReward', { xp: lesson.xpReward })}
-          </span>
-        </div>
-      </div>
-
-      <h1 className="text-2xl font-bold leading-tight tracking-tight text-balance sm:text-3xl">
-        {lesson.title}
-      </h1>
-
-      <Fragment key={attempt}>
-
+  const body = (
+    <Fragment key={attempt}>
       {lesson.type === 'read' && (
         <ReadLesson
           content={validatedContent.data as ReadContent}
@@ -278,8 +255,48 @@ export function LessonPlayer({ lesson, courseSlug, courseTitle, nextLesson, isSa
           courseHref={`/academy/${courseSlug}`}
         />
       )}
-      </Fragment>
+    </Fragment>
+  );
 
+  if (look) {
+    return (
+      <LessonFrame
+        back={{ href: `/academy/${courseSlug}`, label: courseTitle }}
+        title={<h1 className={lessonTitle}>{lesson.title}</h1>}
+        meta={`${t('lessonPlayerPosition', { current: position.current, total: position.total })} · ${t(typeKey(lesson.type))} · ${t('lessonPlayerXpReward', { xp: lesson.xpReward })}`}
+      >
+        {body}
+      </LessonFrame>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      {/* Top bar */}
+      <div className="flex items-center justify-between gap-3">
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => router.push(`/academy/${courseSlug}`)}
+          className="gap-1.5 -ml-2 text-muted-foreground hover:text-foreground"
+        >
+          <ArrowLeftIcon className="h-4 w-4" />
+          {t('lessonPlayerBack')}
+        </Button>
+        <div className="flex items-center gap-3 text-xs tabular-nums text-muted-foreground">
+          <span>{t('lessonPlayerPosition', { current: position.current, total: position.total })}</span>
+          <span className="flex items-center gap-1">
+            <XpIcon className="h-3 w-3" aria-hidden />
+            {t('lessonPlayerXpReward', { xp: lesson.xpReward })}
+          </span>
+        </div>
+      </div>
+
+      <h1 className="text-2xl font-bold leading-tight tracking-tight text-balance sm:text-3xl">
+        {lesson.title}
+      </h1>
+
+      {body}
     </div>
   );
 }

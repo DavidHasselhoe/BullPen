@@ -7,6 +7,7 @@ import { CheckIcon } from '@/components/icons/check';
 import { CloseIcon } from '@/components/icons/close';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import { actionClass, answerClass, feedbackClass, useLessonLookNext, verdictClass } from '@/components/academy/lesson-look';
 import type { QuizContent } from '@/types/academy';
 import { optionOrder } from '@/lib/academy/option-order';
 
@@ -17,6 +18,7 @@ interface Props {
 
 export function QuizLesson({ content, onComplete }: Props) {
   const { t } = useTranslation('academy');
+  const look = useLessonLookNext();
   const [index, setIndex] = useState(0);
   const [picked, setPicked] = useState<number | null>(null);
   const [correctCount, setCorrectCount] = useState(0);
@@ -73,7 +75,7 @@ export function QuizLesson({ content, onComplete }: Props) {
       <div className="flex items-center gap-3">
         <div className="flex flex-1 gap-1.5" aria-hidden>
           {content.questions.map((_, i) => (
-            <div key={i} className={cn('h-1 flex-1 rounded-full transition-colors duration-300', i < index + (answered ? 1 : 0) ? 'bg-foreground' : 'bg-muted')} />
+            <div key={i} className={cn('h-1 flex-1 rounded-full transition-colors duration-300', i < index + (answered ? 1 : 0) ? 'bg-foreground' : look ? 'bg-border' : 'bg-muted')} />
           ))}
         </div>
         <span className="text-xs tabular-nums text-muted-foreground">
@@ -90,7 +92,7 @@ export function QuizLesson({ content, onComplete }: Props) {
           transition={{ duration: 0.2 }}
           className="space-y-5"
         >
-          <h2 className="text-xl font-semibold leading-tight text-foreground sm:text-2xl">
+          <h2 className={cn('text-xl font-semibold leading-tight text-foreground sm:text-2xl', look && 'text-pretty leading-snug')}>
             {question.question}
           </h2>
 
@@ -112,13 +114,7 @@ export function QuizLesson({ content, onComplete }: Props) {
                   whileTap={!answered ? { scale: 0.99 } : undefined}
                   className={cn(
                     'flex items-center gap-3 rounded-xl border px-4 py-3.5 text-left text-sm transition-colors duration-200 sm:text-base',
-                    showAsCorrect
-                      ? 'border-emerald-500 bg-emerald-500/10'
-                      : showAsWrong
-                        ? 'border-amber-500 bg-amber-500/10'
-                        : answered
-                          ? 'border-border bg-card opacity-50'
-                          : 'cursor-pointer border-border bg-card hover:border-foreground/30'
+                    answerClass(look, showAsCorrect ? 'right' : showAsWrong ? 'wrong' : answered ? 'out' : 'open'),
                   )}
                 >
                   <span
@@ -128,8 +124,8 @@ export function QuizLesson({ content, onComplete }: Props) {
                     {pos + 1}
                   </span>
                   <span className="flex-1">{option}</span>
-                  {showAsCorrect && <CheckIcon className="h-4 w-4 shrink-0 text-emerald-500" aria-label={t('quizLessonCorrect')} />}
-                  {showAsWrong && <CloseIcon className="h-4 w-4 shrink-0 text-amber-500" aria-label={t('quizLessonIncorrect')} />}
+                  {showAsCorrect && <CheckIcon className={cn('h-4 w-4 shrink-0', verdictClass(look, true))} aria-label={t('quizLessonCorrect')} />}
+                  {showAsWrong && <CloseIcon className={cn('h-4 w-4 shrink-0', verdictClass(look, false))} aria-label={t('quizLessonIncorrect')} />}
                 </motion.button>
               );
             })}
@@ -145,14 +141,14 @@ export function QuizLesson({ content, onComplete }: Props) {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.2 }}
-              className="rounded-2xl border border-border bg-card p-4 sm:p-5"
+              className={feedbackClass(look)}
             >
-              <p className={cn('mb-1.5 flex items-center gap-1.5 text-sm font-semibold', isCorrect ? 'text-emerald-500' : 'text-amber-500')}>
+              <p className={cn('mb-1.5 flex items-center gap-1.5 text-sm font-semibold', verdictClass(look, isCorrect))}>
                 {isCorrect ? <CheckIcon className="h-4 w-4" aria-hidden /> : <CloseIcon className="h-4 w-4" aria-hidden />}
                 {isCorrect ? t('quizLessonCorrect') : t('quizLessonIncorrect')}
               </p>
-              <p className="text-sm leading-relaxed text-muted-foreground">{question.explanation}</p>
-              <Button ref={nextRef} onClick={handleNext} size="lg" className="mt-4 w-full font-semibold">
+              <p className={cn('text-sm leading-relaxed text-muted-foreground', look && 'max-w-[62ch] text-[15px] text-(--body)')}>{question.explanation}</p>
+              <Button ref={nextRef} onClick={handleNext} size="lg" className={cn('mt-4', actionClass(look))}>
                 {isLast ? t('quizLessonFinish') : t('quizLessonNextQuestion')}
               </Button>
             </motion.div>

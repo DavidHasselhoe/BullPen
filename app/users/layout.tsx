@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import '@/components/discover-next/subpages.css';
 
 export const metadata: Metadata = {
   title: "Browse Members",

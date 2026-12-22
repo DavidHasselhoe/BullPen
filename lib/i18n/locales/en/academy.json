@@ -72,6 +72,7 @@
   "courseFinalQuizNotQuite": "Not quite there yet",
   "courseFinalQuizPassedMessage": "You got {{score}}% and unlocked the next course.",
   "courseFinalQuizFailedMessage": "You got {{score}}%. Take another look and try again, no rush.",
+  "courseFinalQuizSaveFailed": "Your answers didn't save. Check your connection and press Finish again.",
   "courseFinalQuizTryAgain": "Try again",
   "courseFinalQuizReviewLessons": "Review the lessons instead",
   "courseFinalQuizLabel": "Final quiz",

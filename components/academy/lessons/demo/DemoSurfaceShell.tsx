@@ -6,6 +6,7 @@ import { createPortal } from 'react-dom';
 import { motion } from 'framer-motion';
 import { CloseIcon } from '@/components/icons/close';
 import { AcademyIcon } from '@/components/icons/academy';
+import { useLessonLookNext } from '@/components/academy/lesson-look';
 
 interface Props {
   title: string;
@@ -26,6 +27,7 @@ interface Props {
  */
 export function DemoSurfaceShell({ title, eyebrow, onClose, children }: Props) {
   const { t } = useTranslation('academy');
+  const look = useLessonLookNext();
   useEffect(() => {
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
@@ -51,14 +53,16 @@ export function DemoSurfaceShell({ title, eyebrow, onClose, children }: Props) {
       {/* Header */}
       <div className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-border/60 px-4 sm:px-6">
         <div className="flex min-w-0 items-center gap-2.5">
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10">
-            <AcademyIcon className="h-4 w-4 text-primary" />
-          </span>
+          {!look && (
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10">
+              <AcademyIcon className="h-4 w-4 text-primary" />
+            </span>
+          )}
           <div className="min-w-0">
-            {eyebrow && (
+            {eyebrow && !look && (
               <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-muted-foreground">{eyebrow}</p>
             )}
-            <p className="truncate text-sm font-semibold text-foreground">{title}</p>
+            <p className={look ? 'truncate font-(family-name:--font-display) text-lg text-foreground' : 'truncate text-sm font-semibold text-foreground'}>{title}</p>
           </div>
         </div>
         <button

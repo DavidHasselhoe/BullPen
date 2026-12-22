@@ -8,7 +8,7 @@ html.look-next .sp-page { background: transparent; }
 html.look-next .sp-page .font-mono { font-family: var(--font-geist-sans), sans-serif; font-variant-numeric: tabular-nums; }
 html.look-next .sp-page :is(h1, .sp-title, .sp-h, .sp-lead) { font-family: var(--font-display); font-weight: 500; text-transform: none; color: var(--foreground); text-wrap: balance; }
 html.dark.look-next .sp-page :is(h1, .sp-title, .sp-h, .sp-lead) { font-weight: 600; }
-html.look-next .sp-page :is(h1, .sp-title):not(.sr-only) { font-size: clamp(36px, 5.4vw, 60px); line-height: 1.04; letter-spacing: -0.03em; }
+html.look-next .sp-page :is(h1, .sp-title):where(:not(.sr-only)) { font-size: clamp(36px, 5.4vw, 60px); line-height: 1.04; letter-spacing: -0.03em; }
 html.look-next .sp-page .sp-h { font-size: clamp(24px, 2.6vw, 30px); line-height: 1.15; letter-spacing: -0.02em; }
 html.look-next .sp-page .sp-lead { font-size: clamp(22px, 2.6vw, 30px); line-height: 1.25; letter-spacing: -0.015em; max-width: 34ch; }
 html.look-next .sp-page .sp-intro { margin-top: 16px; max-width: 62ch; font-size: 17px; line-height: 1.55; color: var(--body); text-wrap: pretty; }
@@ -88,3 +88,20 @@ html.look-next .sp-page nav + h1 { margin-top: 28px; }
 html.look-next .sp-page .bg-background.rounded-md.border { border-radius: 18px; }
 @media (min-width: 1024px) { html.look-next .sp-idea { padding-inline: 32px; } }
 @media (max-width: 640px) { html.look-next .sp-page .sp-split table { min-width: 0; } }
+
+/* Notifications, members, shared lists and the import review. */
+html.look-next .sp-page .sp-group { font-family: var(--font-display); font-size: 20px; font-weight: 500; line-height: 1.25; letter-spacing: -0.01em; color: var(--foreground); }
+html.dark.look-next .sp-page .sp-group { font-weight: 600; }
+html.look-next .sp-page h1 + p { margin-top: 10px; font-size: 16px; line-height: 1.5; }
+html.look-next .sp-card.group:hover { border-color: var(--muted-foreground); box-shadow: none; }
+html.look-next .sp-page .sp-bio { padding: 0; border: 0; background: none; }
+html.look-next .sp-page .sp-bio p { max-width: 62ch; font-size: 17px; line-height: 1.6; color: var(--body); }
+html.look-next .sp-page .sp-score .text-3xl { font-family: var(--font-display); font-size: clamp(40px, 6vw, 64px); font-weight: 500; line-height: 1.05; letter-spacing: -0.03em; }
+html.look-next .sp-page .sp-aside { padding: 20px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); border-radius: 0; background: none; }
+/* The review is a work table: its title stays small, in the bar that follows you down. */
+html.look-next .sp-review h1:not(.sr-only) { font-size: 20px; line-height: 1.25; letter-spacing: -0.01em; }
+html.look-next .sp-review h1 + p { margin-top: 0; font-size: 13px; }
+html.look-next .sp-review .sp-modes { padding: 20px; }
+html.look-next .sp-review .sp-modes :is(p, .font-medium) { font-size: 14px; }
+html.look-next .sp-review .sp-modes button span span + span { font-size: 13px; line-height: 1.45; }
+html.look-next .sp-review td .uppercase { text-transform: none; letter-spacing: 0; }

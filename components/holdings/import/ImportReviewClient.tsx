@@ -399,7 +399,7 @@ export function ImportReviewClient({ importId }: { importId: string }) {
   }
 
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="sp-page sp-review flex min-h-screen flex-col">
       <header className="sticky top-0 z-10 border-b border-border/60 bg-background/95 px-4 py-3 backdrop-blur sm:px-6">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
@@ -432,7 +432,7 @@ export function ImportReviewClient({ importId }: { importId: string }) {
         )}
 
         {(overlappingHoldings.length > 0 || canReplaceAll) && (
-          <div className="mb-4 rounded-xl border border-border/40 p-4">
+          <div className="sp-card sp-modes mb-4 rounded-xl border border-border/40 p-4">
             <p className="text-xs font-medium text-foreground/80 mb-1">
               {overlappingHoldings.length === 0
                 ? t('importReviewModeTitle')
@@ -483,7 +483,7 @@ export function ImportReviewClient({ importId }: { importId: string }) {
           </div>
         )}
 
-        <div className="overflow-x-auto rounded-xl border border-border/40">
+        <div className="sp-card overflow-x-auto rounded-xl border border-border/40">
           <Table>
             <TableHeader>
               <TableRow className="hover:bg-transparent">

@@ -8,6 +8,7 @@ import { UndoIcon } from '@/components/icons/undo';
 import { CloseIcon } from '@/components/icons/close';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import { actionClass, answerClass, feedbackClass, useLessonLookNext, verdictClass } from '@/components/academy/lesson-look';
 import type { ScenarioContent } from '@/types/academy';
 import { optionOrder } from '@/lib/academy/option-order';
 
@@ -18,6 +19,7 @@ interface Props {
 
 export function ScenarioLesson({ content, onComplete }: Props) {
   const { t } = useTranslation('academy');
+  const look = useLessonLookNext();
   const [picked, setPicked] = useState<number | null>(null);
   // The first pick is what scores; trying again is for learning, not for XP.
   const [firstPickCorrect, setFirstPickCorrect] = useState<boolean | null>(null);
@@ -48,7 +50,7 @@ export function ScenarioLesson({ content, onComplete }: Props) {
         />
       )}
 
-      <p className="rounded-2xl bg-muted/40 p-5 text-base leading-relaxed text-foreground sm:p-6 sm:text-lg">{content.setup}</p>
+      <p className={look ? 'max-w-[62ch] text-pretty text-lg leading-relaxed text-foreground sm:text-xl sm:leading-relaxed' : 'rounded-2xl bg-muted/40 p-5 text-base leading-relaxed text-foreground sm:p-6 sm:text-lg'}>{content.setup}</p>
 
       <div className="space-y-2.5">
         {/* Shown shuffled; i stays the choice's original index. */}
@@ -65,16 +67,14 @@ export function ScenarioLesson({ content, onComplete }: Props) {
               whileTap={!answered ? { scale: 0.99 } : undefined}
               className={cn(
                 'w-full rounded-xl border px-4 py-3.5 text-left text-sm transition-colors duration-200 sm:text-base',
-                isPicked
-                  ? c.isCorrect
-                    ? 'border-emerald-500 bg-emerald-500/10'
-                    : 'border-amber-500 bg-amber-500/10'
-                  : answered || ruledOut
-                    ? 'border-border bg-card opacity-50'
-                    : 'cursor-pointer border-border bg-card hover:border-foreground/30'
+                look && 'flex items-center justify-between gap-3',
+                answerClass(look, isPicked ? (c.isCorrect ? 'right' : 'wrong') : answered || ruledOut ? 'out' : 'open'),
               )}
             >
               {c.label}
+              {look && isPicked && (c.isCorrect
+                ? <CheckIcon className="h-4 w-4 shrink-0" aria-hidden />
+                : <CloseIcon className="h-4 w-4 shrink-0" aria-hidden />)}
             </motion.button>
           );
         })}
@@ -87,20 +87,20 @@ export function ScenarioLesson({ content, onComplete }: Props) {
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.25 }}
-              className="rounded-2xl border border-border bg-card p-4 sm:p-5"
+              className={feedbackClass(look)}
             >
-              <p className={cn('mb-2 flex items-center gap-1.5 text-sm font-semibold', choice.isCorrect ? 'text-emerald-500' : 'text-amber-500')}>
+              <p className={cn('mb-2 flex items-center gap-1.5 text-sm font-semibold', verdictClass(look, !!choice.isCorrect))}>
                 {choice.isCorrect ? <CheckIcon className="h-4 w-4" aria-hidden /> : <CloseIcon className="h-4 w-4" aria-hidden />}
                 {choice.isCorrect ? t('scenarioLessonSolidCall') : t('scenarioLessonRethink')}
               </p>
-              <p className="text-sm leading-relaxed text-muted-foreground">{choice.feedback}</p>
+              <p className={cn('text-sm leading-relaxed text-muted-foreground', look && 'max-w-[62ch] text-[15px] text-(--body)')}>{choice.feedback}</p>
               {choice.isCorrect ? (
-                <Button ref={actionRef} onClick={() => onComplete(firstPickCorrect ? 1 : 0)} size="lg" className="mt-4 w-full font-semibold">
+                <Button ref={actionRef} onClick={() => onComplete(firstPickCorrect ? 1 : 0)} size="lg" className={cn('mt-4', actionClass(look))}>
                   {t('scenarioLessonContinue')}
                 </Button>
               ) : (
-                <div className="mt-4 grid gap-2">
-                  <Button ref={actionRef} onClick={() => setPicked(null)} size="lg" variant="outline" className="w-full gap-2 font-semibold">
+                <div className={cn('mt-4 grid gap-2', look && 'sm:flex sm:items-center')}>
+                  <Button ref={actionRef} onClick={() => setPicked(null)} size="lg" variant="outline" className={cn('gap-2', actionClass(look))}>
                     <UndoIcon className="h-4 w-4" aria-hidden />
                     {t('scenarioLessonTryAnother')}
                   </Button>

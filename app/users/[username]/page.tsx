@@ -121,11 +121,11 @@ export default function UserProfilePage() {
   const initials = displayName.slice(0, 2).toUpperCase();
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="sp-page min-h-screen bg-background">
       <div className="max-w-3xl mx-auto px-4 py-10 space-y-8">
 
         {/* Profile header */}
-        <div className="flex items-start gap-5">
+        <div className="sp-who flex items-start gap-5">
           {profile.avatar_url ? (
             <Image
               src={profile.avatar_url}
@@ -163,15 +163,15 @@ export default function UserProfilePage() {
 
         {/* Bio */}
         {profile.bio && (
-          <div className="rounded-xl border border-border bg-card px-4 py-3">
+          <div className="sp-bio rounded-xl border border-border bg-card px-4 py-3">
             <p className="text-sm text-foreground leading-relaxed">{profile.bio}</p>
           </div>
         )}
 
         {/* About */}
         {(profile.experience_level || profile.market_focus || profile.risk_profile) && (
-          <div className="rounded-xl border border-border bg-card p-4 space-y-3">
-            <h2 className="text-sm font-semibold text-foreground">About</h2>
+          <div className="sp-card rounded-xl border border-border bg-card p-4 space-y-3">
+            <h2 className="sp-group text-sm font-semibold text-foreground">About</h2>
             <dl className="space-y-2">
               {profile.experience_level && (
                 <div className="flex items-center gap-2 text-sm">
@@ -215,10 +215,10 @@ export default function UserProfilePage() {
           </TabsList>
 
           <TabsContent value="portfolio">
-            <div className="rounded-xl border border-border bg-card p-4 space-y-3">
+            <div className="sp-card rounded-xl border border-border bg-card p-4 space-y-3">
               <div className="flex items-center gap-2">
                 <HoldingsIcon className="h-4 w-4 text-muted-foreground" />
-                <h2 className="text-sm font-semibold text-foreground">
+                <h2 className="sp-group text-sm font-semibold text-foreground">
                   Portfolio
                   {(holdings?.length ?? 0) > 0 && (
                     <span className="ml-1.5 text-xs font-normal text-muted-foreground">
@@ -232,7 +232,7 @@ export default function UserProfilePage() {
           </TabsContent>
 
           <TabsContent value="activity">
-            <div className="rounded-xl border border-border bg-card p-4">
+            <div className="sp-card rounded-xl border border-border bg-card p-4">
               <ActivityFeed username={username} />
             </div>
           </TabsContent>

@@ -433,6 +433,9 @@ html.look-next:not(.dark) {
   --color-white: var(--card);
 }
 
+/* The cookie banner's button is dark ink on bright emerald, so its fill stays bright. */
+html.look-next [data-cookie-banner] { --color-emerald-400: oklch(0.8 0.16 163); --color-emerald-500: oklch(0.765 0.177 163); }
+
 /* Sign in, sign up and new password: the form on one sheet of paper. */
 html.look-next .auth-glow { display: none; }
 html.look-next .auth-sheet { max-width: 440px; padding: 36px; border: 1px solid var(--border); border-radius: 20px; background: var(--card); }

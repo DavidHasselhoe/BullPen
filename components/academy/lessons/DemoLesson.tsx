@@ -7,6 +7,8 @@ import { useTranslation } from 'react-i18next';
 import { PlayIcon } from '@/components/icons/play';
 import { Button } from '@/components/ui/button';
 import type { DemoContent } from '@/types/academy';
+import { cn } from '@/lib/utils';
+import { actionClass, useLessonLookNext } from '@/components/academy/lesson-look';
 import { DemoTour } from './DemoTour';
 
 // Surfaces are heavy (real stock/holdings/dividend components) — load only when
@@ -34,6 +36,7 @@ interface Props {
  */
 export function DemoLesson({ content, onComplete, courseHref }: Props) {
   const { t } = useTranslation('academy');
+  const look = useLessonLookNext();
   const [stepIndex, setStepIndex] = useState(0);
   const [active, setActive] = useState(true);
   // Set by the active surface when its step-gating action (if any) is done —
@@ -64,12 +67,12 @@ export function DemoLesson({ content, onComplete, courseHref }: Props) {
   if (!active) {
     if (!closedEarly) return null;
     return (
-      <div className="space-y-4 rounded-2xl border border-border bg-card p-5 text-center sm:p-6">
-        <p className="text-sm text-muted-foreground">{t('demoLessonClosedEarly')}</p>
-        <div className="grid gap-2">
+      <div className={look ? 'space-y-5' : 'space-y-4 rounded-2xl border border-border bg-card p-5 text-center sm:p-6'}>
+        <p className={look ? 'max-w-[58ch] text-lg leading-relaxed text-foreground' : 'text-sm text-muted-foreground'}>{t('demoLessonClosedEarly')}</p>
+        <div className={cn('grid gap-2', look && 'sm:flex sm:items-center')}>
           <Button
             size="lg"
-            className="w-full gap-2 font-semibold"
+            className={cn('gap-2', actionClass(look))}
             onClick={() => {
               setStepIndex(0);
               setClosedEarly(false);

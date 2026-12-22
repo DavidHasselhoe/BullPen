@@ -14,7 +14,7 @@ const PATHNAME_HEADER = 'x-bp-pathname';
 const LOCALE_COOKIE_MAX_AGE = 60 * 60 * 24 * 365; // 1 year
 const LOOK_COOKIE = 'bp_look';
 /** Pages remade in Paper and Night: each is built beside the old one as <page>/next and served at <page> in the preview. */
-const REMADE_PAGES = ['/', '/holdings', '/dashboard', '/stock/[ticker]', '/watchlist', '/discover', '/etf/[ticker]', '/tools', '/tools/screener', '/tools/compare', '/tools/compare/[pair]', '/tools/calendar', '/tools/heatmap', '/tools/deep-dive', '/tools/deep-dive/[ticker]', '/tools/portfolio-builder', '/tools/economy', '/tools/economy/[kind]', '/tools/buy-here', '/tools/dividend', '/tools/alerts', '/tools/ai-chat', '/tools/market-mood', '/asset/[slug]', '/academy', '/academy/[course]', '/academy/leaderboard', '/upgrade'];
+const REMADE_PAGES = ['/', '/holdings', '/dashboard', '/stock/[ticker]', '/watchlist', '/discover', '/etf/[ticker]', '/tools', '/tools/screener', '/tools/compare', '/tools/compare/[pair]', '/tools/calendar', '/tools/heatmap', '/tools/deep-dive', '/tools/deep-dive/[ticker]', '/tools/portfolio-builder', '/tools/economy', '/tools/economy/[kind]', '/tools/buy-here', '/tools/dividend', '/tools/alerts', '/tools/ai-chat', '/tools/market-mood', '/asset/[slug]', '/academy', '/academy/[course]', '/academy/[course]/[lesson]', '/academy/leaderboard', '/upgrade'];
 const isRemade = (path: string) =>
   REMADE_PAGES.some((p) => p === path
     || (p === '/stock/[ticker]' && /^\/stock\/[A-Za-z0-9.\-]{1,15}$/.test(path))
@@ -24,7 +24,9 @@ const isRemade = (path: string) =>
     || (p === '/tools/economy/[kind]' && /^\/tools\/economy\/(?!next$)[a-z-]{1,30}$/.test(path))
     || (p === '/tools/compare/[pair]' && /^\/tools\/compare\/(?!next$)[^/]{1,60}$/.test(path))
     // A course page; leaderboard and the remake's own address are not courses.
-    || (p === '/academy/[course]' && /^\/academy\/(?!leaderboard$|next$)[a-z0-9-]{1,60}$/.test(path)));
+    || (p === '/academy/[course]' && /^\/academy\/(?!leaderboard$|next$)[a-z0-9-]{1,60}$/.test(path))
+    // A lesson, or the course's final quiz (/quiz).
+    || (p === '/academy/[course]/[lesson]' && /^\/academy\/(?!leaderboard\/)[a-z0-9-]{1,60}\/(?!next$)[a-z0-9-]{1,80}$/.test(path)));
 
 // `${userId}:${utcDay}` already stamped by this instance, so a signed-in
 // visitor costs one touch_active_day() call per instance per day, not one

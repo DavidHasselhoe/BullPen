@@ -79,7 +79,7 @@ export default function NotificationsPage({ searchParams }: { searchParams: Prom
   }
 
   return (
-    <div className={cn('min-h-screen', !hasAnimatedBackground && 'bg-background')}>
+    <div className={cn('sp-page min-h-screen', !hasAnimatedBackground && 'bg-background')}>
       <main className="container mx-auto max-w-3xl px-4 py-6 sm:px-6 sm:py-10 lg:px-8">
         <Link
           href="/dashboard"
@@ -148,7 +148,7 @@ export default function NotificationsPage({ searchParams }: { searchParams: Prom
         ) : filter === 'following' ? (
           <FollowingFeed />
         ) : isError ? (
-          <div className="rounded-xl border">
+          <div className="sp-card rounded-xl border">
             <NotificationsError onRetry={() => refetch()} retrying={isRefetching} />
           </div>
         ) : filtered.length === 0 ? (
@@ -163,10 +163,10 @@ export default function NotificationsPage({ searchParams }: { searchParams: Prom
             illustration={all.length === 0 ? '/illustrations/bull-sleeping.webp' : '/illustrations/bull-shrug.webp'}
           />
         ) : (
-          <div className="overflow-hidden rounded-xl border">
+          <div className="sp-card overflow-hidden rounded-xl border">
             {grouped.map(([label, items], gi) => (
               <section key={label} aria-labelledby={`notif-group-${gi}`} className={cn(gi > 0 && 'border-t')}>
-                <h2 id={`notif-group-${gi}`} className="px-4 pb-1 pt-4 text-xs font-medium text-muted-foreground">
+                <h2 id={`notif-group-${gi}`} className="sp-group px-4 pb-1 pt-4 text-xs font-medium text-muted-foreground">
                   {t(label)}
                 </h2>
                 <div className="divide-y divide-border/60">
@@ -192,7 +192,7 @@ function FollowingFeed() {
   if (feedQuery.isPending) return <FeedSkeleton />;
   if (feedQuery.isError) {
     return (
-      <div className="rounded-xl border px-6 py-10 text-center" role="alert">
+      <div className="sp-card rounded-xl border px-6 py-10 text-center" role="alert">
         <p className="font-semibold text-foreground">{t('feedErrorTitle')}</p>
         <p className="mt-1.5 text-sm text-muted-foreground">{t('feedErrorBody')}</p>
         <Button variant="outline" className="mt-5" onClick={() => feedQuery.refetch()} disabled={feedQuery.isFetching}>
@@ -203,7 +203,7 @@ function FollowingFeed() {
   }
   if (!feed || feed.length === 0) {
     return (
-      <div className="rounded-xl border border-dashed px-6 py-12 text-center">
+      <div className="sp-card rounded-xl border border-dashed px-6 py-12 text-center">
         <p className="font-semibold text-foreground">{t('feedEmptyTitle')}</p>
         <p className="mx-auto mt-1.5 max-w-md text-sm text-muted-foreground">{t('feedEmptyBody')}</p>
         <div className="mt-5 flex flex-col items-center justify-center gap-2 sm:flex-row">
@@ -239,7 +239,7 @@ function FilterChip({ label, active, onClick }: { label: string; active: boolean
 
 function EmptyState({ text, illustration }: { text: string; illustration: string }) {
   return (
-    <div className="rounded-xl border border-dashed py-16 text-center">
+    <div className="sp-card rounded-xl border border-dashed py-16 text-center">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={illustration}

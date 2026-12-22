@@ -11,6 +11,9 @@ import { ArrowRightIcon } from '@/components/icons/arrow';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { QuizLesson } from '@/components/academy/lessons/QuizLesson';
+import { LessonFrame, lessonTitle, useLessonLookNext } from '@/components/academy/lesson-look';
+import { primaryButton, secondaryButton } from '@/components/academy-next/shared';
+import { cn } from '@/lib/utils';
 import { ACADEMY_STATS_QUERY_KEY } from '@/hooks/use-academy-stats';
 import { trackEvent } from '@/lib/analytics/track';
 import type { AcademyStats, CourseFinalQuiz as CourseFinalQuizType, QuizContent } from '@/types/academy';
@@ -62,6 +65,7 @@ interface Props {
 
 export function CourseFinalQuiz({ quiz, courseSlug, courseTitle }: Props) {
   const { t } = useTranslation('academy');
+  const look = useLessonLookNext();
   const router = useRouter();
   const queryClient = useQueryClient();
   const [attempt, setAttempt] = useState(0);
@@ -103,12 +107,45 @@ export function CourseFinalQuiz({ quiz, courseSlug, courseTitle }: Props) {
       const pickedOptionText = q.options[pickedInShuffledOrder[shuffledIdx]];
       answersInOriginalOrder[origIdx] = quiz.questions[origIdx].options.indexOf(pickedOptionText);
     });
-    submitMutation.mutate(answersInOriginalOrder);
+    if (!submitMutation.isPending) submitMutation.mutate(answersInOriginalOrder);
   }
 
   function handleRetry() {
     setResult(null);
     setAttempt((a) => a + 1);
+  }
+
+  const back = { href: `/academy/${courseSlug}`, label: courseTitle };
+
+  if (result && look) {
+    const score = Math.round(result.score * 100);
+    return (
+      <LessonFrame
+        back={back}
+        title={<h1 className={lessonTitle} aria-live="polite">{result.passed ? t('courseFinalQuizNiceWork') : t('courseFinalQuizNotQuite')}</h1>}
+        meta={t('courseFinalQuizLabel')}
+      >
+        <p className="max-w-[26ch] text-pretty font-(family-name:--font-display) text-2xl leading-snug tracking-[-0.01em] sm:text-[30px]">
+          {t(result.passed ? 'courseFinalQuizPassedMessage' : 'courseFinalQuizFailedMessage', { score })}
+        </p>
+        <div className="mt-8 flex flex-wrap gap-2.5">
+          {result.passed ? (
+            <Link href={result.nextCourseSlug ? `/academy/${result.nextCourseSlug}` : '/academy'} className={cn(primaryButton, 'gap-2')}>
+              {t('pathNodeContinue')}
+              <ArrowRightIcon className="h-4 w-4" aria-hidden />
+            </Link>
+          ) : (
+            <>
+              <button type="button" onClick={handleRetry} className={cn(primaryButton, 'gap-2')}>
+                <UndoIcon className="h-4 w-4" aria-hidden />
+                {t('courseFinalQuizTryAgain')}
+              </button>
+              <Link href={back.href} className={secondaryButton}>{t('courseFinalQuizReviewLessons')}</Link>
+            </>
+          )}
+        </div>
+      </LessonFrame>
+    );
   }
 
   if (result) {
@@ -172,6 +209,26 @@ export function CourseFinalQuiz({ quiz, courseSlug, courseTitle }: Props) {
     );
   }
 
+  // The questions stay on their last answer, so Finish sends the same answers again.
+  const quizBody = (
+    <>
+      <QuizLesson key={attempt} content={shuffled.content} onComplete={handleComplete} />
+      {submitMutation.isError && <p role="alert" className="mt-3 text-sm text-destructive">{t('courseFinalQuizSaveFailed')}</p>}
+    </>
+  );
+
+  if (look) {
+    return (
+      <LessonFrame
+        back={back}
+        title={<h1 className={lessonTitle}>{t('academyNextQuizTitle', { course: courseTitle })}</h1>}
+        meta={t('courseFinalQuizIntro')}
+      >
+        {quizBody}
+      </LessonFrame>
+    );
+  }
+
   return (
     <div className="space-y-5">
       <div>
@@ -183,7 +240,7 @@ export function CourseFinalQuiz({ quiz, courseSlug, courseTitle }: Props) {
           {t('courseFinalQuizIntro')}
         </p>
       </div>
-      <QuizLesson key={attempt} content={shuffled.content} onComplete={handleComplete} />
+      {quizBody}
     </div>
   );
 }

@@ -56,7 +56,7 @@ export function PublicProfileCard({ user, className }: PublicProfileCardProps) {
   return (
     <div
       className={cn(
-        'group relative flex flex-col gap-3 rounded-xl border border-border bg-card p-4',
+        'sp-card group relative flex flex-col gap-3 rounded-xl border border-border bg-card p-4',
         'hover:border-primary/40 hover:shadow-md transition-all duration-200',
         className
       )}

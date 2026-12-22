@@ -52,10 +52,10 @@ export default function UsersPageClient() {
   const showResults = count > 0;
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="sp-page min-h-screen bg-background">
       <div className="max-w-6xl mx-auto px-4 py-10 sm:px-6 lg:px-8 space-y-8">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10">
+          <div className="sp-tile flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10">
             <MembersIcon className="h-5 w-5 text-primary" />
           </div>
           <div>

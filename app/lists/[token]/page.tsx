@@ -8,6 +8,7 @@ import { getSharedList, type SharedList } from '@/lib/watchlist/shared-list';
 import { slugToAssetPath } from '@/lib/assets/asset-type';
 import { fmtClockDate, fmtClockTime, type Clock } from '@/lib/dates/clock';
 import { cn } from '@/lib/utils';
+import '@/components/discover-next/subpages.css';
 
 /**
  * A watchlist list someone chose to share (migration 179), read-only and
@@ -60,7 +61,7 @@ function Scorecard({ list }: { list: SharedList }) {
   if (!s) return null;
   const gap = s.pct - s.benchPct;
   return (
-    <section aria-label="How this list has done" className="flex flex-col gap-3 rounded-xl border border-border bg-card p-5">
+    <section aria-label="How this list has done" className="sp-stage sp-score flex flex-col gap-3 rounded-xl border border-border bg-card p-5">
       <p className="text-sm text-muted-foreground">Since the stocks were added</p>
       <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
         <span className={cn('font-mono text-3xl font-semibold tabular-nums', tone(s.pct))}>{signed(s.pct)}</span>
@@ -95,7 +96,7 @@ export default async function SharedListPage({ params }: Props) {
   const asOf = new Date(list.asOf);
 
   return (
-    <main className="mx-auto flex max-w-3xl flex-col gap-6 px-4 py-10 sm:px-6">
+    <main className="sp-page mx-auto flex max-w-3xl flex-col gap-6 px-4 py-10 sm:px-6">
       <header className="flex flex-col gap-1">
         <h1 className="flex items-center gap-2.5 text-2xl font-bold tracking-tight text-foreground">
           {list.color && <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: list.color }} aria-hidden />}
@@ -109,7 +110,7 @@ export default async function SharedListPage({ params }: Props) {
 
       <Scorecard list={list} />
 
-      <section aria-label="Stocks in this list" className="overflow-hidden rounded-xl border border-border">
+      <section aria-label="Stocks in this list" className="sp-card overflow-hidden rounded-xl border border-border">
         <div className="hidden grid-cols-[1fr_6rem_7rem_5rem] gap-3 bg-muted/40 px-4 py-2 text-xs font-medium text-muted-foreground sm:grid">
           <span>Stock</span>
           <span className="text-right">Today</span>
@@ -151,7 +152,7 @@ export default async function SharedListPage({ params }: Props) {
         Prices as of {fmtClockTime(asOf, ET)} ET and may be delayed. This page refreshes every few minutes.
       </p>
 
-      <aside className="rounded-xl bg-muted/40 p-4 text-sm leading-relaxed text-muted-foreground">
+      <aside className="sp-aside rounded-xl bg-muted/40 p-4 text-sm leading-relaxed text-muted-foreground">
         <p>
           <span className="font-semibold text-foreground">Not investment advice.</span> This is a list of stocks someone
           is following, shared for interest. It isn&apos;t a recommendation to buy or sell anything, and past moves
@@ -163,8 +164,8 @@ export default async function SharedListPage({ params }: Props) {
         </p>
       </aside>
 
-      <section className="flex flex-col items-start gap-3 rounded-xl border border-border bg-card p-5">
-        <h2 className="text-base font-semibold text-foreground">Keep your own watchlist</h2>
+      <section className="sp-stage flex flex-col items-start gap-3 rounded-xl border border-border bg-card p-5">
+        <h2 className="sp-h text-base font-semibold text-foreground">Keep your own watchlist</h2>
         <p className="text-sm text-muted-foreground">
           BullPen tracks how your picks do against the market, explains big moves in plain English, and tells you
           what&apos;s coming up for them. Free to start.

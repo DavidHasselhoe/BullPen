@@ -69,7 +69,7 @@ export function namespacesForPath(pathname: string): Namespace[] {
   // Bull's Weekly Pick lives in Discover's catalog: the same card renders there.
   if (pathname.startsWith('/discover') || pathname.startsWith('/picks')) return ['discover'];
   // The new Academy (served at /academy in the Paper and Night preview) also uses the shared remake parts, whose copy lives in 'holdings'.
-  if (pathname === '/academy/next' || /^\/academy\/[^/]+\/next$/.test(pathname)) return ['academy', 'holdings'];
+  if (pathname === '/academy/next' || /^\/academy(\/[^/]+){1,2}\/next$/.test(pathname)) return ['academy', 'holdings'];
   if (pathname.startsWith('/academy')) return ['academy'];
   // /get-started/trial shows the TrialTimeline, whose copy lives in billing.
   if (pathname.startsWith('/upgrade') || pathname.startsWith('/pricing') || pathname.startsWith('/get-started/trial')) return ['billing'];

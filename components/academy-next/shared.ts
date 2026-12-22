@@ -20,3 +20,7 @@ export const primaryButton =
   'hn-hit inline-flex h-11 items-center justify-center rounded-lg bg-primary px-5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-50';
 export const secondaryButton =
   'hn-hit inline-flex h-11 items-center justify-center rounded-lg border border-border bg-card px-4 text-sm font-medium transition-colors hover:border-muted-foreground disabled:opacity-50';
+
+/** A lesson, quiz or result title: smaller than a page headline, because it sits in the margin. */
+export const lessonTitle =
+  'text-balance font-(family-name:--font-display) text-[32px] font-medium leading-[1.08] tracking-[-0.02em] sm:text-[42px] dark:font-semibold';

@@ -6,17 +6,34 @@ import { LessonPlayer } from '@/components/academy/LessonPlayer';
 import { useUserProgress } from '@/hooks/use-user-progress';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ProGate } from '@/components/billing/ProGate';
+import { LessonFrame, lessonTitle, useLessonLookNext } from '@/components/academy/lesson-look';
 import type { Lesson } from '@/types/academy';
 
 export default function LessonPage() {
   const { t } = useTranslation('academy');
+  const look = useLessonLookNext();
   const params = useParams<{ courseSlug: string; lessonSlug: string }>();
   const courseSlug = params?.courseSlug ?? null;
   const lessonSlug = params?.lessonSlug ?? null;
-  const { data, isLoading } = useUserProgress(courseSlug);
+  const { data, isLoading, isError } = useUserProgress(courseSlug);
   const searchParams = useSearchParams();
 
+  if (isError) {
+    const failed = <p role="alert" className="text-base leading-relaxed text-foreground">{t('academyNextCourseFailed')}</p>;
+    return look
+      ? <LessonFrame back={{ href: '/academy', label: t('homePageTitle') }} title={null}>{failed}</LessonFrame>
+      : failed;
+  }
+
   if (isLoading || !data) {
+    if (look) {
+      return (
+        <LessonFrame back={{ href: `/academy/${courseSlug ?? ''}`, label: t('lessonPlayerBack') }} title={<Skeleton className="h-20 w-full max-w-sm" />}>
+          <Skeleton className="h-1 w-full" />
+          <Skeleton className="mt-6 h-40 w-full rounded-xl" />
+        </LessonFrame>
+      );
+    }
     return (
       <div className="space-y-4 pt-2">
         <Skeleton className="h-6 w-32" />
@@ -29,6 +46,14 @@ export default function LessonPage() {
 
   const lessonRow = data.lessons.find((l) => l.slug === lessonSlug);
   if (!lessonRow || !courseSlug) {
+    if (look) {
+      return (
+        <LessonFrame
+          back={{ href: `/academy/${courseSlug ?? ''}`, label: data.course.title }}
+          title={<h1 className={lessonTitle}>{t('lessonPageNotFound')}</h1>}
+        >{null}</LessonFrame>
+      );
+    }
     return (
       <div className="rounded-2xl border border-border/40 bg-card p-6 text-center text-sm text-muted-foreground">
         {t('lessonPageNotFound')}
@@ -41,13 +66,18 @@ export default function LessonPage() {
   // already stops sequential navigation here, but direct URL access hits this
   // defensively too.
   if (!lessonRow.content) {
-    return (
+    const gate = (
       <ProGate
         feature="academy_pro"
         title={t('academyProGateTitle')}
         description={t('academyProGateDescriptionLesson')}
       />
     );
+    return look ? (
+      <LessonFrame back={{ href: `/academy/${courseSlug}`, label: data.course.title }} title={<h1 className={lessonTitle}>{lessonRow.title}</h1>}>
+        {gate}
+      </LessonFrame>
+    ) : gate;
   }
 
   const lesson: Lesson = {

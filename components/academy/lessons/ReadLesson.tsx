@@ -7,6 +7,7 @@ import { AskBullIcon } from '@/components/icons/ask-bull';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
 import { cn } from '@/lib/utils';
+import { actionClass, useLessonLookNext } from '@/components/academy/lesson-look';
 import { useAIPanel } from '@/components/ai/AIPanelProvider';
 import type { ReadContent } from '@/types/academy';
 
@@ -55,7 +56,7 @@ function HighlightedTerm({ term, definition }: HighlightedTermProps) {
           variant="outline"
           size="sm"
           onClick={askAI}
-          className="w-full gap-1.5 text-xs h-7"
+          className="h-9 w-full gap-1.5 text-xs"
         >
           <AskBullIcon className="h-3 w-3" />
           {t('readLessonAskAiForMore')}
@@ -89,6 +90,7 @@ function renderTextWithHighlights(text: string, terms: HighlightedTermProps[]) {
  */
 export function ReadLesson({ content, onComplete }: Props) {
   const { t } = useTranslation('academy');
+  const look = useLessonLookNext();
   const reduced = useReducedMotion();
   const [step, setStep] = useState(0);
   const continueRef = useRef<HTMLButtonElement>(null);
@@ -113,7 +115,7 @@ export function ReadLesson({ content, onComplete }: Props) {
         aria-label={t('readLessonProgress', { current: step + 1, total })}
       >
         {content.sections.map((_, i) => (
-          <div key={i} className={cn('h-1 flex-1 rounded-full transition-colors duration-300', i <= step ? 'bg-foreground' : 'bg-muted')} />
+          <div key={i} className={cn('h-1 flex-1 rounded-full transition-colors duration-300', i <= step ? 'bg-foreground' : look ? 'bg-border' : 'bg-muted')} />
         ))}
       </div>
 
@@ -126,12 +128,12 @@ export function ReadLesson({ content, onComplete }: Props) {
           transition={{ duration: 0.2, ease: [0.25, 1, 0.5, 1] }}
           className="space-y-5"
         >
-          <p className="text-lg leading-relaxed text-foreground sm:text-xl sm:leading-relaxed">
+          <p className={cn('text-lg leading-relaxed text-foreground sm:text-xl sm:leading-relaxed', look && 'max-w-[58ch] text-pretty')}>
             {renderTextWithHighlights(section.text, section.highlightedTerms)}
           </p>
 
           {isLast && content.funFact && (
-            <aside className="rounded-xl bg-muted/50 px-4 py-3.5">
+            <aside className={look ? 'max-w-[66ch] border-t border-border pt-4' : 'rounded-xl bg-muted/50 px-4 py-3.5'}>
               <p className="mb-1 text-sm font-semibold text-foreground">{t('readLessonFunFact')}</p>
               <p className="text-sm leading-relaxed text-muted-foreground">{content.funFact}</p>
             </aside>
@@ -139,12 +141,12 @@ export function ReadLesson({ content, onComplete }: Props) {
         </motion.div>
       </AnimatePresence>
 
-      <div className="grid gap-2 pt-2">
+      <div className={cn('grid gap-2 pt-2', look && 'sm:flex sm:items-center')}>
         <Button
           ref={continueRef}
           onClick={() => (isLast ? onComplete() : setStep((n) => n + 1))}
           size="lg"
-          className="w-full font-semibold"
+          className={actionClass(look)}
         >
           {t('scenarioLessonContinue')}
         </Button>

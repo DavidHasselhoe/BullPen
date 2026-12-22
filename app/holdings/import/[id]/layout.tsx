@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import '@/components/discover-next/subpages.css';
 
 // A personal draft tied to one user's uploaded file — never indexable.
 export const metadata: Metadata = {

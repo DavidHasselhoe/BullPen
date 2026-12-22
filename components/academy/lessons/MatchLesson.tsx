@@ -6,6 +6,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { CheckIcon } from '@/components/icons/check';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import { actionClass, useLessonLookNext } from '@/components/academy/lesson-look';
 import type { MatchContent } from '@/types/academy';
 
 interface Props {
@@ -30,6 +31,7 @@ interface Pair {
 
 export function MatchLesson({ content, onComplete }: Props) {
   const { t } = useTranslation('academy');
+  const look = useLessonLookNext();
   const pairs: Pair[] = useMemo(
     () => content.pairs.map((p, i) => ({ index: i, term: p.term, definition: p.definition })),
     [content.pairs]
@@ -102,11 +104,11 @@ export function MatchLesson({ content, onComplete }: Props) {
                 className={cn(
                   'w-full rounded-xl border px-3 py-3 text-sm font-medium text-left transition-colors',
                   isMatched
-                    ? 'border-emerald-500/40 bg-emerald-500/[0.08] text-emerald-500 cursor-default'
+                    ? look ? 'cursor-default border-border text-muted-foreground' : 'border-emerald-500/40 bg-emerald-500/[0.08] text-emerald-500 cursor-default'
                     : isWrong
-                      ? 'border-amber-500 bg-card text-foreground'
+                      ? cn(look ? 'border-dashed border-foreground' : 'border-amber-500', 'bg-card text-foreground')
                       : isSelected
-                        ? 'border-foreground bg-muted text-foreground'
+                        ? cn('border-foreground text-foreground', look ? 'bg-card shadow-[inset_0_0_0_1px_var(--foreground)]' : 'bg-muted')
                         : 'border-border bg-card hover:border-foreground/30 text-foreground'
                 )}
               >
@@ -135,12 +137,12 @@ export function MatchLesson({ content, onComplete }: Props) {
                 className={cn(
                   'w-full rounded-xl border px-3 py-3 text-xs sm:text-sm text-left transition-colors leading-relaxed',
                   isMatched
-                    ? 'border-emerald-500/40 bg-emerald-500/[0.08] text-muted-foreground cursor-default'
+                    ? look ? 'cursor-default border-border text-muted-foreground' : 'border-emerald-500/40 bg-emerald-500/[0.08] text-muted-foreground cursor-default'
                     : isWrong
-                      ? 'border-amber-500 bg-card text-foreground'
+                      ? cn(look ? 'border-dashed border-foreground' : 'border-amber-500', 'bg-card text-foreground')
                       : selectedTermIdx !== null
                         ? 'border-border bg-card hover:border-foreground/30 text-foreground cursor-pointer'
-                        : 'border-border bg-card text-muted-foreground'
+                        : cn('border-border bg-card', look ? 'text-(--body)' : 'text-muted-foreground')
                 )}
               >
                 {p.definition}
@@ -159,7 +161,7 @@ export function MatchLesson({ content, onComplete }: Props) {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.25 }}
           >
-            <Button autoFocus onClick={onComplete} size="lg" className="w-full font-semibold">
+            <Button autoFocus onClick={onComplete} size="lg" className={actionClass(look)}>
               {t('matchLessonAllMatched')}
             </Button>
           </motion.div>
