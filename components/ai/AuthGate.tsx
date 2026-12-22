@@ -22,10 +22,10 @@ export function AuthGate({ redirectTo }: AuthGateProps) {
   const openGate = useSignupGate();
 
   return (
-    <div className="flex flex-1 flex-col items-center justify-center gap-5 px-6 py-8 text-center">
+    <div className="bull-gate flex flex-1 flex-col items-center justify-center gap-5 px-6 py-8 text-center">
       <BullAiIcon pose="wave" size={112} />
       <div className="space-y-1.5">
-        <p className="text-sm font-semibold text-foreground">{t('authGateTitle')}</p>
+        <p className="bull-title text-sm font-semibold text-foreground">{t('authGateTitle')}</p>
         <p className="text-xs text-muted-foreground max-w-[220px] leading-relaxed">
           {t('authGateDescription')}
         </p>

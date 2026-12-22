@@ -33,7 +33,8 @@ export function CommandPaletteProvider({ children }: { children: React.ReactNode
 
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+      // Caps Lock sends 'K'. With Shift held it is the browser's own shortcut.
+      if ((e.metaKey || e.ctrlKey) && !e.shiftKey && e.key?.toLowerCase() === 'k') {
         e.preventDefault();
         setHasOpened(true);
         setOpen((v) => !v);

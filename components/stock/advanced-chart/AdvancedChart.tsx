@@ -48,8 +48,11 @@ interface Props {
   levels?: ChartLevel[];
 }
 
-const UP = '#22c55e';
-const DOWN = '#ef4444';
+// The canvas takes hex, not var(): in Paper these are --gain and --loss.
+// ponytail: read once, when the chart's chunk loads (every importer is ssr: false), so switching theme mid-visit keeps the first pair until a reload.
+const PAPER = typeof document !== 'undefined' && document.documentElement.matches('.look-next:not(.dark)');
+const UP = PAPER ? '#1f8959' : '#22c55e';
+const DOWN = PAPER ? '#d64938' : '#ef4444';
 const LEVEL_COLOR = '#71717a';
 const LEVEL_TITLE_KEY = {
   support: 'advancedChartLevelSupport',

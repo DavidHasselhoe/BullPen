@@ -6,6 +6,7 @@ import { SpeedInsights } from "@vercel/speed-insights/next";
 // Analytics: ERR_BLOCKED_BY_CLIENT = ad blocker (uBlock, etc.). Harmless - analytics won't run for those users.
 // Enable Web Analytics in Vercel Dashboard: Project → Analytics → Enable, then redeploy.
 import "./globals.css";
+import "./windows-next.css";
 import { Providers } from "./providers";
 import { getRequestLocale, getRequestPathname, loadResources } from "@/lib/i18n/server";
 import { AuthNavigation } from "@/components/navigation/AuthNavigation";

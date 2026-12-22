@@ -164,7 +164,7 @@ function friendlyChatError(message: string | undefined, t: TFunction): string {
 }
 
 const MARKDOWN_CLS = cn(
-  'break-words',
+  'bull-reply break-words',
   '[&_h1]:text-base [&_h1]:font-bold [&_h1]:mt-2 [&_h1]:mb-1 [&_h1]:first:mt-0',
   '[&_h2]:text-sm [&_h2]:font-semibold [&_h2]:mt-2 [&_h2]:mb-1 [&_h2]:first:mt-0',
   '[&_h3]:text-sm [&_h3]:font-semibold [&_h3]:mt-1.5 [&_h3]:mb-0.5 [&_h3]:first:mt-0',
@@ -742,7 +742,7 @@ export const BullpenChat = forwardRef<BullpenChatHandle, BullpenChatProps>(funct
   };
 
   const chipClass =
-    'inline-flex items-center rounded-full border border-border bg-muted/40 px-3.5 min-h-11 text-left text-xs text-muted-foreground transition-colors duration-150 hover:border-foreground/20 hover:bg-muted/80 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.98]';
+    'bull-ask inline-flex items-center rounded-full border border-border bg-muted/40 px-3.5 min-h-11 text-left text-xs text-muted-foreground transition-colors duration-150 hover:border-foreground/20 hover:bg-muted/80 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.98]';
   const actionClass =
     'inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors duration-150 hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
 
@@ -750,7 +750,7 @@ export const BullpenChat = forwardRef<BullpenChatHandle, BullpenChatProps>(funct
     // reducedMotion="user": framer's own animations (message entrance, chip
     // stagger) honour prefers-reduced-motion like the CSS ones already do.
     <MotionConfig reducedMotion="user">
-    <div className={cn('flex flex-col h-full', compact ? '' : 'min-h-[460px]')}>
+    <div className={cn('bull-chat flex flex-col h-full', compact ? '' : 'min-h-[460px]')}>
       {/* Quota indicator (free users, and Pro against its daily soft cap) */}
       <div className="shrink-0 px-4 pt-3 flex justify-center">
         <QuotaIndicator feature="chat" unit={{ singular: t('chatUnitMessage'), plural: t('chatUnitMessages') }} />
@@ -777,8 +777,8 @@ export const BullpenChat = forwardRef<BullpenChatHandle, BullpenChatProps>(funct
         {messages.length === 0 && (
           <div className="flex flex-1 flex-col items-center justify-center gap-4 py-8 text-center">
             <BullAiIcon pose="wave" size={120} />
-            <div className="space-y-1">
-              <p className="text-base font-semibold text-foreground">{t('chatImBull')}</p>
+            <div className="bull-hello space-y-1">
+              <p className="bull-title text-base font-semibold text-foreground">{t('chatImBull')}</p>
               <p className="text-xs text-muted-foreground max-w-[280px] leading-relaxed">
                 {aiContext?.label
                   ? t('chatIntroWithContext', { label: aiContext.label })
@@ -871,7 +871,7 @@ export const BullpenChat = forwardRef<BullpenChatHandle, BullpenChatProps>(funct
                 transition={{ duration: 0.2, ease: [0.25, 1, 0.5, 1] }}
                 className="flex justify-end"
               >
-                <div className="min-w-0 max-w-[85%] whitespace-pre-wrap break-words rounded-2xl rounded-br-md bg-primary px-3.5 py-2.5 text-sm leading-relaxed text-primary-foreground">
+                <div className="bull-you min-w-0 max-w-[85%] whitespace-pre-wrap break-words rounded-2xl rounded-br-md bg-primary px-3.5 py-2.5 text-sm leading-relaxed text-primary-foreground">
                   {message.parts.map((part, i) => {
                     if (part.type === 'text') {
                       // Strip hidden [display:...] prefix — used to show a clean label

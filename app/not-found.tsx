@@ -5,7 +5,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 
 export default function NotFound() {
   return (
-    <div className="min-h-[70vh] flex flex-col items-center justify-center px-4">
+    <div className="note-page min-h-[70vh] flex flex-col items-center justify-center px-4">
       <EmptyState
         pose="error"
         title="Page not found"

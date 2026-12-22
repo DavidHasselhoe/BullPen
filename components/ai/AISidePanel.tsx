@@ -157,10 +157,10 @@ export function AISidePanel({ open, onClose, initialQuery, aiContext, onConsumed
         animate={{ opacity: open ? 1 : 0 }}
         transition={open ? { duration: 0.18, delay: 0.22 } : { duration: 0.13 }}
         style={{ pointerEvents: open ? 'auto' : 'none', width: panelWidth }}
-        className="absolute inset-y-0 left-0 flex flex-col bg-background border-l border-border/60 overflow-hidden"
+        className="bull-panel absolute inset-y-0 left-0 flex flex-col bg-background border-l border-border/60 overflow-hidden"
       >
         {/* Header */}
-        <div className="flex h-16 shrink-0 items-center justify-between px-4 border-b border-border/50 bg-muted/30">
+        <div className="bull-head flex h-16 shrink-0 items-center justify-between px-4 border-b border-border/50 bg-muted/30">
           <div className="flex items-center flex-1 min-w-0 gap-1">
             {whyToday ? (
               <>
@@ -176,10 +176,10 @@ export function AISidePanel({ open, onClose, initialQuery, aiContext, onConsumed
                   </TooltipTrigger>
                   <TooltipContent side="bottom">{t('sidePanelBackToChat')}</TooltipContent>
                 </Tooltip>
-                <p className="text-sm font-semibold leading-none truncate">{t('sidePanelWhyMoved', { ticker: whyToday.ticker })}</p>
+                <p className="bull-title text-sm font-semibold leading-none truncate">{t('sidePanelWhyMoved', { ticker: whyToday.ticker })}</p>
               </>
             ) : (
-              <p className="text-sm font-semibold leading-none truncate">{t('askBull', { ns: 'navigation' })}</p>
+              <p className="bull-title text-sm font-semibold leading-none truncate">{t('askBull', { ns: 'navigation' })}</p>
             )}
           </div>
           <div className="flex items-center gap-0.5">

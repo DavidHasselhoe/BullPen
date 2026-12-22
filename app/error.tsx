@@ -24,8 +24,8 @@ export default function Error({
   }, [error]);
 
   return (
-    <div className="min-h-[60vh] flex flex-col items-center justify-center px-4">
-      <div className="rounded-full bg-destructive/10 p-4 mb-4">
+    <div className="note-page min-h-[60vh] flex flex-col items-center justify-center px-4">
+      <div className="note-badge rounded-full bg-destructive/10 p-4 mb-4">
         <WarningIcon className="h-10 w-10 text-destructive" />
       </div>
       <h1 className="text-xl font-semibold text-foreground mb-2">

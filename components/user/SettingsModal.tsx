@@ -631,7 +631,7 @@ export function SettingsModal({ open, onOpenChange, initialTab }: SettingsModalP
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="w-[94vw] !max-w-[1000px] sm:!max-w-[1000px] h-[88vh] sm:h-[85vh] overflow-hidden flex flex-col gap-0 p-0">
+      <DialogContent className="win win-settings w-[94vw] !max-w-[1000px] sm:!max-w-[1000px] h-[88vh] sm:h-[85vh] overflow-hidden flex flex-col gap-0 p-0">
         <DialogHeader className="px-5 pt-5 pb-4 border-b text-left sm:px-6 sm:pt-6">
           <DialogTitle>{t('title')}</DialogTitle>
           <DialogDescription>{t('description')}</DialogDescription>
@@ -704,7 +704,7 @@ export function SettingsModal({ open, onOpenChange, initialTab }: SettingsModalP
             <div className="shrink-0 border-b px-5 py-4 sm:px-6">
               <div className="flex max-w-2xl flex-wrap items-start justify-between gap-x-4 gap-y-1">
                 <div className="min-w-0">
-                  <h2 className="text-base font-semibold tracking-tight text-foreground">{activeMeta.label}</h2>
+                  <h2 className="win-h text-base font-semibold tracking-tight text-foreground">{activeMeta.label}</h2>
                   <p className="mt-0.5 text-sm text-muted-foreground">{activeMeta.description}</p>
                 </div>
                 <div className="pt-1">{statusLine}</div>

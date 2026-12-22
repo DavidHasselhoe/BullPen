@@ -46,7 +46,7 @@ export function ToggleSetting({
 /** Groups related rows into a single bordered card with hairline dividers. */
 export function SettingsCard({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
-    <div className={cn('rounded-xl border bg-card/30 px-4 divide-y divide-border/50', className)}>
+    <div className={cn('win-rows rounded-xl border bg-card/30 px-4 divide-y divide-border/50', className)}>
       {children}
     </div>
   );
@@ -57,7 +57,7 @@ export function SettingsGroup({ title, hint, children }: { title: string; hint?:
   return (
     <section className="space-y-3">
       <div>
-        <h3 className="text-sm font-semibold text-foreground">{title}</h3>
+        <h3 className="win-h text-sm font-semibold text-foreground">{title}</h3>
         {hint && <p className="mt-0.5 text-xs leading-snug text-muted-foreground">{hint}</p>}
       </div>
       {children}

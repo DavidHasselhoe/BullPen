@@ -44,13 +44,13 @@ export function AiTermsGate({ onAccept }: AiTermsGateProps) {
   };
 
   return (
-    <div className="flex flex-1 flex-col items-center justify-center gap-5 px-6 py-8 text-center overflow-y-auto">
+    <div className="bull-gate flex flex-1 flex-col items-center justify-center gap-5 px-6 py-8 text-center overflow-y-auto">
       <BullAiIcon pose="wave" size={96} />
 
       <div className="space-y-1.5">
         <div className="flex items-center justify-center gap-2">
-          <p className="text-sm font-semibold text-foreground">{t('askBull')}</p>
-          <span className="text-[11px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded bg-blue-500/10 text-blue-500">
+          <p className="bull-title text-sm font-semibold text-foreground">{t('askBull')}</p>
+          <span className="bull-beta text-[11px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded bg-blue-500/10 text-blue-500">
             {t('termsGateBeta')}
           </span>
         </div>

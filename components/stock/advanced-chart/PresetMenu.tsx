@@ -54,7 +54,7 @@ export function PresetMenu({ presets, onApply, onSave, onDelete }: Props) {
       </PopoverTrigger>
 
       {/* z above the z-[100] fullscreen modal — content portals to <body>. */}
-      <PopoverContent align="end" className="z-[110] w-72 p-0">
+      <PopoverContent align="end" className="chart-menu z-[110] w-72 p-0">
         {/* Save current view */}
         <div className="border-b border-border/60 p-2">
           <p className="px-1 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">

@@ -227,7 +227,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         showCloseButton={false}
-        className="top-[14vh] translate-y-0 gap-0 overflow-hidden rounded-2xl border-border/60 p-0 shadow-2xl shadow-black/30 sm:max-w-[640px]"
+        className="win-search top-[14vh] translate-y-0 gap-0 overflow-hidden rounded-2xl border-border/60 p-0 shadow-2xl shadow-black/30 sm:max-w-[640px]"
       >
         <DialogHeader className="sr-only">
           <DialogTitle>{t('dialogTitle')}</DialogTitle>
@@ -275,7 +275,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
                         <span className="flex h-8 w-8 shrink-0 items-center justify-center">
                           <CompanyLogo ticker={item.ticker} name={item.name} logoUrl={item.logo_url} size={24} />
                         </span>
-                        <span className="font-medium">{item.ticker}</span>
+                        <span className="srch-ticker font-medium">{item.ticker}</span>
                         <span className="min-w-0 flex-1 truncate text-muted-foreground">
                           {/* clamp-ok: company name in a single palette row, not a sentence */}
                           {item.name}
@@ -332,7 +332,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
                             logoUrl={result.logo_url}
                             size={32}
                           />
-                          <div className="min-w-0 flex-1">
+                          <div className="srch-hit min-w-0 flex-1">
                             <div className="flex items-center gap-1.5">
                               <span className="font-mono text-sm font-semibold tracking-tight">{result.ticker}</span>
                               {result.exchange && <span className={pillClass}>{result.exchange}</span>}
@@ -490,7 +490,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
           </CommandList>
 
           {/* Persistent hint bar — anchors the bottom of the fixed-height stage */}
-          <div className="flex shrink-0 items-center justify-between border-t border-border/60 bg-muted/20 px-4 py-2.5">
+          <div className="srch-keys flex shrink-0 items-center justify-between border-t border-border/60 bg-muted/20 px-4 py-2.5">
             <div className="flex items-center gap-3 text-[11px] text-muted-foreground">
               <span className="flex items-center gap-1">
                 <Kbd>↑</Kbd>

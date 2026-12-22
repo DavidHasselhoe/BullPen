@@ -50,9 +50,9 @@ export function QuotaIndicator({ feature, unit, className }: Props) {
   return (
     <div
       className={cn(
-        'inline-flex items-center gap-2 rounded-full border px-3 py-1 text-[11px]',
+        'quota-pill inline-flex items-center gap-2 rounded-full border px-3 py-1 text-[11px]',
         atLimit
-          ? 'border-amber-500/40 bg-amber-500/10 text-amber-300'
+          ? 'quota-full border-amber-500/40 bg-amber-500/10 text-amber-300'
           : 'border-border/60 bg-muted/20 text-muted-foreground',
         className,
       )}

@@ -98,7 +98,7 @@ export function ChatHistoryMenu({ conversationId, onSelect, onClose, onBeforeDel
   return (
     // ph-no-capture: a title is the start of the user's question, and PostHog
     // autocapture sends the text of any clicked button.
-    <div className="ph-no-capture absolute top-16 right-4 z-30 w-72 max-h-80 overflow-y-auto rounded-lg border border-border/40 bg-background shadow-lg py-1.5">
+    <div className="bull-history ph-no-capture absolute top-16 right-4 z-30 w-72 max-h-80 overflow-y-auto rounded-lg border border-border/40 bg-background shadow-lg py-1.5">
       {(history?.length ?? 0) > SEARCH_FROM && (
         <div className="px-2 pb-1.5">
           <Input

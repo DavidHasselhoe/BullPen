@@ -42,10 +42,10 @@ export default function ManageBillingPage() {
   }, [isAuthenticated, isLoading, router]);
 
   return (
-    <main className="mx-auto flex min-h-[60vh] max-w-md flex-col items-center justify-center gap-4 px-4 text-center">
+    <main className="note-page mx-auto flex min-h-[60vh] max-w-md flex-col items-center justify-center gap-4 px-4 text-center">
       {failed ? (
         <>
-          <p className="text-sm text-muted-foreground" role="alert">
+          <p className="note-lead text-sm text-muted-foreground" role="alert">
             {failed === 'no_subscription' ? t('manageBillingNoSubscription') : t('manageBillingFailed')}
           </p>
           <Button asChild variant="outline">
@@ -55,7 +55,7 @@ export default function ManageBillingPage() {
           </Button>
         </>
       ) : (
-        <p className="flex items-center gap-2 text-sm text-muted-foreground" role="status">
+        <p className="note-lead flex items-center gap-2 text-sm text-muted-foreground" role="status">
           <SpinnerIcon className="h-4 w-4 animate-spin" aria-hidden />
           {t('manageBillingOpening')}
         </p>

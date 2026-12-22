@@ -60,14 +60,14 @@ export function ChartAIPanel({ open, symbol, snapshot, onAction, onClose }: Prop
       animate={{ width: open ? (isMobile ? '100%' : PANEL_WIDTH) : 0, opacity: open ? 1 : 0.4 }}
       transition={{ type: 'tween', duration: 0.22, ease: 'easeOut' }}
       inert={!open}
-      className="relative z-20 h-full shrink-0 overflow-hidden border-l border-border/60 bg-background shadow-2xl"
+      className="bull-panel relative z-20 h-full shrink-0 overflow-hidden border-l border-border/60 bg-background shadow-2xl"
       aria-hidden={!open}
       aria-label={t('chartAiPanelAriaLabel', { symbol: ticker })}
     >
       <div className="absolute inset-y-0 right-0 flex h-full flex-col" style={{ width: isMobile ? '100vw' : PANEL_WIDTH }}>
-        <div className="flex h-16 shrink-0 items-center justify-between gap-2 border-b border-border/50 bg-muted/30 px-4">
+        <div className="bull-head flex h-16 shrink-0 items-center justify-between gap-2 border-b border-border/50 bg-muted/30 px-4">
           <div className="min-w-0 leading-tight">
-            <p className="text-sm font-semibold text-foreground">{t('chartToolbarAskBull')}</p>
+            <p className="bull-title text-sm font-semibold text-foreground">{t('chartToolbarAskBull')}</p>
             <p className="text-xs text-muted-foreground">{t('chartAiAnalyzing', { symbol: ticker })}</p>
           </div>
           <button

@@ -55,7 +55,7 @@ export function DeleteAccountDialog({ open, onOpenChange, isPro, onConfirm, onEx
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="sm:max-w-md" showCloseButton={!deleting}>
+      <DialogContent className="win sm:max-w-md" showCloseButton={!deleting}>
         <form onSubmit={handleDelete} className="space-y-4">
           <DialogHeader>
             <div className="mb-1 flex h-10 w-10 items-center justify-center rounded-full bg-destructive/10">

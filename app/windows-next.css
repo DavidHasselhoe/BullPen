@@ -1,0 +1,165 @@
+/* The windows and panels in Paper and Night: sign in and sign up, settings,
+   profile, Ask Bull, search, the fullscreen chart's bar and the error pages.
+   Same markup as the live look: everything here waits for html.look-next
+   (app/layout.tsx), so production is untouched. At the switch, drop the
+   html.look-next prefix. */
+
+/* ---- A window: one sheet, a whole title in the display face ------- */
+html.look-next .win { border-radius: 20px; background: var(--card); box-shadow: 0 24px 60px -24px oklch(0 0 0 / 0.35); }
+html.look-next .win [data-slot='dialog-title'],
+html.look-next .win .win-h,
+html.look-next .bull-title { font-family: var(--font-display); font-weight: 500; letter-spacing: -0.015em; text-wrap: balance; }
+html.dark.look-next .win [data-slot='dialog-title'],
+html.dark.look-next .win .win-h,
+html.dark.look-next .bull-title { font-weight: 600; }
+html.look-next .win [data-slot='dialog-title'] { font-size: 26px; line-height: 1.15; letter-spacing: -0.02em; }
+html.look-next .win [data-slot='dialog-description'] { font-size: 15px; line-height: 1.5; text-wrap: pretty; }
+/* 44px to hit, 16px to look at. */
+html.look-next .win > [data-slot='dialog-close'] { z-index: 2; opacity: 1; color: var(--muted-foreground); }
+html.look-next .win > [data-slot='dialog-close']:hover { color: var(--foreground); }
+html.look-next .win > [data-slot='dialog-close']::after { content: ''; position: absolute; inset: -14px; }
+
+/* ---- Sign in and sign up ------------------------------------------ */
+/* Taller than a short screen: the sheet scrolls inside and keeps its edges and its way out. */
+html.look-next .win-auth { max-width: min(440px, calc(100% - 24px)); padding: 0; overflow: hidden; }
+html.look-next .win-auth > div:first-child { max-height: calc(100dvh - 26px); padding: 32px; overflow-y: auto; overscroll-behavior: contain; }
+html.look-next .win-auth [data-slot='dialog-header'] { padding-right: 24px; text-align: left; }
+html.look-next .win-auth [data-slot='dialog-title'] { font-size: 30px; line-height: 1.1; letter-spacing: -0.025em; }
+html.look-next .win-auth span.bg-background { background: var(--card); font-size: 13px; text-transform: none; }
+html.look-next .win-auth [data-slot='tabs-list'] { height: 44px; padding: 4px; border-radius: 999px; background: var(--secondary); }
+html.look-next .win-auth [data-slot='tabs-trigger'] { border: 0; border-radius: 999px; color: var(--muted-foreground); }
+html.look-next .win-auth [data-slot='tabs-trigger'][data-state='active'] { background: var(--segment-on); color: var(--foreground); box-shadow: 0 1px 2px oklch(0 0 0 / 0.08), 0 4px 12px -4px oklch(0 0 0 / 0.12); }
+html.look-next .win-auth form .text-xs { font-size: 13px; }
+@media (max-height: 840px) {
+  html.look-next .win-auth > div:first-child { padding-block: 20px; }
+  html.look-next .win-auth > div:first-child > :not(:last-child) { margin-block: 0 14px; }
+  html.look-next .win-auth form > :not(:last-child) { margin-block: 0 12px; }
+  html.look-next .win-auth [data-slot='dialog-title'] { font-size: 28px; }
+  html.look-next .win-auth [data-slot='dialog-header'] { gap: 4px; }
+}
+
+/* ---- Settings and profile ----------------------------------------- */
+html.look-next .win-settings h2.win-h { font-size: 22px; line-height: 1.2; }
+html.look-next .win-settings h3.win-h { font-size: 19px; line-height: 1.25; }
+html.look-next .win-settings aside { background: none; }
+html.look-next .win-settings :is(aside, nav) button { border-radius: 10px; }
+html.look-next .win-settings .text-xs { font-size: 13px; line-height: 1.45; }
+html.look-next .win-settings .text-\[11px\] { font-size: 12px; }
+html.look-next .win-settings .uppercase { font-size: 13px; font-weight: 500; letter-spacing: 0; text-transform: none; }
+html.look-next .win-settings .font-mono { font-family: inherit; }
+/* Rows on ruled lines: a card inside a card says nothing more. */
+html.look-next .win-settings .win-rows { padding: 0; border-width: 1px 0; border-radius: 0; background: none; }
+html.look-next .win-settings .win-rows > * { border-color: var(--border-subtle); }
+html.look-next .win-settings .rounded-xl:not(.win-rows) { border-radius: 16px; background: none; }
+html.look-next .win-settings [role='radio'] { border-radius: 12px; }
+html.look-next .win-settings [role='radio'][aria-checked='true'] { background: var(--muted); }
+html.look-next .win-settings li.bg-background { border-radius: 12px; background: none; }
+html.look-next .win-settings input:not([type='file']) { background: none; }
+html.look-next .win [data-slot='dialog-header'] { text-align: left; }
+@media (pointer: coarse), (max-width: 639px) {
+  html.look-next .win :is([data-slot='button'], [data-slot='select-trigger'], input:not([type='checkbox'], [type='file']), #default-homepage, #time-zone),
+  html.look-next .win-settings nav button { min-height: 44px; }
+  html.look-next .win-settings li button { width: 40px; height: 44px; }
+  html.look-next .win-settings .rounded-xl button:not([role='switch'], .absolute) { min-height: 44px; }
+  html.look-next .win-settings [role='switch'] { position: relative; }
+  html.look-next .win-settings [role='switch']::after { content: ''; position: absolute; inset: -14px -8px; }
+}
+
+/* ---- Search -------------------------------------------------------- */
+html.look-next .win-search { border-color: var(--border); border-radius: 20px; background: var(--card); box-shadow: 0 24px 60px -24px oklch(0 0 0 / 0.4); }
+html.look-next .win-search [cmdk-group-heading] { font-size: 13px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--muted-foreground); }
+html.look-next .win-search [cmdk-input] { font-size: 17px; }
+html.look-next .win-search [cmdk-item] { border-radius: 12px; font-size: 15px; }
+html.look-next .win-search .text-\[11px\] { font-size: 12px; }
+html.look-next .win-search [cmdk-list] p { font-size: 13px; }
+html.look-next .win-search .srch-keys { background: none; }
+/* The name leads, the ticker follows small and dim (DESIGN.md, the Name-First Rule). */
+html.look-next .win-search .srch-hit { display: flex; flex-direction: column-reverse; }
+html.look-next .win-search .srch-hit > span { font-size: 15px; font-weight: 500; line-height: 1.35; color: var(--foreground); }
+html.look-next .win-search :is(.srch-hit .font-mono, .srch-ticker) { font-family: var(--font-geist-mono), monospace; font-size: 12px; font-weight: 400; letter-spacing: 0; color: var(--muted-foreground); }
+html.look-next .win-search .srch-ticker { order: 1; }
+html.look-next .win-search .srch-ticker + span { flex: 0 1 auto; font-weight: 500; color: var(--foreground); }
+html.look-next .win-search .srch-ticker ~ kbd { order: 2; }
+@media (max-width: 639px) {
+  html.look-next .win-search { top: calc(12px + env(safe-area-inset-top)); max-width: calc(100% - 24px); }
+  html.look-next .win-search [cmdk-list] { height: 52dvh; }
+}
+/* Arrow keys and esc mean nothing without a keyboard. */
+@media (pointer: coarse), (max-width: 639px) { html.look-next .win-search .srch-keys { display: none; } }
+
+/* ---- Ask Bull: the side panel, the chart's panel and the chat ------ */
+html.look-next .bull-panel { border-color: var(--border); box-shadow: none; }
+html.look-next .bull-panel .bull-head { border-color: var(--border); background: none; }
+html.look-next .bull-head .bull-title { font-size: 20px; line-height: 1.25; }
+html.look-next .bull-gate .bull-title { font-size: 26px; line-height: 1.15; }
+html.look-next .bull-gate :is(p:not(.bull-title), li) { max-width: 34ch; margin-inline: auto; font-size: 14px; line-height: 1.55; }
+html.look-next .bull-gate li { max-width: none; }
+html.look-next .bull-gate ul { max-width: 340px; }
+html.look-next .bull-gate button { min-height: 44px; border-radius: 8px; }
+html.look-next .bull-gate > .w-full { max-width: 260px; }
+html.look-next .bull-gate > ul.w-full { max-width: 340px; }
+html.look-next .bull-beta { border-radius: 999px; padding: 2px 8px; background: var(--muted); color: var(--muted-foreground); font-size: 12px; font-weight: 500; letter-spacing: 0; text-transform: none; }
+
+html.look-next .bull-hello .bull-title { font-size: 30px; line-height: 1.1; letter-spacing: -0.025em; }
+html.look-next .bull-hello p:not(.bull-title) { max-width: 36ch; margin-top: 8px; font-size: 15px; line-height: 1.5; }
+html.look-next .bull-chat .bull-ask { padding-block: 8px; border-color: var(--border); background: var(--card); font-size: 14px; line-height: 1.4; color: var(--foreground); }
+html.look-next .bull-chat .bull-ask:hover { border-color: var(--muted-foreground); }
+html.look-next .bull-chat .bull-you { background: var(--secondary); color: var(--foreground); font-size: 15px; }
+html.look-next .bull-chat .bull-reply { font-size: 15px; line-height: 1.6; }
+html.look-next .bull-chat .bull-reply :is(h1, h2, h3) { margin-top: 18px; font-family: var(--font-display); font-weight: 500; line-height: 1.25; letter-spacing: -0.01em; }
+html.dark.look-next .bull-chat .bull-reply :is(h1, h2, h3) { font-weight: 600; }
+html.look-next .bull-chat .bull-reply h1 { font-size: 22px; }
+html.look-next .bull-chat .bull-reply h2 { font-size: 20px; }
+html.look-next .bull-chat .bull-reply h3 { font-size: 18px; }
+html.look-next .bull-chat .bull-reply :is(h1, h2, h3):first-child { margin-top: 0; }
+/* The figures and answers Bull lays out as cards. */
+html.look-next .bull-chat .rounded-xl.border:not(.bull-ask, textarea) { border-color: var(--border); border-radius: 16px; background: var(--card); font-size: 13px; }
+html.look-next .bull-chat :is(.text-\[10px\], .text-\[11px\]) { font-size: 12px; }
+html.look-next .bull-chat .uppercase { letter-spacing: 0; text-transform: none; }
+html.look-next .bull-chat .text-xs { font-size: 13px; }
+html.look-next .bull-chat form { border-color: var(--border); }
+html.look-next .bull-chat textarea { background: var(--card); }
+@media (pointer: coarse), (max-width: 639px) {
+  /* Under 16px, an iPhone zooms the page when the box is tapped. */
+  html.look-next .bull-chat textarea { font-size: 16px; }
+  html.look-next .bull-panel .bull-head button { width: 44px; height: 44px; }
+  html.look-next .bull-chat button.w-8 { width: 44px; height: 44px; }
+  html.look-next .bull-chat button.h-9 { height: 44px; }
+  html.look-next .bull-why a { min-height: 44px; }
+}
+html.look-next .bull-history { border-color: var(--border); border-radius: 16px; background: var(--popover); }
+html.look-next .bull-history .text-xs { font-size: 13px; }
+html.look-next .bull-history .font-mono { font-family: inherit; font-size: 12px; }
+html.look-next .bull-why-head { flex-wrap: wrap; gap: 4px 10px; }
+html.look-next .bull-why .bull-why-head > span { font-family: var(--font-display); font-size: 22px; font-weight: 500; font-variant-numeric: tabular-nums lining-nums; }
+html.dark.look-next .bull-why .bull-why-head > span { font-weight: 600; }
+html.look-next .bull-why .text-sm { font-size: 15px; line-height: 1.6; }
+html.look-next .quota-pill { font-size: 12px; }
+html.look-next .quota-pill > span { opacity: 1; }
+/* amber-300 is 1.6:1 on ivory. */
+html.look-next .quota-pill.quota-full { color: var(--neutral-text); }
+
+/* ---- The fullscreen chart's bar and menus -------------------------- */
+html.look-next .chart-bar { border-color: var(--border); }
+html.look-next .chart-bar .chart-name { font-family: var(--font-display); font-size: 20px; font-weight: 500; }
+html.dark.look-next .chart-bar .chart-name { font-weight: 600; }
+/* On a phone the tools ran off the right edge and took the close button with them. */
+@media (max-width: 639px) {
+  html.look-next .chart-bar { position: relative; gap: 4px 12px; padding: 8px 12px; }
+  html.look-next .chart-bar button { min-width: 40px; min-height: 40px; justify-content: center; }
+  html.look-next .chart-bar > .ml-auto { flex-wrap: wrap; gap: 4px; margin-left: 0; }
+  html.look-next .chart-bar > .ml-auto > button:last-child { position: absolute; top: 8px; right: 8px; width: 44px; height: 44px; }
+  html.look-next .chart-bar > :first-child { min-height: 44px; align-items: center; }
+}
+html.look-next .chart-menu { border-radius: 16px; }
+html.look-next .chart-menu .text-\[11px\] { font-size: 12px; }
+html.look-next .chart-menu .uppercase { font-size: 13px; font-weight: 500; letter-spacing: 0; text-transform: none; }
+
+/* ---- Not found, something went wrong, opening billing -------------- */
+html.look-next .note-page h3 { font-family: var(--font-display); font-size: 34px; font-weight: 500; line-height: 1.1; letter-spacing: -0.025em; }
+html.dark.look-next .note-page h3 { font-weight: 600; }
+html.look-next .note-page h3 + p { margin-top: 10px; font-size: 16px; line-height: 1.5; }
+html.look-next .note-page .note-badge { background: var(--muted); }
+html.look-next .note-page .note-badge svg { color: var(--foreground); }
+html.look-next .note-page .note-lead { font-family: var(--font-display); font-size: 24px; font-weight: 500; line-height: 1.3; letter-spacing: -0.015em; color: var(--foreground); text-wrap: balance; }
+html.dark.look-next .note-page .note-lead { font-weight: 600; }

@@ -132,7 +132,7 @@ export function AuthModal({ open, onOpenChange, initialMode = 'login', redirectT
           locally: a variable redefinition doesn't retroactively change an
           already-inherited `color` value unless something re-references the
           variable within the overridden subtree. */}
-      <DialogContent className={cn('max-w-md p-0 sm:p-8 gap-0 text-foreground', forceLight && 'landing-force-light')}>
+      <DialogContent className={cn('win win-auth max-w-md p-0 sm:p-8 gap-0 text-foreground', forceLight && 'landing-force-light')}>
         <motion.div
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}

@@ -83,10 +83,10 @@ export function ChartToolbar({
   const CHART_TYPES = getChartTypes(t);
 
   return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-border/60 px-4 py-2.5">
+    <div className="chart-bar flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-border/60 px-4 py-2.5">
       {/* Symbol + price */}
       <div className="flex items-baseline gap-2">
-        <span className="text-sm font-bold tracking-tight text-foreground">{symbol}</span>
+        <span className="chart-name text-sm font-bold tracking-tight text-foreground">{symbol}</span>
         {price != null && price > 0 && (
           <>
             <span className="text-sm font-semibold tabular-nums text-foreground">

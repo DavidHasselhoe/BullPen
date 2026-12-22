@@ -132,8 +132,8 @@ export function WhyTodayView({ ticker, price, change, changePct }: Props) {
     : words.filter((w) => (w.trim() ? ++seen <= shown : seen < shown)).join('');
 
   return (
-    <div className="flex-1 min-h-0 overflow-y-auto px-5 py-5 scrollbar-hide">
-      <div className="flex items-center gap-2 mb-4">
+    <div className="bull-why flex-1 min-h-0 overflow-y-auto px-5 py-5 scrollbar-hide">
+      <div className="bull-why-head flex items-center gap-2 mb-4">
         <span className="text-sm font-semibold text-foreground">${ticker}</span>
         <span className={cn(
           'text-sm font-medium tabular-nums',

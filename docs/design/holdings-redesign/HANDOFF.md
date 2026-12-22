@@ -310,9 +310,16 @@ Three kinds of page:
 - **CSS only, under `html.look-next`, no route copy:** marketing, legal, glossary and stock lists in `components/landing/landing-styles.css`; login, register, one-message pages and the shared sign-in screen's title (`.auth-gate-title`) in `app/globals.css`.
 - **CSS only, through `sp-*` classes in `components/discover-next/subpages.css`:** everything in phase 4, and phase 5 apart from the Academy. `sp-only` marks parts that show in the new look only. `sp-hit` gives a small control a 44px tap area on phones.
 
+**The windows (2026-12-22):** sign in and sign up, the age check, Settings, profile, delete account, Ask Bull (side panel, `/tools/ai-chat`, chart panel, Why it moved), search, the fullscreen chart's bar and menus, and the not found, error and opening billing messages. CSS only, all in `app/windows-next.css` under `html.look-next`, through class hooks: `win` (any window), `win-auth`, `win-settings`, `win-search`, `bull-*`, `chart-*`, `quota-*`, `note-*`. Another dialog joins by adding `win` to its `DialogContent`. The one exception is `AdvancedChart.tsx`: the canvas needs hex, so it picks the Paper pair from the `look-next` class once, when it loads.
+- Fixed in the new look only, still broken live until the switch: the sign-up window is cut off on screens under about 800px tall and does not scroll, and the fullscreen chart's close button is off screen on phones.
+- Fixed on both looks: Ctrl+K with Caps Lock on opens search.
+- Seen with a made-up user injected from the browser, never a real account: Settings, profile, delete account, age check and Ask Bull. No real chat message was sent. The error and billing messages were seen as copied markup, not by causing the error.
+- About 45 other dialogs (create list, alert, paywall, import and so on) keep their old titles.
+- Known on both looks: Esc in the chart's Indicators menu closes the whole chart.
+
 Fixed on both looks along the way: `/cookies` is readable, a final quiz that fails to save says so, the table page buttons have names for screen readers, fund amounts use one number format (`fmtUsd`), and page buttons no longer push the stock table sideways on phones.
 
-At the switch: make the `html.look-next` rules the default, delete the old landing hero and the old branch of each `next` prop, move the three route copies onto their live addresses, and drop `sp-only` parts' hiding rule.
+At the switch: make the `html.look-next` rules the default, delete the old landing hero and the old branch of each `next` prop, move the three route copies onto their live addresses, and drop `sp-only` parts' hiding rule. Drop the prefix in `app/windows-next.css` too, and the `PAPER` check's `.look-next` in `AdvancedChart.tsx`.
 
 Left:
 1. Never checked with a real account: signed-in views (phase 5 was seen with sample data on a temporary page, since deleted), a real signup, Stripe checkout, connecting a broker, and a valid invite link. `/terms` is a Termly embed that does not load locally, so check it on the preview.
