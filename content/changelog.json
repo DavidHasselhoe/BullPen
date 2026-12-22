@@ -1,5 +1,58 @@
 [
   {
+    "date": "2026-12-22",
+    "entries": [
+      {
+        "type": "fixed",
+        "text": "The windows for adding, buying more of and selling a holding now show amounts in the stock's own currency. Before, they always showed dollars",
+        "highlight": true
+      },
+      {
+        "type": "improved",
+        "text": "The picture you get when you share your portfolio's day has a new design with a larger chart, and a day with no change now says flat",
+        "highlight": true
+      },
+      {
+        "type": "fixed",
+        "text": "In the full screen chart, Esc now closes only the menu you have open, and the close button stays on screen on phones"
+      },
+      {
+        "type": "fixed",
+        "text": "If an Academy lesson cannot be loaded or a final quiz result cannot be saved, the page now tells you"
+      },
+      {
+        "type": "fixed",
+        "text": "The sign-up window can now be scrolled on short screens"
+      },
+      {
+        "type": "fixed",
+        "text": "On phones, the page buttons under long tables no longer push the table sideways"
+      },
+      {
+        "type": "fixed",
+        "text": "The Ctrl+K search shortcut now works with Caps Lock on"
+      },
+      {
+        "type": "improved",
+        "text": "Notifications about how your portfolio opened and ended the day are now translated into all six languages"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-21",
+    "entries": [
+      {
+        "type": "fixed",
+        "text": "Market Calendar no longer loses a day's earnings reports when one of its data sources is down",
+        "highlight": true
+      },
+      {
+        "type": "fixed",
+        "text": "If a saved Deep Dive or portfolio cannot be deleted, the page now tells you"
+      }
+    ]
+  },
+  {
     "date": "2026-12-17",
     "entries": [
       {
