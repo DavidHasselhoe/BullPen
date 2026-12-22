@@ -317,8 +317,8 @@ At the switch: make the `html.look-next` rules the default, delete the old landi
 Left:
 1. Never checked with a real account: signed-in views (phase 5 was seen with sample data on a temporary page, since deleted), a real signup, Stripe checkout, connecting a broker, and a valid invite link. `/terms` is a Termly embed that does not load locally, so check it on the preview.
 2. For David: the cookie policy says there are no analytics cookies, but the cookie banner offers optional analytics. The legal text was left alone.
-3. For David: every translation calls Bull's picks "recommendations" or "tips" (French: "conseils", which means advice). English avoids those words. The new sentence follows the existing wording so the page stays consistent.
-4. Hand-written, later runs keep them: `pickRecordSentence` in all six languages, `courseFinalQuizSaveFailed` in de, es and fr, and the six zh `notifOpenTitle*` / `notifRecapTitle*` lines.
+3. Bull's picks are never called recommendations, tips or advice in any language (changed 2026-12-22, David's decision): no "valg", de/fr "Pick", es "selección", ja "ピック", zh "选股". The word is in `lib/i18n/glossaries`. Only the "this is not advice" lines keep the old words.
+4. Hand-written, later runs keep them (not `--force`): the `pick*` texts named above, `courseFinalQuizSaveFailed` in de, es and fr, and the six zh `notifOpenTitle*` / `notifRecapTitle*` lines.
 
 ## What is left (2026-12-14)
 
