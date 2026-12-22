@@ -1,34 +1,7 @@
 /* The landing page in Paper and Night (DESIGN.md §8), loaded by app/next/page.tsx.
-   Everything is scoped to .landing-next, so the live page is untouched. */
-
-/* The landing's own token names, pointed at the app's. `inherit` takes the
-   app's value for names both share: var(--border) here would be a cycle. */
-.bullpen-landing-root.landing-next {
-  --bg: var(--background);
-  --bg-2: var(--background);
-  --surface: var(--card);
-  --surface-2: var(--secondary);
-  --border: inherit;
-  --border-strong: color-mix(in oklab, var(--foreground) 24%, transparent);
-  --fg: var(--foreground);
-  --fg-muted: var(--body);
-  --fg-dim: var(--muted-foreground);
-  --up: var(--gain-text);
-  --down: var(--loss-text);
-  --info: inherit;
-  --warn: var(--neutral-text);
-  --warn-soft: color-mix(in oklab, var(--neutral-text) 14%, transparent);
-  background: transparent; /* the body's paper grain shows through */
-}
-.landing-next .logo-mark-light { display: block; }
-.landing-next .logo-mark-dark { display: none; }
-html.dark .landing-next .logo-mark-light { display: none; }
-html.dark .landing-next .logo-mark-dark { display: block; }
-html:not(.dark) .landing-next :is(.cdemo, .benefit-mark) img { filter: none; }
-
-/* One flat fill for the main button: no glow, no sweep. */
-.landing-next .btn-primary, .landing-next .btn-primary:hover { box-shadow: none; }
-.landing-next .btn-primary::after { display: none; }
+   Everything is scoped to .landing-next, so the live page is untouched.
+   The colours and buttons it shares with the other marketing pages are at the
+   end of landing-styles.css. */
 
 /* ── Hero ── */
 .landing-next .ln-hero { padding: 72px 0 40px; }

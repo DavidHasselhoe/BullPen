@@ -37,7 +37,7 @@ export default function GlossaryPage() {
               They are the same ones behind every tooltip in the app.
             </p>
             {entries.map(([term, entry]) => (
-              <div key={term}>
+              <div className="doc-row" key={term}>
                 <h3>
                   {canonicalTerms.has(term) ? (
                     <Link href={`/glossary/${glossarySlug(term)}`}>{term}</Link>

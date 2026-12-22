@@ -454,6 +454,12 @@
   line-height: 1.6;
 }
 
+/* The export also paints the whole document near-black, which put this page's
+   dark text on a dark box: /cookies could not be read. */
+.bullpen-landing-root .legal-doc [data-custom-class='body'],
+.bullpen-landing-root .legal-doc [data-custom-class='body'] * {
+  background: transparent !important;
+}
 .bullpen-landing-root .legal-doc [data-custom-class='title'],
 .bullpen-landing-root .legal-doc [data-custom-class='title'] * {
   color: var(--fg) !important;
@@ -1875,3 +1881,140 @@
     color: var(--fg-dim);
   }
 }
+
+/* ═══ Paper and Night (DESIGN.md §8) ═══════════════════════════════════════
+   html.look-next is only set while the /next preview is on, so nothing below
+   touches the live look. Every page with this root moves together: marketing,
+   help, legal, glossary and the stock lists. The landing adds landing-next.css. */
+
+/* The landing's own token names, pointed at the app's. `inherit` takes the
+   app's value for names both share: var(--border) here would be a cycle. */
+html.look-next .bullpen-landing-root {
+  --accent: var(--brand);
+  --accent-soft: var(--brand-soft);
+  --accent-glow: var(--brand-glow);
+  --accent-ink: var(--brand-ink);
+  --bg: var(--background);
+  --bg-2: var(--background);
+  --surface: var(--card);
+  --surface-2: var(--secondary);
+  --border: inherit;
+  --border-strong: color-mix(in oklab, var(--foreground) 24%, transparent);
+  --fg: var(--foreground);
+  --fg-muted: var(--body);
+  --fg-dim: var(--muted-foreground);
+  --up: var(--gain-text);
+  --down: var(--loss-text);
+  --info: inherit;
+  --warn: var(--neutral-text);
+  --warn-soft: color-mix(in oklab, var(--neutral-text) 14%, transparent);
+  /* Numbers sit in Geist with even-width figures, as in the rest of the new look. */
+  --font-mono: var(--font-geist-sans);
+  --font-geist-mono: var(--font-geist-sans);
+  background: transparent; /* the body's paper grain shows through */
+}
+html.look-next .bullpen-landing-root .logo-mark-light { display: block; }
+html.look-next .bullpen-landing-root .logo-mark-dark { display: none; }
+html.look-next.dark .bullpen-landing-root .logo-mark-light { display: none; }
+html.look-next.dark .bullpen-landing-root .logo-mark-dark { display: block; }
+html.look-next:not(.dark) .bullpen-landing-root :is(.cdemo, .benefit-mark) img { filter: none; }
+
+/* One flat fill for the main button: no glow, no sweep. */
+html.look-next .bullpen-landing-root .btn-primary, html.look-next .bullpen-landing-root .btn-primary:hover { box-shadow: none; }
+html.look-next .bullpen-landing-root .btn-primary::after { display: none; }
+
+/* Header and page title */
+html.look-next .content-layer > header { border-bottom-color: transparent !important; }
+html.look-next .content-layer > header a { display: inline-flex; align-items: center; min-height: 44px; }
+html.look-next .bullpen-landing-root main h1 {
+  margin: 0 0 16px !important;
+  font-family: var(--font-display);
+  font-size: clamp(38px, 5.2vw, 64px) !important;
+  font-weight: 500 !important;
+  letter-spacing: -0.03em !important;
+  line-height: 1.05;
+  text-wrap: balance;
+}
+html.look-next .bullpen-landing-root main h2 {
+  font-family: var(--font-display);
+  font-size: 24px !important;
+  font-weight: 500 !important;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+html.look-next.dark .bullpen-landing-root main :is(h1, h2) { font-weight: 600 !important; }
+
+/* Reading pages: section titles on the left, the text beside them. */
+html.look-next .legal-doc { max-width: none; font-size: 16px; }
+html.look-next .legal-doc p, html.look-next .legal-doc li { line-height: 1.6; text-wrap: pretty; }
+html.look-next .legal-doc > * { min-width: 0; }
+html.look-next .legal-doc > p, html.look-next .legal-doc > div > p { color: var(--fg-muted); }
+html.look-next .legal-doc > h1 + p { max-width: 640px; font-size: 18px; }
+html.look-next .legal-doc > h2 { margin: 48px 0 12px; padding-top: 24px; border-top: 0; }
+/* The hairline runs the full width, above both columns. */
+html.look-next .legal-doc > h2::before { content: ''; position: absolute; left: 0; right: 0; margin-top: -24px; border-top: 1px solid var(--border); }
+html.look-next .legal-doc { position: relative; }
+html.look-next .legal-doc a:not(.btn) { color: var(--fg); text-decoration-color: var(--border-strong); text-underline-offset: 4px; }
+html.look-next .legal-doc a:not(.btn):hover { text-decoration-color: currentColor; }
+html.look-next .legal-doc > :is(ul, ol) { margin: 8px 0 16px; padding-left: 22px; list-style: disc; }
+html.look-next .legal-doc > ol { list-style: decimal; }
+html.look-next .legal-doc > :is(ul, ol) li { margin: 8px 0; padding-left: 4px; }
+html.look-next .legal-doc > :is(ul, ol) li::marker { color: var(--fg-dim); }
+html.look-next .bullpen-landing-root .legal-doc [data-custom-class] :is(h1, h2) { font-family: var(--font-display) !important; }
+html.look-next .legal-doc [data-custom-class='body'] * { border-color: var(--border) !important; }
+html.look-next .legal-doc > h3 { font-size: 17px; font-weight: 600; }
+html.look-next .doc-row { padding: 22px 0; border-top: 1px solid var(--border); }
+html.look-next .doc-row h3 { margin: 0 0 6px; font-size: 17px; font-weight: 600; line-height: 1.4; }
+html.look-next .doc-row p { margin: 0; }
+html.look-next .doc-row:first-of-type { margin-top: 32px; }
+html.look-next .legal-doc > .doc-row + p { margin-top: 32px; }
+html.look-next .founders-note { max-width: none; background: var(--card); }
+html.look-next .alt-table-scroll { background: var(--card); border-radius: 18px; }
+@media (min-width: 900px) {
+  html.look-next .legal-doc { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); column-gap: 64px; }
+  html.look-next .legal-doc > * { grid-column: 2; }
+  /* Everything before the first section title is the introduction, or a page without sections. */
+  html.look-next .legal-doc > :not(h2, h2 ~ *) { grid-column: 1 / -1; }
+  html.look-next .legal-doc > h2 { grid-column: 1; }
+  html.look-next .legal-doc > h2 + * { margin-top: 48px; padding-top: 26px; }
+  html.look-next .legal-doc > h2 + .alt-table-scroll { margin-top: 72px; padding-top: 0; }
+  html.look-next .legal-doc > :is(p, ul, ol) { max-width: 680px; }
+  html.look-next .doc-row { display: grid; grid-template-columns: subgrid; }
+  html.look-next .doc-row p { max-width: 680px; }
+}
+
+/* The policies: Termly's own page in a frame is black on white whatever our
+   theme is, so it gets a sheet of white paper to sit on. */
+html.look-next .bullpen-landing-root main > iframe { display: block; max-width: 920px; border-radius: 18px !important; background: #fff; color-scheme: light; }
+html.look-next .legal-doc > [data-custom-class='body'] { max-width: 760px; }
+
+/* Contact, changelog, roadmap */
+html.look-next .bullpen-landing-root main > div:has(> form) { margin-left: 0 !important; }
+html.look-next .page-column, html.look-next .changelog-list { max-width: none; margin: 0; }
+html.look-next .changelog-date { font-family: var(--font-display); font-size: 20px; font-weight: 500; letter-spacing: -0.01em; text-transform: none; color: var(--fg); }
+html.look-next .changelog-date-group { margin: 0; padding: 28px 0; border-top: 1px solid var(--border); }
+html.look-next .changelog-items { gap: 14px; }
+html.look-next .changelog-item { gap: 14px; font-size: 16px; text-wrap: pretty; }
+html.look-next .changelog-item > span:last-child { max-width: 680px; }
+/* Kinds of change are not gains or losses: ink, not colour. The word says which. */
+html.look-next .changelog-pill { width: 76px; margin-top: 1px; padding: 1px 0; border: 1px solid var(--border-strong); background: transparent; color: var(--fg-muted); font-size: 12px; font-weight: 500; letter-spacing: 0; text-transform: none; }
+html.look-next .changelog-pill--new { border-color: var(--fg); background: transparent; color: var(--fg); font-weight: 600; }
+@media (min-width: 900px) {
+  html.look-next .changelog-date-group { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 0 64px; }
+}
+@media (max-width: 560px) {
+  html.look-next .changelog-item { flex-direction: column; gap: 6px; }
+}
+html.look-next .bullpen-landing-root {
+  --accent-heat-1: color-mix(in oklab, var(--foreground) 22%, transparent);
+  --accent-heat-2: color-mix(in oklab, var(--foreground) 45%, transparent);
+  --accent-heat-3: color-mix(in oklab, var(--foreground) 70%, transparent);
+}
+html.look-next .activity-heatmap-cell--4 { background: var(--fg); }
+
+/* Stock lists */
+html.look-next .bullpen-landing-root main > nav :is(a) { min-height: 44px !important; padding: 0 16px !important; background: var(--card); }
+html.look-next .bullpen-landing-root main > nav a:hover { border-color: var(--border-strong) !important; }
+html.look-next .bullpen-landing-root main > section li > a:hover, html.look-next .bullpen-landing-root main tbody tr:hover { background: color-mix(in oklab, var(--foreground) 4%, transparent); }
+html.look-next .bullpen-landing-root main > section > h2 + p { margin-top: 6px !important; }

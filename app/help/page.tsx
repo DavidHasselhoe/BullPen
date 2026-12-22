@@ -31,7 +31,7 @@ export default function HelpCenterPage() {
             <h1>Help Center</h1>
             <p>Answers to the questions we hear most.</p>
             {FAQ_ITEMS.map((item, i) => (
-              <div key={i}>
+              <div className="doc-row" key={i}>
                 <h3>{item.q}</h3>
                 <p>{item.a}</p>
               </div>
