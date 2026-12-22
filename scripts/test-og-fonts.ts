@@ -14,7 +14,7 @@ import assert from 'node:assert/strict';
 import { loadOgFont } from '../lib/render/og-fonts';
 
 // Every family/weight/style combination the render entry points request:
-// app/opengraph-image.tsx, app/api/og/share/[id]/route.tsx and
+// app/opengraph-image.tsx, lib/render/share-card.tsx and
 // lib/instagram/render/slides.tsx (loadSlideFonts).
 const REQUESTED: Array<[string, number, boolean]> = [
   ['Geist', 400, false],
@@ -22,6 +22,7 @@ const REQUESTED: Array<[string, number, boolean]> = [
   ['Geist Mono', 500, false],
   ['Geist Mono', 600, false],
   ['Instrument Serif', 400, true],
+  ['Newsreader', 500, false],
 ];
 
 /** TTF and OTF magic numbers. Satori reads these; it cannot read WOFF2. */

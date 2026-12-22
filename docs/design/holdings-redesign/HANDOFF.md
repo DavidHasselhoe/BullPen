@@ -318,6 +318,8 @@ Fixed on both looks along the way: `/cookies` is readable, a final quiz that fai
 
 At the switch: make the `html.look-next` rules the default, delete the old landing hero and the old branch of each `next` prop, move the three route copies onto their live addresses, and drop `sp-only` parts' hiding rule. Drop the prefix in `app/windows-next.css` too, and the `PAPER` check's `.look-next` in `AdvancedChart.tsx`.
 
+The portfolio share picture (`lib/render/share-card.tsx`, served by `/api/og/share/[id]`) is in Paper for everyone, not behind `/next`: chat apps fetch it without the preview cookie. Same look as `app/opengraph-image.tsx`. At the switch, also delete `public/screenshots/` and `scripts/capture-landing-screenshots.js`: only the old upgrade page shows them.
+
 Left:
 1. Never checked with a real account: signed-in views (phase 5 was seen with sample data on a temporary page, since deleted), a real signup, Stripe checkout, connecting a broker, and a valid invite link. `/terms` is a Termly embed that does not load locally, so check it on the preview.
 2. For David: the cookie policy says there are no analytics cookies, but the cookie banner offers optional analytics. The legal text was left alone.

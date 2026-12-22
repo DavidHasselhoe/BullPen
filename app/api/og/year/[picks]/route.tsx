@@ -83,7 +83,7 @@ export async function GET(request: NextRequest, context: { params: Promise<{ pic
 
   return new ImageResponse(
     logos ? <Tall story={story} logos={logos} /> : (
-      // The app's dark theme, resolved: Satori cannot read CSS variables (see app/api/og/share).
+      // The app's dark theme, resolved: Satori cannot read CSS variables (see lib/render/share-card.tsx).
       <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', padding: '52px 72px', backgroundColor: '#070b09', color: '#fafafa', fontFamily: 'Geist' }}>
         <div style={{ display: 'flex', fontSize: 52, fontWeight: 700, letterSpacing: -1 }}>2026 in stocks</div>
         <div style={{ display: 'flex', flex: 1, flexDirection: 'column', justifyContent: 'center', gap: 14 }}>
