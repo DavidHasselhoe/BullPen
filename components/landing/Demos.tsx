@@ -22,6 +22,7 @@ import { BullAiIcon } from '@/components/ai/BullAiIcon';
 import { CompanyLogo } from '@/components/company/CompanyLogo';
 import { GLOSSARY } from '@/lib/finance/glossary';
 import type { LandingEconomy } from '@/lib/landing/economy-snapshot';
+import type { LandingAcademy, LandingBrief } from '@/lib/landing/live-cards';
 import type { LandingStock } from '@/lib/landing/stock-answers';
 import { arcPath } from '@/components/finance/HealthRing';
 import { useBrushReveal } from '@/hooks/use-brush-reveal';
@@ -506,7 +507,7 @@ export function EconomyDemo({ economy }: { economy?: LandingEconomy | null }) {
 // sees it: the real first five courses of Foundations, the first one open, the
 // rest of the course list summed up by unit. Same zigzag (nodeOffset) as the
 // app, drawn at a fixed row height so the connector needs no measuring. Titles,
-// icons, lesson counts and units are academy_courses as of 2026-11-26.
+// icons, lesson counts and units are academy_courses as of 2026-12-22.
 const PATH_COURSES = [
   { slug: 'what-is-a-stock', title: 'What is a Stock?', lessons: 5, Icon: PriceUpIcon },
   { slug: 'reading-a-stock-price', title: 'Why Stocks Move', lessons: 5, Icon: NewsIcon },
@@ -518,12 +519,50 @@ const PATH_UNITS = [
   { label: 'Foundations', courses: 8, pro: false },
   { label: 'Money & Mindset', courses: 6, pro: false },
   { label: 'Research a Company', courses: 4, pro: true },
-  { label: 'Strategies', courses: 2, pro: true },
+  { label: 'Strategies', courses: 3, pro: true },
   { label: 'Advanced', courses: 5, pro: true },
 ];
 const PATH_TOTAL = PATH_UNITS.reduce((n, u) => n + u.courses, 0);
 const PATH_ROW = 56;
 const PATH_STEP = 130; // ms between nodes
+
+/** The new Academy page in one card: the band of parts sized by their lessons, then the first part open and the rest folded. */
+export function AcademyListDemo({ academy }: { academy: LandingAcademy }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const phase = usePhase(ref);
+  const { parts, first } = academy;
+  const step = 60;
+  const settled = useSettled(phase, (parts.length + first.length + 1) * step + 300);
+  const sum = (k: 'courses' | 'lessons') => parts.reduce((n, p) => n + p[k], 0);
+  const more = parts[0].courses - first.length;
+  return (
+    <div ref={ref} className="demo" data-phase={phase} data-settled={settled || undefined}>
+      <DemoHead title="Academy" when={`${sum('courses')} courses, ${sum('lessons')} lessons`} />
+      <div className="demo-body">
+        <div className="aldemo-band" aria-hidden>
+          {parts.map((p, i) => <span key={p.label} className="demo-rise" style={{ ...d(i * step), flex: p.lessons }}><i />{i + 1}</span>)}
+        </div>
+        <p className="aldemo-part">1 · {parts[0].label}<span>{parts[0].courses} courses</span></p>
+        <ul className="aldemo-list">
+          {first.map((c, i) => (
+            <li key={c.slug} className="demo-rise" style={d((i + 1) * step)}>
+              <DemoLink href={`/academy/${c.slug}`} card="academy" className="aldemo-row" arrow={false}>
+                <span className="dlink-text">{c.title}</span>
+                <span className="aldemo-n">{c.lessons} lessons</span>
+              </DemoLink>
+            </li>
+          ))}
+          {more > 0 && <li className="aldemo-row aldemo-n demo-rise" style={d((first.length + 1) * step)}>and {more} more</li>}
+        </ul>
+        {parts.slice(1).map((p, i) => (
+          <p key={p.label} className="aldemo-part demo-rise" style={d((first.length + 1 + i) * step)}>
+            {i + 2} · {p.label}<span>{p.courses} courses{p.pro && ' · Pro'}</span>
+          </p>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 export function AcademyDemo() {
   const ref = useRef<HTMLDivElement>(null);
@@ -598,11 +637,30 @@ export function AcademyDemo() {
 // ── Your market in a minute ──────────────────────────────────────────────────
 // The TL;DR of the real 2026-11-02 Daily Brief (daily_briefs), whole: the
 // landing shows it sentence by sentence rather than cutting it off.
+/** A brief as Home shows it: **bold** words and underlined $TICKERs. */
+const briefText = (text: string) => text.split(/(\*\*[^*]+\*\*|\$[A-Z]{1,5}\b)/).map((part, i) =>
+  part.startsWith('**') ? <b key={i}>{part.slice(2, -2)}</b> : /^\$[A-Z]+$/.test(part) ? <Tk key={i} s={part.slice(1)} /> : part);
+
 const Tk = ({ s }: { s: string }) => <span className="bdemo-tk mono">${s}</span>;
 
-export function DailyBriefDemo() {
+/** `brief` is the latest real one (the new look); without it this is the Nov 2 example. */
+export function DailyBriefDemo({ brief }: { brief?: LandingBrief | null }) {
   const ref = useRef<HTMLDivElement>(null);
   const phase = usePhase(ref);
+  if (brief) {
+    return (
+      <div ref={ref} className="demo" data-phase={phase}>
+        <DemoHead title="Daily brief" when={shortDay(brief.date)} />
+        <div className="demo-body">
+          <p className="bdemo-title">{briefText(brief.title)}</p>
+          <p className="bdemo-text demo-rise" style={d(150)}>{briefText(brief.text)}</p>
+          <a href="#pricing" className="bdemo-link demo-rise" style={d(450)}>
+            Read the full brief with Pro <ArrowUpRightIcon size={15} aria-hidden />
+          </a>
+        </div>
+      </div>
+    );
+  }
   return (
     <div ref={ref} className="demo" data-phase={phase}>
       <DemoHead title="Daily Brief" when="Example from Nov 2" />

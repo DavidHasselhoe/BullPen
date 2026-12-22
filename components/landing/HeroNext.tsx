@@ -80,8 +80,8 @@ function Answer({ s, shown, onSignUp }: { s: LandingStock; shown: boolean; onSig
  * The hero of the new landing page: the stock in the headline is a picker and
  * its answer sits right under it.
  *
- * It moves to the next stock by itself. The clock is the thin bar in the
- * active chip, a CSS animation whose end picks the next one, so pausing it
+ * It moves to the next stock by itself. The clock is the thin bar along the
+ * picker's lower edge, a CSS animation whose end picks the next one, so pausing it
  * (hover, keyboard focus, off screen, the pause button) is one CSS property
  * and reduced motion, where the bar is not drawn, never starts it. Picking a
  * stock by hand stops it: from there the visitor is in charge.
@@ -130,44 +130,31 @@ export function HeroNext({ stocks, index, setIndex, onSignUp }: {
             <span className={current ? 'sr-only' : undefined}> your stocks</span>
           </h1>
           {current && (
-            <DropdownMenu modal={false} open={menuOpen} onOpenChange={setMenuOpen}>
-              <DropdownMenuTrigger className="ln-pick" aria-label={`Showing ${current.name}. Pick another stock`}>
-                <span className="ln-pick-label" style={{ width }}>
-                  <span key={current.ticker} ref={measure} className="ln-pick-word">
-                    <CompanyLogo ticker={current.ticker} name={current.name} size={64} className="ln-pick-logo" />
-                    {current.name}
+            <div className="ln-pick-row">
+              <DropdownMenu modal={false} open={menuOpen} onOpenChange={setMenuOpen}>
+                <DropdownMenuTrigger className="ln-pick" aria-label={`Showing ${current.name}. Pick another stock`}>
+                  <span className="ln-pick-label" style={{ width }}>
+                    <span key={current.ticker} ref={measure} className="ln-pick-word">
+                      <CompanyLogo ticker={current.ticker} name={current.name} size={64} className="ln-pick-logo" />
+                      {current.name}
+                    </span>
                   </span>
-                </span>
-                <ChevronDownIcon className="ln-pick-chevron" aria-hidden />
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="start" className="min-w-56">
-                <DropdownMenuRadioGroup value={current.ticker} onValueChange={pick}>
-                  {stocks.map((s) => (
-                    <DropdownMenuRadioItem key={s.ticker} value={s.ticker} className="min-h-11">
-                      <CompanyLogo ticker={s.ticker} name={s.name} size={22} /> {s.name}
-                    </DropdownMenuRadioItem>
-                  ))}
-                </DropdownMenuRadioGroup>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          )}
-        </div>
-        <p className="ln-sub">
-          Pick a stock you own or like. BullPen tells you why it moved, if the company is healthy and what the numbers mean, in plain English.
-        </p>
-
-        <div className="ln-picks">
-          {current && (
-            <div className="ln-chips" role="group" aria-label="Pick a stock">
-              {stocks.map((s, i) => (
-                <button key={s.ticker} type="button" className="ln-chip" aria-pressed={i === index} onClick={() => pick(s.ticker)}>
-                  <CompanyLogo ticker={s.ticker} name={s.name} size={22} />
-                  <span className="ln-chip-name">{s.name}</span>
-                  {i === index && auto && stocks.length > 1 && (
-                    <span className="ln-clock" aria-hidden onAnimationEnd={() => setIndex((n) => (n + 1) % stocks.length)} />
+                  <ChevronDownIcon className="ln-pick-chevron" aria-hidden />
+                  {auto && stocks.length > 1 && (
+                    // Keyed, so every stock starts a fresh clock.
+                    <span key={`clock-${current.ticker}`} className="ln-clock" aria-hidden onAnimationEnd={() => setIndex((n) => (n + 1) % stocks.length)} />
                   )}
-                </button>
-              ))}
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="start" className="min-w-56">
+                  <DropdownMenuRadioGroup value={current.ticker} onValueChange={pick}>
+                    {stocks.map((s) => (
+                      <DropdownMenuRadioItem key={s.ticker} value={s.ticker} className="min-h-11">
+                        <CompanyLogo ticker={s.ticker} name={s.name} size={22} /> {s.name}
+                      </DropdownMenuRadioItem>
+                    ))}
+                  </DropdownMenuRadioGroup>
+                </DropdownMenuContent>
+              </DropdownMenu>
               {stocks.length > 1 && (
                 <button type="button" className="ln-pause" aria-label={auto ? 'Stop changing stocks' : 'Change stocks by itself'} onClick={() => setAuto((a) => !a)}>
                   {auto ? <PauseIcon size={20} aria-hidden /> : <PlayIcon size={20} aria-hidden />}
@@ -175,6 +162,12 @@ export function HeroNext({ stocks, index, setIndex, onSignUp }: {
               )}
             </div>
           )}
+        </div>
+        <p className="ln-sub">
+          Pick a stock you own or like. BullPen tells you why it moved, if the company is healthy and what the numbers mean, in plain English.
+        </p>
+
+        <div className="ln-picks">
           <HeroSearch />
         </div>
         <p className="ln-trust">Free plan, no card needed. Stocks, ETFs, crypto and commodities.</p>

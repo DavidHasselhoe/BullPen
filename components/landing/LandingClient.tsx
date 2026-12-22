@@ -20,6 +20,7 @@ import { FAQ } from './FAQ';
 import { FinalCTA } from './FinalCTA';
 import { Footer } from './Footer';
 import type { LandingEconomy } from '@/lib/landing/economy-snapshot';
+import type { LandingAcademy, LandingBrief } from '@/lib/landing/live-cards';
 import type { LandingStock } from '@/lib/landing/stock-answers';
 import './landing-styles.css';
 
@@ -27,7 +28,7 @@ import './landing-styles.css';
 const HeroNext = dynamic(() => import('./HeroNext').then((m) => m.HeroNext));
 
 /** `stocks` is only passed by the Paper and Night preview (app/next/page.tsx) and turns the new look on. */
-export function LandingClient({ economy = null, stocks }: { economy?: LandingEconomy | null; stocks?: LandingStock[] } = {}) {
+export function LandingClient({ economy = null, stocks, academy, brief }: { economy?: LandingEconomy | null; stocks?: LandingStock[]; academy?: LandingAcademy | null; brief?: LandingBrief | null } = {}) {
   const router = useRouter();
   const { isAuthenticated } = useAuth();
   // Light is the default for now (David evaluating it live, 2026-09) — see
@@ -100,7 +101,7 @@ export function LandingClient({ economy = null, stocks }: { economy?: LandingEco
       <div className="content-layer">
         <Nav onSignIn={() => openSignIn('nav')} onSignUp={() => openSignUp('nav')} isDarkLanding={stocks ? undefined : isDarkLanding} />
         {stocks ? <HeroNext stocks={stocks} index={stockIndex} setIndex={setStockIndex} onSignUp={() => openSignUp('hero')} /> : <Hero onSignUp={() => openSignUp('hero')} />}
-        <Benefits economy={economy} stock={stocks?.[stockIndex]} onSignUp={() => openSignUp('bull_demo')} />
+        <Benefits economy={economy} stock={stocks?.[stockIndex]} academy={academy} brief={brief} onSignUp={() => openSignUp('bull_demo')} />
         <Explore />
         <Pricing onSignUp={() => openSignUp('pricing')} onSubscribe={openSubscribe} />
         <FAQ />

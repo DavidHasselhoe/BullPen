@@ -1,10 +1,11 @@
 import type { ComponentType, ReactNode } from 'react';
 import type { LandingEconomy } from '@/lib/landing/economy-snapshot';
+import type { LandingAcademy, LandingBrief } from '@/lib/landing/live-cards';
 import type { LandingStock } from '@/lib/landing/stock-answers';
 import { QUOTAS } from '@/lib/billing/quotas';
 import { BullAiIcon } from '@/components/ai/BullAiIcon';
 import { SectionHeading } from './Atoms';
-import { AcademyDemo, BullDemo, DailyBriefDemo, EconomyDemo, HealthDemo, PlainEnglishDemo, WatchlistDemo } from './Demos';
+import { AcademyDemo, AcademyListDemo, BullDemo, DailyBriefDemo, EconomyDemo, HealthDemo, PlainEnglishDemo, WatchlistDemo } from './Demos';
 
 /**
  * What a beginner gets, free first. Each card holds a live copy of the app's
@@ -17,7 +18,7 @@ interface Benefit {
   id: string;
   title: string;
   body: string;
-  demo: ComponentType<{ economy?: LandingEconomy | null; stock?: LandingStock; onSignUp?: () => void }>;
+  demo: ComponentType<{ economy?: LandingEconomy | null; stock?: LandingStock; brief?: LandingBrief | null; onSignUp?: () => void }>;
   /** wide: full row, copy beside the demo on desktop. strip: wide, one tone darker. */
   span?: 'wide' | 'strip';
   pro?: boolean;
@@ -77,8 +78,11 @@ const BENEFITS: Benefit[] = [
   },
 ];
 
-/** `stock` is the one picked in the new hero; without it the two single-stock cards keep their NVIDIA capture. */
-export function Benefits({ economy = null, stock, onSignUp }: { economy?: LandingEconomy | null; stock?: LandingStock; onSignUp?: () => void }) {
+/**
+ * `stock` is the one picked in the new hero; without it the two single-stock cards keep their NVIDIA capture.
+ * `academy` and `brief` also come with the new look only; without them the old path and example brief show.
+ */
+export function Benefits({ economy = null, stock, academy, brief, onSignUp }: { economy?: LandingEconomy | null; stock?: LandingStock; academy?: LandingAcademy | null; brief?: LandingBrief | null; onSignUp?: () => void }) {
   return (
     <section id="features" className="landing-section">
       <div className="wrap">
@@ -100,7 +104,9 @@ export function Benefits({ economy = null, stock, onSignUp }: { economy?: Landin
               <div className="benefit-demo">{/* A new stock is a new card: it plays again if it is off screen, and just changes if it is being read. */}
                 {b.id === 'plain-english' || b.id === 'health'
                   ? <b.demo key={stock?.ticker} stock={stock} />
-                  : <b.demo economy={economy} onSignUp={onSignUp} />}</div>
+                  : b.id === 'academy' && academy
+                    ? <AcademyListDemo academy={academy} />
+                    : <b.demo economy={economy} brief={brief} onSignUp={onSignUp} />}</div>
             </article>
           ))}
         </div>

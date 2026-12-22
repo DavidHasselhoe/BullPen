@@ -7,7 +7,11 @@
 .landing-next .ln-hero { padding: 72px 0 40px; }
 .landing-next .ln-title { display: grid; justify-items: start; gap: 14px; font-size: clamp(40px, 7.4vw, 92px); letter-spacing: -0.045em; line-height: 1; }
 .landing-next .ln-title h1 { margin: 0; font-size: 1em; font-weight: 500; text-wrap: balance; }
+.landing-next .ln-pick-row { display: flex; align-items: center; gap: 12px; max-width: 100%; }
 .landing-next .ln-pick {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
   display: inline-flex;
   align-items: center;
   gap: 0.2em;
@@ -30,36 +34,16 @@
 .landing-next .ln-sub { margin: 28px 0 0; max-width: 620px; font-size: clamp(17px, 1.5vw, 20px); line-height: 1.5; color: var(--fg-muted); text-wrap: pretty; }
 
 .landing-next .ln-picks { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 28px; }
-.landing-next .ln-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.landing-next .ln-chip {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 0 14px 0 9px;
-  overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: var(--card);
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--fg);
-  cursor: pointer;
-  transition: border-color 200ms;
-}
-.landing-next .ln-chip:hover { border-color: var(--border-strong); }
-.landing-next .ln-chip[aria-pressed='true'] { border-color: var(--fg); }
 /* The clock: 8 seconds to read an answer. Its animationend moves to the next stock. */
-.landing-next .ln-clock { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--fg); transform-origin: 0 50%; animation: ln-clock 8s linear both; }
+.landing-next .ln-clock { position: absolute; left: 0.55em; right: 0.55em; bottom: 0; height: 3px; border-radius: 3px 3px 0 0; background: var(--fg); transform-origin: 0 50%; animation: ln-clock 8s linear both; }
 .landing-next [data-away] .ln-clock, .landing-next [data-paused] .ln-clock,
 .landing-next .wrap:has(:is(.ln-title, .ln-picks, .ln-stage) :focus-visible) .ln-clock { animation-play-state: paused; }
 @media (hover: hover) {
-  .landing-next .wrap:has(:is(.ln-pick, .ln-picks, .ln-stage):hover) .ln-clock { animation-play-state: paused; }
+  .landing-next .wrap:has(:is(.ln-pick-row, .ln-picks, .ln-stage):hover) .ln-clock { animation-play-state: paused; }
 }
-.landing-next .ln-pause { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--border); border-radius: 999px; background: transparent; color: var(--fg-muted); cursor: pointer; }
+.landing-next .ln-pause { display: grid; flex-shrink: 0; place-items: center; width: 44px; height: 44px; border: 1px solid var(--border); border-radius: 999px; background: transparent; color: var(--fg-muted); cursor: pointer; }
 .landing-next .ln-pause:hover { color: var(--fg); }
-.landing-next .hero-search { width: 240px; }
+.landing-next .hero-search { width: 340px; max-width: 100%; }
 .landing-next .hero-search input { min-height: 44px; border-color: var(--border); background: var(--card); }
 .landing-next .hero-search-list { background: var(--popover); }
 .landing-next .hero-search-option[aria-selected='true'] { background: var(--secondary); }
@@ -129,6 +113,21 @@
 .landing-next .hdemo-sig.down { color: var(--fg-dim) !important; }
 .landing-next .hdemo-badge, .landing-next .cdemo-badge { background: var(--secondary) !important; border-color: transparent; color: var(--fg) !important; }
 
+/* The Academy card: the page's own band and course list, small. */
+.landing-next .aldemo-band { display: flex; gap: 4px; margin-bottom: 14px; }
+.landing-next .aldemo-band span { min-width: 0; font-size: 12px; font-weight: 600; color: var(--fg); }
+.landing-next .aldemo-band i { display: block; height: 28px; margin-bottom: 6px; background: var(--border); }
+.landing-next .aldemo-band span:first-child i { border-radius: 8px 0 0 8px; }
+.landing-next .aldemo-band span:last-child i { border-radius: 0 8px 8px 0; }
+.landing-next .aldemo-part { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; padding: 9px 0; border-top: 1px solid var(--border); font-family: var(--font-display); font-size: 18px; font-weight: 500; color: var(--fg); }
+.landing-next .aldemo-part span, .landing-next .aldemo-n { font-family: var(--font-sans); font-size: 13px; font-weight: 400; font-variant-numeric: tabular-nums; color: var(--fg-dim); }
+.landing-next .aldemo-list { margin: 0; padding: 0; list-style: none; }
+.landing-next .aldemo-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 40px; border-top: 1px solid var(--border-subtle, var(--border)); font-size: 15px; color: var(--fg); }
+.landing-next .aldemo-row .aldemo-n { flex-shrink: 0; }
+.landing-next .aldemo-row.aldemo-n { font-size: 13px; color: var(--fg-dim); }
+.landing-next .bdemo-title { font-family: var(--font-display); font-size: 22px; font-weight: 500; letter-spacing: -0.01em; }
+.landing-next .bdemo-title .bdemo-tk { font-family: inherit; font-size: inherit; }
+
 .landing-next .explore-title { font-size: 22px; }
 .landing-next .explore-card:hover .explore-arrow { color: var(--fg); }
 .landing-next .explore-card { border-top-color: var(--border); }
@@ -147,10 +146,6 @@ html.dark .landing-next :is(.headline, .benefit-title, .explore-title, .ln-facts
   .landing-next .ln-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 700px) {
-  /* Logos only: the picker above already says the name, and one row keeps the answer near the top. */
-  .landing-next .ln-chips { gap: 6px; }
-  .landing-next .ln-chip { width: 44px; justify-content: center; padding: 0; }
-  .landing-next .ln-chip-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .landing-next .ln-hero { padding: 36px 0 16px; }
   .landing-next .ln-title { gap: 10px; }
   .landing-next .ln-sub { margin-top: 20px; }
@@ -171,5 +166,6 @@ html.dark .landing-next :is(.headline, .benefit-title, .explore-title, .ln-facts
 /* The company links in the demo cards: a full tap area on phones. */
 @media (pointer: coarse), (max-width: 639px) {
   .landing-next :is(.demo-co-link, .wdemo-link) { position: relative; }
+  .landing-next .aldemo-row { min-height: 44px; }
   .landing-next :is(.demo-co-link, .wdemo-link)::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 44px; transform: translateY(-50%); }
 }

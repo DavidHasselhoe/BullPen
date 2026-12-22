@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation';
 import { LandingClient } from '@/components/landing/LandingClient';
 import { getCurrentUserId } from '@/lib/auth/server-session';
 import { getLandingEconomy } from '@/lib/landing/economy-snapshot';
+import { getLandingAcademy, getLandingBrief } from '@/lib/landing/live-cards';
 import { getLandingStocks } from '@/lib/landing/stock-answers';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { PRICING } from '@/lib/billing/entitlements';
@@ -78,11 +79,14 @@ export default async function LandingPage({
     if (userId) redirect('/dashboard');
   }
 
-  const [economy, stocks] = await Promise.all([getLandingEconomy(), next ? getLandingStocks() : undefined]);
+  const [economy, stocks, academy, brief] = await Promise.all([
+    getLandingEconomy(),
+    ...(next ? [getLandingStocks(), getLandingAcademy(), getLandingBrief()] as const : []),
+  ]);
   return (
     <>
       <JsonLd data={APP_JSON_LD} />
-      <LandingClient economy={economy} stocks={stocks} />
+      <LandingClient economy={economy} stocks={stocks} academy={academy} brief={brief} />
     </>
   );
 }
