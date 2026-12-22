@@ -184,6 +184,7 @@ export function Pricing({ onSignUp, onSubscribe }: Props) {
             return (
               <div
                 key={p.name}
+                className={p.highlight ? 'plan-card is-pro' : 'plan-card'}
                 style={{
                   background: 'var(--surface)',
                   // A firmer border marks Pro; no gradient or resting glow

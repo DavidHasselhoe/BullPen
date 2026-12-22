@@ -14,7 +14,8 @@ interface Props {
   // escape hatch) or light (default) variant — passed through to UserMenu so
   // its portaled dropdown forces the matching shadcn tokens. See
   // LandingClient's isDarkLanding.
-  isDarkLanding: boolean;
+  // Undefined in the Paper and Night preview, which follows the app's own theme.
+  isDarkLanding: boolean | undefined;
 }
 
 export function Nav({ onSignIn, onSignUp, isDarkLanding }: Props) {
@@ -134,7 +135,7 @@ export function Nav({ onSignIn, onSignUp, isDarkLanding }: Props) {
                 Open dashboard
                 <Icon name="arrowRight" size={14} />
               </Link>
-              <UserMenu forceDark={isDarkLanding} forceLight={!isDarkLanding} />
+              <UserMenu forceDark={isDarkLanding === true} forceLight={isDarkLanding === false} />
             </>
           ) : (
             <>

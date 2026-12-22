@@ -1,6 +1,7 @@
 'use client';
 
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/hooks/use-auth';
 import { startCheckout } from '@/lib/billing/checkout';
@@ -19,9 +20,14 @@ import { FAQ } from './FAQ';
 import { FinalCTA } from './FinalCTA';
 import { Footer } from './Footer';
 import type { LandingEconomy } from '@/lib/landing/economy-snapshot';
+import type { LandingStock } from '@/lib/landing/stock-answers';
 import './landing-styles.css';
 
-export function LandingClient({ economy = null }: { economy?: LandingEconomy | null } = {}) {
+// Its own chunk, so the live page does not download the new hero.
+const HeroNext = dynamic(() => import('./HeroNext').then((m) => m.HeroNext));
+
+/** `stocks` is only passed by the Paper and Night preview (app/next/page.tsx) and turns the new look on. */
+export function LandingClient({ economy = null, stocks }: { economy?: LandingEconomy | null; stocks?: LandingStock[] } = {}) {
   const router = useRouter();
   const { isAuthenticated } = useAuth();
   // Light is the default for now (David evaluating it live, 2026-09) — see
@@ -88,11 +94,11 @@ export function LandingClient({ economy = null }: { economy?: LandingEconomy | n
     // preference or ThemeProvider's guest default. See UserMenu's
     // forceDark/forceLight and AuthModal's forceLight, and the
     // .landing-force-light rule in app/globals.css.
-    <div ref={rootRef} className="bullpen-landing-root landing-light-preview">
+    <div ref={rootRef} className={stocks ? 'bullpen-landing-root landing-next' : 'bullpen-landing-root landing-light-preview'}>
 
       <div className="content-layer">
-        <Nav onSignIn={() => openSignIn('nav')} onSignUp={() => openSignUp('nav')} isDarkLanding={isDarkLanding} />
-        <Hero onSignUp={() => openSignUp('hero')} />
+        <Nav onSignIn={() => openSignIn('nav')} onSignUp={() => openSignUp('nav')} isDarkLanding={stocks ? undefined : isDarkLanding} />
+        {stocks ? <HeroNext stocks={stocks} onSignUp={() => openSignUp('hero')} /> : <Hero onSignUp={() => openSignUp('hero')} />}
         <Benefits economy={economy} onSignUp={() => openSignUp('bull_demo')} />
         <Explore />
         <Pricing onSignUp={() => openSignUp('pricing')} onSubscribe={openSubscribe} />
@@ -108,7 +114,7 @@ export function LandingClient({ economy = null }: { economy?: LandingEconomy | n
             onOpenChange={setAuthOpen}
             initialMode={authMode}
             redirectTo={redirectTo}
-            forceLight={!isDarkLanding}
+            forceLight={!stocks && !isDarkLanding}
           />
         </Suspense>
       )}

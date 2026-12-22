@@ -1,0 +1,193 @@
+/* The landing page in Paper and Night (DESIGN.md §8), loaded by app/next/page.tsx.
+   Everything is scoped to .landing-next, so the live page is untouched. */
+
+/* The landing's own token names, pointed at the app's. `inherit` takes the
+   app's value for names both share: var(--border) here would be a cycle. */
+.bullpen-landing-root.landing-next {
+  --bg: var(--background);
+  --bg-2: var(--background);
+  --surface: var(--card);
+  --surface-2: var(--secondary);
+  --border: inherit;
+  --border-strong: color-mix(in oklab, var(--foreground) 24%, transparent);
+  --fg: var(--foreground);
+  --fg-muted: var(--body);
+  --fg-dim: var(--muted-foreground);
+  --up: var(--gain-text);
+  --down: var(--loss-text);
+  --info: inherit;
+  --warn: var(--neutral-text);
+  --warn-soft: color-mix(in oklab, var(--neutral-text) 14%, transparent);
+  background: transparent; /* the body's paper grain shows through */
+}
+.landing-next .logo-mark-light { display: block; }
+.landing-next .logo-mark-dark { display: none; }
+html.dark .landing-next .logo-mark-light { display: none; }
+html.dark .landing-next .logo-mark-dark { display: block; }
+html:not(.dark) .landing-next :is(.cdemo, .benefit-mark) img { filter: none; }
+
+/* One flat fill for the main button: no glow, no sweep. */
+.landing-next .btn-primary, .landing-next .btn-primary:hover { box-shadow: none; }
+.landing-next .btn-primary::after { display: none; }
+
+/* ── Hero ── */
+.landing-next .ln-hero { padding: 72px 0 40px; }
+.landing-next .ln-title { display: grid; justify-items: start; gap: 14px; font-size: clamp(40px, 7.4vw, 92px); letter-spacing: -0.045em; line-height: 1; }
+.landing-next .ln-title h1 { margin: 0; font-size: 1em; font-weight: 500; text-wrap: balance; }
+.landing-next .ln-pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2em;
+  max-width: 100%;
+  padding: 0.12em 0.3em 0.14em 0.2em;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--fg);
+  font-weight: 500;
+  letter-spacing: inherit;
+  cursor: pointer;
+  transition: border-color 150ms;
+}
+.landing-next .ln-pick:hover, .landing-next .ln-pick[data-state='open'] { border-color: var(--border-strong); }
+.landing-next .ln-pick-label { display: inline-block; overflow-x: clip; white-space: nowrap; text-align: left; transition: width 420ms cubic-bezier(0.65, 0, 0.35, 1); }
+.landing-next .ln-pick-word { display: inline-flex; align-items: center; gap: 0.18em; animation: ln-in 420ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+.landing-next .ln-pick-logo { width: 0.72em !important; height: 0.72em !important; min-width: 0 !important; min-height: 0 !important; }
+.landing-next .ln-pick-chevron { width: 0.34em; height: 0.34em; flex-shrink: 0; color: var(--fg-dim); }
+.landing-next .ln-sub { margin: 28px 0 0; max-width: 620px; font-size: clamp(17px, 1.5vw, 20px); line-height: 1.5; color: var(--fg-muted); text-wrap: pretty; }
+
+.landing-next .ln-picks { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 28px; }
+.landing-next .ln-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.landing-next .ln-chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 14px 0 9px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--card);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--fg);
+  cursor: pointer;
+  transition: border-color 200ms;
+}
+.landing-next .ln-chip:hover { border-color: var(--border-strong); }
+.landing-next .ln-chip[aria-pressed='true'] { border-color: var(--fg); }
+/* The clock: 8 seconds to read an answer. Its animationend moves to the next stock. */
+.landing-next .ln-clock { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--fg); transform-origin: 0 50%; animation: ln-clock 8s linear both; }
+.landing-next [data-away] .ln-clock, .landing-next [data-paused] .ln-clock,
+.landing-next .wrap:has(:is(.ln-title, .ln-picks, .ln-stage) :focus-visible) .ln-clock { animation-play-state: paused; }
+@media (hover: hover) {
+  .landing-next .wrap:has(:is(.ln-pick, .ln-picks, .ln-stage):hover) .ln-clock { animation-play-state: paused; }
+}
+.landing-next .ln-pause { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--border); border-radius: 999px; background: transparent; color: var(--fg-muted); cursor: pointer; }
+.landing-next .ln-pause:hover { color: var(--fg); }
+.landing-next .hero-search { width: 240px; }
+.landing-next .hero-search input { min-height: 44px; border-color: var(--border); background: var(--card); }
+.landing-next .hero-search-list { background: var(--popover); }
+.landing-next .hero-search-option[aria-selected='true'] { background: var(--secondary); }
+.landing-next .ln-trust { margin: 16px 0 0; font-size: 14px; color: var(--fg-dim); }
+
+.landing-next .ln-stage { display: grid; margin-top: 28px; overflow: hidden; border: 1px solid var(--border); border-radius: 20px; background: var(--card); }
+.landing-next .ln-answer { grid-area: 1 / 1; display: flex; flex-direction: column; min-width: 0; visibility: hidden; }
+.landing-next .ln-answer[data-shown] { visibility: visible; animation: ln-in 420ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+.landing-next .ln-say { flex: 1; padding: 44px 48px 36px; }
+.landing-next .ln-say[data-dir='up'] { background: radial-gradient(48% 120% at 55% 0%, color-mix(in oklab, var(--gain) 24%, transparent), transparent 72%); }
+.landing-next .ln-say[data-dir='down'] { background: radial-gradient(48% 120% at 55% 0%, color-mix(in oklab, var(--loss) 20%, transparent), transparent 72%); }
+.landing-next .ln-headline { margin: 0; font-size: clamp(26px, 4.2vw, 52px); font-weight: 500; letter-spacing: -0.035em; line-height: 1.08; text-wrap: balance; }
+.landing-next .ln-move { white-space: nowrap; }
+.landing-next .ln-why { margin: 16px 0 0; max-width: 32em; font-family: var(--font-display); font-size: clamp(19px, 1.9vw, 24px); line-height: 1.4; color: var(--fg); text-wrap: pretty; }
+.landing-next .ln-source { margin: 14px 0 0; font-size: 13px; line-height: 1.5; color: var(--fg-dim); }
+.landing-next .ln-facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin: 0; padding: 28px 48px; border-top: 1px solid var(--border); }
+.landing-next .ln-facts dt { font-size: 14px; color: var(--fg-muted); }
+.landing-next .ln-facts dd { margin: 4px 0 0; font-family: var(--font-display); font-size: 28px; font-weight: 500; letter-spacing: -0.02em; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.landing-next .ln-facts dd.ln-note { margin-top: 6px; font-family: var(--font-sans); font-size: 13px; font-weight: 400; letter-spacing: 0; line-height: 1.45; color: var(--fg-dim); }
+.landing-next .ln-act { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; padding: 20px 48px; border-top: 1px solid var(--border); }
+.landing-next .ln-link { display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; font-weight: 500; text-decoration: underline; text-decoration-color: var(--border-strong); text-underline-offset: 4px; }
+.landing-next .ln-link:hover { text-decoration-color: currentColor; }
+@keyframes ln-in { from { opacity: 0; transform: translateY(8px); } }
+@keyframes ln-clock { from { transform: scaleX(0); } }
+
+/* Pricing and the FAQ start on the same left edge as every other section. */
+.landing-next #pricing .wrap > div { justify-content: flex-start !important; }
+.landing-next #pricing .pricing-grid { max-width: none !important; }
+.landing-next #faq .wrap > div:not(.section-heading) { margin-left: 0 !important; align-items: flex-start !important; text-align: left !important; }
+
+/* ── The sections below: calm rows on hairlines, titles in the display face ── */
+.landing-next .landing-section { padding: 88px 0; }
+.landing-next .section-heading { margin: 0 0 40px; max-width: 760px; text-align: left; }
+.landing-next .section-heading p { margin-left: 0; font-size: 17px; }
+.landing-next .headline { font-family: var(--font-display); font-weight: 500; letter-spacing: -0.03em; line-height: 1.08; }
+.landing-next .section-heading h2 { font-size: clamp(32px, 4vw, 48px); }
+
+.landing-next .benefits-grid { grid-template-columns: minmax(0, 1fr); gap: 0; }
+.landing-next .benefit-card, .landing-next .benefit-card.is-wide, .landing-next .benefit-card.is-strip {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 24px 72px;
+  align-items: center;
+  overflow: visible;
+  padding: 56px 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+  border-radius: 0;
+  background: none;
+}
+.landing-next .benefit-card:hover { box-shadow: none; transform: none; }
+.landing-next .benefit-copy, .landing-next .is-wide .benefit-copy { padding: 0; align-self: center; }
+.landing-next .benefit-title, .landing-next .explore-title, .landing-next .plan-card > div:first-child span { font-family: var(--font-display); font-weight: 500 !important; }
+.landing-next .benefit-title { font-size: 30px; text-wrap: balance; }
+.landing-next .benefit-body { font-size: 16px; }
+.landing-next .benefit-pro { font-family: var(--font-sans); letter-spacing: 0; }
+.landing-next .benefit-demo, .landing-next .is-wide .benefit-demo { min-width: 0; margin: 0; border-radius: 18px; background: var(--card); }
+/* Strong and weak are not a gain and a loss: ink says it, the word beside it names it. */
+.landing-next :is(.hdemo-bar, .hdemo-dot, .cdemo-bar) { background: var(--fg) !important; }
+.landing-next :is(.hdemo-bar, .hdemo-dot).down, .landing-next .cdemo-bar.warn, .landing-next .cdemo-bar.down { background: var(--fg-dim) !important; }
+.landing-next .hdemo-arc.up { stroke: var(--fg); }
+.landing-next .hdemo-arc.down { stroke: var(--fg-dim); }
+.landing-next .hdemo-sig, .landing-next .hdemo-grade, .landing-next .hdemo-badge { color: var(--fg) !important; }
+.landing-next .hdemo-sig.down { color: var(--fg-dim) !important; }
+.landing-next .hdemo-badge, .landing-next .cdemo-badge { background: var(--secondary) !important; border-color: transparent; color: var(--fg) !important; }
+
+.landing-next .explore-title { font-size: 22px; }
+.landing-next .explore-card:hover .explore-arrow { color: var(--fg); }
+.landing-next .explore-card { border-top-color: var(--border); }
+
+.landing-next .plan-card.is-pro { border-color: var(--fg) !important; }
+.landing-next .plan-card .mono { font-family: var(--font-display); font-weight: 500 !important; font-variant-numeric: tabular-nums; }
+
+.landing-next .final-cta { padding: 40px 0 112px; text-align: left; }
+.landing-next .final-cta p { margin-left: 0; }
+
+html.dark .landing-next :is(.headline, .benefit-title, .explore-title, .ln-facts dd:not(.ln-note)) { font-weight: 600; }
+
+@media (max-width: 900px) {
+  .landing-next .benefit-card, .landing-next .benefit-card.is-wide, .landing-next .benefit-card.is-strip { grid-template-columns: minmax(0, 1fr); padding: 40px 0; }
+  .landing-next .benefit-title { font-size: 26px; }
+  .landing-next .ln-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 700px) {
+  /* Logos only: the picker above already says the name, and one row keeps the answer near the top. */
+  .landing-next .ln-chips { gap: 6px; }
+  .landing-next .ln-chip { width: 44px; justify-content: center; padding: 0; }
+  .landing-next .ln-chip-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .landing-next .ln-hero { padding: 36px 0 16px; }
+  .landing-next .ln-title { gap: 10px; }
+  .landing-next .ln-sub { margin-top: 20px; }
+  .landing-next .landing-section { padding: 64px 0; }
+  .landing-next .hero-search { width: 100%; }
+  .landing-next .ln-say { padding: 26px 20px 22px; }
+  .landing-next .ln-facts { gap: 20px 16px; padding: 22px 20px; }
+  .landing-next .ln-facts dd:not(.ln-note) { font-size: 23px; }
+  .landing-next .ln-act { flex-direction: column; align-items: stretch; padding: 14px 20px 20px; }
+  .landing-next .ln-act .btn { justify-content: center; white-space: normal; }
+  .landing-next .final-cta { padding: 16px 0 80px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .landing-next .ln-clock, .landing-next .ln-pause { display: none; }
+  .landing-next .ln-pick-label { transition: none; }
+}

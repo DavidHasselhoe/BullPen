@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation';
 import { LandingClient } from '@/components/landing/LandingClient';
 import { getCurrentUserId } from '@/lib/auth/server-session';
 import { getLandingEconomy } from '@/lib/landing/economy-snapshot';
+import { getLandingStocks } from '@/lib/landing/stock-answers';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { PRICING } from '@/lib/billing/entitlements';
 import { SITE_URL } from '@/lib/site';
@@ -60,8 +61,11 @@ export const metadata: Metadata = {
 
 export default async function LandingPage({
   searchParams,
+  next = false,
 }: {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+  /** The Paper and Night preview (app/next/page.tsx). */
+  next?: boolean;
 }) {
   // Recurring signed-in visitors want the dashboard, not the pitch — redirect
   // server-side (before any HTML renders, no client-side flash of the
@@ -74,10 +78,11 @@ export default async function LandingPage({
     if (userId) redirect('/dashboard');
   }
 
+  const [economy, stocks] = await Promise.all([getLandingEconomy(), next ? getLandingStocks() : undefined]);
   return (
     <>
       <JsonLd data={APP_JSON_LD} />
-      <LandingClient economy={await getLandingEconomy()} />
+      <LandingClient economy={economy} stocks={stocks} />
     </>
   );
 }

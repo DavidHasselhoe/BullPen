@@ -66,7 +66,7 @@ function RotatingTopic() {
 
 // ── Stock search ─────────────────────────────────────────────────────────────
 // The fastest way to see the product: every stock page works signed out.
-function HeroSearch() {
+export function HeroSearch() {
   const router = useRouter();
   const listId = useId();
   const [query, setQuery] = useState('');
