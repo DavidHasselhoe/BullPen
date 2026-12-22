@@ -61,7 +61,10 @@ async function deleteHandler(
 
   const supabase = createServerClient();
   const { error } = await supabase.from('stock_deep_dives').delete().eq('id', id).eq('user_id', session.userId);
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) {
+    console.error('[deep-dive] delete failed:', error);
+    return NextResponse.json({ error: 'delete_failed' }, { status: 500 });
+  }
   return NextResponse.json({ ok: true });
 }
 

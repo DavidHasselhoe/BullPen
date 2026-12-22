@@ -18,7 +18,8 @@ export default function LessonPage() {
   const { data, isLoading, isError } = useUserProgress(courseSlug);
   const searchParams = useSearchParams();
 
-  if (isError) {
+  // A failed background refetch keeps the loaded lesson on screen, answers and reward included.
+  if (isError && !data) {
     const failed = <p role="alert" className="text-base leading-relaxed text-foreground">{t('academyNextCourseFailed')}</p>;
     return look
       ? <LessonFrame back={{ href: '/academy', label: t('homePageTitle') }} title={null}>{failed}</LessonFrame>

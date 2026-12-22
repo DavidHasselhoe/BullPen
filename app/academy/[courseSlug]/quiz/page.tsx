@@ -70,7 +70,7 @@ export default function CourseQuizPage() {
         {t('lessonPlayerBack')}
       </Button>
 
-      {isError ? (
+      {isError && !data ? (
         <p role="alert" className="text-sm text-destructive">{t('quizPageNotAvailable')}</p>
       ) : isLoading || !data ? (
         <div className="space-y-2.5">
