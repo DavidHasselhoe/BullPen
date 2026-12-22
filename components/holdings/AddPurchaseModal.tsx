@@ -18,7 +18,7 @@ import { DatePicker } from '@/components/ui/date-picker';
 import { useAddOrUpdateHolding } from '@/hooks/use-holdings';
 import { useAuth } from '@/hooks/use-auth';
 import type { UserHolding } from '@/lib/types/database';
-import type { CurrencyCode } from '@/lib/currency/currency-conversion';
+import { formatListingPrice, type CurrencyCode } from '@/lib/currency/currency-conversion';
 import { logger } from '@/lib/utils/logger';
 import { CashOption, useCashPayment } from './CashOption';
 
@@ -138,7 +138,7 @@ export function AddPurchaseModal({ open, onOpenChange, holding, currentListingPr
             {t('addPurchaseDescription', {
               heldQty,
               companyName: holding.company_name,
-              avgPrice: holding.avg_price != null ? `$${holding.avg_price.toFixed(2)}` : '—',
+              avgPrice: holding.avg_price != null ? formatListingPrice(holding.avg_price, tradeCurrency) : '—',
             })}
           </DialogDescription>
         </DialogHeader>
@@ -157,7 +157,7 @@ export function AddPurchaseModal({ open, onOpenChange, holding, currentListingPr
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="purchase-price">{t('addPurchasePriceLabel')}</Label>
+            <Label htmlFor="purchase-price">{t('addPurchasePriceLabel', { currency: tradeCurrency })}</Label>
             <Input
               id="purchase-price"
               type="number"
@@ -182,7 +182,7 @@ export function AddPurchaseModal({ open, onOpenChange, holding, currentListingPr
 
           {qtyNum > 0 && priceNum > 0 && (
             <p className="text-sm text-muted-foreground">
-              {t('addPurchaseNewPosition', { quantity: newQuantity, avgPrice: newAvgPrice?.toFixed(2) })}
+              {t('addPurchaseNewPosition', { quantity: newQuantity, avgPrice: newAvgPrice == null ? '' : formatListingPrice(newAvgPrice, tradeCurrency) })}
             </p>
           )}
 

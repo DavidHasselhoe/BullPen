@@ -37,7 +37,7 @@ export const WATCHLIST_TEMPLATES: WatchlistTemplate[] = [
   {
     id: 'mag7',
     name: 'Magnificent Seven',
-    description: 'The seven megacaps driving the market — the modern successor to FAANG/MANGO.',
+    description: 'The seven megacaps driving the market, the modern successor to FAANG/MANGO.',
     color: '#8B5CF6',
     symbols: [
       { symbol: 'AAPL', name: 'Apple' },
@@ -52,7 +52,7 @@ export const WATCHLIST_TEMPLATES: WatchlistTemplate[] = [
   {
     id: 'semiconductors',
     name: 'Semiconductors',
-    description: 'Chipmakers and the equipment behind them — the backbone of the AI build-out.',
+    description: 'Chipmakers and the equipment behind them, the backbone of the AI build-out.',
     color: '#3B82F6',
     symbols: [
       { symbol: 'NVDA', name: 'NVIDIA' },
@@ -71,7 +71,7 @@ export const WATCHLIST_TEMPLATES: WatchlistTemplate[] = [
   {
     id: 'memory-storage',
     name: 'Memory & Storage',
-    description: 'DRAM, NAND, and storage makers — a cyclical play on the data explosion.',
+    description: 'DRAM, NAND, and storage makers, a cyclical play on the data explosion.',
     color: '#F59E0B',
     symbols: [
       { symbol: 'MU', name: 'Micron Technology' },
@@ -120,7 +120,7 @@ export const WATCHLIST_TEMPLATES: WatchlistTemplate[] = [
   {
     id: 'cloud-software',
     name: 'Cloud & Software',
-    description: 'Enterprise software and cloud platforms — recurring-revenue compounders.',
+    description: 'Enterprise software and cloud platforms with recurring revenue.',
     color: '#0EA5E9',
     symbols: [
       { symbol: 'MSFT', name: 'Microsoft' },
@@ -168,7 +168,7 @@ export const WATCHLIST_TEMPLATES: WatchlistTemplate[] = [
   {
     id: 'big-banks',
     name: 'Big Banks',
-    description: 'The largest US money-center and investment banks — a play on rates and the economy.',
+    description: 'The largest US money-center and investment banks, a play on rates and the economy.',
     color: '#64748B',
     symbols: [
       { symbol: 'JPM', name: 'JPMorgan Chase' },

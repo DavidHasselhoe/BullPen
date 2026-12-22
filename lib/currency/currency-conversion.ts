@@ -210,3 +210,18 @@ export function getCurrencySymbol(currency: CurrencyCode): string {
   
   return symbols[currency] || '$';
 }
+
+/**
+ * A figure in the listing's own trading currency, never converted:
+ * the price the user paid and the price the stock quotes at everywhere else.
+ * USD reads "$298.40" like every other money cell in the row; anything else
+ * keeps its code ("EUR 120.00"), since formatCurrency falls back to "$" for
+ * codes it doesn't know. Fixed decimals: formatNumber would print "EUR 120".
+ */
+export function formatListingPrice(value: number, tradingCurrency: string | null, roundNumbers = false) {
+  const code = tradingCurrency ?? 'USD';
+  const digits = roundNumbers ? 0 : 2;
+  return code === 'USD'
+    ? formatCurrency(value, 'USD', roundNumbers ? { round: true } : undefined)
+    : `${code} ${value.toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits })}`;
+}

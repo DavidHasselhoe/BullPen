@@ -138,7 +138,7 @@ function AccountCard({
             <DialogTitle>Disconnect {account.brokerage_name ?? 'brokerage'}?</DialogTitle>
             <DialogDescription>
               This removes the connection and stops syncing. Your existing imported holdings
-              will remain in your portfolio — you can delete them manually if needed.
+              will remain in your portfolio. You can delete them manually if needed.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter className="gap-2">
@@ -298,7 +298,7 @@ export function BrokerageConnect() {
         </CardTitle>
         <CardDescription>
           Automatically import your positions from Robinhood, Schwab, Fidelity, IBKR, and 100+ other
-          brokerages. Your holdings will stay in sync — no manual entry needed.
+          brokerages. Your holdings will stay in sync, with no manual entry.
         </CardDescription>
       </CardHeader>
 
@@ -344,7 +344,7 @@ export function BrokerageConnect() {
         {connectMutation.isSuccess && (
           <p className="text-sm text-muted-foreground mt-3">
             The SnapTrade portal was opened in a new tab. Complete the connection there,
-            then return here — your positions will sync automatically.
+            then return here. Your positions will sync automatically.
           </p>
         )}
       </CardContent>

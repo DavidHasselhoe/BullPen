@@ -22,6 +22,7 @@ import { DatePicker } from '@/components/ui/date-picker';
 import { useHoldingSales, useDeleteHoldingSale, useRemoveDetachedHoldingSale, useUpdateHoldingSale } from '@/hooks/use-holdings';
 import type { HoldingSale } from '@/lib/types/database';
 import { logger } from '@/lib/utils/logger';
+import { formatListingPrice } from '@/lib/currency/currency-conversion';
 import { displayCompanyName } from '@/lib/market-data/company-name';
 
 function SoldPositionRow({ sale }: { sale: HoldingSale }) {
@@ -191,14 +192,14 @@ function SoldPositionRow({ sale }: { sale: HoldingSale }) {
           <div className="text-xs text-muted-foreground">
             {t('soldPositionsSummary', {
               quantity: sale.quantity_sold,
-              price: sale.sale_price.toFixed(2),
+              price: formatListingPrice(sale.sale_price, sale.trading_currency),
               date: new Date(sale.sale_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
             })}
           </div>
         </div>
         <div className="flex shrink-0 items-center gap-1">
           <span className={`text-sm font-semibold tabular-nums ${isPos ? 'text-emerald-500' : 'text-red-500'}`}>
-            {isPos ? '+' : ''}${sale.realized_pl.toFixed(2)}
+            {isPos ? '+' : ''}{formatListingPrice(sale.realized_pl, sale.trading_currency)}
           </span>
           <Button variant="ghost" size="sm" onClick={startEdit} title={t('soldPositionsEditTitle')}>
             <EditIcon className="h-4 w-4" />

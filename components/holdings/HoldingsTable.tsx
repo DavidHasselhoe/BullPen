@@ -89,7 +89,7 @@ import type { HoldingWithPrice } from './types';
 import { getSectorLabel, CASH_SECTOR } from './HoldingsPieChart';
 import { CashIcon } from './CashIcon';
 import type { UserHolding } from '@/lib/types/database';
-import { formatCurrency as formatCurrencyValue, formatNumber as formatNumberUtil, formatPercent as formatPercentUtil, type CurrencyCode } from '@/lib/currency/currency-conversion';
+import { formatCurrency as formatCurrencyValue, formatListingPrice, formatNumber as formatNumberUtil, formatPercent as formatPercentUtil, type CurrencyCode } from '@/lib/currency/currency-conversion';
 import { useExchangeRates } from '@/hooks/use-exchange-rates';
 import { useUserSettings } from '@/hooks/use-user-settings';
 import { displayCompanyName } from '@/lib/market-data/company-name';
@@ -98,21 +98,6 @@ import { PriceFlash } from '@/components/ui/price-flash';
 /** A gain reads '+$1,406.40', not a green '$1,406.40': direction never rides on colour alone. */
 const formatSignedCurrency = (value: number, currency: CurrencyCode, opts?: { round: boolean }) =>
   `${value > 0 ? '+' : ''}${formatCurrencyValue(value, currency, opts)}`;
-
-/**
- * A per-share figure in the listing's own trading currency, never converted:
- * the price the user paid and the price the stock quotes at everywhere else.
- * USD reads "$298.40" like every other money cell in the row; anything else
- * keeps its code ("EUR 120.00"), since formatCurrency falls back to "$" for
- * codes it doesn't know. Fixed decimals: formatNumber would print "EUR 120".
- */
-function formatListingPrice(value: number, tradingCurrency: string | null, roundNumbers: boolean) {
-  const code = tradingCurrency ?? 'USD';
-  const digits = roundNumbers ? 0 : 2;
-  return code === 'USD'
-    ? formatCurrencyValue(value, 'USD', roundNumbers ? { round: true } : undefined)
-    : `${code} ${value.toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits })}`;
-}
 
 // ─── Export ───────────────────────────────────────────────────────────────────
 

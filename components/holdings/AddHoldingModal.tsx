@@ -30,7 +30,7 @@ import { useAuth } from '@/hooks/use-auth';
 import { SuccessIcon } from '@/components/icons/success';
 import type { AddHoldingInput } from '@/app/actions/holdings';
 import { inferAssetType, fundLabel } from '@/lib/assets/asset-type';
-import type { CurrencyCode } from '@/lib/currency/currency-conversion';
+import { formatListingPrice, type CurrencyCode } from '@/lib/currency/currency-conversion';
 import { CashOption, useCashPayment } from './CashOption';
 
 interface SearchResult {
@@ -549,7 +549,7 @@ export function AddHoldingModal({ open, onOpenChange, initialTicker }: AddHoldin
               </button>
               {multiTotals.totalQty > 0 && (
                 <p className="text-sm text-muted-foreground">
-                  {t('addHoldingMultiTotal', { qty: multiTotals.totalQty, avgPrice: multiTotals.avgPrice.toFixed(2) })}
+                  {t('addHoldingMultiTotal', { qty: multiTotals.totalQty, avgPrice: formatListingPrice(multiTotals.avgPrice, tradeCurrency) })}
                 </p>
               )}
               {multiError && <p className="text-xs text-destructive">{multiError}</p>}

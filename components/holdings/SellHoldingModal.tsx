@@ -16,6 +16,7 @@ import { Label } from '@/components/ui/label';
 import { DatePicker } from '@/components/ui/date-picker';
 import { useSellHolding } from '@/hooks/use-holdings';
 import type { UserHolding } from '@/lib/types/database';
+import { formatListingPrice } from '@/lib/currency/currency-conversion';
 import { logger } from '@/lib/utils/logger';
 import { CashOption, useCashPayment } from './CashOption';
 
@@ -113,7 +114,7 @@ export function SellHoldingModal({ open, onOpenChange, holding, currentListingPr
             {t('sellHoldingDescription', {
               heldQty,
               companyName: holding.company_name,
-              avgPrice: holding.avg_price != null ? `$${holding.avg_price.toFixed(2)}` : '—',
+              avgPrice: holding.avg_price != null ? formatListingPrice(holding.avg_price, tradeCurrency) : '—',
             })}
           </DialogDescription>
         </DialogHeader>
@@ -146,7 +147,7 @@ export function SellHoldingModal({ open, onOpenChange, holding, currentListingPr
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="sell-price">{t('sellHoldingPriceLabel')}</Label>
+            <Label htmlFor="sell-price">{t('sellHoldingPriceLabel', { currency: tradeCurrency })}</Label>
             <Input
               id="sell-price"
               type="number"
@@ -170,8 +171,8 @@ export function SellHoldingModal({ open, onOpenChange, holding, currentListingPr
           {qtyNum > 0 && priceNum > 0 && holding.avg_price != null && (
             <p className={`text-sm font-medium ${realizedPl >= 0 ? 'text-emerald-500' : 'text-red-500'}`}>
               {realizedPl >= 0
-                ? t('sellHoldingRealizedGain', { amount: realizedPl.toFixed(2) })
-                : t('sellHoldingRealizedLoss', { amount: realizedPl.toFixed(2) })}
+                ? t('sellHoldingRealizedGain', { amount: formatListingPrice(realizedPl, tradeCurrency) })
+                : t('sellHoldingRealizedLoss', { amount: formatListingPrice(realizedPl, tradeCurrency) })}
             </p>
           )}
 

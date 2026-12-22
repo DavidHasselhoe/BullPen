@@ -163,13 +163,14 @@ html.look-next .quota-pill.quota-full { color: var(--neutral-text); }
 html.look-next .chart-bar { border-color: var(--border); }
 html.look-next .chart-bar .chart-name { font-family: var(--font-display); font-size: 20px; font-weight: 500; }
 html.dark.look-next .chart-bar .chart-name { font-weight: 600; }
-/* On a phone the tools ran off the right edge and took the close button with them. */
+/* On a phone the tools ran off the right edge and took the close button with them.
+   A bug fix, so it is the one rule here that also applies to the live look. */
 @media (max-width: 639px) {
-  html.look-next .chart-bar { position: relative; gap: 4px 12px; padding: 8px 12px; }
-  html.look-next .chart-bar button { min-width: 40px; min-height: 40px; justify-content: center; }
-  html.look-next .chart-bar > .ml-auto { flex-wrap: wrap; gap: 4px; margin-left: 0; }
-  html.look-next .chart-bar > .ml-auto > button:last-child { position: absolute; top: 8px; right: 8px; width: 44px; height: 44px; }
-  html.look-next .chart-bar > :first-child { min-height: 44px; align-items: center; }
+  .chart-bar { position: relative; gap: 4px 12px; padding: 8px 12px; }
+  .chart-bar button { min-width: 40px; min-height: 40px; justify-content: center; }
+  .chart-bar > .ml-auto { flex-wrap: wrap; gap: 4px; margin-left: 0; }
+  .chart-bar > .ml-auto > button:last-child { position: absolute; top: 8px; right: 8px; width: 44px; height: 44px; }
+  .chart-bar > :first-child { min-height: 44px; align-items: center; }
 }
 html.look-next .chart-menu { border-radius: 16px; }
 html.look-next .chart-menu .text-\[11px\] { font-size: 12px; }

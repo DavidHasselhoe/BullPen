@@ -311,10 +311,8 @@ Three kinds of page:
 - **CSS only, through `sp-*` classes in `components/discover-next/subpages.css`:** everything in phase 4, and phase 5 apart from the Academy. `sp-only` marks parts that show in the new look only. `sp-hit` gives a small control a 44px tap area on phones.
 
 **The windows (2026-12-22):** sign in and sign up, the age check, Settings, profile, delete account, Ask Bull (side panel, `/tools/ai-chat`, chart panel, Why it moved), search, the fullscreen chart's bar and menus, and the not found, error and opening billing messages. CSS only, all in `app/windows-next.css` under `html.look-next`, through class hooks: `win` (any window), `win-auth`, `win-settings`, `win-search`, `bull-*`, `chart-*`, `quota-*`, `note-*`. Every dialog has `win` from `components/ui/dialog.tsx`, so a new one is in the new look without doing anything (create list, alert, paywalls, add, sell and import holdings, dividends, insider trades, release notes and the rest, checked 2026-12-22). The phone's More menu and the heatmap's stock sheet are styled there too. The one exception is `AdvancedChart.tsx`: the canvas needs hex, so it picks the Paper pair from the `look-next` class once, when it loads.
-- Fixed in the new look only, still broken live until the switch: the sign-up window is cut off on screens under about 800px tall and does not scroll, and the fullscreen chart's close button is off screen on phones.
-- Fixed on both looks: Ctrl+K with Caps Lock on opens search.
+- Fixed on both looks: the sign-up window scrolls on short screens, the fullscreen chart's close button stays on screen on phones, Esc in a chart menu closes only the menu, Ctrl+K with Caps Lock on opens search, and Sold Positions shows the sale's own currency.
 - Seen with a made-up user injected from the browser, never a real account: Settings, profile, delete account, age check and Ask Bull. No real chat message was sent. The error and billing messages were seen as copied markup, not by causing the error.
-- Known on both looks: Esc in the chart's Indicators menu closes the whole chart.
 
 Fixed on both looks along the way: `/cookies` is readable, a final quiz that fails to save says so, the table page buttons have names for screen readers, fund amounts use one number format (`fmtUsd`), and page buttons no longer push the stock table sideways on phones.
 
