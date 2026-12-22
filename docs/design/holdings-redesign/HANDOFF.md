@@ -297,8 +297,28 @@ At the swap: delete the old client pages and layouts (Calendar's `DayTab` and `D
 Left:
 1. Signed in was seen only with a made-up user and sample answers in a local browser, never a real account, and no paid AI run was made. Check: a real new Deep Dive and Portfolio Builder run, your own saved reports, a report with a portfolio-fit section, the Alerts list and composer, a real Ask Bull chat, Calendar and Heatmap with your own holdings or watchlist, the tools page's signed-in rows (latest Deep Dive, active alerts).
 2. The tools page's market row needs `up`/`down` from `index-movers.ts`; lists written before the merge lack them, and the row then shows its plain line until the next refresh.
-3. The Alerts and Ask Bull sign-in screens keep their old card.
+3. The Alerts and Ask Bull sign-in screens keep their old card, with the new title style since 5a1ce18a.
 4. Translated 2026-12-21 (90504a72). Hand-written, later runs keep them: the four "Ask Bull ..." lines in every language (the run's check rejects them), zh S&P 500 mode and pricier-one note, es/no interest-rate question, zh If You Bought Here question and full-width question marks.
+
+### The rest of the app (5 phases built and polished 2026-12-22, landing direction A "start with your stock" from https://claude.ai/artifact/7R3nL45WEg5MKLyZfsbzTf)
+
+The last pages before the switch. Built in phases, each approved by David: phase 1 6de4e9b0 (landing), phase 2 ae25d8cd (about, help, changelog, legal, glossary, stock lists), phase 3 d41a5e8b (get started, trial, upgrade, login, register and the one-message pages), phase 4 25c37fda (politicians, funds, ideas, indexes, Weekly Pick, stock subpages), phase 5 5fbcf2e7 (Academy lessons and quizzes, notifications, shared lists, members, profiles, import review), polish 5a1ce18a, translation 8733a304 (all on `preview`). It waits for his yes to swap in, with the rest of `/next`.
+
+Three kinds of page:
+- **Own route copy, in `REMADE_PAGES`:** the landing (`app/next/page.tsx`, `components/landing/HeroNext.tsx`, `landing-next.css` under `.landing-next`), Upgrade (`app/upgrade/next`, with `components/billing/UpgradeContent.tsx` shared by both looks through its `next` prop) and Academy lessons and final quizzes (`[lessonSlug]/next`, `quiz/next`, with `components/academy/lesson-look.tsx`).
+  - The landing's headline stock moves on every 8 seconds, pauses on hover, focus and off screen, and stops when someone picks. Its answers (`lib/landing/stock-answers.ts`) come from stored stories, closes and stats, so they cost no AI or data credits. The headline is Geist on purpose (the one big sentence of a page).
+- **CSS only, under `html.look-next`, no route copy:** marketing, legal, glossary and stock lists in `components/landing/landing-styles.css`; login, register, one-message pages and the shared sign-in screen's title (`.auth-gate-title`) in `app/globals.css`.
+- **CSS only, through `sp-*` classes in `components/discover-next/subpages.css`:** everything in phase 4, and phase 5 apart from the Academy. `sp-only` marks parts that show in the new look only. `sp-hit` gives a small control a 44px tap area on phones.
+
+Fixed on both looks along the way: `/cookies` is readable, a final quiz that fails to save says so, the table page buttons have names for screen readers, fund amounts use one number format (`fmtUsd`), and page buttons no longer push the stock table sideways on phones.
+
+At the switch: make the `html.look-next` rules the default, delete the old landing hero and the old branch of each `next` prop, move the three route copies onto their live addresses, and drop `sp-only` parts' hiding rule.
+
+Left:
+1. Never checked with a real account: signed-in views (phase 5 was seen with sample data on a temporary page, since deleted), a real signup, Stripe checkout, connecting a broker, and a valid invite link. `/terms` is a Termly embed that does not load locally, so check it on the preview.
+2. For David: the cookie policy says there are no analytics cookies, but the cookie banner offers optional analytics. The legal text was left alone.
+3. For David: every translation calls Bull's picks "recommendations" or "tips" (French: "conseils", which means advice). English avoids those words. The new sentence follows the existing wording so the page stays consistent.
+4. Hand-written, later runs keep them: `pickRecordSentence` in all six languages, `courseFinalQuizSaveFailed` in de, es and fr, and the six zh `notifOpenTitle*` / `notifRecapTitle*` lines.
 
 ## What is left (2026-12-14)
 
