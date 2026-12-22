@@ -35,6 +35,7 @@
   "introFollow": "Slik gikk det med aksjene du følger i år.",
   "guessTitle": "Hvilken hadde det beste året?",
   "guessRight": "Du hadde rett!",
+  "guessWrong": "Du valgte {{name}}: {{pct}}.",
   "hardestTitle": "{{name}} hadde det tøffeste året",
   "marketTitle": "{{beat}} av {{of}} slo markedet",
   "marketBeat": "Slo markedet",

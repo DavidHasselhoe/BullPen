@@ -35,6 +35,7 @@
   "introFollow": "Así les fue este año a las acciones que sigues.",
   "guessTitle": "¿Cuál tuvo el mejor año?",
   "guessRight": "¡Acertaste!",
+  "guessWrong": "Elegiste {{name}}: {{pct}}.",
   "hardestTitle": "{{name}} tuvo el año más difícil",
   "marketTitle": "{{beat}} de {{of}} superaron al mercado",
   "marketBeat": "Superaron al mercado",

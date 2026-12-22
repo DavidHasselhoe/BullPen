@@ -35,6 +35,7 @@
   "introFollow": "あなたがフォローしている株の1年を見てみましょう。",
   "guessTitle": "最も好調だったのはどれでしょう？",
   "guessRight": "正解です！",
+  "guessWrong": "あなたの予想：{{name}}（{{pct}}）",
   "hardestTitle": "{{name}}が最も厳しい1年でした",
   "marketTitle": "{{of}}社中{{beat}}社が市場を上回りました",
   "marketBeat": "市場を上回った",

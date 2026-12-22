@@ -11,7 +11,7 @@
  * final state. Not a licence for entrance animations on data pages.
  */
 
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
@@ -35,6 +35,8 @@ const DECK_ID = 'year-deck';
 // Black on a bright screen: the frame's buttons, progress bar and line chart read these tokens.
 const INK =
   'text-foreground [--foreground:#0a0a0a] [--muted-foreground:#262626] [--primary:#0a0a0a] [--primary-foreground:#fff] [--accent:rgb(0_0_0/0.1)] [--accent-foreground:#0a0a0a] [--muted:rgb(0_0_0/0.1)] [--gain:#0a0a0a] [--loss:#0a0a0a] [--border:rgb(0_0_0/0.2)]';
+/** Phones with the browser's bars showing: everything still fits without scrolling. */
+const LINE = 'h-20 w-full max-w-md [@media(max-height:700px)]:h-14';
 const tone = (pct: number) => `${INK} ${pct >= 0 ? 'bg-emerald-400' : 'bg-red-400'}`;
 const signed = (pct: number) => `${pct >= 0 ? '+' : '−'}${Math.abs(pct).toFixed(1)}%`;
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -49,9 +51,10 @@ export function YearDeck({ story, mine }: { story: YearStory & { end: string }; 
   const slug = picksSlug(companies.slice(0, MAX_PICKS).map((c) => c.ticker));
   // Best-first order would give the guess away.
   const byName = [...companies].sort((a, b) => a.name.localeCompare(b.name));
+  const guessed = companies.find((c) => c.ticker === guess);
   const follow = useFollowAll(companies, slug);
   const day = (d: string, year = false) =>
-    new Intl.DateTimeFormat(intlLocale(i18n.language), { month: 'short', day: 'numeric', year: year ? 'numeric' : undefined, timeZone: 'UTC' }).format(new Date(`${d}T12:00:00Z`));
+    new Intl.DateTimeFormat(intlLocale(i18n.language), { month: 'short', day: 'numeric', year: year ? 'numeric' : undefined, timeZone: 'UTC' }).format(new Date(`${d}T12:00:00Z`)).replace(/ /g, '\u00a0'); // "Mar 27" stays on one line
   const exit = () => router.push(mine ? '/dashboard' : '/2026');
 
   useEffect(() => { trackEvent('year_story_viewed', { source: mine ? (mine.own ? 'holdings' : 'following') : 'link' }); }, [mine]);
@@ -62,8 +65,7 @@ export function YearDeck({ story, mine }: { story: YearStory & { end: string }; 
   if (mine) {
     add('intro', (
       <Slide>
-        <Logos companies={byName.slice(0, 12)} size={64} />
-        <Big>{t('pickTitle')}</Big>
+        <Opening companies={byName.slice(0, 10)} title={t('pickTitle')} />
         <Line>{t(mine.own ? 'introOwn' : 'introFollow')}</Line>
       </Slide>
     ));
@@ -98,10 +100,11 @@ export function YearDeck({ story, mine }: { story: YearStory & { end: string }; 
   add('best', (
     <Slide company={top}>
       {guess === top.ticker && <GotIt text={t('guessRight')} />}
+      {guessed && guessed !== top && <p className="text-balance text-xl font-semibold">{t('guessWrong', { name: guessed.name, pct: signed(guessed.pct) })}</p>}
       {/* One stock has nothing to be the best of. */}
       <Big>{t(companies.length === 1 ? 'onlyTitle' : top.pct >= 0 ? 'bestTitle' : 'leastBadTitle', { name: top.name })}</Big>
       <Count pct={top.pct} />
-      <Sparkline data={best.line} baseline={best.line[0]} width={320} height={80} strokeWidth={2.5} className="h-20 w-full max-w-md" ariaLabel={t('lineLabel', { name: top.name })} />
+      <Sparkline data={best.line} baseline={best.line[0]} width={320} height={80} strokeWidth={2.5} className={LINE} ariaLabel={t('lineLabel', { name: top.name })} />
       <Line>{t('bestWorth', { worth: Math.round(best.worth) })}</Line>
     </Slide>
   ), tone(top.pct));
@@ -113,7 +116,7 @@ export function YearDeck({ story, mine }: { story: YearStory & { end: string }; 
           <Count pct={comeback.rise} />
           <p className="mt-2 text-base text-muted-foreground">{t('comebackFrom')}</p>
         </div>
-        <Sparkline data={comeback.line} baseline={comeback.line[0]} width={320} height={80} strokeWidth={2.5} className="h-20 w-full max-w-md" ariaLabel={t('lineLabel', { name: comeback.name })} />
+        <Sparkline data={comeback.line} baseline={comeback.line[0]} width={320} height={80} strokeWidth={2.5} className={LINE} ariaLabel={t('lineLabel', { name: comeback.name })} />
         <Line>{t('comebackBody', { low: comeback.low.toFixed(2), lowDate: day(comeback.lowDate), last: comeback.last.toFixed(2), end: day(end) })}</Line>
       </Slide>
     ), tone(comeback.rise));
@@ -130,12 +133,13 @@ export function YearDeck({ story, mine }: { story: YearStory & { end: string }; 
   if (market && companies.length > 1) {
     const beat = companies.filter((c) => market.beat.includes(c.ticker));
     const rest = companies.filter((c) => !market.beat.includes(c.ticker));
+    const many = companies.length > 16;
     add('market', (
       <Slide>
         <Big>{t('marketTitle', { beat: beat.length, of: companies.length })}</Big>
         <div className="space-y-6">
-          {beat.length > 0 && <div><p className="mb-3 text-base font-semibold">{t('marketBeat')}</p><Logos companies={beat} size={52} /></div>}
-          {rest.length > 0 && <div><p className="mb-3 text-base text-muted-foreground">{t('marketRest')}</p><Logos companies={rest} size={40} /></div>}
+          {beat.length > 0 && <div><p className="mb-3 text-base font-semibold">{t('marketBeat')}</p><Logos companies={beat} size={many ? 40 : 52} /></div>}
+          {rest.length > 0 && <div><p className="mb-3 text-base text-muted-foreground">{t('marketRest')}</p><Logos companies={rest} size={many ? 32 : 40} /></div>}
         </div>
         <Line>{t('marketBody', { pct: signed(market.pct) })}</Line>
       </Slide>
@@ -162,7 +166,7 @@ export function YearDeck({ story, mine }: { story: YearStory & { end: string }; 
     ), tone(mine.sinceBought));
   }
   add('share', (
-    <Slide>
+    <Slide className="gap-4">
       <Big>{t(mine ? 'shareMine' : 'shareTitle')}</Big>
       <Share slug={slug} follow={mine ? null : follow} />
       <p className="max-w-md text-balance text-xs leading-relaxed text-muted-foreground">
@@ -207,11 +211,11 @@ export function YearDeck({ story, mine }: { story: YearStory & { end: string }; 
 // ─── Pieces ──────────────────────────────────────────────────────────────────
 
 /** One slide, centered. */
-function Slide({ company, children }: { company?: { ticker: string; name: string }; children: ReactNode }) {
+function Slide({ company, className, children }: { company?: { ticker: string; name: string }; className?: string; children: ReactNode }) {
   return (
-    <div className="mx-auto flex min-h-[calc(100dvh-14rem)] max-w-xl flex-col items-center justify-center gap-6 text-center">
+    <div className={cn('mx-auto flex min-h-[calc(100dvh-14rem)] max-w-xl flex-col items-center justify-center gap-6 text-center [@media(max-height:700px)]:gap-4', className)}>
       {company && (
-        <div className="rounded-full ring-1 ring-foreground/15 motion-safe:animate-in motion-safe:zoom-in-50 motion-safe:duration-300">
+        <div className="rounded-full ring-1 ring-foreground/15 [@media(max-height:700px)]:[zoom:0.8] motion-safe:animate-in motion-safe:zoom-in-50 motion-safe:duration-300">
           <CompanyLogo ticker={company.ticker} name={company.name} size={88} decorative />
         </div>
       )}
@@ -238,6 +242,42 @@ function Logos({ companies, size, className }: { companies: YearCompany[]; size:
         </li>
       ))}
     </ul>
+  );
+}
+
+/** "2026" across the screen, with the logos bursting out from behind it. */
+function Opening({ companies, title }: { companies: YearCompany[]; title: string }) {
+  const half = Math.ceil(companies.length / 2);
+  const row = (list: YearCompany[], from: number) => list.length > 0 && (
+    <ul className="flex justify-center gap-2.5">
+      {list.map((c, i) => (
+        <li
+          key={c.ticker}
+          title={c.name}
+          className="rounded-full ring-1 ring-foreground/15 motion-safe:animate-in [@media(min-width:640px)_and_(min-height:600px)]:[zoom:1.6]"
+          style={{
+            '--tw-enter-translate-x': `${((list.length - 1) / 2 - i) * 58}px`,
+            '--tw-enter-translate-y': `${from}px`,
+            '--tw-enter-scale': 0.2,
+            '--tw-enter-opacity': 0,
+            '--tw-animation-duration': '500ms',
+            '--tw-ease': 'cubic-bezier(0.22, 1, 0.36, 1)',
+            animationDelay: `${150 + i * 40}ms`,
+            animationFillMode: 'backwards',
+          } as CSSProperties}
+        >
+          <CompanyLogo ticker={c.ticker} name={c.name} size={48} loading="eager" />
+        </li>
+      ))}
+    </ul>
+  );
+  return (
+    <div className="flex flex-col gap-5 sm:gap-8">
+      <h2 className="sr-only">{title}</h2>
+      {row(companies.slice(0, half), 110)}
+      <p aria-hidden className="text-[min(34vw,15rem,30dvh)] font-bold leading-[0.8] tracking-tighter motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-75 motion-safe:duration-300">2026</p>
+      {row(companies.slice(half), -110)}
+    </div>
   );
 }
 
@@ -275,7 +315,8 @@ function GotIt({ text }: { text: string }) {
       if (gone) return;
       // Main-thread instance, as in the Academy: the worker one is refused by the app's CSP.
       const fire = confetti.create(undefined, { resize: true, useWorker: false });
-      fire({ particleCount: 90, spread: 80, origin: { y: 0.4 }, colors: ['#34d399', '#d4d4d4', '#737373'], scalar: 0.9, ticks: 180 });
+      // The screen behind is green: only black and white show up on it.
+      fire({ particleCount: 140, spread: 100, startVelocity: 38, origin: { y: 0.4 }, colors: ['#ffffff', '#0a0a0a'], scalar: 1.1, ticks: 220 });
       reset = () => fire.reset();
     });
     return () => { gone = true; reset?.(); };
@@ -323,15 +364,28 @@ function useFollowAll(companies: YearCompany[], slug: string) {
 function Share({ slug, follow }: { slug: string; follow: ReturnType<typeof useFollowAll> | null }) {
   const { t } = useTranslation('year');
   const [shared, setShared] = useState<'copied' | 'failed' | null>(null);
-  const image = `/api/og/year/${slug}`;
+  // Story-sized, so it fills an Instagram or Snapchat story. The wide one is the link preview.
+  const image = `/api/og/year/${slug}?tall=1`;
+  // Ready before the tap: a phone only opens its share sheet right after one. Without it, Share sends the link alone.
+  const file = useRef<File | null>(null);
+  const keepFile = async () => {
+    const res = await fetch(image).catch(() => null);
+    if (res?.ok) file.current = new File([await res.blob()], `2026-${slug}.png`, { type: 'image/png' });
+  };
 
   const share = async () => {
     const url = `${window.location.origin}/2026/${slug}`;
     trackEvent('year_story_shared');
     if (navigator.share) {
-      // Closing the share sheet rejects too, and is not a failure.
-      await navigator.share({ title: t('storyTitle'), url }).catch(() => {});
-      return;
+      const files = file.current ? [file.current] : [];
+      const withPicture = files.length > 0 && navigator.canShare?.({ files, url });
+      try {
+        await navigator.share({ title: t('storyTitle'), url, ...(withPicture && { files }) });
+        return;
+      } catch (e) {
+        // Closing the share sheet is not a failure. Anything else: copy the link instead.
+        if ((e as Error).name === 'AbortError') return;
+      }
     }
     try {
       await navigator.clipboard.writeText(url);
@@ -344,8 +398,8 @@ function Share({ slug, follow }: { slug: string; follow: ReturnType<typeof useFo
   return (
     <div className="flex w-full max-w-md flex-col items-center gap-4">
       {/* eslint-disable-next-line @next/next/no-img-element -- the exact picture that gets shared, already sized */}
-      <img src={image} alt={t('imageAlt')} width={1200} height={630} className="h-auto w-full rounded-xl border border-border" />
-      <p className="text-balance text-sm text-muted-foreground">{t('shareNote')}</p>
+      <img src={image} onLoad={() => void keepFile().catch(() => {})} alt={t('imageAlt')} width={1080} height={1920} className="h-[clamp(8rem,calc(100dvh-31rem),26rem)] w-auto rounded-xl border border-border bg-muted" />
+      <p className="-mt-1 text-balance text-xs text-muted-foreground">{t('shareNote')}</p>
       <div className="flex flex-wrap justify-center gap-2">
         <Button type="button" className="h-11 gap-2" onClick={share}><ShareIcon className="size-4" aria-hidden /> {t('share')}</Button>
         <Button asChild variant="outline" className="h-11 gap-2">

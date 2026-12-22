@@ -35,6 +35,7 @@
   "introFollow": "看看你关注的股票这一年的表现。",
   "guessTitle": "哪一只这一年表现最好？",
   "guessRight": "猜对了！",
+  "guessWrong": "你选的是 {{name}}：{{pct}}。",
   "hardestTitle": "{{name}} 这一年最艰难",
   "marketTitle": "{{of}} 只中有 {{beat}} 只跑赢市场",
   "marketBeat": "跑赢市场",

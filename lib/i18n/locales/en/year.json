@@ -35,6 +35,7 @@
   "introFollow": "Here is how the stocks you follow did this year.",
   "guessTitle": "Which one had the best year?",
   "guessRight": "You got it!",
+  "guessWrong": "You picked {{name}}: {{pct}}.",
   "hardestTitle": "{{name}} had the hardest year",
   "marketTitle": "{{beat}} of {{of}} beat the market",
   "marketBeat": "Beat the market",
