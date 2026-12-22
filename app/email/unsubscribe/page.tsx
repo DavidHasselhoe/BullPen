@@ -23,7 +23,7 @@ export default async function EmailUnsubscribePage({
   const valid = !!t && !!readUnsubscribeToken(t);
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-background px-4">
+    <main className="note-page flex min-h-screen items-center justify-center bg-background px-4">
       <div className="w-full max-w-sm text-center">
         {done ? (
           <>

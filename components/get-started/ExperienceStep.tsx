@@ -52,10 +52,13 @@ export function ExperienceStep({
 
   return (
     <StepShell stepIndex={stepIndex} totalSteps={totalSteps} onBack={onBack}>
+      <div className="step-ask">
       <StepHeadline text="How much investing experience do you have?" />
       <p style={{ margin: '0 0 28px', textAlign: 'center', fontSize: 15, color: 'var(--fg-muted)', textWrap: 'balance' }}>
         BullPen matches its wording to you. Here is how one number will read.
       </p>
+      </div>
+      <div className="step-answer">
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
         {options.map((opt) => {
           const selected = value === opt.level;
@@ -85,6 +88,7 @@ export function ExperienceStep({
       <p style={{ marginTop: 16, fontSize: 12, color: 'var(--fg-dim)', textAlign: 'center' }}>
         You can change this anytime in Settings.
       </p>
+      </div>
     </StepShell>
   );
 }

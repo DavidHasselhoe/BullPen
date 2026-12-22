@@ -22,6 +22,7 @@ import { BullAiIcon } from '@/components/ai/BullAiIcon';
 import { CompanyLogo } from '@/components/company/CompanyLogo';
 import { GLOSSARY } from '@/lib/finance/glossary';
 import type { LandingEconomy } from '@/lib/landing/economy-snapshot';
+import type { LandingStock } from '@/lib/landing/stock-answers';
 import { arcPath } from '@/components/finance/HealthRing';
 import { useBrushReveal } from '@/hooks/use-brush-reveal';
 import { nodeOffset } from '@/lib/academy/path-chapters';
@@ -118,12 +119,22 @@ export function countUp(to: number, ms: number, onFrame: (n: number) => void): (
 // on 2026-11-01. Label from lib/finance/glossary.ts, insight from
 // evEbitdaInsight(), scale from EV_EBITDA_DOMAIN (0 to 30). The "typical" tick
 // sits where the capture had the Semiconductors median that day.
-const EV = 24.39;
-const EV_MAX = 30;
-const EV_TYPICAL_PCT = 81.2;
+const NVIDIA_EV = { ticker: 'NVDA', name: 'NVIDIA', when: 'Nov 1', ev: 24.39, typical: 24.36 };
 const COUNT_MS = 900;
 
-export function PlainEnglishDemo() {
+/** Date-only value, so formatted in UTC. */
+const shortDay = (date: string) => new Date(`${date}T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+
+/** `stock` is the one picked in the new hero; without it this is the NVIDIA capture above. */
+export function PlainEnglishDemo({ stock }: { stock?: LandingStock }) {
+  const { ticker, name, when, ev: EV, typical } = stock
+    ? { ticker: stock.ticker, name: stock.name, when: shortDay(stock.statsDate), ev: stock.ev, typical: stock.typicalEv }
+    : NVIDIA_EV;
+  // The app's 0 to 30 scale, doubled until the number fits (Tesla is far past 30).
+  let EV_MAX = 30;
+  while (EV > EV_MAX) EV_MAX *= 2;
+  const typicalPct = typical == null ? null : Math.min(100, (typical / EV_MAX) * 100);
+  const versus = typical == null ? '' : `, ${EV > typical * 1.1 ? 'above' : EV < typical * 0.9 ? 'below' : 'near'} the typical value`;
   const ref = useRef<HTMLDivElement>(null);
   const [phase, setPhase] = useState<Phase>('rest');
   const [simple, setSimple] = useState(true);
@@ -164,11 +175,11 @@ export function PlainEnglishDemo() {
     <div ref={ref} className="demo" data-phase={phase} data-settled={settled || undefined}>
       <div className="demo-head">
         <span className="demo-co">
-          <DemoLink href={slugToAssetPath('NVDA')} card="plain-english" className="demo-co-link">
-            <CompanyLogo ticker="NVDA" name="NVIDIA" size={22} />
-            <span className="dlink-text">NVIDIA</span>
+          <DemoLink href={slugToAssetPath(ticker)} card="plain-english" className="demo-co-link">
+            <CompanyLogo ticker={ticker} name={name} size={22} />
+            <span className="dlink-text">{name}</span>
           </DemoLink>
-          <span className="demo-when mono">Nov 1</span>
+          <span className="demo-when mono">{when}</span>
         </span>
         <div role="radiogroup" aria-label="Terminology" className="demo-toggle">
           {([true, false] as const).map((s) => (
@@ -198,15 +209,16 @@ export function PlainEnglishDemo() {
         <span aria-hidden>{n.toFixed(2)}</span>
         <span className="sr-only">{EV.toFixed(2)}</span>
       </p>
-      <div role="img" aria-label={`${label} ${EV.toFixed(2)} on a 0 to 30 scale, near the typical value`}>
+      <div role="img" aria-label={`${label} ${EV.toFixed(2)} on a 0 to ${EV_MAX} scale${versus}`}>
         <div className="mdemo-track">
           <div className="mdemo-fill" style={{ transform: `scaleX(${armed ? 0 : EV / EV_MAX})` }} />
-          <div className="mdemo-tick" style={{ left: `${EV_TYPICAL_PCT}%` }} />
+          {typicalPct != null && <div className="mdemo-tick" style={{ left: `${typicalPct}%` }} />}
         </div>
         <div className="mdemo-scale">
-          <span style={{ left: 0 }}>0</span>
-          <span style={{ left: `${EV_TYPICAL_PCT}%`, transform: 'translateX(-50%)' }}>typical</span>
-          <span style={{ right: 0 }}>30</span>
+          {/* An end of the scale gives way when "typical" lands on it. */}
+          {(typicalPct ?? 50) >= 14 && <span style={{ left: 0 }}>0</span>}
+          {typicalPct != null && <span style={typicalPct < 10 ? { left: 0 } : typicalPct > 90 ? { right: 0 } : { left: `${typicalPct}%`, transform: 'translateX(-50%)' }}>typical</span>}
+          {(typicalPct ?? 50) <= 86 && <span style={{ right: 0 }}>{EV_MAX}</span>}
         </div>
       </div>
       <p className={armed ? 'mdemo-insight is-hidden' : 'mdemo-insight'}>
@@ -222,14 +234,18 @@ export function PlainEnglishDemo() {
 // Strong/Weak bands HealthScoreCard uses (70% and up strong, under 45% weak;
 // no pillar here lands in between), and the summary health-score.ts gives a
 // score of 85 or more. Ring geometry is HealthRing's.
-const HEALTH = 89;
-const PILLARS = [
+const NVIDIA_HEALTH = { ticker: 'NVDA', name: 'NVIDIA', when: 'Nov 18', health: 89, grade: 'A', summary: 'Highly profitable, cash generative and financially secure.', pillars: [
   { label: 'Profitability', score: 30, max: 30 },
   { label: 'Financial Strength', score: 24, max: 25 },
   { label: 'Cash Flow', score: 16, max: 20 },
   { label: 'Growth', score: 15, max: 15 },
   { label: 'Stability', score: 4, max: 10 },
-].map((p) => ({ ...p, ratio: p.score / p.max, strong: p.score / p.max >= 0.7 }));
+] };
+/** HealthScoreCard's bands for a part, and its one-word label for the whole. */
+const partBand = (ratio: number) => (ratio >= 0.7 ? { tone: 'up', word: 'Strong' } : ratio >= 0.45 ? { tone: 'mid', word: 'Fair' } : { tone: 'down', word: 'Weak' });
+const GRADE_BADGE: Record<string, { tone: string; word: string }> = {
+  A: { tone: 'up', word: 'Strong' }, B: { tone: 'up', word: 'Good' }, C: { tone: 'mid', word: 'Fair' }, D: { tone: 'down', word: 'Weak' }, F: { tone: 'down', word: 'At Risk' },
+};
 const RING = 128;
 const RING_W = 10;
 const RING_R = RING / 2 - RING_W / 2 - 1;
@@ -238,7 +254,13 @@ const GAP = 7;
 /** Each pillar starts this long after the one before, ring arc and bar together. */
 const STEP_MS = 260;
 
-export function HealthDemo() {
+/** `stock` is the one picked in the new hero; without it this is the NVIDIA capture above. */
+export function HealthDemo({ stock }: { stock?: LandingStock }) {
+  const { ticker, name, when, health: HEALTH, grade, summary, pillars } = stock
+    ? { ...stock, when: shortDay(stock.statsDate), summary: stock.healthSummary }
+    : NVIDIA_HEALTH;
+  const PILLARS = pillars.map((p) => ({ ...p, ratio: p.score / p.max, ...partBand(p.score / p.max) }));
+  const badge = GRADE_BADGE[grade];
   const ref = useRef<HTMLDivElement>(null);
   const [phase, setPhase] = useState<Phase>('rest');
   const [n, setN] = useState(HEALTH);
@@ -263,13 +285,13 @@ export function HealthDemo() {
     <div ref={ref} className="demo" data-phase={phase} data-settled={settled || undefined}>
       <div className="demo-head">
         <span className="demo-co">
-          <DemoLink href={slugToAssetPath('NVDA')} card="health" className="demo-co-link">
-            <CompanyLogo ticker="NVDA" name="NVIDIA" size={22} />
-            <span className="dlink-text">NVIDIA</span>
+          <DemoLink href={slugToAssetPath(ticker)} card="health" className="demo-co-link">
+            <CompanyLogo ticker={ticker} name={name} size={22} />
+            <span className="dlink-text">{name}</span>
           </DemoLink>
-          <span className="demo-when mono">Nov 18</span>
+          <span className="demo-when mono">{when}</span>
         </span>
-        <span className="hdemo-badge">Strong</span>
+        <span className={`hdemo-badge ${badge.tone}`}>{badge.word}</span>
       </div>
 
       <div className="hdemo-body">
@@ -284,7 +306,7 @@ export function HealthDemo() {
                   <path
                     d={arcPath(RING / 2, RING / 2, RING_R, start, start + (end - start) * p.ratio)}
                     pathLength={1}
-                    className={p.strong ? 'hdemo-arc up' : 'hdemo-arc down'}
+                    className={`hdemo-arc ${p.tone}`}
                   />
                 </g>
               );
@@ -292,8 +314,8 @@ export function HealthDemo() {
           </svg>
           <span className="hdemo-score">
             <span aria-hidden>{n}</span>
-            <span className="hdemo-grade" aria-hidden>A</span>
-            <span className="sr-only">Health score {HEALTH} out of 100, grade A</span>
+            <span className={`hdemo-grade ${badge.tone}`} aria-hidden>{grade}</span>
+            <span className="sr-only">Health score {HEALTH} out of 100, grade {grade}</span>
           </span>
           <span className="hdemo-out" aria-hidden>Out of 100</span>
         </div>
@@ -303,19 +325,19 @@ export function HealthDemo() {
             <li key={p.label} style={{ '--d': `${i * STEP_MS}ms` } as CSSProperties}>
               <span className="hdemo-row">
                 <span className="hdemo-name">
-                  <span className={p.strong ? 'hdemo-dot up' : 'hdemo-dot down'} aria-hidden />
+                  <span className={`hdemo-dot ${p.tone}`} aria-hidden />
                   {p.label}
                 </span>
-                <span className={p.strong ? 'hdemo-sig up' : 'hdemo-sig down'}>{p.strong ? 'Strong' : 'Weak'}</span>
+                <span className={`hdemo-sig ${p.tone}`}>{p.word}</span>
               </span>
               <span className="hdemo-track">
-                <span className={p.strong ? 'hdemo-bar up' : 'hdemo-bar down'} style={{ '--r': p.ratio } as CSSProperties} />
+                <span className={`hdemo-bar ${p.tone}`} style={{ '--r': p.ratio } as CSSProperties} />
               </span>
             </li>
           ))}
         </ul>
       </div>
-      <p className="hdemo-summary">Highly profitable, cash generative and financially secure.</p>
+      <p className="hdemo-summary">{summary}</p>
     </div>
   );
 }

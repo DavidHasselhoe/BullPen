@@ -34,10 +34,13 @@ export function GoalStep({
 
   return (
     <StepShell stepIndex={stepIndex} totalSteps={totalSteps}>
+      <div className="step-ask">
       <StepHeadline text="What brings you to BullPen?" />
       <p style={{ margin: '0 0 28px', textAlign: 'center', fontSize: 15, color: 'var(--fg-muted)', textWrap: 'balance' }}>
         Pick up to two. Your first pick becomes your path on Home.
       </p>
+      </div>
+      <div className="step-answer">
       <div role="group" aria-label="Goals" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
         {GOALS.map((goal) => {
           const order = value.indexOf(goal.id);
@@ -96,6 +99,7 @@ export function GoalStep({
         <button type="button" className="onboarding-skip" onClick={() => { onChange([]); onContinue(); }}>
           Skip for now
         </button>
+      </div>
       </div>
     </StepShell>
   );

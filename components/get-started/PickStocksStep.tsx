@@ -65,10 +65,13 @@ export function PickStocksStep({
 
   return (
     <StepShell stepIndex={stepIndex} totalSteps={totalSteps} onBack={onBack}>
+      <div className="step-ask">
       <StepHeadline text="Pick stocks you own or follow" />
       <p style={{ margin: '0 0 24px', textAlign: 'center', fontSize: 15, color: 'var(--fg-muted)' }}>
         We&apos;ll add them to your watchlist. Pick a few: the more you follow, the more Home and your alerts have to tell you.
       </p>
+      </div>
+      <div className="step-answer">
 
       <label style={{ position: 'relative', display: 'block' }}>
         <span className="sr-only">Search for a stock or ETF</span>
@@ -99,7 +102,7 @@ export function PickStocksStep({
       {groups.map((group) => (
       <section key={group.label} aria-label={group.label}>
       <h2 style={{ margin: '20px 0 10px', fontSize: 13, fontWeight: 600, color: 'var(--fg-dim)' }}>{group.label}</h2>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+      <div className="pick-grid" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
         {group.items.map((s) => {
           const isPicked = picked.has(s.ticker);
           return (
@@ -150,6 +153,7 @@ export function PickStocksStep({
         >
           {picks.length > 0 ? `Continue with ${picks.length} ${picks.length === 1 ? 'stock' : 'stocks'}` : 'Pick at least one stock'}
         </button>
+      </div>
       </div>
     </StepShell>
   );

@@ -20,7 +20,9 @@ export function StepShell({
   children: ReactNode;
 }) {
   return (
+    // The step-* classes only mean something to the Paper and Night styles (landing-styles.css).
     <motion.div
+      className="onboarding-step"
       initial={{ opacity: 0, x: 20 }}
       animate={{ opacity: 1, x: 0 }}
       // A quicker exit: with mode="wait" the two 200ms halves left an empty frame between steps.
@@ -31,7 +33,7 @@ export function StepShell({
       {/* Back lives on the progress row, like a native flow's nav bar: same
           spot on every screen, and it never pushes the headline down. The
           empty third column keeps the bar centred whether or not it shows. */}
-      <div style={{ display: 'grid', gridTemplateColumns: '44px 1fr 44px', alignItems: 'center', gap: 12, marginBottom: 32 }}>
+      <div className="step-progress" style={{ display: 'grid', gridTemplateColumns: '44px 1fr 44px', alignItems: 'center', gap: 12, marginBottom: 32 }}>
         {onBack ? (
           <button type="button" onClick={onBack} aria-label="Back" className="onboarding-back">
             <ArrowLeftIcon size={18} aria-hidden />

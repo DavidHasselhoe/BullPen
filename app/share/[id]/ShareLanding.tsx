@@ -27,7 +27,7 @@ export function ShareLanding({ share }: { share: PortfolioShare }) {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background px-4">
+    <div className="note-page min-h-screen flex items-center justify-center bg-background px-4">
       <div className="max-w-[480px] w-full text-center">
         {/* eslint-disable-next-line @next/next/no-img-element -- external OG route, not a static/optimizable local asset */}
         <img

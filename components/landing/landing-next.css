@@ -122,6 +122,9 @@
 .landing-next :is(.hdemo-bar, .hdemo-dot).down, .landing-next .cdemo-bar.warn, .landing-next .cdemo-bar.down { background: var(--fg-dim) !important; }
 .landing-next .hdemo-arc.up { stroke: var(--fg); }
 .landing-next .hdemo-arc.down { stroke: var(--fg-dim); }
+/* In between: the same ink, lighter. The word beside it says which. */
+.landing-next :is(.hdemo-bar, .hdemo-dot).mid { background: color-mix(in oklab, var(--fg) 72%, var(--card)) !important; }
+.landing-next .hdemo-arc.mid { stroke: color-mix(in oklab, var(--fg) 72%, var(--card)); }
 .landing-next .hdemo-sig, .landing-next .hdemo-grade, .landing-next .hdemo-badge { color: var(--fg) !important; }
 .landing-next .hdemo-sig.down { color: var(--fg-dim) !important; }
 .landing-next .hdemo-badge, .landing-next .cdemo-badge { background: var(--secondary) !important; border-color: transparent; color: var(--fg) !important; }

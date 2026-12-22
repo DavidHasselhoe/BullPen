@@ -37,10 +37,13 @@ export function InvestStep({
 
   return (
     <StepShell stepIndex={stepIndex} totalSteps={totalSteps} onBack={onBack}>
+      <div className="step-ask">
       <StepHeadline text="Do you invest already?" />
       <p style={{ margin: '0 0 28px', textAlign: 'center', fontSize: 15, color: 'var(--fg-muted)', textWrap: 'balance' }}>
         This decides what Home shows you first.
       </p>
+      </div>
+      <div className="step-answer">
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
         {options.map((opt) => {
           const selected = value === opt.answer;
@@ -63,6 +66,7 @@ export function InvestStep({
             </button>
           );
         })}
+      </div>
       </div>
     </StepShell>
   );

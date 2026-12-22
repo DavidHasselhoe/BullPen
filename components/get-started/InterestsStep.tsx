@@ -28,10 +28,13 @@ export function InterestsStep({
 
   return (
     <StepShell stepIndex={stepIndex} totalSteps={totalSteps} onBack={onBack}>
+      <div className="step-ask">
       <StepHeadline text="What are you into?" />
       <p style={{ margin: '0 0 28px', textAlign: 'center', fontSize: 15, color: 'var(--fg-muted)', textWrap: 'balance' }}>
         Pick any. Next, you&apos;ll see well-known names from each to choose from.
       </p>
+      </div>
+      <div className="step-answer">
       <div role="group" aria-label="Interests" style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 10 }}>
         {INTERESTS.map((interest) => {
           const selected = value.includes(interest.id);
@@ -69,6 +72,7 @@ export function InterestsStep({
         <button type="button" className="onboarding-skip" onClick={() => { onChange([]); onContinue(); }}>
           Skip for now
         </button>
+      </div>
       </div>
     </StepShell>
   );

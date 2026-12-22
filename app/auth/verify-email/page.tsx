@@ -18,7 +18,7 @@ export default async function VerifyEmailPage({ searchParams }: { searchParams: 
   const ok = token ? await markVerified(token) : false;
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-background px-4">
+    <main className="note-page flex min-h-screen items-center justify-center bg-background px-4">
       <div className="w-full max-w-sm text-center">
         {ok ? (
           <>

@@ -110,9 +110,9 @@ function ResetPasswordContent() {
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.2 }}
-          className="w-full max-w-sm space-y-4 text-center"
+          className="note-page w-full max-w-sm space-y-4 text-center"
         >
-          <p className="text-sm font-medium text-foreground">This reset link is invalid or has expired</p>
+          <h1 className="text-sm font-medium text-foreground">This reset link is invalid or has expired</h1>
           <p className="text-sm text-muted-foreground">
             Password reset links expire after a while for security. Request a new one from the sign-in screen.
           </p>
@@ -131,10 +131,10 @@ function ResetPasswordContent() {
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.2 }}
-          className="flex flex-col items-center gap-3 text-center"
+          className="note-page flex flex-col items-center gap-3 text-center"
         >
           <SuccessIcon className="h-8 w-8 text-primary" />
-          <p className="text-sm font-medium text-foreground">Password updated</p>
+          <h1 className="text-sm font-medium text-foreground">Password updated</h1>
           <p className="text-sm text-muted-foreground">Taking you to your dashboard…</p>
         </motion.div>
       </div>
@@ -148,7 +148,7 @@ function ResetPasswordContent() {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.2 }}
         onSubmit={handleSubmit}
-        className="w-full max-w-sm space-y-6 ph-no-capture"
+        className="auth-sheet w-full max-w-sm space-y-6 ph-no-capture"
       >
         <div className="space-y-1.5 text-center sm:text-left">
           <h1 className="text-xl font-semibold">Set a new password</h1>

@@ -1,5 +1,6 @@
 import type { ComponentType, ReactNode } from 'react';
 import type { LandingEconomy } from '@/lib/landing/economy-snapshot';
+import type { LandingStock } from '@/lib/landing/stock-answers';
 import { QUOTAS } from '@/lib/billing/quotas';
 import { BullAiIcon } from '@/components/ai/BullAiIcon';
 import { SectionHeading } from './Atoms';
@@ -16,7 +17,7 @@ interface Benefit {
   id: string;
   title: string;
   body: string;
-  demo: ComponentType<{ economy?: LandingEconomy | null; onSignUp?: () => void }>;
+  demo: ComponentType<{ economy?: LandingEconomy | null; stock?: LandingStock; onSignUp?: () => void }>;
   /** wide: full row, copy beside the demo on desktop. strip: wide, one tone darker. */
   span?: 'wide' | 'strip';
   pro?: boolean;
@@ -76,7 +77,8 @@ const BENEFITS: Benefit[] = [
   },
 ];
 
-export function Benefits({ economy = null, onSignUp }: { economy?: LandingEconomy | null; onSignUp?: () => void }) {
+/** `stock` is the one picked in the new hero; without it the two single-stock cards keep their NVIDIA capture. */
+export function Benefits({ economy = null, stock, onSignUp }: { economy?: LandingEconomy | null; stock?: LandingStock; onSignUp?: () => void }) {
   return (
     <section id="features" className="landing-section">
       <div className="wrap">
@@ -95,7 +97,10 @@ export function Benefits({ economy = null, onSignUp }: { economy?: LandingEconom
                 </h3>
                 <p className="benefit-body">{b.body}</p>
               </div>
-              <div className="benefit-demo"><b.demo economy={economy} onSignUp={onSignUp} /></div>
+              <div className="benefit-demo">{/* A new stock is a new card: it plays again if it is off screen, and just changes if it is being read. */}
+                {b.id === 'plain-english' || b.id === 'health'
+                  ? <b.demo key={stock?.ticker} stock={stock} />
+                  : <b.demo economy={economy} onSignUp={onSignUp} />}</div>
             </article>
           ))}
         </div>

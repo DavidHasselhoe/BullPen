@@ -1925,7 +1925,7 @@ html.look-next .bullpen-landing-root .btn-primary::after { display: none; }
 
 /* Header and page title */
 html.look-next .content-layer > header { border-bottom-color: transparent !important; }
-html.look-next .content-layer > header a { display: inline-flex; align-items: center; min-height: 44px; }
+html.look-next .content-layer > header a { display: inline-flex; align-items: center; gap: 0.35em; min-height: 44px; }
 html.look-next .bullpen-landing-root main h1 {
   margin: 0 0 16px !important;
   font-family: var(--font-display);
@@ -2018,3 +2018,66 @@ html.look-next .bullpen-landing-root main > nav :is(a) { min-height: 44px !impor
 html.look-next .bullpen-landing-root main > nav a:hover { border-color: var(--border-strong) !important; }
 html.look-next .bullpen-landing-root main > section li > a:hover, html.look-next .bullpen-landing-root main tbody tr:hover { background: color-mix(in oklab, var(--foreground) 4%, transparent); }
 html.look-next .bullpen-landing-root main > section > h2 + p { margin-top: 6px !important; }
+
+/* Get started, the trial and invites. The root forces its own light or dark
+   tokens in the live look; here it takes the app's, like every other page. */
+html.look-next .bullpen-landing-root:is(.dark, .landing-force-light) {
+  --background: inherit; --foreground: inherit; --card: inherit; --card-foreground: inherit;
+  --popover: inherit; --popover-foreground: inherit; --primary: inherit; --primary-foreground: inherit;
+  --secondary: inherit; --secondary-foreground: inherit; --muted: inherit; --muted-foreground: inherit;
+  --accent-foreground: inherit; --destructive: inherit; --input: inherit; --ring: inherit;
+  --brand: inherit; --brand-ink: inherit; --brand-soft: inherit; --brand-glow: inherit;
+  --body: inherit; --gain-text: inherit; --loss-text: inherit; --neutral-text: inherit;
+  color-scheme: inherit;
+}
+html.look-next .bullpen-landing-root :is(.page-bg, .page-noise) { display: none; }
+
+/* Choices, ticks and the progress line are ink. Green is the main button only. */
+html.look-next .onboarding .onboarding-step { --accent: var(--foreground); --accent-soft: var(--secondary); --accent-ink: var(--background); }
+html.look-next .onboarding .btn-primary:not(:disabled), html.look-next .onboarding .btn-primary[aria-busy='true'] { background: var(--brand); color: var(--brand-ink); }
+html.look-next .onboarding-body { padding: 32px 0 80px !important; }
+html.look-next .onboarding-step { max-width: none !important; }
+html.look-next .wrap.onboarding-step { max-width: 1240px !important; }
+html.look-next .step-progress { grid-template-columns: auto 1fr !important; min-height: 44px; margin-bottom: 40px !important; }
+html.look-next .step-progress:not(:has(button)) { display: grid; grid-template-columns: 1fr !important; align-items: center; }
+html.look-next .step-progress > span { display: none; }
+html.look-next .step-progress [role='progressbar'] { max-width: none !important; height: 4px !important; background: var(--border) !important; }
+html.look-next .step-ask > :is(h1, p) { text-align: left !important; }
+html.look-next .bullpen-landing-root .step-ask h1 {
+  font-family: var(--font-display);
+  font-size: clamp(36px, 4.8vw, 58px) !important;
+  font-weight: 500 !important;
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+html.look-next.dark .bullpen-landing-root .step-ask h1 { font-weight: 600 !important; }
+html.look-next .step-ask > h1 + p { max-width: 440px; font-size: 18px !important; line-height: 1.5; text-wrap: pretty !important; }
+html.look-next .step-answer button[aria-pressed]:not([style*='999px']) { border-radius: 18px !important; }
+html.look-next .step-answer button[aria-pressed='true'], html.look-next .step-answer [role='radio'][aria-checked='true'] { box-shadow: inset 0 0 0 1px var(--fg); }
+html.look-next .step-answer button[aria-pressed]:hover:not([aria-disabled]) { border-color: var(--border-strong) !important; }
+html.look-next .step-answer button[aria-pressed='true']:hover { border-color: var(--fg) !important; }
+html.look-next .step-answer [role='switch'] > span { background: var(--background) !important; }
+html.look-next .step-answer [aria-label='Interests'] { justify-content: flex-start !important; }
+/* The last step and the trial: what you get on the left, the sheet to fill in on the right. */
+html.look-next :is(.step-signup, .trial-offer .step-answer) { padding: 28px; border: 1px solid var(--border); border-radius: 20px; background: var(--card); }
+html.look-next :is(.step-signup, .trial-offer .step-answer) > :first-child { margin-top: 0 !important; }
+html.look-next .bullpen-landing-root .step-signup h2 { font-family: var(--font-display); font-size: 26px !important; font-weight: 500 !important; letter-spacing: -0.015em; text-align: left !important; }
+html.look-next .trial-offer .step-ask ul { margin: 0 !important; gap: 14px !important; }
+html.look-next .trial-offer .step-ask li { font-size: 17px !important; line-height: 1.45; }
+@media (max-width: 899px) {
+  html.look-next .step-signup { margin-top: 32px; }
+  html.look-next .trial-offer .step-answer { margin-top: 28px; padding: 20px; }
+}
+@media (max-width: 560px) {
+  html.look-next .step-signup { padding: 20px; }
+}
+@media (min-width: 900px) {
+  html.look-next .onboarding-body { padding-top: 48px !important; }
+  html.look-next .onboarding-step { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); column-gap: 72px; align-items: start; }
+  html.look-next .onboarding-step > .step-progress { grid-column: 1 / -1; margin-bottom: 56px !important; }
+  /* The question stays while a long list scrolls past it. */
+  html.look-next .onboarding-step:not(:has(.step-signup)) > .step-ask { position: sticky; top: 48px; }
+  html.look-next .onboarding-step > .step-signup { position: sticky; top: 24px; }
+  html.look-next .pick-grid { display: grid !important; grid-template-columns: 1fr 1fr; }
+}

@@ -131,12 +131,13 @@ export default function TrialOfferPage() {
           </div>
         </header>
 
-        {ready && <main style={{ padding: '80px 0' }}>
-          <div className="wrap" style={{ maxWidth: 520, margin: '0 auto' }}>
-            <div style={{ marginBottom: 32 }}>
+        {ready && <main className="onboarding-body" style={{ padding: '80px 0' }}>
+          <div className="wrap onboarding-step trial-offer" style={{ maxWidth: 520, margin: '0 auto' }}>
+            <div className="step-progress" style={{ marginBottom: 32 }}>
               <OnboardingProgress stepIndex={TOTAL_STEPS - 1} totalSteps={TOTAL_STEPS} />
             </div>
 
+            <div className="step-ask">
             <h1
               className="headline"
               style={{ margin: '0 0 12px', fontSize: 'clamp(26px, 3.4vw, 34px)', color: 'var(--fg)', textAlign: 'center' }}
@@ -156,7 +157,9 @@ export default function TrialOfferPage() {
                 </li>
               ))}
             </ul>
+            </div>
 
+            <div className="step-answer">
             <div role="radiogroup" aria-label="Billing" style={{ display: 'flex', gap: 8, marginTop: 28 }}>
               {(['annual', 'monthly'] as const).map((c) => {
                 const selected = cycle === c;
@@ -233,6 +236,7 @@ export default function TrialOfferPage() {
                 Continue with Free
               </Link>
             </p>
+            </div>
           </div>
         </main>}
       </div>

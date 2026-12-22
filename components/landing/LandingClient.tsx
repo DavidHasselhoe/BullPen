@@ -48,6 +48,7 @@ export function LandingClient({ economy = null, stocks }: { economy?: LandingEco
   // risk in reading window here unguarded, unlike the root div's own class
   // above which IS part of that paint and needs the effect + ref dance.
   const isDarkLanding = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('theme') === 'dark';
+  const [stockIndex, setStockIndex] = useState(0);
   const [authOpen, setAuthOpen] = useState(false);
   // Once true, the modal stays mounted so close animations and state survive.
   const [authMounted, setAuthMounted] = useState(false);
@@ -98,8 +99,8 @@ export function LandingClient({ economy = null, stocks }: { economy?: LandingEco
 
       <div className="content-layer">
         <Nav onSignIn={() => openSignIn('nav')} onSignUp={() => openSignUp('nav')} isDarkLanding={stocks ? undefined : isDarkLanding} />
-        {stocks ? <HeroNext stocks={stocks} onSignUp={() => openSignUp('hero')} /> : <Hero onSignUp={() => openSignUp('hero')} />}
-        <Benefits economy={economy} onSignUp={() => openSignUp('bull_demo')} />
+        {stocks ? <HeroNext stocks={stocks} index={stockIndex} setIndex={setStockIndex} onSignUp={() => openSignUp('hero')} /> : <Hero onSignUp={() => openSignUp('hero')} />}
+        <Benefits economy={economy} stock={stocks?.[stockIndex]} onSignUp={() => openSignUp('bull_demo')} />
         <Explore />
         <Pricing onSignUp={() => openSignUp('pricing')} onSubscribe={openSubscribe} />
         <FAQ />

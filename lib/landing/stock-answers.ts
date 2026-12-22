@@ -11,6 +11,7 @@
 import { rget, rset } from '@/lib/cache/redis-cache';
 import { createServerClient } from '@/lib/supabase/client';
 import { getBenchmarks } from '@/lib/finance/sector-benchmarks';
+import { HEALTH_CATEGORIES, buildSummary, healthCategoryLabel } from '@/lib/finance/health-score';
 import { getDisplayNames } from '@/lib/market-data/display-names';
 import { WHY_TODAY_MIN_MOVE } from '@/lib/ai/why-today-shared';
 
@@ -32,13 +33,20 @@ export interface LandingStock {
   typicalPe: number | null;
   offHighPct: number;
   high: number;
+  /** For the two cards further down that show one stock's numbers. */
+  ev: number;
+  typicalEv: number | null;
+  pillars: Array<{ label: string; score: number; max: number }>;
+  healthSummary: string;
+  /** YYYY-MM-DD the stored numbers were last refreshed. */
+  statsDate: string;
 }
 
 /** Known names, tech and everyday brands taking turns. All S&P 500, so all have daily closes. */
 const ROSTER = ['AAPL', 'KO', 'NVDA', 'DIS', 'TSLA', 'COST', 'GOOGL', 'NKE', 'MSFT', 'MCD', 'AMZN', 'NFLX', 'META', 'SBUX', 'WMT'];
 const COUNT = 6;
 const STORY_MAX_AGE_DAYS = 21;
-const KEY = 'landing:stocks:v3';
+const KEY = 'landing:stocks:v4';
 const TTL_SECONDS = 15 * 60;
 
 type Close = { ticker: string; date: string; close: number };
@@ -46,7 +54,8 @@ type Story = { ticker: string; session_date: string; change_pct: number; text: s
 type Stats = {
   ticker: string; sector: string | null; industry: string | null; pe_ratio: number | null;
   revenue_growth_yoy: number | null; week52_high: number | null; health_score: number | null; health_score_grade: string | null;
-};
+  ev_to_ebitda: number | null; updated_at: string;
+} & Record<(typeof HEALTH_CATEGORIES)[number]['column'], number | null>;
 type Numbers = Pick<LandingStock, 'growthPct' | 'pe' | 'typicalPe' | 'offHighPct' | 'high'>;
 
 /** The numbers that stand out, strongest first, each as a sentence. */
@@ -83,7 +92,7 @@ async function build(): Promise<LandingStock[]> {
     db.from('daily_closes' as never).select('ticker, date, close')
       .in('ticker', ROSTER).gte('date', daysAgo(STORY_MAX_AGE_DAYS + 7)).order('date', { ascending: false }),
     db.from('screener_stats')
-      .select('ticker, sector, industry, pe_ratio, revenue_growth_yoy, week52_high, health_score, health_score_grade').in('ticker', ROSTER),
+      .select('ticker, sector, industry, pe_ratio, revenue_growth_yoy, week52_high, health_score, health_score_grade, ev_to_ebitda, updated_at, health_profitability, health_financial_strength, health_cash_flow, health_growth, health_market_risk').in('ticker', ROSTER),
     getDisplayNames(ROSTER),
   ]);
   if (stories.error || closes.error || stats.error) throw stories.error ?? closes.error ?? stats.error;
@@ -93,6 +102,7 @@ async function build(): Promise<LandingStock[]> {
     const s = (stats.data as unknown as Stats[]).find((r) => r.ticker === ticker);
     const days = (closes.data as unknown as Close[]).filter((r) => r.ticker === ticker);
     if (!s || days.length < 2 || !(Number(s.pe_ratio) > 0) || s.revenue_growth_yoy == null || !s.week52_high || s.health_score == null || !s.health_score_grade) continue;
+    if (!(Number(s.ev_to_ebitda) > 0) || HEALTH_CATEGORIES.some((c) => s[c.column] == null)) continue;
     const moveOn = (i: number) => (i >= 0 && days[i + 1] ? (days[i].close / days[i + 1].close - 1) * 100 : null);
 
     const story = (stories.data as unknown as Story[]).find(
@@ -102,7 +112,9 @@ async function build(): Promise<LandingStock[]> {
     const closeMove = story ? moveOn(days.findIndex((d) => d.date === story.session_date)) : moveOn(0)!;
     if (story && closeMove != null && Math.sign(closeMove) !== Math.sign(story.change_pct)) continue;
 
-    const typicalPe = (await getBenchmarks(s.sector, s.industry))?.benchmarks.pe_ratio?.median ?? null;
+    const typical = (await getBenchmarks(s.sector, s.industry))?.benchmarks;
+    const typicalPe = typical?.pe_ratio?.median ?? null;
+    const pillars = HEALTH_CATEGORIES.map((c) => ({ name: c.name, label: healthCategoryLabel(c.name), score: Number(s[c.column]), max: c.max }));
     // A story newer than the last stored close carries that day's move.
     const price = days[0].close * (story && story.session_date > days[0].date ? 1 + Number(story.change_pct) / 100 : 1);
     const numbers: Numbers = {
@@ -124,6 +136,11 @@ async function build(): Promise<LandingStock[]> {
       health: s.health_score,
       grade: s.health_score_grade,
       ...numbers,
+      ev: Number(s.ev_to_ebitda),
+      typicalEv: typical?.ev_to_ebitda?.median ?? null,
+      pillars,
+      healthSummary: buildSummary(s.health_score, pillars),
+      statsDate: s.updated_at.slice(0, 10),
       quietFacts: standouts(numbers),
     });
   }

@@ -35,7 +35,7 @@ export const TOTAL_STEPS = STEP_KEYS.length + 1;
  * <html> is still dark for a moment before ThemeProvider settles.
  */
 export function onboardingRootClass(settings: unknown): string {
-  return `bullpen-landing-root ${isDarkTheme(settings) ? 'dark' : 'landing-light-preview landing-force-light'}`;
+  return `bullpen-landing-root onboarding ${isDarkTheme(settings) ? 'dark' : 'landing-light-preview landing-force-light'}`;
 }
 
 const noopSubscribe = () => () => {};
@@ -98,7 +98,7 @@ function Flow({ signedIn = false }: { signedIn?: boolean }) {
   const shared = { stepIndex: safeStep, totalSteps: TOTAL_STEPS };
 
   return (
-    <div style={{ padding: '80px 0' }}>
+    <div className="onboarding-body" style={{ padding: '80px 0' }}>
       <div className="wrap">
         {/* Fires only on a step change, after the old screen leaves. Without it
             the next screen opened at the old scroll offset (alerts arrived on

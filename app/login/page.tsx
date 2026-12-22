@@ -77,7 +77,7 @@ function LoginContent() {
     <div className="relative flex min-h-screen items-center justify-center overflow-hidden p-4 max-md:pb-56">
       {/* Atmospheric glow */}
       <div
-        className="pointer-events-none absolute inset-x-0 top-0 h-[480px]"
+        className="auth-glow pointer-events-none absolute inset-x-0 top-0 h-[480px]"
         style={{
           background: 'radial-gradient(ellipse 60% 40% at 50% -10%, oklch(0.45 0.12 162 / 0.18) 0%, transparent 70%)',
         }}
@@ -86,7 +86,7 @@ function LoginContent() {
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-        className="relative w-full max-w-md space-y-6"
+        className="auth-sheet relative w-full max-w-md space-y-6"
       >
         {/* Wordmark */}
         <div className="text-center">

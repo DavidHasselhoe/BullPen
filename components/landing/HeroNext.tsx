@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react';
 import Link from 'next/link';
 import { CompanyLogo } from '@/components/company/CompanyLogo';
 import { ChevronDownIcon } from '@/components/icons/chevron';
@@ -86,8 +86,13 @@ function Answer({ s, shown, onSignUp }: { s: LandingStock; shown: boolean; onSig
  * and reduced motion, where the bar is not drawn, never starts it. Picking a
  * stock by hand stops it: from there the visitor is in charge.
  */
-export function HeroNext({ stocks, onSignUp }: { stocks: LandingStock[]; onSignUp: () => void }) {
-  const [index, setIndex] = useState(0);
+export function HeroNext({ stocks, index, setIndex, onSignUp }: {
+  stocks: LandingStock[];
+  /** Held by the page: the cards further down show the same stock. */
+  index: number;
+  setIndex: Dispatch<SetStateAction<number>>;
+  onSignUp: () => void;
+}) {
   const [auto, setAuto] = useState(true);
   const [menuOpen, setMenuOpen] = useState(false);
   // Each name measures itself (again if the font lands late) and the pill eases to that width.
@@ -104,7 +109,8 @@ export function HeroNext({ stocks, onSignUp }: { stocks: LandingStock[]; onSignU
   useEffect(() => {
     const el = stage.current;
     if (!el) return;
-    const io = new IntersectionObserver(([e]) => el.toggleAttribute('data-away', !e.isIntersecting));
+    // Away once only a strip at the top is left: by then the cards below, which show the same stock, are being read.
+    const io = new IntersectionObserver(([e]) => el.toggleAttribute('data-away', !e.isIntersecting), { rootMargin: '-40% 0px 0px 0px' });
     io.observe(el);
     return () => io.disconnect();
   }, []);

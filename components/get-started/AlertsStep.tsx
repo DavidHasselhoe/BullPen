@@ -84,10 +84,13 @@ export function AlertsStep({
 
   return (
     <StepShell stepIndex={stepIndex} totalSteps={totalSteps} onBack={onBack}>
+      <div className="step-ask">
       <StepHeadline text="What should we tell you about?" />
       <p style={{ margin: '0 0 24px', textAlign: 'center', fontSize: 15, color: 'var(--fg-muted)', textWrap: 'balance' }}>
         Alerts show up in your notifications in BullPen. Change them anytime in Settings.
       </p>
+      </div>
+      <div className="step-answer">
       <section aria-labelledby="alerts-in-app">
         <h2 id="alerts-in-app" style={groupLabel}>In the app</h2>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>{IN_APP.map(toggle)}</div>
@@ -100,6 +103,7 @@ export function AlertsStep({
       <button type="button" className="btn btn-primary" onClick={onContinue} style={{ width: '100%', justifyContent: 'center', marginTop: 24 }}>
         Continue
       </button>
+      </div>
     </StepShell>
   );
 }

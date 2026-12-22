@@ -141,6 +141,7 @@ export function PreviewStep({
 
   return (
     <StepShell stepIndex={stepIndex} totalSteps={totalSteps} onBack={onBack} maxWidth={480}>
+      <div className="step-ask">
       <StepHeadline text="Your BullPen is ready." />
       <p style={{ margin: '0 0 24px', textAlign: 'center', fontSize: 15, color: 'var(--fg-muted)' }}>
         Your watchlist, live.
@@ -224,8 +225,9 @@ export function PreviewStep({
       </ul>
 
       <PathPreview goals={goals} level={level} invests={invests} pickCount={picks.length} />
+      </div>
 
-      {signedIn ? <SaveSetupButton /> : <GetStartedSignupForm />}
+      <div className="step-answer step-signup">{signedIn ? <SaveSetupButton /> : <GetStartedSignupForm />}</div>
     </StepShell>
   );
 }

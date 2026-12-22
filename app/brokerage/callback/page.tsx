@@ -62,7 +62,7 @@ function BrokerageCallbackContent() {
   }, [searchParams, router]);
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background p-4">
+    <div className="note-page min-h-screen flex items-center justify-center bg-background p-4">
       <motion.div
         key={status}
         initial={{ opacity: 0, y: 8 }}
@@ -133,7 +133,7 @@ function BrokerageCallbackContent() {
                   })
                   .catch(() => {
                     setStatus('error');
-                    setMessage('Network error — please try again.');
+                    setMessage('Network error. Please try again.');
                   });
               }}>
                 Retry Sync
