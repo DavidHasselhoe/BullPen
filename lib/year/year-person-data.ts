@@ -5,6 +5,7 @@ import { createServerClient } from '@/lib/supabase/client';
 import { fetchAllPages } from '@/lib/supabase/paging';
 import { logger } from '@/lib/utils/logger';
 import { countVisits, type PersonFacts } from '@/lib/year/year-person';
+import type { YearLock } from '@/lib/year/year-lock';
 import { YEAR, YEAR_BASE } from '@/lib/year/year-story';
 
 const FROM = `${YEAR}-01-01T00:00:00Z`;
@@ -22,7 +23,7 @@ async function read<T>(what: string, query: PromiseLike<{ data: T[] | null; erro
 }
 
 /** What the signed-in person did this year. Stored rows only: no paid calls. */
-export async function getPersonFacts(userId: string, year: { end: string; moves: Map<string, number> }, owned: number): Promise<PersonFacts> {
+export async function getPersonFacts(userId: string, year: { end: string; moves: Map<string, number> }, owned: number, lock: YearLock | null): Promise<PersonFacts> {
   const db = createServerClient();
   const [visitRows, chats, lessons, watchlist, person, held, bought, sold] = await Promise.all([
     fetchAllPages<{ ticker: string; visited_at: string }>(() =>
@@ -30,7 +31,7 @@ export async function getPersonFacts(userId: string, year: { end: string; moves:
         .returns<Array<{ ticker: string; visited_at: string }>>()),
     read('chats', db.from('ai_conversations').select('messages').eq('user_id', userId).gte('created_at', FROM).lt('created_at', TO).returns<Array<{ messages: { role?: string }[] | null }>>()),
     db.from('academy_user_lesson_progress').select('id', { count: 'exact', head: true }).eq('user_id', userId).gte('completed_at', FROM).lt('completed_at', TO),
-    read('watchlist', db.from('user_watchlist').select('symbol, added_at').eq('user_id', userId).order('added_at').returns<Array<{ symbol: string; added_at: string }>>()),
+    lock ? lock.watchlist : read('watchlist', db.from('user_watchlist').select('symbol, added_at').eq('user_id', userId).order('added_at').returns<Array<{ symbol: string; added_at: string }>>()),
     read('name', db.from('users').select('full_name').eq('id', userId).returns<Array<{ full_name: string | null }>>()),
     // closed-ok: a stock they sold was owned, so it is not one they never bought
     read('holdings', db.from('user_holdings').select('symbol').eq('user_id', userId).returns<Array<{ symbol: string }>>()),
@@ -65,7 +66,7 @@ export async function getPersonFacts(userId: string, year: { end: string; moves:
     return best.pct >= rule.pct ? best : null;
   };
 
-  const everOwned = held && bought && sold && new Set([...held, ...bought, ...sold].map((r) => r.symbol.toUpperCase()));
+  const everOwned = lock ? new Set(lock.ever_owned) : held && bought && sold && new Set([...held, ...bought, ...sold].map((r) => r.symbol.toUpperCase()));
   const met = new Map(followed);
   for (const v of visits) {
     const day = met.get(v.ticker);
@@ -84,7 +85,7 @@ export async function getPersonFacts(userId: string, year: { end: string; moves:
     firstName: person?.[0]?.full_name?.trim().split(/\s+/)[0] || null,
     opened: top.map(({ ticker, visits: n, days }) => ({ ticker, name: name(ticker), visits: n, days })),
     openedCount: visits.length,
-    bull: (chats ?? []).flatMap((c) => (Array.isArray(c.messages) ? c.messages : [])).filter((m) => m.role === 'user').length,
+    bull: lock?.bull ?? (chats ?? []).flatMap((c) => (Array.isArray(c.messages) ? c.messages : [])).filter((m) => m.role === 'user').length,
     lessons: lessons.count ?? 0,
     followed: followed.size,
     owned,

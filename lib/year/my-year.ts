@@ -4,19 +4,26 @@ import { getHoldings } from '@/lib/holdings/holdings-db';
 import { getClosesOn } from '@/lib/market-data/daily-closes';
 import { createServerClient } from '@/lib/supabase/client';
 import { listWatchlistItems } from '@/lib/watchlist/list-items';
+import { getYearLock, type YearLock } from '@/lib/year/year-lock';
 import { getYearMoves, getYearStory } from '@/lib/year/year-data';
 import { getPersonFacts } from '@/lib/year/year-person-data';
 import { favoriteSector, type MyYear, type YearStory } from '@/lib/year/year-story';
+
+type Mine = { story: YearStory & { end: string }; mine: MyYear };
 
 /**
  * The signed-in person's year: the stocks they own, or the ones they follow
  * when they own none. Null when signed out or nothing has a full year of
  * closes. Works on the CDN copy too: force-static sees no cookies, so no user.
  */
-export async function getMyYear(): Promise<{ story: YearStory & { end: string }; mine: MyYear } | null> {
+export async function getMyYear(): Promise<Mine | null> {
   const userId = await getCurrentUserId();
-  if (!userId) return null;
-  const [year, owned] = await Promise.all([getYearMoves(), getHoldings(userId)]);
+  return userId ? getYearOf(userId, await getYearLock(userId)) : null;
+}
+
+/** With a lock, what they own and follow is read from it and not from today. */
+export async function getYearOf(userId: string, lock: YearLock | null): Promise<Mine | null> {
+  const [year, owned] = await Promise.all([getYearMoves(), lock ?? getHoldings(userId)]);
   if (!year) return null;
 
   // daily_closes holds US listings in dollars: a Frankfurt listing can share a US ticker.
@@ -25,7 +32,7 @@ export async function getMyYear(): Promise<{ story: YearStory & { end: string };
   const holdings = owned.holdings ?? [];
   const inStory = holdings.filter((h) => usd(h) && covered(h.symbol));
   const own = inStory.length > 0;
-  const symbols = own ? inStory.map((h) => h.symbol) : (await listWatchlistItems(userId)).map((w) => w.symbol).filter(covered);
+  const symbols = own ? inStory.map((h) => h.symbol) : (lock?.watchlist ?? await listWatchlistItems(userId)).map((w) => w.symbol).filter(covered);
   const tickers = [...new Set(symbols.map((s) => s.toUpperCase()))].sort();
   if (tickers.length === 0) return null;
 
@@ -33,7 +40,7 @@ export async function getMyYear(): Promise<{ story: YearStory & { end: string };
     getYearStory(tickers.join(',')),
     createServerClient().from('screener_stats').select('ticker, sector').in('ticker', tickers).returns<Array<{ ticker: string; sector: string | null }>>(),
     own ? getClosesOn(year.end, tickers) : null,
-    getPersonFacts(userId, year, new Set(holdings.map((h) => h.symbol.toUpperCase())).size),
+    getPersonFacts(userId, year, new Set(holdings.map((h) => h.symbol.toUpperCase())).size, lock),
   ]);
   if (!story) return null;
 
