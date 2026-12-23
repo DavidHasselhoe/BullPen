@@ -78,6 +78,8 @@ import { THEME_DISPLAY_ORDER } from '@/lib/discover/theme-config';
 import { loadFundHoldings } from '@/lib/institutions/load-holdings';
 import type { DiffableHolding, HoldingChange } from '@/lib/institutions/compute-diff';
 import changelog from '@/content/changelog.json';
+import { parseSearchIndex, searchSymbols } from '@/lib/search/local-index';
+import { tickerForName } from '@/lib/search/stock-mentions';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Helpers
@@ -437,21 +439,34 @@ export const searchCompanies = tool({
     additionalProperties: false,
   }),
   execute: async ({ query }) => {
-    const db = supabase();
+    // "Google" and "Facebook" are not in any listed name.
+    const known = tickerForName(query);
     // Strip characters meaningful to PostgREST's .or() filter DSL (`,` separates
-    // conditions, `(`/`)` group them) before interpolating user input.
-    const safeQuery = query.toLowerCase().replace(/[,()]/g, '');
-    const { data } = await db
-      .from('company_index')
-      .select('ticker, name')
-      .or(`normalized_name.ilike.%${safeQuery}%,normalized_ticker.ilike.%${safeQuery}%`)
-      .eq('has_data', true)
-      .limit(8);
-
-    if (!data || data.length === 0) {
-      return { note: `No companies found matching "${query}".`, results: [] };
+    // conditions, `(`/`)` group them) and LIKE wildcards before interpolating.
+    const safeQuery = (known ?? query).trim().replace(/[,()%_*"\\]/g, '');
+    if (!safeQuery) return { note: 'Give a company name or ticker to search for.', results: [] };
+    if (known?.includes('/')) return { results: [{ ticker: known, name: query }] };
+    // The catalogue the app's own search uses. company_index lost the has_data
+    // column this filtered on, and the ignored error read as "not found" for
+    // every query (found 2026-12-23).
+    const { data, error } = await supabase()
+      .from('search_index')
+      .select('ticker, name, kind, rank')
+      .or(`name.ilike.%${safeQuery}%,ticker.ilike.${safeQuery}%`)
+      .order('rank', { ascending: false })
+      .limit(200);
+    if (error) {
+      console.error('[searchCompanies] lookup failed:', error.message);
+      return { error: 'Company search is unavailable right now. This does not mean the company does not exist.' };
     }
-    return { results: data };
+    const rows = (data ?? []) as { ticker: string; name: string; kind: string; rank: number }[];
+    // Same ranking as the search box, so "target" leads with Target Corp.
+    const results = searchSymbols(parseSearchIndex(rows.map((r) => `${r.ticker}\t${r.name}\t${r.kind}\t${r.rank}`).join('\n')), safeQuery)
+      .map(({ ticker, name }) => ({ ticker, name }));
+    if (results.length === 0) {
+      return { note: `No companies found matching "${query}". The list covers US-listed stocks and funds only.`, results: [] };
+    }
+    return { results };
   },
 });
 

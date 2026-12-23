@@ -1377,6 +1377,10 @@
   "ai.chatIntroWithContext": "f7b236a299a7baa2d3030e850326b6aef7aaf2546be25f5af3a62731f83288ee",
   "ai.chatReasoning": "40f1ed878b17b2ac8902947a02a42e9ad983128b4a3748ac76c7d8fae68506c8",
   "ai.chatSendMessage": "93a26b1eaff99b3a84dd80366660991d15703a96514497afd997c12c43000ed7",
+  "ai.chatStockAdd": "9fd728c66c9a256b121472dabf32a34317aed01d8427d70ec830289cf23a7cc8",
+  "ai.chatStockAddLabel": "ce99f99399e2fc79a8f0f8a24c6d5969f6d666484dbba7babe313679a341443c",
+  "ai.chatStockRemove": "43e1269ac88aba53770f74a888e94434ed456cafba03b1bd4bd40350f31befb0",
+  "ai.chatStocksAttached": "7e3798c6194e701f2e05bd3856466bc28c0701c7cea700bb1fedc9ed318599d6",
   "ai.chatStopGenerating": "f6a74a2716d96439a3b066b5591c6fe74515bbb68510c743544c3343e38911a9",
   "ai.chatThinking": "a02f1cea3c1d6c6edc0bdf52b8807f09eb5b33ca35a5e938e49d9ff646f80969",
   "ai.chatUnitMessage": "ab530a13e45914982b79f9b7e3fba994cfd1f3fb22f71cea1afbf02b460c6d1d",
@@ -3566,7 +3570,7 @@
   "navigation.notifSourcePriceAlerts": "da1bea0919595b27553478f49c4fc929dc2a9e139573bada017d90cccf561802",
   "navigation.notifSourceAcademy": "b2a5911a6380fd43fc0b88b83688b73ea0a0edbb016a27d5a158db406b091489",
   "common.cookieBannerLabel": "8d5e02d16834310f6cda85a84b7ef4f004ed37a5eea38e52c1975356d7dd2f74",
-  "common.cookieBannerText": "24ab44ecdcadfaa5627326a942dd87d0b9b54d88901d9c28dc88833f05454941",
+  "common.cookieBannerText": "9b1eb994cc9569a42699f36e9670d43198a111537de70c95de92e3696e79d57b",
   "common.cookieBannerLearnMore": "1445799c033a2d17e2bad5d8610879e71ff0d73a8a3c2b932b43ad0449dac3a1",
   "common.cookieBannerNecessaryOnly": "24a18b506184877a4d25994c791c95b6acf921df5cb1fb9f7152482d8660e899",
   "common.cookieBannerAcceptAll": "f55ee862340875799744c9ca641ae6ad89272112cf6d8d6c135f5b816e994245",
@@ -6135,5 +6139,10 @@
   "tools.cmpNextAsk_group": "3875350c4585b237a28c9e9a45c59f345a509ab4572a1f7f7bbb38092664eee5",
   "tools.ddNextAskBull": "652d492e3e9d5743defa8afc8936881a8cc4462e711c62cfcc69d13fc6a35ce0",
   "tools.pagePrevious": "1208ec01f223c616b981ee76749e4f435f9c6bc2998d6cc43a9f59d71bd6f697",
-  "tools.pageNext": "c08ac736a5e29c291b681cbdc15f06901a735f28d2e04645b92cf331861cb8c0"
+  "tools.pageNext": "c08ac736a5e29c291b681cbdc15f06901a735f28d2e04645b92cf331861cb8c0",
+  "common.cookieBannerCurrentAll": "d26a20e770a2074a4ef853a643dc353fdb3a79fba6cea46f621ed4375fc4a594",
+  "common.cookieBannerCurrentNecessary": "9a6ef3320ffe1cf79aabc95742a5f0a28beaeea2a426ea3c7dbd2ce4f802306b",
+  "settings.cookiesLabel": "141395eb35564fe50baa1839eb43315ec1880ae19f53b926611a483029a5a603",
+  "settings.cookiesHint": "e5996e60f50977789bba7c2a39425b9cba643840efa6ce83610f76e3b3983c0d",
+  "settings.cookiesButton": "3974027a5cf83b612742b9aafe91efaaed25817f9075ec9943264686eb41f94c"
 }

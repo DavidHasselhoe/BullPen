@@ -16,6 +16,7 @@ import { languageName } from '@/lib/i18n/language-names';
 import { assertNoMutatingToolsWithExternalContent } from './tool-boundary';
 import { deepDiveContextPrefix, portfolioContextPrefix } from './report-context';
 import { isIndexScope } from '@/lib/screener/screener-query';
+import { withAttachedStocks } from '@/lib/search/stock-mentions';
 
 interface AIContext {
   tickers: string[];
@@ -180,7 +181,7 @@ export async function runAgent(
   // client-sent 'system' message would reach the model with system authority.
   // `tools` lets each tool's toModelOutput trim its past results too.
   const modelMessages = await convertToModelMessages(
-    messages.filter((m) => m.role === 'user' || m.role === 'assistant'),
+    withAttachedStocks(messages.filter((m) => m.role === 'user' || m.role === 'assistant')),
     { tools },
   );
 

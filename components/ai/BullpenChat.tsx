@@ -6,7 +6,7 @@ import type { UIMessage } from 'ai';
 import { useRouter } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
-import { Children, useEffect, useRef, useState, useCallback, forwardRef, useImperativeHandle, memo, type ReactNode } from 'react';
+import { Children, useEffect, useRef, useState, useCallback, useMemo, forwardRef, useImperativeHandle, memo, type ReactNode } from 'react';
 import ReactMarkdown, { type Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import type { PluggableList } from 'unified';
@@ -46,9 +46,17 @@ import { fmtClockTime } from '@/lib/dates/clock';
 import { useAIPanel, type ScreenerAIContext } from '@/components/ai/AIPanelProvider';
 import { ToolResultCard } from '@/components/ai/ToolResultCard';
 import { BullAiIcon } from '@/components/ai/BullAiIcon';
+import { DraftStockChips, SentStockChips } from '@/components/ai/StockChips';
+import { useSymbolIndex } from '@/hooks/use-symbol-index';
+import { attachedTickers, draftStocks, type DraftStocks } from '@/lib/search/stock-mentions';
 import { splitTickers, useKnownTickers } from '@/components/company/TickerText';
 import { getActiveToolName, getToolStatusLabel, getCompletedToolCalls, getFollowups, extractTickers, useNavigateConfirmations, withUserResponse, cardResponses, type ClientAction, type ActionOutcome } from '@/lib/ai/tool-ux';
 import type { ChartAction, ChartSnapshot } from '@/components/stock/advanced-chart/chart-context';
+
+const NO_STOCKS: DraftStocks = { attached: [], offer: null };
+const NO_TICKERS: ReadonlySet<string> = new Set();
+/** How long a half-typed last word waits before it counts as a name ("intel" on the way to "intelligence"). */
+const NAME_PAUSE_MS = 400;
 
 // Byte-identical to AISidePanel's starterPromptHealthCheck/InsiderBuying/GrowthStocks — reused rather than duplicated.
 function getDefaultStarterPrompts(t: TFunction): string[] {
@@ -324,6 +332,16 @@ export const BullpenChat = forwardRef<BullpenChatHandle, BullpenChatProps>(funct
   const translateUx = useCallback((key: string, english: string) => t(key, { defaultValue: english }), [t]);
   const inputRef = useRef('');
   const lastSentInitialQueryRef = useRef<string | null>(null);
+  // The stocks named in the box. Worked out from the text each time, so
+  // deleting a name drops its chip; only the reader's own adds and removes
+  // are remembered, until the box is empty again.
+  const symbolIndex = useSymbolIndex('now');
+  const catalogue = useMemo(() => new Map(symbolIndex.map((e) => [e.ticker, e.name])), [symbolIndex]);
+  const [stocks, setStocks] = useState<DraftStocks>(NO_STOCKS);
+  const addedRef = useRef(new Set<string>());
+  const removedRef = useRef(new Set<string>());
+  const namePauseRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(namePauseRef.current), []);
   const [paywallQuota, setPaywallQuota] = useState<QuotaState | null>(null);
   // Stays on screen after the paywall closes, so the reason sending stopped never disappears.
   const [limitQuota, setLimitQuota] = useState<QuotaState | null>(null);
@@ -587,25 +605,29 @@ export const BullpenChat = forwardRef<BullpenChatHandle, BullpenChatProps>(funct
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Never the message text: what was asked stays out of analytics.
-  const trackAskBull = (source: 'typed' | 'suggestion' | 'followup') =>
+  const trackAskBull = (source: 'typed' | 'suggestion' | 'followup', stocksAttached: number) =>
     trackEvent('ask_bull_sent', {
       source,
       first_in_chat: messages.length === 0,
+      stocks_attached: stocksAttached,
       context: aiContext?.screener ? 'screener' : aiContext?.chart ? 'chart' : effectiveContext?.tickers.length ? 'ticker' : 'none',
     });
 
   /** Sending always brings the reader back to the conversation's end. */
   const send = (text: string, source: 'typed' | 'suggestion' | 'followup'): boolean => {
+    const typed = source === 'typed';
+    const tickers = draftStocks(text, catalogue, typed ? addedRef.current : NO_TICKERS, typed ? removedRef.current : NO_TICKERS)
+      .attached.map((s) => s.ticker);
     const blocked = blockedQuota();
     if (blocked) {
       hitLimit(blocked);
       return false;
     }
     setLimitQuota(null);
-    trackAskBull(source);
+    trackAskBull(source, tickers.length);
     markAskedBull();
     setStoppedId(null);
-    sendMessage({ parts: [{ type: 'text', text }] });
+    sendMessage({ parts: [{ type: 'text', text }], ...(tickers.length > 0 ? { metadata: { stocks: tickers } } : {}) });
     requestAnimationFrame(() => scrollToBottom('smooth'));
     refocusInput();
     return true;
@@ -686,6 +708,38 @@ export const BullpenChat = forwardRef<BullpenChatHandle, BullpenChatProps>(funct
     });
   };
 
+  const showStocks = (text: string, stillTyping = false) => {
+    const read = (part: string) => draftStocks(part, catalogue, addedRef.current, removedRef.current);
+    const list = (d: DraftStocks) => [...d.attached, ...(d.offer ? [d.offer] : [])].map((s) => s.ticker);
+    setStocks((prev) => {
+      let next = read(text);
+      // The last word may be half typed: a new name in it waits, one already showing stays put.
+      if (stillTyping && list(next).some((ticker) => !list(prev).includes(ticker))) {
+        next = read(text.replace(/[\p{Script=Latin}\d$&'’./-]+$/u, ''));
+      }
+      // Same chips, same object: typing must not re-render the conversation.
+      const same = list(prev).join() === list(next).join() && prev.offer?.ticker === next.offer?.ticker;
+      return same ? prev : next;
+    });
+  };
+
+  const readStocks = (text: string) => {
+    clearTimeout(namePauseRef.current);
+    if (!text.trim()) {
+      addedRef.current = new Set();
+      removedRef.current = new Set();
+    }
+    showStocks(text, true);
+    namePauseRef.current = setTimeout(() => showStocks(text), NAME_PAUSE_MS);
+  };
+
+  const changeStock = (ticker: string, attach: boolean) => {
+    clearTimeout(namePauseRef.current);
+    (attach ? addedRef : removedRef).current.add(ticker);
+    showStocks(inputRef.current);
+    textareaRef.current?.focus({ preventScroll: true });
+  };
+
   const handleSubmit = (e?: React.FormEvent) => {
     e?.preventDefault();
     const text = inputRef.current.trim();
@@ -696,6 +750,7 @@ export const BullpenChat = forwardRef<BullpenChatHandle, BullpenChatProps>(funct
 
     inputRef.current = '';
     setHasInput(false);
+    readStocks('');
     if (textareaRef.current) {
       textareaRef.current.value = '';
       textareaRef.current.style.height = 'auto';
@@ -712,6 +767,7 @@ export const BullpenChat = forwardRef<BullpenChatHandle, BullpenChatProps>(funct
       el.value = inputHint;
       inputRef.current = inputHint;
       setHasInput(true);
+      readStocks(inputHint);
       el.setSelectionRange(inputHint.length, inputHint.length);
       el.style.height = 'auto';
       el.style.height = `${Math.min(el.scrollHeight, 120)}px`;
@@ -728,6 +784,7 @@ export const BullpenChat = forwardRef<BullpenChatHandle, BullpenChatProps>(funct
   const handleInput = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     inputRef.current = e.target.value;
     setHasInput(e.target.value.trim().length > 0);
+    readStocks(e.target.value);
     // Auto-grow textarea (max ~5 lines)
     e.target.style.height = 'auto';
     e.target.style.height = `${Math.min(e.target.scrollHeight, 120)}px`;
@@ -882,6 +939,7 @@ export const BullpenChat = forwardRef<BullpenChatHandle, BullpenChatProps>(funct
                     }
                     return null;
                   })}
+                  <SentStockChips tickers={attachedTickers(message)} catalogue={catalogue} />
                 </div>
               </motion.div>
             );
@@ -1045,8 +1103,10 @@ export const BullpenChat = forwardRef<BullpenChatHandle, BullpenChatProps>(funct
       <form
         onSubmit={handleSubmit}
         onClick={handleFormClick}
-        className="shrink-0 border-t border-border/50 bg-background p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] flex items-end gap-2"
+        className="shrink-0 border-t border-border/50 bg-background p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
       >
+        <DraftStockChips stocks={stocks} onAdd={(ticker) => changeStock(ticker, true)} onRemove={(ticker) => changeStock(ticker, false)} />
+        <div className="flex items-end gap-2">
         <div className="relative flex min-w-0 flex-1">
           <textarea
             ref={textareaRef}
@@ -1102,6 +1162,7 @@ export const BullpenChat = forwardRef<BullpenChatHandle, BullpenChatProps>(funct
             <SendIcon className="h-4 w-4" aria-hidden />
           </Button>
         )}
+        </div>
       </form>
     </div>
     </MotionConfig>
