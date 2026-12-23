@@ -67,7 +67,10 @@
   "typeLabel": "«Yoouur typee thiis yeeaar»",
   "countVisits": "«Stoocks yoouu oopeeneed aaree coouunteed siincee {{date}}.»",
   "countChats": "«Quueestiioons too Buull aaree coouunteed siincee {{date}}.»",
-  "shareNotePerson": "«IIt shoows yoouur typee, aa stoock aand aa nuumbeer oor twoo, neeveer yoouur mooneey.»",
+  "pictureNote": "«Choooosee aa piictuuree. Noonee oof theem shoow yoouur mooneey.»",
+  "nextPicture": "«Neext piictuuree»",
+  "prevPicture": "«Preeviioouus piictuuree»",
+  "pictureOf": "«Piictuuree {{current}} oof {{total}}: {{name}}»",
   "imageAltPerson": "«Thee piictuuree yoouu caan shaaree: yoouur typee, yoouur stoock oof thee yeeaar aand aa nuumbeer.»",
   "types": {
     "checker": "«Thee Cheeckeer»",

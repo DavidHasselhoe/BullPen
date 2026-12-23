@@ -67,7 +67,10 @@
   "typeLabel": "今年のあなたのタイプ",
   "countVisits": "開いた株は{{date}}から数えています。",
   "countChats": "Bullへの質問は{{date}}から数えています。",
-  "shareNotePerson": "タイプ、株1つ、数字が1つか2つ載ります。金額は載りません。",
+  "pictureNote": "画像を選んでください。どの画像にも金額は表示されません。",
+  "nextPicture": "次の画像",
+  "prevPicture": "前の画像",
+  "pictureOf": "画像 {{current}} / {{total}}: {{name}}",
   "imageAltPerson": "シェアできる画像。あなたのタイプ、今年の株、数字が載っています。",
   "types": {
     "checker": "見守る人",

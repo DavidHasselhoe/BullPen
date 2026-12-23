@@ -4,7 +4,7 @@
  * Run: npm run test-year-story
  */
 import assert from 'node:assert/strict';
-import { countVisits, hasOwnPicture, obsession, personType, pictureFact, slideOrder, type PersonFacts } from '../lib/year/year-person';
+import { countVisits, hasOwnPicture, obsession, personType, PICTURED, pictureFact, pictureKeys, slideOrder, type PersonFacts } from '../lib/year/year-person';
 
 const at = (day: number, minute: number) => ({ ticker: 'mu', visited_at: new Date(Date.UTC(2026, 4, day, 12, minute)).toISOString() });
 
@@ -46,5 +46,10 @@ assert.deepEqual(
 );
 // One followed stock: still a story.
 assert.deepEqual(slideOrder(new Set(['intro', 'best', 'type', 'share']), true), ['intro', 'best', 'type', 'share']);
+
+// Pictures: the summary first, one per slide, never the guess, the market or their own result.
+assert.deepEqual(pictureKeys(['intro', 'openGuess', 'opened', 'best', 'hardest', 'market', 'bought', 'missed', 'bull', 'type', 'share'], true, 5), ['me', 'opened', 'best', 'hardest', 'missed', 'bull', 'type', 'companies']);
+assert.deepEqual(pictureKeys(['intro', 'best', 'type', 'share'], false, 1), ['companies', 'type']);
+assert.deepEqual(slideOrder(new Set(PICTURED), false).sort(), [...PICTURED].sort(), 'every picture belongs to a slide');
 
 console.log('year person: all checks passed');

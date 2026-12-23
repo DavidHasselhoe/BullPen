@@ -67,7 +67,10 @@
   "typeLabel": "Dein Typ in diesem Jahr",
   "countVisits": "Geöffnete Aktien zählen seit dem {{date}}.",
   "countChats": "Fragen an Bull zählen seit dem {{date}}.",
-  "shareNotePerson": "Es zeigt deinen Typ, eine Aktie und ein oder zwei Zahlen, nie dein Geld.",
+  "pictureNote": "Wähle ein Bild. Keines davon zeigt dein Geld.",
+  "nextPicture": "Nächstes Bild",
+  "prevPicture": "Vorheriges Bild",
+  "pictureOf": "Bild {{current}} von {{total}}: {{name}}",
   "imageAltPerson": "Das Bild zum Teilen: dein Typ, deine Aktie des Jahres und eine Zahl.",
   "types": {
     "checker": "Stets im Blick",

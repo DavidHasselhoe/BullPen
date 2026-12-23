@@ -67,7 +67,10 @@
   "typeLabel": "你今年的类型",
   "countVisits": "打开的股票从{{date}}开始统计。",
   "countChats": "向 Bull 提的问题从{{date}}开始统计。",
-  "shareNotePerson": "只显示你的类型、一只股票和一两个数字，绝不显示你的金额。",
+  "pictureNote": "选择一张图片。所有图片都不会显示你的资金。",
+  "nextPicture": "下一张图片",
+  "prevPicture": "上一张图片",
+  "pictureOf": "第 {{current}} 张图片，共 {{total}} 张：{{name}}",
   "imageAltPerson": "可以分享的图片：你的类型、你的年度股票和一个数字。",
   "types": {
     "checker": "守望者",

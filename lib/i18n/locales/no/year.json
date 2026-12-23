@@ -67,7 +67,10 @@
   "typeLabel": "Din type i år",
   "countVisits": "Aksjer du åpnet telles fra {{date}}.",
   "countChats": "Spørsmål til Bull telles fra {{date}}.",
-  "shareNotePerson": "Det viser typen din, en aksje og et tall eller to, aldri pengene dine.",
+  "pictureNote": "Velg et bilde. Ingen av dem viser pengene dine.",
+  "nextPicture": "Neste bilde",
+  "prevPicture": "Forrige bilde",
+  "pictureOf": "Bilde {{current}} av {{total}}: {{name}}",
   "imageAltPerson": "Bildet du kan dele: typen din, årets aksje for deg og et tall.",
   "types": {
     "checker": "Vokteren",

@@ -5,8 +5,9 @@
 import { getLogoManifest, logoUrlFromManifest } from '@/lib/logos/logo-manifest';
 import { withLogoVersion } from '@/lib/logos/logo-version';
 import { downloadAndValidateLogo } from '@/lib/logos/resolve-logo';
-import { obsession, personType, pictureFact, type PersonFacts, type YearType } from '@/lib/year/year-person';
-import { YEAR_BASE, type YearCompany, type YearStory } from '@/lib/year/year-story';
+import en from '@/lib/i18n/locales/en/year.json';
+import { CHATS_SINCE, obsession, personType, pictureFact, VISITS_SINCE, type PersonFacts, type Pictured, type YearType } from '@/lib/year/year-person';
+import { YEAR_BASE, type MyYear, type YearCompany, type YearStory } from '@/lib/year/year-story';
 
 export const day = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 
@@ -126,6 +127,78 @@ export function PersonTall({ person, stock, end, logos }: { person: PersonFacts;
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, fontSize: 32 }}>
         <div style={{ display: 'flex', fontSize: 44, fontWeight: 700 }}>bullpeninvest.com/2026</div>
         <div style={{ display: 'flex' }}>{`Price change, ${day(YEAR_BASE)} to ${day(end)}`}</div>
+      </div>
+    </div>
+  );
+}
+
+type Stock = { ticker: string; name: string };
+export interface SlidePicture { label: string; stock?: Stock; logos?: Stock[]; big: string; line?: string; foot?: string; tone: 'up' | 'down' | 'black' | 'white' }
+
+/** One slide as a picture, worded for a friend who has not seen the rest. Null when the person has no such slide. */
+export function slidePicture(kind: Pictured, { story, mine }: { story: YearStory & { end: string }; mine: MyYear }): SlidePicture | null {
+  const { person, own, favorite } = mine;
+  const { companies, comeback } = story;
+  const tone = (pct: number) => (pct >= 0 ? 'up' : 'down');
+  const year = `Price change, ${day(YEAR_BASE)} to ${day(story.end)}`;
+  const since = (d: string) => `Counted since ${day(d)}`;
+  switch (kind) {
+    case 'opened': {
+      const top = obsession(person);
+      return top && { label: 'The stock I kept coming back to', stock: top, big: count(top.visits), line: `Times I opened it, on ${count(top.days)} different days`, foot: since(VISITS_SINCE), tone: 'black' };
+    }
+    case 'best': {
+      const top = companies[0];
+      const label = top.pct < 0 ? 'Fell the least of the stocks I' : 'Best year of the stocks I';
+      return { label: `${label} ${own ? 'own' : 'follow'}`, stock: top, big: signed(top.pct), foot: year, tone: tone(top.pct) };
+    }
+    case 'comeback':
+      return comeback && { label: `Biggest comeback of the stocks I ${own ? 'own' : 'follow'}`, stock: comeback, big: signed(comeback.rise), line: 'Up from its lowest price of the year', foot: `Price change, ${day(comeback.lowDate)} to ${day(story.end)}`, tone: tone(comeback.rise) };
+    case 'hardest': {
+      const last = companies[companies.length - 1];
+      return companies.length > 1 && last.pct < 0 ? { label: `Hardest year of the stocks I ${own ? 'own' : 'follow'}`, stock: last, big: signed(last.pct), foot: year, tone: 'down' } : null;
+    }
+    case 'favorite': {
+      if (!favorite) return null;
+      const name = (en.sectors as Record<string, string>)[favorite.sector] ?? favorite.sector;
+      return { label: 'My favorite kind of company', logos: companies.filter((c) => favorite.tickers.includes(c.ticker)).slice(0, 5), big: name.charAt(0).toUpperCase() + name.slice(1), line: `${favorite.tickers.length} of the ${companies.length} stocks I ${own ? 'own' : 'follow'}`, tone: 'black' };
+    }
+    case 'missed': {
+      const m = person.missed;
+      return m && { label: 'The one that got away', stock: m, big: signed(m.pct), line: m.visits >= 3 ? `I looked at it ${count(m.visits)} times and never bought it` : 'I followed it and never bought it', foot: `Price change since I found it, up to ${day(story.end)}`, tone: tone(m.pct) };
+    }
+    case 'find': {
+      const f = person.find;
+      return f && { label: 'My best find', stock: f, big: signed(f.pct), foot: `Price change since I followed it, up to ${day(story.end)}`, tone: tone(f.pct) };
+    }
+    case 'bull':
+      return { label: 'Me and Bull, the AI in BullPen', big: count(person.bull), line: 'Questions I asked this year', foot: since(CHATS_SINCE), tone: 'white' };
+    case 'type': {
+      const { type } = personType(person);
+      return { label: 'My type this year', big: TYPES[type], line: reason(person), foot: type === 'asker' ? since(CHATS_SINCE) : type === 'checker' || type === 'explorer' ? since(VISITS_SINCE) : undefined, tone: 'black' };
+    }
+  }
+}
+
+const TONES = { up: ['#00d492', '#0a0a0a'], down: ['#ff6467', '#0a0a0a'], black: ['#070b09', '#fafafa'], white: ['#ffffff', '#0a0a0a'] };
+
+export function SlideTall({ picture: p, logos }: { picture: SlidePicture; logos: Map<string, string> }) {
+  const [backgroundColor, color] = TONES[p.tone];
+  const words = /[a-z]/.test(p.big);
+  return (
+    <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'space-between', padding: '200px 80px', backgroundColor, color, fontFamily: 'Geist' }}>
+      <div style={{ display: 'flex', fontSize: 68, fontWeight: 700, letterSpacing: -2 }}>My 2026 in stocks</div>
+      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: '100%' }}>
+        {p.stock && logo(logos, p.stock, 300)}
+        {p.logos && <div style={{ display: 'flex', gap: 24 }}>{p.logos.map((c) => <div key={c.ticker} style={{ display: 'flex' }}>{logo(logos, c, 150)}</div>)}</div>}
+        <div style={{ display: 'block', textAlign: 'center', maxWidth: 920, marginTop: 56, fontSize: 50, lineHeight: 1.25 }}>{p.label}</div>
+        {p.stock && <div style={{ display: 'block', lineClamp: 2, textAlign: 'center', maxWidth: 920, marginTop: 8, fontSize: p.stock.name.length > 18 ? 72 : 92, lineHeight: 1.1, fontWeight: 700, letterSpacing: -3 }}>{p.stock.name}</div>}
+        <div style={{ display: 'block', textAlign: 'center', maxWidth: 920, marginTop: 20, fontSize: words ? 150 : p.big.length > 7 ? 180 : 240, fontWeight: 700, letterSpacing: words ? -7 : -10, lineHeight: 1.1 }}>{p.big}</div>
+        {p.line && <div style={{ display: 'block', textAlign: 'center', maxWidth: 920, textWrap: 'balance', marginTop: 24, fontSize: 50, lineHeight: 1.3 }}>{p.line}</div>}
+      </div>
+      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, fontSize: 32 }}>
+        <div style={{ display: 'flex', fontSize: 44, fontWeight: 700 }}>bullpeninvest.com/2026</div>
+        {p.foot && <div style={{ display: 'flex' }}>{p.foot}</div>}
       </div>
     </div>
   );

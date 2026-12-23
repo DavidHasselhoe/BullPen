@@ -17,6 +17,7 @@ import { useRouter } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { CheckIcon } from '@/components/icons/check';
+import { ChevronLeftIcon, ChevronRightIcon } from '@/components/icons/chevron';
 import { DownloadIcon } from '@/components/icons/download';
 import { ShareIcon } from '@/components/icons/share';
 import { CompanyLogo } from '@/components/company/CompanyLogo';
@@ -30,7 +31,7 @@ import { useAddToWatchlist, useWatchlist } from '@/hooks/use-watchlist';
 import { trackEvent } from '@/lib/analytics/track';
 import { intlLocale } from '@/lib/dates/clock';
 import { cn } from '@/lib/utils';
-import { CHATS_SINCE, hasOwnPicture, MIN_QUESTIONS, obsession, personType, slideOrder, VISITS_SINCE } from '@/lib/year/year-person';
+import { CHATS_SINCE, hasOwnPicture, MIN_QUESTIONS, obsession, personType, pictureKeys, slideOrder, VISITS_SINCE } from '@/lib/year/year-person';
 import { MAX_PICKS, picksSlug, YEAR_BASE, type MyYear, type YearCompany, type YearStory } from '@/lib/year/year-story';
 
 const DECK_ID = 'year-deck';
@@ -231,11 +232,27 @@ export function YearDeck({ story, mine }: { story: YearStory & { end: string }; 
       </Slide>
     ));
   }
-  const ownPicture = !!person && hasOwnPicture(person);
+  const shown = (keys: Iterable<string>) => slideOrder(new Set(keys), !!mine);
+  // What a screen reader calls each picture: its slide's own title.
+  const alts: Record<string, string | undefined> = {
+    me: t('imageAltPerson'),
+    companies: t('imageAlt'),
+    opened: favorite ? t('openedTitle', { name: favorite.name }) : undefined,
+    best: t(top.pct >= 0 ? 'bestTitle' : 'leastBadTitle', { name: top.name }),
+    comeback: comeback ? t('comebackTitle', { name: comeback.name }) : undefined,
+    hardest: t('hardestTitle', { name: last.name }),
+    favorite: mine?.favorite ? t('favoriteTitle', { sector: t(`sectors.${mine.favorite.sector}`, { defaultValue: mine.favorite.sector }) }) : undefined,
+    missed: person?.missed ? t('missedTitle', { name: person.missed.name }) : undefined,
+    find: person?.find ? t('findTitle', { name: person.find.name }) : undefined,
+    bull: t('bullTitle'),
+    type: person ? t(`types.${personType(person).type}`) : undefined,
+  };
+  // A stranger's deck keeps the one picture: the others are about the person.
+  const pictures = (person ? pictureKeys(shown(all.keys()), hasOwnPicture(person), companies.length) : ['companies']).map((key) => ({ key, alt: alts[key] ?? '' }));
   add('share', (
     <Slide className="gap-4">
       <Big>{t(mine ? 'shareMine' : 'shareTitle')}</Big>
-      <Share slug={slug} total={companies.length} own={ownPicture} follow={mine ? null : follow} />
+      <Share slug={slug} total={companies.length} pictures={pictures} follow={mine ? null : follow} />
       <p className="max-w-md text-balance text-xs leading-relaxed sm:max-w-xl text-muted-foreground">
         {t('footnote', { from: day(YEAR_BASE, true), to: day(end, true) })}
         {(favorite || person?.missed || (person && personType(person).type === 'explorer')) && ` ${t('countVisits', { date: since(VISITS_SINCE) })}`}
@@ -246,7 +263,7 @@ export function YearDeck({ story, mine }: { story: YearStory & { end: string }; 
     </Slide>
   ));
 
-  const slides = slideOrder(new Set(all.keys()), !!mine).map((k) => all.get(k)!);
+  const slides = shown(all.keys()).map((k) => all.get(k)!);
 
   return (
     <>
@@ -435,27 +452,74 @@ function useFollowAll(companies: YearCompany[], slug: string) {
   };
 }
 
-function Share({ slug, total, own: wantsOwn, follow }: { slug: string; total: number; own: boolean; follow: ReturnType<typeof useFollowAll> | null }) {
+type Picture = { src: string; file: File };
+
+/** One request per picture, for both the screen and the share sheet. A data address: the app's CSP refuses blob: images. */
+async function loadPicture(url: string, name: string): Promise<Picture> {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`picture ${res.status}`);
+  const blob = await res.blob();
+  const src = await new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result as string);
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(blob);
+  });
+  return { src, file: new File([blob], name, { type: 'image/png' }) };
+}
+
+function Share({ slug, total, pictures, follow }: { slug: string; total: number; pictures: { key: string; alt: string }[]; follow: ReturnType<typeof useFollowAll> | null }) {
   const { t } = useTranslation('year');
   const [shared, setShared] = useState<'copied' | 'failed' | null>(null);
-  // Their own picture would not load: the companies one still gives them something to share.
-  const [ownFailed, setOwnFailed] = useState(false);
-  const own = wantsOwn && !ownFailed;
+  const [index, setIndex] = useState(0);
+  // Ready before the tap: a phone only opens its share sheet right after one.
+  const [loaded, setLoaded] = useState<Record<string, Picture | 'failed'>>({});
+  const asked = useRef(new Set<string>());
+  const row = useRef<HTMLDivElement>(null);
+
+  // A picture that would not load is not offered; the others still are.
+  const list = pictures.filter((p) => loaded[p.key] !== 'failed');
+  const at = Math.min(index, list.length - 1);
+  const current = list[at];
+  const picture = current && (loaded[current.key] as Picture | undefined);
+  const many = list.length > 1;
   // Story-sized, so it fills an Instagram or Snapchat story. The wide one is the link preview.
-  // `own` is about the person: drawn from their session, so nothing about them is in an address.
-  const image = own ? '/api/og/year/me' : `/api/og/year/${slug}?tall=1${total > MAX_PICKS ? `&of=${total}` : ''}`;
-  // Ready before the tap: a phone only opens its share sheet right after one. Without it, Share sends the link alone.
-  const file = useRef<File | null>(null);
-  const keepFile = async () => {
-    const res = await fetch(image).catch(() => null);
-    if (res?.ok) file.current = new File([await res.blob()], `2026-${slug}.png`, { type: 'image/png' });
+  // The person's own are drawn from their session, so nothing about them is in an address.
+  const urlOf = (key: string) =>
+    key === 'companies' ? `/api/og/year/${slug}?tall=1${total > MAX_PICKS ? `&of=${total}` : ''}`
+      : key === 'me' ? '/api/og/year/me' : `/api/og/year/me?slide=${key}`;
+
+  // The one on screen and its neighbors.
+  const near = list.slice(Math.max(0, at - 1), at + 2).map((p) => p.key).join();
+  useEffect(() => {
+    for (const key of near.split(',').filter(Boolean)) {
+      if (asked.current.has(key)) continue;
+      asked.current.add(key);
+      loadPicture(urlOf(key), `2026-${key === 'companies' ? slug : key}.png`)
+        .then((p) => setLoaded((all) => ({ ...all, [key]: p })))
+        .catch(() => setLoaded((all) => ({ ...all, [key]: 'failed' })));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- urlOf only reads slug and total, fixed for a deck
+  }, [near]);
+
+  const show = (i: number) => {
+    const item = row.current?.children[i] as HTMLElement | undefined;
+    if (item) row.current!.scrollTo({ left: item.offsetLeft + item.offsetWidth / 2 - row.current!.clientWidth / 2, behavior: reducedMotion() ? 'auto' : 'smooth' });
+  };
+  const onScroll = () => {
+    const el = row.current!;
+    const middle = el.scrollLeft + el.clientWidth / 2;
+    const items = [...el.children] as HTMLElement[];
+    const distance = (x: HTMLElement) => Math.abs(x.offsetLeft + x.offsetWidth / 2 - middle);
+    const next = items.reduce((best, x, i) => (distance(x) < distance(items[best]) ? i : best), 0);
+    if (next !== index) { setIndex(next); setShared(null); }
   };
 
   const share = async () => {
     const url = `${window.location.origin}/2026/${slug}`;
-    trackEvent('year_story_shared');
+    trackEvent('year_story_shared', { picture: current?.key ?? 'none' });
     if (navigator.share) {
-      const files = file.current ? [file.current] : [];
+      const files = picture ? [picture.file] : [];
       const withPicture = files.length > 0 && navigator.canShare?.({ files, url });
       try {
         await navigator.share({ title: t('storyTitle'), url, ...(withPicture && { files }) });
@@ -473,16 +537,68 @@ function Share({ slug, total, own: wantsOwn, follow }: { slug: string; total: nu
     }
   };
 
+  const arrow = (step: 1 | -1) => (
+    <Button
+      type="button"
+      variant="outline"
+      size="icon"
+      // Stays focusable at the ends, so the keyboard does not lose its place.
+      aria-disabled={at + step < 0 || at + step >= list.length}
+      aria-label={t(step === 1 ? 'nextPicture' : 'prevPicture')}
+      onClick={() => show(at + step)}
+      className={cn('absolute top-1/2 size-11 -translate-y-1/2 rounded-full bg-background aria-disabled:invisible dark:bg-background', step === 1 ? 'right-0' : 'left-0')}
+    >
+      {step === 1 ? <ChevronRightIcon className="size-5" aria-hidden /> : <ChevronLeftIcon className="size-5" aria-hidden />}
+    </Button>
+  );
+
   return (
     <div className="flex w-full max-w-md flex-col items-center gap-4">
-      {/* eslint-disable-next-line @next/next/no-img-element -- the exact picture that gets shared, already sized */}
-      <img src={image} onLoad={() => void keepFile().catch(() => {})} onError={() => setOwnFailed(true)} alt={t(own ? 'imageAltPerson' : 'imageAlt')} width={1080} height={1920} className="h-[clamp(8rem,calc(100dvh-31rem),26rem)] w-auto rounded-xl border border-border bg-muted" />
-      <p className="-mt-1 text-balance text-xs text-muted-foreground">{t(own ? 'shareNotePerson' : 'shareNote')}</p>
+      {current && (
+        // A swipe or an arrow key in here changes the picture, not the slide.
+        <div
+          className="w-full [--h:clamp(8rem,calc(100dvh-29rem),26rem)]"
+          onPointerDown={(e) => e.stopPropagation()}
+          onPointerUp={(e) => e.stopPropagation()}
+          onClick={(e) => e.stopPropagation()}
+          onKeyDown={(e) => {
+            const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+            if (step && many) { e.preventDefault(); e.stopPropagation(); show(at + step); }
+          }}
+        >
+          <div className="relative">
+            <div ref={row} onScroll={onScroll} className="relative flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain px-[calc(50%-var(--h)*9/32)] scrollbar-hide">
+              {list.map((p, i) => {
+                const ready = loaded[p.key] as Picture | undefined;
+                const box = cn('aspect-[9/16] h-[var(--h)] shrink-0 snap-center rounded-xl border border-border bg-muted transition-opacity duration-200', i !== at && 'opacity-40');
+                return ready
+                  // eslint-disable-next-line @next/next/no-img-element -- the exact picture that gets shared, already sized
+                  ? <img key={p.key} src={ready.src} alt={p.alt} aria-hidden={i !== at} draggable={false} className={box} />
+                  : <div key={p.key} className={cn(box, 'motion-safe:animate-pulse')} />;
+              })}
+            </div>
+            {many && arrow(-1)}
+            {many && arrow(1)}
+          </div>
+          {many && (
+            <>
+              <div className="mt-3 flex justify-center gap-1.5" aria-hidden>
+                {list.map((p, i) => <span key={p.key} className={cn('size-1.5 rounded-full transition-colors duration-200', i === at ? 'bg-foreground' : 'bg-foreground/25')} />)}
+              </div>
+              <p className="sr-only" aria-live="polite">{t('pictureOf', { current: at + 1, total: list.length, name: current.alt })}</p>
+            </>
+          )}
+        </div>
+      )}
+      <p className="-mt-1 text-balance text-xs text-muted-foreground">{t(many ? 'pictureNote' : 'shareNote')}</p>
       <div className="flex flex-wrap justify-center gap-2">
-        <Button type="button" className="h-11 gap-2" onClick={share}><ShareIcon className="size-4" aria-hidden /> {t('share')}</Button>
-        <Button asChild variant="outline" className="h-11 gap-2">
-          <a href={image} download={`2026-${slug}.png`}><DownloadIcon className="size-4" aria-hidden /> {t('savePicture')}</a>
-        </Button>
+        {/* Waits for the picture: sending the link alone is not what they chose. */}
+        <Button type="button" className="h-11 gap-2" disabled={!!current && !picture} onClick={share}><ShareIcon className="size-4" aria-hidden /> {t('share')}</Button>
+        {current && (
+          <Button asChild variant="outline" className="h-11 gap-2">
+            <a href={urlOf(current.key)} download={`2026-${current.key === 'companies' ? slug : current.key}.png`}><DownloadIcon className="size-4" aria-hidden /> {t('savePicture')}</a>
+          </Button>
+        )}
         {follow && (
           <Button type="button" variant="outline" className="h-11 gap-2" disabled={follow.busy || follow.done} onClick={follow.run}>
             {follow.done && <CheckIcon className="size-4" aria-hidden />} {t(follow.done ? 'following' : 'follow')}

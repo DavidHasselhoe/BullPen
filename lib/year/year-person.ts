@@ -93,6 +93,17 @@ const ORDER = ['intro', 'openGuess', 'opened', 'guess', 'best', 'comeback', 'har
 /** General slides, in the order they fill a short personal story. */
 const FILLERS = ['guess', 'comeback', 'market', 'favorite'];
 
+/** Slides that also make sense as a picture to a friend. Not the guess, and nothing on how the person's own money did. */
+export const PICTURED = ['opened', 'best', 'comeback', 'hardest', 'favorite', 'missed', 'find', 'bull', 'type'] as const;
+export type Pictured = (typeof PICTURED)[number];
+
+/** The pictures a person can choose from, the summary first. 'me' and 'companies' are the two summaries. */
+export function pictureKeys(shown: string[], own: boolean, companies: number): string[] {
+  // With one stock, the companies picture is already its best year.
+  const slides = shown.filter((k) => (PICTURED as readonly string[]).includes(k) && !(k === 'best' && companies === 1));
+  return own ? ['me', ...slides, 'companies'] : ['companies', ...slides];
+}
+
 /** Which of the slides that have something to say are shown, in order. A stranger's deck shows them all. */
 export function slideOrder(available: ReadonlySet<string>, mine: boolean): string[] {
   const all = ORDER.filter((k) => available.has(k));

@@ -67,7 +67,10 @@
   "typeLabel": "Your type this year",
   "countVisits": "Stocks you opened are counted since {{date}}.",
   "countChats": "Questions to Bull are counted since {{date}}.",
-  "shareNotePerson": "It shows your type, a stock and a number or two, never your money.",
+  "pictureNote": "Choose a picture. None of them show your money.",
+  "nextPicture": "Next picture",
+  "prevPicture": "Previous picture",
+  "pictureOf": "Picture {{current}} of {{total}}: {{name}}",
   "imageAltPerson": "The picture you can share: your type, your stock of the year and a number.",
   "types": {
     "checker": "The Checker",

@@ -67,7 +67,10 @@
   "typeLabel": "Votre profil cette année",
   "countVisits": "Les actions ouvertes sont comptées depuis le {{date}}.",
   "countChats": "Les questions à Bull sont comptées depuis le {{date}}.",
-  "shareNotePerson": "Elle montre votre profil, une action et un chiffre ou deux, jamais votre argent.",
+  "pictureNote": "Choisissez une image. Aucune ne montre votre argent.",
+  "nextPicture": "Image suivante",
+  "prevPicture": "Image précédente",
+  "pictureOf": "Image {{current}} sur {{total}} : {{name}}",
   "imageAltPerson": "L'image à partager : votre profil, votre action de l'année et un chiffre.",
   "types": {
     "checker": "L'œil attentif",
