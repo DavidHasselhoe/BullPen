@@ -80,6 +80,9 @@ export function notificationSource(n: Notification, t: (key: string) => string):
     return { label: t('notifSourceEconomy'), href: economyHref(kind) ?? '/tools/economy' };
   }
 
+  // The one-off "your 2026 recap is ready" note.
+  if (n.entity_id === 'year:2026') return { label: '2026', href: '/2026' };
+
   // entity_type is typed narrower than runtime — the alert cron writes 'user_alert'.
   const et = n.entity_type as string | null;
   // Earnings and ex-dividend digests are stored as 'portfolio' and used to

@@ -7,6 +7,7 @@
   "picked": "{{max}}社中{{picked}}社を選択中",
   "seeYear": "1年を見る",
   "homeLink": "あなたの株の1年を見てみましょう。",
+  "notifMessage": "あなたの株の1年と、投資家としてのタイプを見てみましょう。",
   "storyTitle": "2026年の株式",
   "onlyTitle": "{{name}}の2026年",
   "bestTitle": "{{name}}が最も好調な1年でした",

@@ -7,6 +7,7 @@
   "picked": "{{picked}} of {{max}} picked",
   "seeYear": "See their year",
   "homeLink": "See how your stocks did this year.",
+  "notifMessage": "See how your stocks did and what type of investor you were.",
   "storyTitle": "2026 in stocks",
   "onlyTitle": "{{name}}'s 2026",
   "bestTitle": "{{name}} had the best year",
