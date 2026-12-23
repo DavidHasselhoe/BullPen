@@ -5,6 +5,7 @@ import { getClosesOn } from '@/lib/market-data/daily-closes';
 import { createServerClient } from '@/lib/supabase/client';
 import { listWatchlistItems } from '@/lib/watchlist/list-items';
 import { getYearMoves, getYearStory } from '@/lib/year/year-data';
+import { getPersonFacts } from '@/lib/year/year-person-data';
 import { favoriteSector, type MyYear, type YearStory } from '@/lib/year/year-story';
 
 /**
@@ -28,10 +29,11 @@ export async function getMyYear(): Promise<{ story: YearStory & { end: string };
   const tickers = [...new Set(symbols.map((s) => s.toUpperCase()))].sort();
   if (tickers.length === 0) return null;
 
-  const [story, sectors, closes] = await Promise.all([
+  const [story, sectors, closes, person] = await Promise.all([
     getYearStory(tickers.join(',')),
     createServerClient().from('screener_stats').select('ticker, sector').in('ticker', tickers).returns<Array<{ ticker: string; sector: string | null }>>(),
     own ? getClosesOn(year.end, tickers) : null,
+    getPersonFacts(userId, year, new Set(holdings.map((h) => h.symbol.toUpperCase())).size),
   ]);
   if (!story) return null;
 
@@ -47,6 +49,7 @@ export async function getMyYear(): Promise<{ story: YearStory & { end: string };
     story,
     mine: {
       own,
+      person,
       favorite: favoriteSector(sectors.data ?? []),
       sinceBought,
       skipped: own ? [...new Set(holdings.filter((h) => !inStory.includes(h)).map((h) => h.symbol))] : [],

@@ -22,7 +22,7 @@ assert.deepEqual(s.companies.map((c) => c.ticker), ['UP', 'BACK', 'DOWN'], 'best
 assert.equal(Math.round(s.companies[0].pct), 30);
 assert.deepEqual(s.market, { pct: 9, beat: ['UP', 'BACK'] }, '+30 and +10 beat +9, -5 does not');
 assert.equal(buildYearStory([up], null).market, null, 'no market number, no claim');
-assert.equal(Math.round(s.best.worth), 130, '$100 becomes $130');
+assert.deepEqual([s.companies[0].first, s.companies[0].last], [100, 130], 'one share, start and now');
 assert.equal(s.comeback?.ticker, 'BACK');
 assert.equal(s.comeback?.low, 80);
 assert.equal(Math.round(s.comeback!.rise), 38, '80 -> 110');
@@ -34,7 +34,7 @@ assert.equal(buildYearStory([up, series('DIP', [100, 95, 120]), down], market).c
 // Everything fell: the first is the one that fell least.
 const bad = buildYearStory([down, series('WORSE', [100, 60]), series('WORST', [100, 40])], market);
 assert.equal(bad.companies[0].ticker, 'DOWN');
-assert.ok(bad.best.worth < 100);
+assert.ok(bad.companies[0].last < bad.companies[0].first);
 // A favorite needs two of a kind and no tie.
 const stocks = (...sectors: (string | null)[]) => sectors.map((sector, i) => ({ ticker: `T${i}`, sector }));
 assert.deepEqual(favoriteSector(stocks('Tech', 'Energy', 'Tech', null, null, null)), { sector: 'Tech', tickers: ['T0', 'T2'] });

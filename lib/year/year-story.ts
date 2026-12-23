@@ -4,9 +4,11 @@
  * account existed for the whole year.
  */
 
-/** The launch switch. Off: David wants to work on it more and show it around the end of the year. */
-export const YEAR_LIVE: boolean = false;
-/** Until then the pages open on localhost only, and are a 404 once deployed. */
+import type { PersonFacts } from '@/lib/year/year-person';
+
+/** The launch switch, on since 2026-12-23. Off hides the Home link and the sitemap entry. */
+export const YEAR_LIVE: boolean = true;
+/** With the switch off, the pages open on localhost only and are a 404 once deployed. */
 export const YEAR_OPEN = YEAR_LIVE || process.env.NODE_ENV !== 'production';
 
 export const YEAR = 2026;
@@ -36,13 +38,16 @@ export interface YearCompany {
   name: string;
   /** Price change since YEAR_BASE, percent. */
   pct: number;
+  /** What one share cost at YEAR_BASE and at the latest close, in dollars. */
+  first: number;
+  last: number;
 }
 
 export interface YearStory {
   /** Best year first. */
   companies: YearCompany[];
-  /** companies[0], with what $100 of its shares became. */
-  best: { worth: number; line: number[] };
+  /** companies[0]'s year as a line. */
+  best: { line: number[] };
   /** The market's year (SPY, percent) and which of the companies did better. */
   market: { pct: number; beat: string[] } | null;
   comeback: { ticker: string; name: string; low: number; lowDate: string; last: number; rise: number; line: number[] } | null;
@@ -62,6 +67,7 @@ const dropBadCloses = (s: YearSeries): YearSeries => ({
 
 /** What only the signed-in person's own slides say. */
 export interface MyYear {
+  person: PersonFacts;
   /** Stocks they own; false when these are the ones they follow. */
   own: boolean;
   /** The kind of company most of them are, and which ones. */
@@ -94,7 +100,7 @@ export function buildYearStory(raw: YearSeries[], market: number | null): YearSt
   const companies = series
     .map((s): YearCompany => {
       const { first, last } = ends(s);
-      return { ticker: s.ticker, name: s.name, pct: (last / first - 1) * 100 };
+      return { ticker: s.ticker, name: s.name, pct: (last / first - 1) * 100, first, last };
     })
     .sort((a, b) => b.pct - a.pct);
 
@@ -115,7 +121,7 @@ export function buildYearStory(raw: YearSeries[], market: number | null): YearSt
   return {
     companies,
     market: market == null ? null : { pct: market, beat: companies.filter((c) => c.pct > market).map((c) => c.ticker) },
-    best: { worth: 100 + companies[0].pct, line: thin(best) },
+    best: { line: thin(best) },
     comeback: comeback ?? null,
   };
 }

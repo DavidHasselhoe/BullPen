@@ -22,6 +22,7 @@ import { ShareIcon } from '@/components/icons/share';
 import { CompanyLogo } from '@/components/company/CompanyLogo';
 import { useResumeAction, useSignupGate } from '@/components/auth/SignupGate';
 import { Button } from '@/components/ui/button';
+import { BullAiIcon } from '@/components/ai/BullAiIcon';
 import { StoryViewer, type StorySlide } from '@/components/ui/StoryViewer';
 import { Sparkline } from '@/components/viz/Sparkline';
 import { useAuth } from '@/hooks/use-auth';
@@ -29,6 +30,7 @@ import { useAddToWatchlist, useWatchlist } from '@/hooks/use-watchlist';
 import { trackEvent } from '@/lib/analytics/track';
 import { intlLocale } from '@/lib/dates/clock';
 import { cn } from '@/lib/utils';
+import { CHATS_SINCE, hasOwnPicture, MIN_QUESTIONS, obsession, personType, slideOrder, VISITS_SINCE } from '@/lib/year/year-person';
 import { MAX_PICKS, picksSlug, YEAR_BASE, type MyYear, type YearCompany, type YearStory } from '@/lib/year/year-story';
 
 const DECK_ID = 'year-deck';
@@ -37,7 +39,8 @@ const INK =
   'text-foreground [--foreground:#0a0a0a] [--muted-foreground:#262626] [--primary:#0a0a0a] [--primary-foreground:#fff] [--accent:rgb(0_0_0/0.1)] [--accent-foreground:#0a0a0a] [--muted:rgb(0_0_0/0.1)] [--gain:#0a0a0a] [--loss:#0a0a0a] [--border:rgb(0_0_0/0.2)]';
 /** Phones with the browser's bars showing: everything still fits without scrolling. */
 const LINE = 'h-20 w-full max-w-md [@media(max-height:700px)]:h-14';
-const tone = (pct: number) => `${INK} ${pct >= 0 ? 'bg-emerald-400' : 'bg-red-400'}`;
+// Fixed, as in the shared picture (api/og/year): Paper remaps emerald-400 and red-400 to dark text colors, unreadable under black.
+const tone = (pct: number) => `${INK} ${pct >= 0 ? 'bg-[#00d492]' : 'bg-[#ff6467]'}`;
 const signed = (pct: number) => `${pct >= 0 ? '+' : '−'}${Math.abs(pct).toFixed(1)}%`;
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -49,63 +52,84 @@ export function YearDeck({ story, mine }: { story: YearStory & { end: string }; 
   const top = companies[0];
   const last = companies[companies.length - 1];
   const slug = picksSlug(companies.slice(0, MAX_PICKS).map((c) => c.ticker));
+  const person = mine?.person;
+  const favorite = person ? obsession(person) : null;
+  const number = (n: number) => new Intl.NumberFormat(intlLocale(i18n.language)).format(Math.round(n));
   // Best-first order would give the guess away.
   const byName = [...companies].sort((a, b) => a.name.localeCompare(b.name));
   const guessed = companies.find((c) => c.ticker === guess);
   const follow = useFollowAll(companies, slug);
-  const day = (d: string, year = false) =>
-    new Intl.DateTimeFormat(intlLocale(i18n.language), { month: 'short', day: 'numeric', year: year ? 'numeric' : undefined, timeZone: 'UTC' }).format(new Date(`${d}T12:00:00Z`)).replace(/ /g, '\u00a0'); // "Mar 27" stays on one line
+  const day = (d: string, year = false, month: 'short' | 'long' = 'short') =>
+    new Intl.DateTimeFormat(intlLocale(i18n.language), { month, day: 'numeric', year: year ? 'numeric' : undefined, timeZone: 'UTC' }).format(new Date(`${d}T12:00:00Z`)).replace(/ /g, '\u00a0'); // "Mar 27" stays on one line
+  // Written out where it ends the sentence: "apr." and a period make two.
+  const since = (d: string) => day(d, false, 'long');
+  const sharePrice = (c: YearCompany) => t('sharePrice', { first: c.first.toFixed(2), last: c.last.toFixed(2), end: day(end) });
   const exit = () => router.push(mine ? '/dashboard' : '/2026');
 
   useEffect(() => { trackEvent('year_story_viewed', { source: mine ? (mine.own ? 'holdings' : 'following') : 'link' }); }, [mine]);
 
-  const slides: StorySlide[] = [];
-  const add = (key: string, body: StorySlide['body'], className?: string) => slides.push({ key, body, className });
+  // Every slide that has something to say. slideOrder picks the ones that are shown.
+  const all = new Map<string, StorySlide>();
+  const add = (key: string, body: StorySlide['body'], className?: string) => all.set(key, { key, body, className });
 
-  if (mine) {
+  if (person) {
     add('intro', (
       <Slide>
         <Opening companies={byName.slice(0, 10)} title={t('pickTitle')} />
-        <Line>{t(mine.own ? 'introOwn' : 'introFollow')}</Line>
+        <Line>{person.firstName ? t('introName', { name: person.firstName }) : t('introNoName')}</Line>
       </Slide>
     ));
   }
-  if (companies.length >= 3 && top.pct >= 0) {
-    // The winner, two near it and the last one, in a fixed order that gives nothing away.
-    const options = [...new Set([companies[0], companies[1], companies[2], last])].sort((a, b) => a.name.localeCompare(b.name));
-    add('guess', (next) => (
-      <Slide>
-        <Big>{t('guessTitle')}</Big>
-        <div className="grid w-full max-w-md grid-cols-2 gap-3">
-          {options.map((c) => (
-            <button
-              key={c.ticker}
-              type="button"
-              onClick={() => {
-                setGuess(c.ticker);
-                next();
-                // This button is about to go, and the arrow keys need the focus to stay in the deck.
-                document.getElementById(DECK_ID)?.focus();
-              }}
-              className="flex min-h-32 cursor-pointer flex-col items-center justify-center gap-3 rounded-xl border border-border bg-card p-4 transition-[transform,border-color] duration-150 hover:border-foreground/40 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              <CompanyLogo ticker={c.ticker} name={c.name} size={48} decorative />
-              <span className="text-balance text-base font-semibold leading-tight">{c.name}</span>
-            </button>
-          ))}
-        </div>
+  // The answer, two near it and the last one, in a fixed order that gives nothing away.
+  const guessSlide = (title: string, ranked: { ticker: string; name: string }[], next: () => void) => (
+    <Slide>
+      <Big>{title}</Big>
+      <div className="grid w-full max-w-md grid-cols-2 gap-3">
+        {[...new Set([...ranked.slice(0, 3), ranked[ranked.length - 1]])].sort((a, b) => a.name.localeCompare(b.name)).map((c) => (
+          <button
+            key={c.ticker}
+            type="button"
+            aria-pressed={guess === c.ticker}
+            onClick={() => {
+              setGuess(c.ticker);
+              next();
+              // This button is about to go, and the arrow keys need the focus to stay in the deck.
+              document.getElementById(DECK_ID)?.focus();
+            }}
+            className="flex min-h-32 cursor-pointer flex-col items-center justify-center gap-3 rounded-xl border border-border bg-card p-4 transition-[transform,border-color] duration-150 hover:border-foreground/40 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring aria-pressed:border-foreground"
+          >
+            <CompanyLogo ticker={c.ticker} name={c.name} size={48} decorative />
+            <span className="text-balance text-base font-semibold leading-tight">{c.name}</span>
+          </button>
+        ))}
+      </div>
+    </Slide>
+  );
+  if (person && favorite) {
+    if (person.opened.length >= 3) add('openGuess', (next) => guessSlide(t('openGuessTitle'), person.opened, next));
+    const picked = person.opened.find((c) => c.ticker === guess);
+    add('opened', (
+      <Slide company={favorite}>
+        {picked === favorite && <GotIt text={t('guessRight')} />}
+        {picked && picked !== favorite && <p className="text-balance text-xl font-semibold">{t('openGuessWrong', { name: picked.name })}</p>}
+        <Big>{t('openedTitle', { name: favorite.name })}</Big>
+        <Count to={favorite.visits} format={number} />
+        <Line>{t('openedBody', { n: number(favorite.visits), days: number(favorite.days) })}</Line>
       </Slide>
     ));
   }
+  if (companies.length >= 3 && top.pct >= 0) add('guess', (next) => guessSlide(t('guessTitle'), companies, next));
+  // With both guesses possible, only the one about the person is asked.
+  const guessedBest = !all.has('openGuess');
   add('best', (
     <Slide company={top}>
-      {guess === top.ticker && <GotIt text={t('guessRight')} />}
-      {guessed && guessed !== top && <p className="text-balance text-xl font-semibold">{t('guessWrong', { name: guessed.name, pct: signed(guessed.pct) })}</p>}
+      {guessedBest && guess === top.ticker && <GotIt text={t('guessRight')} />}
+      {guessedBest && guessed && guessed !== top && <p className="text-balance text-xl font-semibold">{t('guessWrong', { name: guessed.name, pct: signed(guessed.pct) })}</p>}
       {/* One stock has nothing to be the best of. */}
-      <Big>{t(companies.length === 1 ? 'onlyTitle' : top.pct >= 0 ? 'bestTitle' : 'leastBadTitle', { name: top.name })}</Big>
-      <Count pct={top.pct} />
+      <Big>{t(companies.length === 1 ? 'onlyTitle' : top.pct >= 0 && favorite?.ticker === top.ticker ? 'bestAlsoTitle' : top.pct >= 0 ? 'bestTitle' : 'leastBadTitle', { name: top.name })}</Big>
+      <Count to={top.pct} />
       <Sparkline data={best.line} baseline={best.line[0]} width={320} height={80} strokeWidth={2.5} className={LINE} ariaLabel={t('lineLabel', { name: top.name })} />
-      <Line>{t('bestWorth', { worth: Math.round(best.worth) })}</Line>
+      <Line>{sharePrice(top)}</Line>
     </Slide>
   ), tone(top.pct));
   if (comeback) {
@@ -113,7 +137,7 @@ export function YearDeck({ story, mine }: { story: YearStory & { end: string }; 
       <Slide company={comeback}>
         <Big>{t('comebackTitle', { name: comeback.name })}</Big>
         <div>
-          <Count pct={comeback.rise} />
+          <Count to={comeback.rise} />
           <p className="mt-2 text-base text-muted-foreground">{t('comebackFrom')}</p>
         </div>
         <Sparkline data={comeback.line} baseline={comeback.line[0]} width={320} height={80} strokeWidth={2.5} className={LINE} ariaLabel={t('lineLabel', { name: comeback.name })} />
@@ -125,8 +149,8 @@ export function YearDeck({ story, mine }: { story: YearStory & { end: string }; 
     add('hardest', (
       <Slide company={last}>
         <Big>{t('hardestTitle', { name: last.name })}</Big>
-        <Count pct={last.pct} />
-        <Line>{t('bestWorth', { worth: Math.round(100 + last.pct) })}</Line>
+        <Count to={last.pct} />
+        <Line>{sharePrice(last)}</Line>
       </Slide>
     ), tone(last.pct));
   }
@@ -160,22 +184,69 @@ export function YearDeck({ story, mine }: { story: YearStory & { end: string }; 
     add('bought', (
       <Slide>
         <Big>{t('boughtTitle')}</Big>
-        <Count pct={mine.sinceBought} />
+        <Count to={mine.sinceBought} />
         <Line>{t('boughtBody', { end: day(end) })}</Line>
       </Slide>
     ), tone(mine.sinceBought));
   }
+  if (person?.missed) {
+    const { missed } = person;
+    add('missed', (
+      <Slide company={missed}>
+        <Big>{t('missedTitle', { name: missed.name })}</Big>
+        <Count to={missed.pct} />
+        <Line>{missed.visits >= 3 ? t('missedLooked', { n: number(missed.visits) }) : t('missedFollowed')}</Line>
+      </Slide>
+    ), tone(missed.pct));
+  }
+  if (person?.find) {
+    const { find } = person;
+    add('find', (
+      <Slide company={find}>
+        <Big>{t('findTitle', { name: find.name })}</Big>
+        <Count to={find.pct} />
+        <Line>{t('findBody')}</Line>
+      </Slide>
+    ), tone(find.pct));
+  }
+  if (person && person.bull >= MIN_QUESTIONS) {
+    add('bull', (
+      <Slide>
+        <BullAiIcon pose="wave" size={112} className="invert-0 dark:invert-0" />
+        <Big>{t('bullTitle')}</Big>
+        <Count to={person.bull} format={number} />
+        <Line>{t('bullBody', { n: number(person.bull) })}</Line>
+      </Slide>
+    ), `${INK} bg-white`);
+  }
+  if (person) {
+    const { type, n, name } = personType(person);
+    const title = t(`types.${type}`);
+    add('type', (
+      <Slide>
+        <p className="text-xl font-semibold">{t('typeLabel')}</p>
+        {/* A long word cannot wrap: "Entdeckergeist" at full size runs off a phone. */}
+        <h2 className={cn('text-balance font-bold leading-none tracking-tight motion-safe:animate-in motion-safe:zoom-in-75 motion-safe:duration-300', /\S{11}/.test(title) ? 'text-4xl sm:text-7xl' : 'text-6xl sm:text-8xl')}>{title}</h2>
+        <Line>{t(`reasons.${type}`, { count: n, n: number(n), name })}</Line>
+      </Slide>
+    ));
+  }
+  const ownPicture = !!person && hasOwnPicture(person);
   add('share', (
     <Slide className="gap-4">
       <Big>{t(mine ? 'shareMine' : 'shareTitle')}</Big>
-      <Share slug={slug} follow={mine ? null : follow} />
-      <p className="max-w-md text-balance text-xs leading-relaxed text-muted-foreground">
+      <Share slug={slug} total={companies.length} own={ownPicture} follow={mine ? null : follow} />
+      <p className="max-w-md text-balance text-xs leading-relaxed sm:max-w-xl text-muted-foreground">
         {t('footnote', { from: day(YEAR_BASE, true), to: day(end, true) })}
+        {(favorite || person?.missed || (person && personType(person).type === 'explorer')) && ` ${t('countVisits', { date: since(VISITS_SINCE) })}`}
+        {all.has('bull') && ` ${t('countChats', { date: since(CHATS_SINCE) })}`}
         {mine && mine.skipped.length > 0 && ` ${t('skipped', { list: mine.skipped.join(', ') })}`}
       </p>
       {mine && <Link href="/2026?pick=1" className="inline-flex min-h-11 items-center text-sm underline underline-offset-4">{t('pickOthers')}</Link>}
     </Slide>
   ));
+
+  const slides = slideOrder(new Set(all.keys()), !!mine).map((k) => all.get(k)!);
 
   return (
     <>
@@ -282,26 +353,29 @@ function Opening({ companies, title }: { companies: YearCompany[]; title: string
 }
 
 /** The slide's number, counting up from zero. Screen readers get the final value. */
-function Count({ pct }: { pct: number }) {
+function Count({ to, format = signed }: { to: number; format?: (n: number) => string }) {
   const ref = useRef<HTMLSpanElement>(null);
+  // The deck passes a new function every render; the count must not start over.
+  const formatRef = useRef(format);
   useEffect(() => {
     const el = ref.current;
     if (!el || reducedMotion()) return;
+    const show = formatRef.current;
     let frame = 0;
     let start = 0;
     const tick = (now: number) => {
       start ||= now;
       const p = Math.min(1, (now - start) / 900);
-      el.textContent = signed(p === 1 ? pct : pct * (1 - (1 - p) ** 4));
+      el.textContent = show(p === 1 ? to : to * (1 - (1 - p) ** 4));
       if (p < 1) frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
-    return () => { cancelAnimationFrame(frame); el.textContent = signed(pct); };
-  }, [pct]);
+    return () => { cancelAnimationFrame(frame); el.textContent = show(to); };
+  }, [to]);
   return (
-    <p className="text-7xl font-bold tabular-nums tracking-tight sm:text-8xl">
-      <span ref={ref} aria-hidden>{signed(pct)}</span>
-      <span className="sr-only">{signed(pct)}</span>
+    <p className={cn('font-bold tabular-nums tracking-tight sm:text-8xl', format(to).length > 7 ? 'text-5xl' : 'text-7xl')}>
+      <span ref={ref} aria-hidden>{format(to)}</span>
+      <span className="sr-only">{format(to)}</span>
     </p>
   );
 }
@@ -361,11 +435,15 @@ function useFollowAll(companies: YearCompany[], slug: string) {
   };
 }
 
-function Share({ slug, follow }: { slug: string; follow: ReturnType<typeof useFollowAll> | null }) {
+function Share({ slug, total, own: wantsOwn, follow }: { slug: string; total: number; own: boolean; follow: ReturnType<typeof useFollowAll> | null }) {
   const { t } = useTranslation('year');
   const [shared, setShared] = useState<'copied' | 'failed' | null>(null);
+  // Their own picture would not load: the companies one still gives them something to share.
+  const [ownFailed, setOwnFailed] = useState(false);
+  const own = wantsOwn && !ownFailed;
   // Story-sized, so it fills an Instagram or Snapchat story. The wide one is the link preview.
-  const image = `/api/og/year/${slug}?tall=1`;
+  // `own` is about the person: drawn from their session, so nothing about them is in an address.
+  const image = own ? '/api/og/year/me' : `/api/og/year/${slug}?tall=1${total > MAX_PICKS ? `&of=${total}` : ''}`;
   // Ready before the tap: a phone only opens its share sheet right after one. Without it, Share sends the link alone.
   const file = useRef<File | null>(null);
   const keepFile = async () => {
@@ -398,8 +476,8 @@ function Share({ slug, follow }: { slug: string; follow: ReturnType<typeof useFo
   return (
     <div className="flex w-full max-w-md flex-col items-center gap-4">
       {/* eslint-disable-next-line @next/next/no-img-element -- the exact picture that gets shared, already sized */}
-      <img src={image} onLoad={() => void keepFile().catch(() => {})} alt={t('imageAlt')} width={1080} height={1920} className="h-[clamp(8rem,calc(100dvh-31rem),26rem)] w-auto rounded-xl border border-border bg-muted" />
-      <p className="-mt-1 text-balance text-xs text-muted-foreground">{t('shareNote')}</p>
+      <img src={image} onLoad={() => void keepFile().catch(() => {})} onError={() => setOwnFailed(true)} alt={t(own ? 'imageAltPerson' : 'imageAlt')} width={1080} height={1920} className="h-[clamp(8rem,calc(100dvh-31rem),26rem)] w-auto rounded-xl border border-border bg-muted" />
+      <p className="-mt-1 text-balance text-xs text-muted-foreground">{t(own ? 'shareNotePerson' : 'shareNote')}</p>
       <div className="flex flex-wrap justify-center gap-2">
         <Button type="button" className="h-11 gap-2" onClick={share}><ShareIcon className="size-4" aria-hidden /> {t('share')}</Button>
         <Button asChild variant="outline" className="h-11 gap-2">

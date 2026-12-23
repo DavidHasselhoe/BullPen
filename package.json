@@ -28,7 +28,7 @@
     "test-resend": "tsx scripts/test-resend.ts",
     "test-credit-budget": "tsx scripts/test-credit-budget.ts",
     "test-ws-cap": "tsx scripts/test-ws-cap.ts",
-    "test-year-story": "tsx scripts/test-year-story.ts",
+    "test-year-story": "tsx scripts/test-year-story.ts && tsx scripts/test-year-person.ts",
     "test-technicals": "tsx scripts/test-technicals.ts",
     "test-navigate-dedupe": "tsx scripts/test-navigate-dedupe.ts",
     "test-deliverable-email": "tsx scripts/test-deliverable-email.ts",
