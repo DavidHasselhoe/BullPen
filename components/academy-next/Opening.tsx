@@ -90,6 +90,9 @@ export function AcademyHeadline({ opening, courses, parts, next, calm }: {
     sub = lessonLine + partLine;
   }
 
+  // A course title can end in its own mark ("What is a Stock?"): the sentence's period after it goes.
+  title = title.replace(/([?!？！])[.。]$/, '$1');
+
   return (
     <section className={cn('pb-7 pt-4 sm:pb-9 sm:pt-10', calm && 'hn-still')}>
       <h2 className="hn-headline max-w-[900px] text-balance">{title}</h2>

@@ -12,7 +12,7 @@
 const TRAILING = new RegExp(
   '(?:,|\\s-)?\\s+(?:' + [
     '(?:sponsored\\s+)?(?:american\\s+)?depositary\\s+(?:shares?|receipts?)(?:\\s*\\(common stock\\))?',
-    'ad[rs]',
+    '(?:sponsored\\s+)?ad[rs]',
     '(?:limited|subordinate)\\s+voting\\s+shares',
     '(?:ny|new\\s+york)\\s+regist(?:ered|ry)\\s+shares?',
     '(?:ordinary|common)\\s+shares?',

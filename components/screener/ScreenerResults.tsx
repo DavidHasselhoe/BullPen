@@ -109,6 +109,7 @@ export function ScreenerResults({
   const [sortDir, setSortDir] = useState<SortDir>(initialSortDir);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [isBulkAdding, setIsBulkAdding] = useState(false);
+  const [addResult, setAddResult] = useState<{ added: number; failed: string[] } | null>(null);
 
   // Selection is a UI-only convenience over the current result set — reset it
   // whenever the underlying rows change (new filters/view), rather than let it
@@ -187,18 +188,22 @@ export function ScreenerResults({
 
   const addTickers = useCallback(async (tickers: string[]) => {
     setIsBulkAdding(true);
+    setAddResult(null);
     try {
       // No listId passed — POST /api/watchlist resolves the caller's first
       // list (or creates a default one) server-side when it's omitted.
       // Best-effort: add every selection; one failure shouldn't abort the
       // rest (same pattern as WatchlistTemplatesDialog's bulk add).
-      await Promise.allSettled(
+      const results = await Promise.allSettled(
         tickers.map((ticker) => {
           const row = data.find((r) => r.ticker === ticker);
           return addToWatchlist.mutateAsync({ symbol: ticker, company_name: row?.name ?? ticker });
         })
       );
-      setSelected(new Set());
+      // What failed stays selected, so trying again is one tap.
+      const failed = tickers.filter((_, i) => results[i].status === 'rejected');
+      setSelected(new Set(failed));
+      setAddResult({ added: tickers.length - failed.length, failed });
     } finally {
       setIsBulkAdding(false);
     }
@@ -370,6 +375,12 @@ export function ScreenerResults({
 
   return (
     <div className="space-y-3">
+      {addResult && addResult.failed.length > 0 && (
+        <p role="alert" className="text-sm text-loss-text">{t('screenerAddFailed', { symbols: addResult.failed.join(', ') })}</p>
+      )}
+      {addResult && addResult.failed.length === 0 && selected.size === 0 && (
+        <p role="status" className="text-sm text-muted-foreground">{t('screenerAddedToWatchlist', { count: addResult.added })}</p>
+      )}
       {selected.size > 0 && (
         <div className="flex flex-wrap items-center gap-2 rounded-md border bg-muted/30 px-3 py-2">
           <span className="text-xs font-medium text-foreground">

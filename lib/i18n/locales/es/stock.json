@@ -924,7 +924,7 @@
   "stockNextValueTypical": "Típico en {{group}}",
   "stockNextValueCheaper": "Un dólar de sus ganancias cuesta menos que en la mayoría de las empresas de {{group}}.",
   "stockNextValueDearer": "Un dólar de sus ganancias cuesta más que en la mayoría de las empresas de {{group}}.",
-  "stockNextValueUsual": "Un dólar de sus ganancias cuesta más o menos lo mismo que en la mayoría de las empresas de {{group}}.",
+  "stockNextValueUsual": "El precio de un dólar de sus ganancias está dentro de lo habitual en {{group}}.",
   "stockNextValueLowest": "Aquí un dólar de sus ganancias cuesta menos que en cualquiera de sus competidores.",
   "stockNextValueHighest": "Aquí un dólar de sus ganancias cuesta más que en cualquiera de sus competidores.",
   "stockNextValueRank": "Aquí un dólar de sus ganancias cuesta menos que en {{count}} de sus {{total}} competidores.",

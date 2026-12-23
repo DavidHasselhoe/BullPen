@@ -919,7 +919,7 @@
   "stockNextValueTypical": "Habituel dans {{group}}",
   "stockNextValueCheaper": "Un dollar de ses bénéfices coûte moins cher que chez la plupart des entreprises de {{group}}.",
   "stockNextValueDearer": "Un dollar de ses bénéfices coûte plus cher que chez la plupart des entreprises de {{group}}.",
-  "stockNextValueUsual": "Un dollar de ses bénéfices coûte à peu près le même prix que chez la plupart des entreprises de {{group}}.",
+  "stockNextValueUsual": "Le prix d'un dollar de ses bénéfices se situe dans la fourchette habituelle pour {{group}}.",
   "stockNextValueLowest": "Un dollar de ses bénéfices coûte moins cher ici que chez n'importe lequel de ses concurrents.",
   "stockNextValueHighest": "Un dollar de ses bénéfices coûte plus cher ici que chez n'importe lequel de ses concurrents.",
   "stockNextValueRank": "Un dollar de ses bénéfices coûte moins cher ici que chez {{count}} de ses {{total}} concurrents.",

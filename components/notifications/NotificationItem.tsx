@@ -52,6 +52,9 @@ function moveDirection(n: Notification): Direction {
   if (n.type !== 'price_move') return null;
   if (n.entity_id?.includes('digest_gain')) return 'up';
   if (n.entity_id?.includes('digest_loss')) return 'down';
+  // "Your portfolio is down 0.75% at the open": the word says it, the number has no sign.
+  const word = n.entity_type === 'portfolio' && n.title.match(/\bis (up|down|flat)\b/)?.[1];
+  if (word) return word === 'flat' ? null : (word as 'up' | 'down');
   const m = n.title.match(/(-?\d+(?:\.\d+)?)\s*%/);  // "+9.9%" → up, "-7.7%" → down
   if (m) return parseFloat(m[1]) < 0 ? 'down' : 'up';
   return null;

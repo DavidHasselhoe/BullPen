@@ -923,7 +923,7 @@
   "stockNextValueTypical": "Üblich in {{group}}",
   "stockNextValueCheaper": "Für einen Dollar seines Gewinns zahlst du weniger als bei den meisten Unternehmen in {{group}}.",
   "stockNextValueDearer": "Für einen Dollar seines Gewinns zahlst du mehr als bei den meisten Unternehmen in {{group}}.",
-  "stockNextValueUsual": "Für einen Dollar seines Gewinns zahlst du etwa so viel wie bei den meisten Unternehmen in {{group}}.",
+  "stockNextValueUsual": "Der Preis für einen Dollar seines Gewinns liegt im üblichen Bereich für {{group}}.",
   "stockNextValueLowest": "Für einen Dollar seines Gewinns zahlst du hier weniger als bei jedem seiner Konkurrenten.",
   "stockNextValueHighest": "Für einen Dollar seines Gewinns zahlst du hier mehr als bei jedem seiner Konkurrenten.",
   "stockNextValueRank": "Für einen Dollar seines Gewinns zahlst du hier weniger als bei {{count}} von {{total}} Konkurrenten.",

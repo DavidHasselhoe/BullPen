@@ -6,6 +6,7 @@ import { createServerClient } from '@/lib/supabase/client';
 import { withRateLimit, getSessionForApiRoute } from '@/lib/security/api-security';
 import { checkRateLimit } from '@/lib/security/rate-limiter';
 import { logAiCall } from '@/lib/billing/log-ai-call';
+import { getDisplayNames } from '@/lib/market-data/display-names';
 import { getCompanyProfile, filterQuotable, type CompanyProfile } from '@/lib/twelvedata/twelvedata-client';
 
 export const dynamic = 'force-dynamic';
@@ -57,6 +58,12 @@ async function getCompanyContext(sym: string): Promise<string> {
   }
 }
 
+/** The `companies` table misses many large caps and shouts others ("MICROSOFT CORP"): the shared lookup names them, cached lists too. */
+async function withNames(list: CompetitorEntry[]): Promise<CompetitorEntry[]> {
+  const names = await getDisplayNames(list.map((c) => c.ticker));
+  return list.map((c) => ({ ...c, name: names.get(c.ticker) ?? c.name }));
+}
+
 async function handler(
   _req: NextRequest,
   { params }: { params: Promise<{ ticker: string }> },
@@ -69,7 +76,7 @@ async function handler(
     const cached = await getCached<CompetitorEntry[]>(key);
     if (cached) {
       return (
-        NextResponse.json({ competitors: cached }, {
+        NextResponse.json({ competitors: await withNames(cached) }, {
           headers: { 'Cache-Control': 'public, s-maxage=86400, stale-while-revalidate=3600' },
         }));
     }
@@ -153,7 +160,7 @@ async function handler(
     await setCached(key, sym, 'competitors', competitors, TTL_SECONDS);
 
     return (
-      NextResponse.json({ competitors }, {
+      NextResponse.json({ competitors: await withNames(competitors) }, {
         headers: { 'Cache-Control': 'public, s-maxage=86400, stale-while-revalidate=3600' },
       }));
   } catch (err) {

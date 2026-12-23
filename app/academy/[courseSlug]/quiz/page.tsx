@@ -15,6 +15,8 @@ interface QuizResponse {
   success: boolean;
   quiz: CourseFinalQuizType;
   locked: boolean;
+  /** The course's title, for a visit without ?title= (a bookmark or a shared link). */
+  title?: string;
   error?: string;
 }
 
@@ -25,7 +27,6 @@ export default function CourseQuizPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const courseSlug = params?.courseSlug ?? '';
-  const courseTitle = searchParams.get('title') ?? courseSlug;
 
   const { data, isLoading, isError } = useQuery<QuizResponse>({
     queryKey: ['academy-course-quiz', courseSlug],
@@ -36,6 +37,7 @@ export default function CourseQuizPage() {
     enabled: !!courseSlug,
     staleTime: 60 * 1000,
   });
+  const courseTitle = searchParams.get('title') ?? data?.title ?? courseSlug;
 
   if (look) {
     if (data?.success && !data.locked) return <CourseFinalQuiz quiz={data.quiz} courseSlug={courseSlug} courseTitle={courseTitle} />;

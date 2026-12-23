@@ -920,7 +920,7 @@
   "stockNextValueTypical": "Typisk i {{group}}",
   "stockNextValueCheaper": "En dollar av overskuddet koster mindre enn hos de fleste selskaper i {{group}}.",
   "stockNextValueDearer": "En dollar av overskuddet koster mer enn hos de fleste selskaper i {{group}}.",
-  "stockNextValueUsual": "En dollar av overskuddet koster omtrent det samme som hos de fleste selskaper i {{group}}.",
+  "stockNextValueUsual": "Prisen for en dollar av overskuddet er innenfor det vanlige i {{group}}.",
   "stockNextValueLowest": "En dollar av overskuddet koster mindre her enn hos noen av konkurrentene.",
   "stockNextValueHighest": "En dollar av overskuddet koster mer her enn hos noen av konkurrentene.",
   "stockNextValueRank": "En dollar av overskuddet koster mindre her enn hos {{count}} av {{total}} konkurrenter.",

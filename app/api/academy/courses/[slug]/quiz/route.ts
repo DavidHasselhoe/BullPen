@@ -21,10 +21,10 @@ async function handler(
 
   const { data: course } = await supabase
     .from('academy_courses')
-    .select('id, requires_pro')
+    .select('id, title, requires_pro')
     .eq('slug', slug)
     .eq('is_published', true)
-    .maybeSingle<{ id: string; requires_pro: boolean }>();
+    .maybeSingle<{ id: string; title: string; requires_pro: boolean }>();
 
   if (!course) {
     return (
@@ -48,7 +48,7 @@ async function handler(
   const locked = course.requires_pro && !isPro(tier);
 
   if (locked) {
-    return NextResponse.json({ success: true, quiz: null, locked });
+    return NextResponse.json({ success: true, quiz: null, locked, title: course.title });
   }
 
   const quiz: CourseFinalQuiz = {
@@ -57,7 +57,7 @@ async function handler(
   };
 
   return (
-    NextResponse.json({ success: true, quiz, locked })
+    NextResponse.json({ success: true, quiz, locked, title: course.title })
   );
 }
 

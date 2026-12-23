@@ -934,7 +934,7 @@
   "stockNextValueTypical": "Typical in {{group}}",
   "stockNextValueCheaper": "A dollar of its profit costs less than at most companies in {{group}}.",
   "stockNextValueDearer": "A dollar of its profit costs more than at most companies in {{group}}.",
-  "stockNextValueUsual": "A dollar of its profit costs about what it does at most companies in {{group}}.",
+  "stockNextValueUsual": "What you pay for a dollar of its profit is in the usual range for {{group}}.",
   "stockNextValueLowest": "A dollar of its profit costs less here than at any of its rivals.",
   "stockNextValueHighest": "A dollar of its profit costs more here than at any of its rivals.",
   "stockNextValueRank": "A dollar of its profit costs less here than at {{count}} of its {{total}} rivals.",

@@ -931,7 +931,7 @@
   "stockNextValueTypical": "{{group}}の一般的な水準",
   "stockNextValueCheaper": "1ドルの利益にかかるコストは、{{group}}の多くの企業より低い水準です。",
   "stockNextValueDearer": "1ドルの利益にかかるコストは、{{group}}の多くの企業より高い水準です。",
-  "stockNextValueUsual": "1ドルの利益にかかるコストは、{{group}}の多くの企業とほぼ同じ水準です。",
+  "stockNextValueUsual": "1ドルの利益にかかるコストは、{{group}}では一般的な範囲内です。",
   "stockNextValueLowest": "1ドルの利益にかかるコストは、競合のどの企業よりも低い水準です。",
   "stockNextValueHighest": "1ドルの利益にかかるコストは、競合のどの企業よりも高い水準です。",
   "stockNextValueRank": "1ドルの利益にかかるコストは、競合{{total}}社のうち{{count}}社よりも低い水準です。",

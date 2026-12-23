@@ -148,7 +148,7 @@ const minus = (s: string) => s.replace(/-(?=\$?\d)/g, '−');
 function moveCopy(n: AlertRow, single: boolean, down: boolean): { headline: string; detail: string } {
   if (single) {
     const pct = n.title.match(/^(\S+) moved [+-]?(\d+(?:\.\d+)?)%/);
-    // The crons write "($-24.65)"; older rows wrote "(-$24.65)". Either way, never the raw sign.
+    // The crons write "(-$24.65)"; rows before 2026-12-23 wrote "($-24.65)". Either way, never the raw sign.
     const close = n.message.match(/^(.+) closed at (\$[\d,.]+) \((?:([+-])\$|\$([+-])?)([\d,.]+)\)$/);
     const name = close && pct ? displayCompanyName(close[1], pct[1]) : null;
     const who = pct ? (name && name !== pct[1] ? `${name} (${pct[1]})` : pct[1]) : null;

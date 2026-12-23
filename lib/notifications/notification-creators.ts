@@ -106,7 +106,7 @@ export async function createPriceMoveNotification(
   const name = mover.companyName || mover.symbol;
   const pctStr = `${sign}${pct.toFixed(1)}%`;
   const price = `$${mover.price.toFixed(2)}`;
-  const change = `${sign}$${mover.change.toFixed(2)}`;
+  const change = `${mover.change < 0 ? '-' : sign}$${Math.abs(mover.change).toFixed(2)}`;
   const input: CreateNotificationInput = {
     user_id: userId,
     type: 'price_move',

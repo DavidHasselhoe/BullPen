@@ -27,9 +27,11 @@ import { money, signedMoney, signedPct, toneClass } from '@/components/holdings-
 import { useAuth } from '@/hooks/use-auth';
 import { useBackground } from '@/hooks/use-background';
 import { useHomePortfolio } from '@/hooks/use-home-portfolio';
+import { useMinute } from '@/hooks/use-minute';
 import { useIsOvernight } from '@/hooks/use-trading-session';
 import { useUserSettings } from '@/hooks/use-user-settings';
 import { direction } from '@/lib/holdings/day-move';
+import { oldestPrice } from '@/lib/holdings/quote-age';
 import type { InitialWelcome } from '@/lib/dashboard/greeting';
 import type { IndexQuote } from '@/lib/discover/discover-config';
 import { resolveWidgetOrder } from '@/lib/dashboard/widgets';
@@ -39,11 +41,14 @@ import { WidgetSlot } from '../DashboardClient';
 /** Short lists that sit two to a row on a laptop. The rest take the full width. */
 const HALF_WIDTH = new Set(['coming_up', 'your_news', 'pick_up', 'from_follows']);
 
+/** Home asks for new prices every 3 minutes, so a stored price younger than this is as good as its own. */
+const OLD_PRICE_MS = 5 * 60 * 1000;
+
 /** For someone who owns stocks: how their money is doing, in the Holdings page's words. */
 function OwnerOpening({ indices }: { indices: IndexQuote[] }) {
   const { t } = useTranslation('holdings');
   const { t: tHome } = useTranslation('discover');
-  const home = useHomePortfolio();
+  const home = useHomePortfolio({ refresh: true });
   const { roundNumbers, cashBalance } = useUserSettings();
   const overnight = useIsOvernight();
   const queryClient = useQueryClient();
@@ -61,24 +66,29 @@ function OwnerOpening({ indices }: { indices: IndexQuote[] }) {
     const q = home.quotes?.[h.symbol];
     return { ...h, dayChange: q ? q.change * home.toUsd(h) * home.usdRate : undefined };
   });
+  // A market is open but every price behind the total is an old one, as on Holdings.
+  const priced = home.holdings.flatMap((h) => home.quotes?.[h.symbol] ?? []);
+  const pricedAt = oldestPrice(priced.map((q) => q.asOf));
+  const minute = useMinute();
+  const delayed = !lastSession && priced.length > 0 && priced.every((q) => q.stale) && (pricedAt === null || minute - pricedAt > OLD_PRICE_MS);
   const spy = indices.find((i) => i.symbol === 'SPY')?.changePct ?? null;
 
   return (
     <div className="space-y-6">
       <div className="flex items-center gap-2 sm:gap-3">
         <h1 className="text-[15px] font-semibold">{tHome('homeNextTitle')}</h1>
-        {!home.pricesFailed && <SessionPill session={home.session} overnight={overnight} live={false} delayed={false} />}
+        {!home.pricesFailed && <SessionPill session={home.session} overnight={overnight} live={false} delayed={delayed} />}
       </div>
       <div className="pt-1 sm:pt-5">
-        {/* ponytail: live={false}, delayed={false}: Home has no price stream or stale check yet. Holdings has both, if Home needs them. */}
+        {/* ponytail: live={false}: Home refreshes every few minutes. A stream per open Home tab costs server time; Holdings has one. */}
         <Headline
           move={move}
           session={home.session}
           lastSession={lastSession}
           overnight={overnight}
           live={false}
-          delayed={false}
-          pricedAt={null}
+          delayed={delayed}
+          pricedAt={pricedAt}
           calm={calm}
           isLoading={isLoading}
           failed={home.pricesFailed}

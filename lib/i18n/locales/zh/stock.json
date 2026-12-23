@@ -933,7 +933,7 @@
   "stockNextValueTypical": "{{group}}的常见水平",
   "stockNextValueCheaper": "与{{group}}中的大多数公司相比，它每 1 美元利润的价格更低。",
   "stockNextValueDearer": "与{{group}}中的大多数公司相比，它每 1 美元利润的价格更高。",
-  "stockNextValueUsual": "它每 1 美元利润的价格，与{{group}}中大多数公司大致相当。",
+  "stockNextValueUsual": "它每 1 美元利润的价格处于{{group}}的常见范围内。",
   "stockNextValueLowest": "在它的同行中，这里每 1 美元利润的价格最低。",
   "stockNextValueHighest": "在它的同行中，这里每 1 美元利润的价格最高。",
   "stockNextValueRank": "在它的 {{total}} 家同行中，有 {{count}} 家的每 1 美元利润价格高于它，它的价格更低。",

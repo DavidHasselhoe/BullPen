@@ -1,16 +1,17 @@
 'use client';
 
 import { useMemo } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/hooks/use-auth';
 import { useHoldings } from '@/hooks/use-holdings';
 import { isOpenPosition } from '@/lib/holdings/open-position';
 import { useWatchlist } from '@/hooks/use-watchlist';
 import { useExchangeRates } from '@/hooks/use-exchange-rates';
 import { useCashValue } from '@/hooks/use-cash-value';
-import { useTradingSession, type TradingSession } from '@/hooks/use-trading-session';
+import { isLastSession, useTradingSession, type TradingSession } from '@/hooks/use-trading-session';
 import { convertCurrency, listingToUsd, type CurrencyCode } from '@/lib/currency/currency-conversion';
-import { fetchHoldingQuotes } from '@/lib/holdings/holding-quotes';
+import { fetchHoldingQuotes, type BatchQuote } from '@/lib/holdings/holding-quotes';
+import { keepLastGood } from '@/lib/holdings/quote-age';
 
 export interface HomeMover {
   symbol: string;
@@ -29,8 +30,11 @@ export interface HomeMover {
  * total on Home is the total on Holdings.
  *
  * `todayPct` is on invested value, as on Holdings: cash has no day change.
+ *
+ * `refresh` keeps the prices current while the page is open. One caller per
+ * page is enough: they all share the query.
  */
-export function useHomePortfolio() {
+export function useHomePortfolio({ refresh = false }: { refresh?: boolean } = {}) {
   const { user, isAuthenticated } = useAuth();
   const { data: allHoldings, isLoading: holdingsLoading } = useHoldings();
   const { data: watchlist, isLoading: watchlistLoading } = useWatchlist();
@@ -62,9 +66,25 @@ export function useHomePortfolio() {
   }, [holdings, watchlist]);
 
   const prepost = session !== 'regular';
+  const queryClient = useQueryClient();
+  const quotesKey = ['home-quotes', symbols, prepost];
   const quotesQuery = useQuery({
-    queryKey: ['home-quotes', symbols, prepost],
-    queryFn: () => fetchHoldingQuotes(symbols, holdings, prepost),
+    queryKey: quotesKey,
+    queryFn: async () => {
+      // A failed refresh keeps the last good prices, marked stale. With none to keep, it is an error.
+      const last = queryClient.getQueryData<Record<string, BatchQuote>>(quotesKey);
+      const fetched = await fetchHoldingQuotes(symbols, holdings, prepost).catch((e) => {
+        if (last && Object.keys(last).length > 0) return {};
+        throw e;
+      });
+      return keepLastGood(fetched, last, Date.now());
+    },
+    refetchInterval: (query) => {
+      if (!refresh || isLastSession(session)) return false;
+      const got = Object.values(query.state.data ?? {});
+      if (got.length > 0 && got.every((q) => q.stale)) return 60 * 1000;
+      return session === 'pre-market' ? 90 * 1000 : 3 * 60 * 1000;
+    },
     enabled: isAuthenticated && symbols.length > 0,
     staleTime: session === 'pre-market' ? 90 * 1000 : 3 * 60 * 1000,
     gcTime: 5 * 60 * 1000,
