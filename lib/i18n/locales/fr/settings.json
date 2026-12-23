@@ -263,5 +263,8 @@
   "customizeShowDividendsDescription": "Prochains versements de vos positions sur Mes positions.",
   "homeWidget_your_stock": "Votre action en détail",
   "aiHoldingsContextDescription": "Bull peut utiliser vos positions, votre liste de suivi, vos dates d'achat et vos transactions lorsque vous posez une question sur votre portefeuille. Désactivé tant que vous ne l'activez pas.",
-  "homeWidget_your_path": "Votre parcours"
+  "homeWidget_your_path": "Votre parcours",
+  "cookiesLabel": "Cookies",
+  "cookiesHint": "Autorisez ou désactivez les statistiques facultatives et la connexion rapide de Google dans ce navigateur.",
+  "cookiesButton": "Modifier votre choix"
 }

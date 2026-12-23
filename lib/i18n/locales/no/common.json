@@ -33,7 +33,7 @@
   "experienceToggleFullTitle": "Fullstendige finansielle termer og alle metrikker",
   "experienceToggleAria": "Terminologi",
   "cookieBannerLabel": "Informasjonskapsler",
-  "cookieBannerText": "Informasjonskapsler som holder deg innlogget, samt valgfrie analyseverktøy hvis du godtar.",
+  "cookieBannerText": "Informasjonskapsler holder deg innlogget. Hvis du godtar, bruker vi også analyseverktøy og hurtiginnlogging med Google.",
   "cookieBannerLearnMore": "Les mer",
   "cookieBannerNecessaryOnly": "Bare nødvendige",
   "cookieBannerAcceptAll": "Godta alle",
@@ -63,5 +63,7 @@
   "feedbackTypeLabel": "Type",
   "feedbackSend": "Send",
   "overnightBadge": "Natthandel",
-  "overnightNotice": "Natthandelen er åpen til {{time}}. BullPen har ikke priser fra natthandelen ennå, så du ser de siste prisene etter stengetid."
+  "overnightNotice": "Natthandelen er åpen til {{time}}. BullPen har ikke priser fra natthandelen ennå, så du ser de siste prisene etter stengetid.",
+  "cookieBannerCurrentAll": "Akkurat nå godtar du alle informasjonskapsler.",
+  "cookieBannerCurrentNecessary": "Akkurat nå tillater du bare nødvendige informasjonskapsler."
 }

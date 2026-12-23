@@ -263,5 +263,8 @@
   "customizeShowDividendsDescription": "保有銘柄に、保有銘柄の今後の支払いを表示します。",
   "homeWidget_your_stock": "あなたの銘柄を詳しく",
   "aiHoldingsContextDescription": "Bullがお質問いただいた際に、保有銘柄、ウォッチリスト、購入日、取引履歴を参照して、ポートフォリオについてお答えできます。オンにするまでは無効です。",
-  "homeWidget_your_path": "あなたの歩み"
+  "homeWidget_your_path": "あなたの歩み",
+  "cookiesLabel": "Cookie",
+  "cookiesHint": "このブラウザでの任意の分析とGoogleのクイックログインを、許可またはオフにできます。",
+  "cookiesButton": "Cookieの選択を変更"
 }

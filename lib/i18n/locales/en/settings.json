@@ -263,5 +263,8 @@
   "customizeShowDividendsLabel": "Show dividends",
   "customizeShowDividendsDescription": "Upcoming payments from your holdings on My Holdings.",
   "homeWidget_your_stock": "Your stock up close",
-  "homeWidget_your_path": "Your path"
+  "homeWidget_your_path": "Your path",
+  "cookiesLabel": "Cookies",
+  "cookiesHint": "Allow or turn off optional analytics and Google's quick sign-in in this browser.",
+  "cookiesButton": "Change cookie choice"
 }

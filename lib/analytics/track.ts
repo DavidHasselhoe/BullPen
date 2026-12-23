@@ -26,9 +26,37 @@ export function loadPostHog(): Promise<PostHog> {
   return loading;
 }
 
-/** The initialized client, or null before consent/init. */
+/**
+ * The initialized client, or null before init or without consent. Consent is
+ * read every time: posthog.reset() (sign-out) also clears PostHog's own opt-out,
+ * so touching the client after a withdrawal would switch tracking back on.
+ */
 export function loadedPostHog(): PostHog | null {
-  return instance?.__loaded ? instance : null;
+  return instance?.__loaded && getStoredConsent() === 'accepted' ? instance : null;
+}
+
+/**
+ * Consent withdrawn: stop capturing and delete what PostHog stored. Opting out
+ * alone keeps its cookie and localStorage, and reset() sends a request, so
+ * neither is enough. Only PostHog's own opt-out mark (__ph_opt_in_out_) stays.
+ */
+export function stopPostHog(): void {
+  pending.length = 0;
+  if (!instance?.__loaded) return;
+  instance.opt_out_capturing();
+  instance.set_config({ disable_persistence: true });
+  for (const store of [localStorage, sessionStorage]) {
+    for (const key of Object.keys(store)) if (key.startsWith('ph_')) store.removeItem(key);
+  }
+}
+
+/** Accepted again after a withdrawal: starts over as a new visitor. True if it had been stopped. */
+export function resumePostHog(posthog: PostHog): boolean {
+  if (!posthog.has_opted_out_capturing()) return false;
+  posthog.set_config({ disable_persistence: false });
+  posthog.reset(true); // Before opting in: reset() clears the choice.
+  posthog.opt_in_capturing({ captureEventName: false });
+  return true;
 }
 
 /** Sends what was tracked before init. PostHogProvider calls it after init. */

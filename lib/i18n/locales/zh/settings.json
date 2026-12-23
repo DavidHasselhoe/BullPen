@@ -263,5 +263,8 @@
   "customizeShowDividendsDescription": "在我的持仓页显示持仓的即将到来的付款。",
   "homeWidget_your_stock": "近看你的股票",
   "aiHoldingsContextDescription": "Bull 在您询问投资组合相关问题时，可以使用您的持仓、自选股、买入日期和交易记录。默认关闭，需您手动开启。",
-  "homeWidget_your_path": "您的路径"
+  "homeWidget_your_path": "您的路径",
+  "cookiesLabel": "Cookie",
+  "cookiesHint": "在此浏览器中允许或关闭可选的分析工具和 Google 快捷登录。",
+  "cookiesButton": "更改 Cookie 选择"
 }

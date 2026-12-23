@@ -34,7 +34,7 @@
   "experienceToggleFullTitle": "すべての財務用語とメトリクス",
   "experienceToggleAria": "用語",
   "cookieBannerLabel": "Cookieの同意",
-  "cookieBannerText": "ログイン状態を保つためのCookieと、同意いただいた場合のみ利用する任意の分析用Cookieを使用します。",
+  "cookieBannerText": "Cookieはログイン状態を保つために使われます。同意いただいた場合は、分析とGoogleのクイックログインも使用します。",
   "cookieBannerLearnMore": "詳しく見る",
   "cookieBannerNecessaryOnly": "必要なものだけ許可",
   "cookieBannerAcceptAll": "すべて許可",
@@ -63,5 +63,7 @@
   "feedbackThanksIdea": "届いたアイデアはすべて目を通しています。すぐに対応できないものも含めて、大切に検討しています。",
   "feedbackClose": "閉じる",
   "overnightBadge": "夜間取引",
-  "overnightNotice": "夜間取引は{{time}}まで行われています。BullPenはまだ夜間の価格を取得していないため、最後の時間外取引の価格を表示しています。"
+  "overnightNotice": "夜間取引は{{time}}まで行われています。BullPenはまだ夜間の価格を取得していないため、最後の時間外取引の価格を表示しています。",
+  "cookieBannerCurrentAll": "現在、すべてのCookieを許可しています。",
+  "cookieBannerCurrentNecessary": "現在、必要なCookieのみを許可しています。"
 }

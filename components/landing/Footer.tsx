@@ -2,6 +2,7 @@
 
 import { Logo } from './Atoms';
 import { Icon, type IconName } from './Icon';
+import { CookieSettingsButton } from '@/components/cookie-consent/CookieSettingsButton';
 
 const COLUMNS: { title: string; links: { label: string; href: string }[] }[] = [
   {
@@ -133,6 +134,14 @@ export function Footer() {
                     </a>
                   </li>
                 ))}
+                {col.title === 'Legal' && (
+                  <li>
+                    <CookieSettingsButton
+                      className="footer-link transition-colors hover:text-[var(--fg)]!"
+                      style={{ fontSize: 14, color: 'var(--fg-muted)', textAlign: 'left' }}
+                    />
+                  </li>
+                )}
               </ul>
             </div>
           ))}

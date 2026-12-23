@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef, useMemo } from 'react';
 import { trackEvent } from '@/lib/analytics/track';
+import { openCookieSettings } from '@/lib/cookie-consent/storage';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/hooks/use-auth';
 import { SUPPORTED_LANGUAGES, isSupportedLanguage } from '@/lib/i18n/language-names';
@@ -570,6 +571,12 @@ export function SettingsModal({ open, onOpenChange, initialTab }: SettingsModalP
   const openProfile = () => {
     onOpenChange(false);
     window.dispatchEvent(new Event('profile:open'));
+  };
+
+  const openCookies = () => {
+    onOpenChange(false);
+    // After the dialog has closed and handed focus back, or it takes focus from the banner.
+    window.setTimeout(openCookieSettings, 300);
   };
 
   interface SectionMeta {
@@ -1212,6 +1219,12 @@ export function SettingsModal({ open, onOpenChange, initialTab }: SettingsModalP
                     {isExportingData
                       ? <><SpinnerIcon className="mr-2 h-3.5 w-3.5 animate-spin" aria-hidden />{t('dangerExporting')}</>
                       : <><DownloadIcon className="mr-2 h-3.5 w-3.5" aria-hidden />{t('exportData')}</>}
+                  </Button>
+                </SettingsGroup>
+
+                <SettingsGroup title={t('cookiesLabel')} hint={t('cookiesHint')}>
+                  <Button variant="outline" size="sm" className="w-fit" onClick={openCookies}>
+                    {t('cookiesButton')}
                   </Button>
                 </SettingsGroup>
               </div>

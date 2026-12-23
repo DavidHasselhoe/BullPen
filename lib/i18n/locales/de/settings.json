@@ -263,5 +263,8 @@
   "homeWidget_your_stock": "Deine Aktie im Detail",
   "aiHoldingsContextDescription": "Bull kann deine Bestände, Watchlist, Kaufdaten und Transaktionen nutzen, wenn du etwas zu deinem Portfolio fragst. Ausgeschaltet, bis du es aktivierst.",
   "sectionPlanLabel": "Plan",
-  "homeWidget_your_path": "Dein Weg"
+  "homeWidget_your_path": "Dein Weg",
+  "cookiesLabel": "Cookies",
+  "cookiesHint": "Erlaube optionale Analysen und die Schnellanmeldung von Google in diesem Browser oder schalte sie aus.",
+  "cookiesButton": "Cookie-Auswahl ändern"
 }

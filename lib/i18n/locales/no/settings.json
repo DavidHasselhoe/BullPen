@@ -263,5 +263,8 @@
   "customizeShowDividendsDescription": "Kommende utbetalinger fra beholdningene dine på Min beholdning.",
   "homeWidget_your_stock": "Aksjen din på nært hold",
   "aiHoldingsContextDescription": "Bull kan bruke beholdningene, favorittlisten, kjøpsdatoene og transaksjonene dine når du spør om porteføljen din. Av til du slår det på.",
-  "homeWidget_your_path": "Din vei"
+  "homeWidget_your_path": "Din vei",
+  "cookiesLabel": "Informasjonskapsler",
+  "cookiesHint": "Tillat eller slå av valgfrie analyseverktøy og hurtiginnlogging med Google i denne nettleseren.",
+  "cookiesButton": "Endre valget ditt"
 }

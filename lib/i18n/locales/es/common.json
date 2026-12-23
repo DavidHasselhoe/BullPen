@@ -33,7 +33,7 @@
   "experienceToggleFullTitle": "Términos financieros completos y todas las métricas",
   "experienceToggleAria": "Terminología",
   "cookieBannerLabel": "Consentimiento de cookies",
-  "cookieBannerText": "Cookies que te mantienen con la sesión iniciada, además de analítica opcional si la aceptas.",
+  "cookieBannerText": "Las cookies mantienen tu sesión iniciada. Si aceptas, también usamos analítica y el inicio de sesión rápido de Google.",
   "cookieBannerLearnMore": "Más información",
   "cookieBannerNecessaryOnly": "Solo las necesarias",
   "cookieBannerAcceptAll": "Aceptar todas",
@@ -63,5 +63,7 @@
   "error": "Error",
   "feedbackTypeIdea": "Idea",
   "overnightBadge": "Sesión nocturna",
-  "overnightNotice": "La sesión nocturna está abierta hasta las {{time}}. BullPen aún no tiene precios nocturnos, así que ves los últimos precios después del cierre."
+  "overnightNotice": "La sesión nocturna está abierta hasta las {{time}}. BullPen aún no tiene precios nocturnos, así que ves los últimos precios después del cierre.",
+  "cookieBannerCurrentAll": "Ahora mismo aceptas todas las cookies.",
+  "cookieBannerCurrentNecessary": "Ahora mismo solo permites las cookies necesarias."
 }

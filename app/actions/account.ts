@@ -1,10 +1,13 @@
 'use server';
 
+import { after } from 'next/server';
 import { createServerClient } from '@/lib/supabase/client';
 import { createClient } from '@supabase/supabase-js';
 import { getCurrentUserId } from '@/lib/auth/server-session';
 import { getStripe } from '@/lib/billing/stripe';
 import { fetchAllPages } from '@/lib/supabase/paging';
+import { deletePostHogPerson } from '@/lib/analytics/delete-person';
+import { getSnapTradeClient, isSnapTradeConfigured } from '@/lib/snaptrade/client';
 
 /**
  * Deletes all user data from Supabase and then removes the auth user.
@@ -54,6 +57,23 @@ export async function deleteAccount(): Promise<{ success: boolean; error?: strin
       console.error(`[deleteAccount] avatar cleanup failed for ${userId}:`, avatarError.message);
     }
 
+    // SnapTrade keeps its own copy of the broker connection until told to delete
+    // the user. Must run before the cascade below drops the snaptrade_users row.
+    // Best-effort like the avatar: a connection made under a rotated client key
+    // rejects every call, and that must not trap someone in their account.
+    const { data: snapUser } = await supabase
+      .from('snaptrade_users')
+      .select('snaptrade_user_id')
+      .eq('user_id', userId)
+      .maybeSingle();
+    if (snapUser && isSnapTradeConfigured()) {
+      try {
+        await getSnapTradeClient().authentication.deleteSnapTradeUser({ userId: snapUser.snaptrade_user_id });
+      } catch (err) {
+        console.error(`[deleteAccount] SnapTrade cleanup failed for ${userId}:`, err instanceof Error ? err.message : err);
+      }
+    }
+
     // Delete user data (cascade handles related rows if FK is set up, but be explicit)
     const { error: holdingsError } = await supabase
       .from('user_holdings')
@@ -90,6 +110,13 @@ export async function deleteAccount(): Promise<{ success: boolean; error?: strin
     if (authError) {
       return { success: false, error: `Failed to delete auth user: ${authError.message}` };
     }
+
+    // PostHog only deletes events it already has, and the browser sends its last
+    // clicks in batches a few seconds late, so wait for those before asking.
+    after(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 10_000));
+      await deletePostHogPerson(userId);
+    });
 
     return { success: true };
   } catch (err) {

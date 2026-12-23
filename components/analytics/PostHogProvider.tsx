@@ -3,7 +3,7 @@
 import { Suspense, useEffect, useRef } from 'react';
 import { usePathname, useSearchParams } from 'next/navigation';
 import type { PostHog } from 'posthog-js';
-import { flushPendingEvents, loadPostHog, loadedPostHog } from '@/lib/analytics/track';
+import { flushPendingEvents, loadPostHog, loadedPostHog, resumePostHog, stopPostHog } from '@/lib/analytics/track';
 import { getStoredConsent, COOKIE_CONSENT_CHANGE_EVENT, type CookieConsentValue } from '@/lib/cookie-consent/storage';
 import { aiSource } from '@/lib/analytics/ai-referrer';
 import { useAuth } from '@/components/auth/AuthProvider';
@@ -48,6 +48,9 @@ function initPostHog(posthog: PostHog) {
       recordHeaders: false,
       recordBody: false,
     },
+    // Also off on the project (2026-12-23). Mouse movement and scroll depth
+    // are in neither policy, so a dashboard switch alone must not start them.
+    capture_heatmaps: false,
     disable_surveys: true,
     // Uncaught errors and unhandled rejections, as PostHog error tracking
     // issues. Consenting visitors only, like everything here; server errors
@@ -141,10 +144,13 @@ function PostHogInner() {
     // lib/analytics/track.ts): before 2026-10-21 every visitor paid for it.
     const start = () =>
       loadPostHog().then((posthog) => {
+        // Withdrawn while the library was downloading.
+        if (getStoredConsent() !== 'accepted') return;
         const wasLoaded = posthog.__loaded;
         initPostHog(posthog);
+        const resumed = resumePostHog(posthog);
         syncIdentity(posthog, userIdRef.current, traitsRef.current);
-        if (!wasLoaded) posthog.capture('$pageview', { $current_url: urlRef.current });
+        if (!wasLoaded || resumed) posthog.capture('$pageview', { $current_url: urlRef.current });
         flushPendingEvents(posthog);
       });
 
@@ -153,7 +159,7 @@ function PostHogInner() {
     const onConsentChange = (e: Event) => {
       const value = (e as CustomEvent<CookieConsentValue>).detail;
       if (value === 'accepted') void start();
-      else if (value === 'rejected') loadedPostHog()?.opt_out_capturing();
+      else stopPostHog();
     };
 
     window.addEventListener(COOKIE_CONSENT_CHANGE_EVENT, onConsentChange);

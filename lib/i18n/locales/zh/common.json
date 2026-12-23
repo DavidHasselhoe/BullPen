@@ -34,7 +34,7 @@
   "experienceToggleFullTitle": "完整财务术语和所有指标",
   "experienceToggleAria": "术语",
   "cookieBannerLabel": "Cookie 同意",
-  "cookieBannerText": "用于保持您登录状态的 Cookie，以及您同意后启用的可选分析 Cookie。",
+  "cookieBannerText": "Cookie 用于保持您的登录状态。如果您同意，我们还会使用分析工具和 Google 快捷登录。",
   "cookieBannerLearnMore": "了解更多",
   "cookieBannerNecessaryOnly": "仅必要 Cookie",
   "cookieBannerAcceptAll": "全部接受",
@@ -63,5 +63,7 @@
   "feedbackThanksIdea": "我们会阅读每一条收到的建议，即使暂时无法实现也一样。",
   "feedbackClose": "关闭",
   "overnightBadge": "夜盘",
-  "overnightNotice": "夜盘交易开放至{{time}}。BullPen 暂无夜盘价格，因此显示的是最近的盘后价格。"
+  "overnightNotice": "夜盘交易开放至{{time}}。BullPen 暂无夜盘价格，因此显示的是最近的盘后价格。",
+  "cookieBannerCurrentAll": "您目前接受所有 Cookie。",
+  "cookieBannerCurrentNecessary": "您目前仅允许必要的 Cookie。"
 }

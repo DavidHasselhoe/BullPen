@@ -263,5 +263,8 @@
   "homeWidget_your_stock": "Tu acción de cerca",
   "aiHoldingsContextDescription": "Bull puede usar tus posiciones, tu lista de seguimiento, las fechas de compra y tus transacciones cuando le preguntes sobre tu cartera. Desactivado hasta que lo actives.",
   "sectionPlanLabel": "Plan",
-  "homeWidget_your_path": "Tu camino"
+  "homeWidget_your_path": "Tu camino",
+  "cookiesLabel": "Cookies",
+  "cookiesHint": "Permite o desactiva la analítica opcional y el inicio de sesión rápido de Google en este navegador.",
+  "cookiesButton": "Cambiar tu elección"
 }

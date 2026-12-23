@@ -34,7 +34,7 @@
   "experienceToggleFullTitle": "Full financial terms and every metric",
   "experienceToggleAria": "Terminology",
   "cookieBannerLabel": "Cookie consent",
-  "cookieBannerText": "Cookies that keep you logged in, plus optional analytics if you accept.",
+  "cookieBannerText": "Cookies keep you logged in. If you accept, we also use analytics and Google's quick sign-in.",
   "cookieBannerLearnMore": "Learn more",
   "cookieBannerNecessaryOnly": "Necessary only",
   "cookieBannerAcceptAll": "Accept all",
@@ -63,5 +63,7 @@
   "feedbackThanksIdea": "We read every idea that comes in, even the ones we can’t get to right away.",
   "feedbackClose": "Close",
   "overnightBadge": "Overnight",
-  "overnightNotice": "Overnight trading is open until {{time}}. BullPen doesn't have overnight prices yet, so you're seeing the last after-hours prices."
+  "overnightNotice": "Overnight trading is open until {{time}}. BullPen doesn't have overnight prices yet, so you're seeing the last after-hours prices.",
+  "cookieBannerCurrentAll": "Right now you accept all cookies.",
+  "cookieBannerCurrentNecessary": "Right now you allow only necessary cookies."
 }

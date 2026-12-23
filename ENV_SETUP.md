@@ -90,6 +90,8 @@ DISCORD_INDEX_SYNC_WEBHOOK_URL=https://discord.com/api/webhooks/your-index-sync-
 # key at https://us.posthog.com → Project settings → Project API key.
 NEXT_PUBLIC_POSTHOG_KEY=phc_your-project-api-key
 NEXT_PUBLIC_POSTHOG_HOST=https://us.posthog.com
+# Server only. Personal API key with scope person:write, used to delete a closed account from PostHog.
+POSTHOG_PERSONAL_API_KEY=phx_your-personal-api-key
 
 # Optional: override default sender (default: BullPen <hello@mail.bullpeninvest.com>)
 # RESEND_FROM_EMAIL=BullPen <noreply@mail.bullpeninvest.com>

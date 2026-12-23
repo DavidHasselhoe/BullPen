@@ -34,7 +34,7 @@
   "experienceToggleFullTitle": "Vollständige Finanzbegriffe und alle Metriken",
   "experienceToggleAria": "Terminologie",
   "cookieBannerLabel": "Cookie-Einwilligung",
-  "cookieBannerText": "Cookies, die dich eingeloggt halten, plus optionale Analyse-Cookies, wenn du zustimmst.",
+  "cookieBannerText": "Cookies halten dich eingeloggt. Wenn du zustimmst, nutzen wir auch Analysen und die Schnellanmeldung von Google.",
   "cookieBannerLearnMore": "Mehr erfahren",
   "cookieBannerNecessaryOnly": "Nur notwendige",
   "cookieBannerAcceptAll": "Alle akzeptieren",
@@ -63,5 +63,7 @@
   "feedbackThanksIdea": "Wir lesen jede Idee, die eingeht, auch wenn wir nicht sofort dazu kommen.",
   "feedbackClose": "Schließen",
   "overnightBadge": "Nachthandel",
-  "overnightNotice": "Der Nachthandel läuft bis {{time}}. BullPen hat noch keine Kurse aus dem Nachthandel, daher siehst du die letzten nachbörslichen Kurse."
+  "overnightNotice": "Der Nachthandel läuft bis {{time}}. BullPen hat noch keine Kurse aus dem Nachthandel, daher siehst du die letzten nachbörslichen Kurse.",
+  "cookieBannerCurrentAll": "Im Moment akzeptierst du alle Cookies.",
+  "cookieBannerCurrentNecessary": "Im Moment erlaubst du nur notwendige Cookies."
 }

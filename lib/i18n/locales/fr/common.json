@@ -34,7 +34,7 @@
   "experienceToggleFullTitle": "Termes financiers complets et chaque métrique",
   "experienceToggleAria": "Terminologie",
   "cookieBannerLabel": "Consentement aux cookies",
-  "cookieBannerText": "Des cookies qui vous maintiennent connecté, ainsi que des statistiques facultatives si vous les acceptez.",
+  "cookieBannerText": "Les cookies vous maintiennent connecté. Si vous acceptez, nous utilisons aussi des statistiques et la connexion rapide de Google.",
   "cookieBannerLearnMore": "En savoir plus",
   "cookieBannerNecessaryOnly": "Nécessaires uniquement",
   "cookieBannerAcceptAll": "Tout accepter",
@@ -63,5 +63,7 @@
   "feedbackTypeLabel": "Type",
   "feedbackTypeBug": "Bug",
   "overnightBadge": "Séance de nuit",
-  "overnightNotice": "La séance de nuit est ouverte jusqu'à {{time}}. BullPen n'a pas encore les cours de nuit, vous voyez donc les derniers cours après la clôture."
+  "overnightNotice": "La séance de nuit est ouverte jusqu'à {{time}}. BullPen n'a pas encore les cours de nuit, vous voyez donc les derniers cours après la clôture.",
+  "cookieBannerCurrentAll": "Actuellement, vous acceptez tous les cookies.",
+  "cookieBannerCurrentNecessary": "Actuellement, vous n'autorisez que les cookies nécessaires."
 }

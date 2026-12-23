@@ -11,6 +11,20 @@ const STORAGE_KEY = 'bullpen_cookie_consent';
  * provider) can react without a page reload — `detail` is the new value. */
 export const COOKIE_CONSENT_CHANGE_EVENT = 'bullpen:cookie-consent-change';
 
+const SETTINGS_OPEN_EVENT = 'bullpen:cookie-settings-open';
+
+/** Shows the banner again so an earlier choice can be changed ("Cookie settings"). */
+export function openCookieSettings(): void {
+  // The mark app/layout.tsx sets for a visitor who already chose hides the banner.
+  document.documentElement.removeAttribute('data-consent');
+  window.dispatchEvent(new Event(SETTINGS_OPEN_EVENT));
+}
+
+export function onCookieSettingsOpen(cb: () => void): () => void {
+  window.addEventListener(SETTINGS_OPEN_EVENT, cb);
+  return () => window.removeEventListener(SETTINGS_OPEN_EVENT, cb);
+}
+
 export function getStoredConsent(): CookieConsentValue | null {
   if (typeof window === 'undefined') return null;
   try {
