@@ -14,7 +14,9 @@ import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { syncNote } from '@/lib/snaptrade/sync-note';
 
-type Status = 'syncing' | 'success' | 'error' | 'cancelled' | 'failed';
+type Status = 'syncing' | 'success' | 'error' | 'cancelled' | 'failed' | 'waiting';
+
+const WAITING = 'Your broker is still sending your positions. Wait a minute, then try again.';
 
 // Inner component uses useSearchParams — must be inside <Suspense>
 function BrokerageCallbackContent() {
@@ -45,6 +47,11 @@ function BrokerageCallbackContent() {
         const res = await fetch('/api/brokerage/sync', { method: 'POST' });
         const json = await res.json();
 
+        if (json.pending) {
+          setStatus('waiting');
+          setMessage(WAITING);
+          return;
+        }
         if (!res.ok || !json.success) {
           throw new Error(json.error ?? 'Sync failed');
         }
@@ -86,7 +93,7 @@ function BrokerageCallbackContent() {
           {status === 'syncing' && (
             <SpinnerIcon className="h-16 w-16 text-muted-foreground animate-spin" />
           )}
-          {status === 'success' && (
+          {(status === 'success' || status === 'waiting') && (
             <SuccessIcon className="h-16 w-16 text-primary" />
           )}
           {(status === 'error' || status === 'cancelled' || status === 'failed') && (
@@ -98,7 +105,7 @@ function BrokerageCallbackContent() {
         <div>
           <h1 className="text-2xl font-bold">
             {status === 'syncing'  && 'Connecting brokerage…'}
-            {status === 'success'  && 'Brokerage connected!'}
+            {(status === 'success' || status === 'waiting') && 'Brokerage connected!'}
             {status === 'error'    && 'Something went wrong'}
             {status === 'cancelled' && 'Connection cancelled'}
             {status === 'failed' && 'Could not connect your broker'}
@@ -128,12 +135,12 @@ function BrokerageCallbackContent() {
           </p>
         )}
 
-        {(status === 'error' || status === 'cancelled' || status === 'failed') && (
+        {status !== 'syncing' && status !== 'success' && (
           <div className="flex gap-3 justify-center">
             <Button variant="outline" onClick={() => router.push('/holdings')}>
               Go to Holdings
             </Button>
-            {status === 'error' && (
+            {(status === 'error' || status === 'waiting') && (
               <Button onClick={() => {
                 setStatus('syncing');
                 setMessage('Retrying sync…');
@@ -148,8 +155,8 @@ function BrokerageCallbackContent() {
                       setMessage(`Imported ${json.synced} position${json.synced === 1 ? '' : 's'}.`);
                       if (!extra) setTimeout(() => router.push('/holdings'), 2500);
                     } else {
-                      setStatus('error');
-                      setMessage(json.error ?? 'Retry failed');
+                      setStatus(json.pending ? 'waiting' : 'error');
+                      setMessage(json.pending ? WAITING : json.error ?? 'Retry failed');
                     }
                   })
                   .catch(() => {

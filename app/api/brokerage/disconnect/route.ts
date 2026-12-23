@@ -65,6 +65,14 @@ export async function DELETE(request: NextRequest) {
       }
     } catch (err) {
       snaptradeError = err instanceof Error ? err.message : 'Unknown SnapTrade error';
+      // One broker: the login stays, so a removal that failed for a passing
+      // reason would come back as Active on the next accounts read. Rejected
+      // credentials (401/403) and an already removed one (404) carry on below.
+      const e = err as { status?: number; response?: { status?: number } };
+      if (authorizationId && ![401, 403, 404].includes(e.status ?? e.response?.status ?? 0)) {
+        console.error('[brokerage/disconnect] could not remove one broker:', snaptradeError);
+        return NextResponse.json({ error: 'Could not disconnect your broker. Please try again.' }, { status: 502 });
+      }
       console.error('[brokerage/disconnect] SnapTrade-side cleanup failed, proceeding with local-only disconnect:', snaptradeError);
     }
   }

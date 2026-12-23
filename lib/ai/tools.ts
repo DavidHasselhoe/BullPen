@@ -449,17 +449,19 @@ export const searchCompanies = tool({
     // The catalogue the app's own search uses. company_index lost the has_data
     // column this filtered on, and the ignored error read as "not found" for
     // every query (found 2026-12-23).
-    const { data, error } = await supabase()
-      .from('search_index')
-      .select('ticker, name, kind, rank')
-      .or(`name.ilike.%${safeQuery}%,ticker.ilike.${safeQuery}%`)
-      .order('rank', { ascending: false })
-      .limit(200);
+    const index = () => supabase().from('search_index').select('ticker, name, kind, rank');
+    const [ranked, exact] = await Promise.all([
+      index().or(`name.ilike.%${safeQuery}%,ticker.ilike.${safeQuery}%`).order('rank', { ascending: false }).limit(200),
+      // More than 200 bigger names contain a "u", which cut Unity (U) off the list.
+      index().eq('ticker', safeQuery.toUpperCase()),
+    ]);
+    const error = ranked.error ?? exact.error;
     if (error) {
       console.error('[searchCompanies] lookup failed:', error.message);
       return { error: 'Company search is unavailable right now. This does not mean the company does not exist.' };
     }
-    const rows = (data ?? []) as { ticker: string; name: string; kind: string; rank: number }[];
+    const found = [...(exact.data ?? []), ...(ranked.data ?? [])] as { ticker: string; name: string; kind: string; rank: number }[];
+    const rows = [...new Map(found.map((r) => [r.ticker, r])).values()];
     // Same ranking as the search box, so "target" leads with Target Corp.
     const results = searchSymbols(parseSearchIndex(rows.map((r) => `${r.ticker}\t${r.name}\t${r.kind}\t${r.rank}`).join('\n')), safeQuery)
       .map(({ ticker, name }) => ({ ticker, name }));

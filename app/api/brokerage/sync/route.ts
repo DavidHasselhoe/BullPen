@@ -55,7 +55,9 @@ async function handler() {
 
     const readIds = accounts.filter((a) => a.positions !== null).map((a) => a.id);
     if (live.length > 0 && readIds.length === 0) {
-      return NextResponse.json({ error: 'Your broker is not ready yet. Try syncing again in a few minutes.' }, { status: 502 });
+      // `pending`: the connection is fine, the broker's first sync just isn't done.
+      const pending = live.some((a) => a.sync_status?.holdings?.initial_sync_completed === false);
+      return NextResponse.json({ error: 'Your broker is not ready yet. Try syncing again in a few minutes.', pending }, { status: 502 });
     }
 
     // closed-ok: planSync needs sold rows too, a broker holding may reopen one.
