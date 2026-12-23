@@ -24,6 +24,8 @@ interface TickerSelectorProps {
   placeholder?: string;
   className?: string;
   disabled?: boolean;
+  /** Focus the empty box when it first shows. Off for a box that is part of a page: focus scrolls the page to it. */
+  autoFocus?: boolean;
 }
 
 export function TickerSelector({
@@ -32,6 +34,7 @@ export function TickerSelector({
   placeholder,
   className,
   disabled,
+  autoFocus = true,
 }: TickerSelectorProps) {
   const { t } = useTranslation('tools');
   const displayPlaceholder = placeholder ?? t('compareSearchPlaceholder');
@@ -118,9 +121,9 @@ export function TickerSelector({
             }}
             placeholder={displayPlaceholder}
             disabled={disabled}
-            autoFocus={!value}
+            autoFocus={!value && (autoFocus || isSearching)}
             className={cn(
-              'flex h-11 w-full rounded-lg border border-input bg-background px-10 py-2 text-sm',
+              'flex h-11 w-full rounded-lg border border-input bg-background pl-10 pr-3 py-2 text-sm',
               'placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:ring-offset-background',
               'transition-all duration-200'
             )}

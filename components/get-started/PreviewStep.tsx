@@ -95,7 +95,7 @@ export function PreviewStep({
   // the number here is the one Home shows a minute later: without it NVIDIA
   // read +0.80% here and -2.31% on Home on 2026-11-30.
   const prepost = useTradingSession() !== 'regular';
-  const { data: quotes } = useQuery({
+  const { data: quotes, isPending: quotesPending } = useQuery({
     queryKey: ['onboarding-preview-quotes', tickers, prepost],
     queryFn: (): Promise<Record<string, Quote>> => fetchHoldingQuotes(tickers, [], prepost),
     staleTime: 60 * 1000,
@@ -181,7 +181,7 @@ export function PreviewStep({
                     {up ? '▲ +' : '▼ −'}{Math.abs(q.changePercent).toFixed(2)}%{q.stale ? ' last close' : ''}
                   </span>
                 </span>
-              ) : (
+              ) : quotesPending && (
                 <span aria-hidden style={{ display: 'grid', gap: 6, justifyItems: 'end' }}>
                   <span style={{ width: 64, height: 14, borderRadius: 4, background: 'var(--border)' }} />
                   <span style={{ width: 44, height: 12, borderRadius: 4, background: 'var(--border)' }} />

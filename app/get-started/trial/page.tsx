@@ -12,6 +12,7 @@ import { Logo } from '@/components/landing/Atoms';
 import { OnboardingProgress } from '@/components/get-started/OnboardingProgress';
 import { TOTAL_STEPS, onboardingRootClass } from '@/components/get-started/GetStartedFlow';
 import { PRICING } from '@/lib/billing/entitlements';
+import { QUOTAS } from '@/lib/billing/quotas';
 import { startCheckout, type BillingCycle } from '@/lib/billing/checkout';
 import { renewalTerms } from '@/lib/billing/trial-copy';
 import { TrialTimeline } from '@/components/billing/TrialTimeline';
@@ -117,7 +118,7 @@ export default function TrialOfferPage() {
     'Deep Dive reports on any company, in plain language',
     // One shared brief for everyone, not per user: never say it covers "your stocks".
     'A Daily Brief every morning: what moved and what to watch today',
-    'Unlimited alerts and AI research with Ask Bull',
+    `Up to ${QUOTAS.chat.proCap} Ask Bull questions a day, plus unlimited alerts`,
   ];
 
   return (

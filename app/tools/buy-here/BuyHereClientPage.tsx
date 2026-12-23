@@ -403,6 +403,7 @@ export default function BuyHereClientPage({ initialStock }: { initialStock?: { t
               <div className="space-y-2">
                 <label className="text-sm font-medium">{t('buyHereStockLabel', 'Stock')}</label>
                 <TickerSelector
+                  autoFocus={false}
                   value={selectedStock}
                   onChange={setSelectedStock}
                   placeholder={t('compareSearchPlaceholder', 'Search by ticker or company name...')}

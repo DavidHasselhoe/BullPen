@@ -4,7 +4,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
 import type { HeatmapResponse, HeatmapStock } from '@/app/api/tools/heatmap/route';
-import type { Session } from '@/app/api/market/heatmap/stream/route';
 import { useAuth } from '@/components/auth/AuthProvider';
 import { useHeatmapStream } from '@/hooks/use-heatmap-stream';
 import { useHoldings } from '@/hooks/use-holdings';
@@ -25,7 +24,7 @@ export function useHeatmapBoard() {
   const [sectorFilter, setSectorFilter] = useState<string | null>(null);
   const [spotlightPick, setSpotlight] = useState<MarkKind | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
-  const { prices: livePrices, session: liveSession, connected } = useHeatmapStream();
+  const { prices: livePrices, session, connected } = useHeatmapStream();
   const [hover, setHover] = useState<{
     ticker: string;
     x: number;
@@ -51,7 +50,6 @@ export function useHeatmapBoard() {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
-  const session: Session = liveSession !== 'closed' ? liveSession : (data?.session ?? 'closed');
   const overnight = useIsOvernight();
 
   // Snapshot merged with live prices, grouped by sector, sector move weighted by cap.

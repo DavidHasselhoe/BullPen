@@ -80,7 +80,7 @@ export function PickStocksStep({
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search for a company or fund, like Apple"
+          placeholder="Search a company or fund"
           autoComplete="off"
           style={{
             width: '100%', height: 44, padding: '0 14px 0 40px', borderRadius: 12, fontSize: 15,

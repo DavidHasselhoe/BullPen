@@ -44,14 +44,18 @@ export const ALWAYS_LOADED: readonly Namespace[] = ['common', 'languages', 'navi
  */
 export function namespacesForPath(pathname: string): Namespace[] {
   if (pathname.startsWith('/tools/economy')) return pathname.endsWith('/next') ? ['tools', 'economy', 'holdings'] : ['tools', 'economy'];
+  // The chat page renders the chat itself on first paint.
+  if (pathname.startsWith('/tools/ai-chat')) return pathname.endsWith('/next') ? ['tools', 'ai', 'holdings'] : ['tools', 'ai'];
   // The new tool pages (each served at its own address in the Paper and Night preview) also use the shared remake parts, whose copy lives in 'holdings'.
   if (pathname.startsWith('/tools/') && pathname.endsWith('/next')) return ['tools', 'holdings'];
   if (pathname.startsWith('/tools')) return ['tools'];
+  // The new stock, fund and asset pages share Holdings' ledger help buttons.
+  if (/^\/(stock|etf|asset)\/[^/]+\/next$/.test(pathname)) return ['stock', 'alerts', 'watchlist', 'holdings'];
   // The header's Alert and Watch buttons render on first paint: without these
   // two the server HTML said "triggerButtonLabel" and "watchlistWatch". The
   // CDN-cached copy (app/cached-stock) bundles the same set by hand.
   if (pathname.startsWith('/stock') || pathname.startsWith('/asset') || pathname.startsWith('/etf')) return ['stock', 'alerts', 'watchlist'];
-  if (pathname.startsWith('/holdings')) return ['holdings'];
+  if (pathname.startsWith('/holdings')) return ['holdings', 'billing']; // billing: the signed-out preview's badge
   // /notifications: the Following chip renders Feed rows, whose copy lives in 'user'.
   if (pathname.startsWith('/users') || pathname.startsWith('/notifications')) return ['user'];
   // Theme drill-down reuses the screener table, whose column labels live in
@@ -59,6 +63,8 @@ export function namespacesForPath(pathname: string): Namespace[] {
   // match below so it gets both, not just 'discover'.
   if (pathname.startsWith('/discover/ideas') || pathname.startsWith('/discover/indexes')) return ['discover', 'tools'];
   // Home's "From who you follow" renders Feed rows, whose copy lives in 'user'.
+  // The new Home's headline and ledger are the Holdings page's own parts.
+  if (pathname === '/dashboard/next') return ['discover', 'user', 'year', 'holdings'];
   if (pathname.startsWith('/dashboard')) return ['discover', 'user', 'year'];
   if (pathname.startsWith('/2026')) return ['year'];
   // Discover's header shows the command palette's search placeholder on first
@@ -73,7 +79,7 @@ export function namespacesForPath(pathname: string): Namespace[] {
   if (pathname.startsWith('/academy')) return ['academy'];
   // /get-started/trial shows the TrialTimeline, whose copy lives in billing.
   if (pathname.startsWith('/upgrade') || pathname.startsWith('/pricing') || pathname.startsWith('/get-started/trial')) return ['billing'];
-  if (pathname.startsWith('/watchlist')) return ['watchlist'];
+  if (pathname.startsWith('/watchlist')) return pathname.endsWith('/next') ? ['watchlist', 'billing', 'holdings'] : ['watchlist', 'billing'];
   // The invite landing renders its copy on the server, from 'auth'. /login
   // and /register (incl. the in-page forgot-password view) render 'auth' on
   // first paint, so without it the server emits raw keys and hydration fails.

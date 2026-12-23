@@ -451,13 +451,14 @@ export default function DividendClientPage({
             </div>
 
             <div className="space-y-2">
-              {holdings.map((h) => (
+              {holdings.map((h, i) => (
                 <div
                   key={h.id}
                   className="flex flex-col gap-2 rounded-xl border border-border/50 bg-muted/20 p-3 sm:flex-row sm:items-center"
                 >
                   <div className="min-w-0 flex-1">
                     <TickerSelector
+                      autoFocus={i > 0}
                       value={h.stock}
                       onChange={(r) => updateHolding(h.id, { stock: r })}
                       placeholder="Search stock…"

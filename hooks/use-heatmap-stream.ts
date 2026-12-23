@@ -3,8 +3,15 @@
 import { useEffect, useRef, useState } from 'react';
 import type { HeatmapPriceEntry, Session } from '@/app/api/market/heatmap/stream/route';
 import { useTabAway } from '@/hooks/use-live-prices';
+import { getSessionState } from '@/hooks/use-trading-session';
 
 export type { HeatmapPriceEntry, Session };
+
+/** The session by the clock, until the stream says: starting at 'closed' showed "Market closed" at midday while it connected. */
+function clockSession(): Session {
+  const s = getSessionState();
+  return s === 'pre-market' ? 'pre' : s === 'after-hours' ? 'post' : s === 'overnight' ? 'closed' : s;
+}
 
 interface HeatmapStreamState {
   prices: Map<string, HeatmapPriceEntry>;
@@ -20,7 +27,7 @@ interface HeatmapStreamState {
  */
 export function useHeatmapStream(): HeatmapStreamState {
   const [prices, setPrices] = useState<Map<string, HeatmapPriceEntry>>(new Map());
-  const [session, setSession] = useState<Session>('closed');
+  const [session, setSession] = useState<Session>(clockSession);
   const [connected, setConnected] = useState(false);
   const esRef = useRef<EventSource | null>(null);
   const reconnectTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
