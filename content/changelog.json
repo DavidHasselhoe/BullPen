@@ -10,6 +10,48 @@
       {
         "type": "new",
         "text": "Choose which picture of your 2026 to save or share, such as your best stock, the one that got away or your investor type. None of them show your money."
+      },
+      {
+        "type": "new",
+        "text": "Name a stock while typing to Bull and it appears above the box with its logo, so Bull knows exactly which company you mean. Remove it with one tap if you meant something else",
+        "highlight": true
+      },
+      {
+        "type": "fixed",
+        "text": "Connecting a broker now brings you back to BullPen and imports your positions. Stocks you sold at your broker are marked as sold, and holdings you typed in yourself are never changed",
+        "highlight": true
+      },
+      {
+        "type": "fixed",
+        "text": "Disconnecting one broker no longer disconnects the others"
+      },
+      {
+        "type": "fixed",
+        "text": "Bull can look up companies by name again, including by everyday names like Google and Facebook"
+      },
+      {
+        "type": "new",
+        "text": "Change your cookie choice at any time with Cookie settings, at the bottom of our public pages or in Settings. The cookie policy is rewritten in plain words"
+      },
+      {
+        "type": "improved",
+        "text": "Deleting your account now also deletes your broker connection and your usage data at the services we use"
+      },
+      {
+        "type": "improved",
+        "text": "Adding several stocks to your watchlist from the screener now tells you when it worked, and which ones failed"
+      },
+      {
+        "type": "fixed",
+        "text": "The notification about how your portfolio opened now shows a red arrow on a down day"
+      },
+      {
+        "type": "fixed",
+        "text": "The heatmap no longer says the market is closed while it connects"
+      },
+      {
+        "type": "fixed",
+        "text": "The dividend calculator now opens at the top of the page on phones"
       }
     ]
   },
