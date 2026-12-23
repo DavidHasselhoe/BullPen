@@ -62,16 +62,15 @@ async function handler(request: NextRequest) {
       process.env.NEXT_PUBLIC_APP_URL ??
       'http://localhost:3000';
 
-    const redirectURI = `${origin}/brokerage/callback`;
-
     const { data: loginData } = await snaptrade.authentication.loginSnapTradeUser(
       {
         userId: snapUser.snaptrade_user_id,
         userSecret: snapUser.user_secret,
-      },
-      {
-        redirectURI,
-        // broker: undefined → lets the user pick their broker in the portal
+        // The SDK takes one object; a second argument is axios options and is
+        // dropped, which used to strand people on SnapTrade's site.
+        // No `broker`: they pick theirs in the portal.
+        customRedirect: `${origin}/brokerage/callback`,
+        connectionType: 'read',
       }
     );
 

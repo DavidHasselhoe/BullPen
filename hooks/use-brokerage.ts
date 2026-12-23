@@ -2,6 +2,7 @@
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/hooks/use-auth';
+import type { SyncResult } from '@/lib/snaptrade/sync-note';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -28,14 +29,6 @@ export interface BrokerageAccountsResponse {
   warning?: string;
 }
 
-export interface SyncResult {
-  success: boolean;
-  synced: number;
-  accounts: number;
-  message?: string;
-  error?: string;
-}
-
 // ─── Hooks ───────────────────────────────────────────────────────────────────
 
 /** Fetch connected brokerage accounts and registration status. */
@@ -55,7 +48,7 @@ export function useBrokerageAccounts() {
   });
 }
 
-/** Open the SnapTrade broker-selection portal in a new tab. */
+/** Send this tab to SnapTrade's broker portal; it returns to /brokerage/callback. */
 export function useBrokerageConnect() {
   const queryClient = useQueryClient();
 
@@ -69,8 +62,8 @@ export function useBrokerageConnect() {
       return json.redirectURI as string;
     },
     onSuccess: (redirectURI: string) => {
-      // Open SnapTrade portal — the callback page will handle the return
-      window.open(redirectURI, '_blank', 'noopener,noreferrer');
+      // Same tab: phones block window.open once the tap is an await away.
+      window.location.assign(redirectURI);
     },
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ['brokerage-accounts'] });

@@ -363,7 +363,7 @@ export async function addOrUpdateHolding(
 
     const { data: existing } = await supabase
       .from('user_holdings')
-      .select('id, company_name, quantity, avg_price, date_purchased, purchase_currency, purchase_fx_rate, trading_currency, asset_type, mic_code, exchange')
+      .select('id, company_name, quantity, avg_price, date_purchased, purchase_currency, purchase_fx_rate, trading_currency, asset_type, mic_code, exchange, source, brokerage_account_id')
       .eq('user_id', userId)
       .eq('symbol', holding.symbol.toUpperCase())
       .maybeSingle();
@@ -402,6 +402,8 @@ export async function addOrUpdateHolding(
           avg_price: newAvgPrice,
           company_name: holding.company_name,
           updated_at: new Date().toISOString(),
+          // Sold at the broker, now added by hand: it is the user's own, or the next sync would remove it again.
+          ...(existing.source === 'snaptrade' && existing.quantity != null && existingQty <= SELL_EPSILON ? { source: 'manual', brokerage_account_id: null } : {}),
           // Backfill-only: never overwrite a value the holding already has —
           // only fills in a currently-NULL field (e.g. a holding created
           // before trading_currency was captured, or a first import top-up).
@@ -436,6 +438,8 @@ export async function addOrUpdateHolding(
             quantity: existing.quantity,
             avg_price: existing.avg_price,
             company_name: existing.company_name,
+            source: existing.source,
+            brokerage_account_id: existing.brokerage_account_id,
             trading_currency: existing.trading_currency,
             purchase_currency: existing.purchase_currency,
             purchase_fx_rate: existing.purchase_fx_rate,

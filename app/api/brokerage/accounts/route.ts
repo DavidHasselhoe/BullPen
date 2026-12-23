@@ -57,17 +57,17 @@ export async function GET() {
     });
 
     // Upsert new accounts we haven't seen before
-    for (const acct of Array.isArray(liveAccounts) ? liveAccounts as Array<{ id: string; name?: string; number?: string; type?: string; brokerage_authorization?: { brokerage?: { name?: string; slug?: string } } }> : []) {
-      const brokerage = acct.brokerage_authorization?.brokerage;
+    for (const acct of Array.isArray(liveAccounts) ? liveAccounts as Array<{ id: string; name?: string | null; number?: string; raw_type?: string | null; brokerage_authorization?: string; institution_name?: string }> : []) {
       await supabase.from('brokerage_connections').upsert(
         {
           user_id: userId,
           snaptrade_account_id: acct.id,
           account_name: acct.name ?? null,
-          brokerage_name: brokerage?.name ?? null,
-          brokerage_slug: brokerage?.slug ?? null,
+          brokerage_name: acct.institution_name ?? null,
+          // Without it, disconnecting one broker removed every broker.
+          authorization_id: acct.brokerage_authorization ?? null,
           account_number: acct.number ?? null,
-          account_type: acct.type ?? null,
+          account_type: acct.raw_type ?? null,
           is_active: true,
         },
         { onConflict: 'user_id,snaptrade_account_id', ignoreDuplicates: false }

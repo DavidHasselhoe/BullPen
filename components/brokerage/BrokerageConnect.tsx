@@ -27,6 +27,7 @@ import {
   useBrokerageDisconnect,
   type BrokerageConnection,
 } from '@/hooks/use-brokerage';
+import { syncNote } from '@/lib/snaptrade/sync-note';
 import { useEntitlements } from '@/hooks/use-entitlements';
 import { UpgradeCTA } from '@/components/billing/UpgradeCTA';
 import { fmtClockDate } from '@/lib/dates/clock';
@@ -252,6 +253,9 @@ export function BrokerageConnect() {
               Synced {syncMutation.data?.synced ?? 0} position{(syncMutation.data?.synced ?? 0) === 1 ? '' : 's'}
             </div>
           )}
+          {syncMutation.data && syncNote(syncMutation.data) && (
+            <p role="status" className="mt-1 text-xs text-muted-foreground">{syncNote(syncMutation.data)}</p>
+          )}
           {syncMutation.isError && (
             <div className="flex items-center gap-1.5 text-xs text-red-500 mt-1">
               <ErrorIcon className="h-3.5 w-3.5" />
@@ -341,12 +345,6 @@ export function BrokerageConnect() {
           </div>
         )}
 
-        {connectMutation.isSuccess && (
-          <p className="text-sm text-muted-foreground mt-3">
-            The SnapTrade portal was opened in a new tab. Complete the connection there,
-            then return here. Your positions will sync automatically.
-          </p>
-        )}
       </CardContent>
     </Card>
   );

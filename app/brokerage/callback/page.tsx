@@ -12,8 +12,9 @@ import { SpinnerIcon } from '@/components/icons/spinner';
 import { RefreshIcon } from '@/components/icons/refresh';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
+import { syncNote } from '@/lib/snaptrade/sync-note';
 
-type Status = 'syncing' | 'success' | 'error' | 'cancelled';
+type Status = 'syncing' | 'success' | 'error' | 'cancelled' | 'failed';
 
 // Inner component uses useSearchParams — must be inside <Suspense>
 function BrokerageCallbackContent() {
@@ -22,13 +23,19 @@ function BrokerageCallbackContent() {
   const [status, setStatus] = useState<Status>('syncing');
   const [message, setMessage] = useState('Syncing your positions…');
   const [syncedCount, setSyncedCount] = useState<number | null>(null);
+  const [note, setNote] = useState<string | null>(null);
 
   useEffect(() => {
-    // SnapTrade may pass an error param if the user cancelled
-    const error = searchParams.get('error');
-    if (error) {
+    // SnapTrade returns ?status=SUCCESS, ERROR (with error_code) or ABANDONED.
+    const outcome = searchParams.get('status');
+    if (outcome === 'ABANDONED') {
       setStatus('cancelled');
-      setMessage('Connection was cancelled. You can try again from your holdings page.');
+      setMessage('Nothing was connected. You can try again from My Holdings.');
+      return;
+    }
+    if (outcome === 'ERROR') {
+      setStatus('failed');
+      setMessage('Your broker did not accept the connection, so nothing was imported. You can try again from My Holdings.');
       return;
     }
 
@@ -42,16 +49,20 @@ function BrokerageCallbackContent() {
           throw new Error(json.error ?? 'Sync failed');
         }
 
+        const extra = syncNote(json);
+        setNote(extra);
         setSyncedCount(json.synced ?? 0);
         setStatus('success');
         setMessage(
           json.synced > 0
             ? `Successfully imported ${json.synced} position${json.synced === 1 ? '' : 's'} from ${json.accounts} account${json.accounts === 1 ? '' : 's'}.`
-            : 'Brokerage connected. No equity positions were found in your account.'
+            : extra
+              ? 'Brokerage connected. No new positions were imported.'
+              : 'Brokerage connected. No equity positions were found in your account.'
         );
 
-        // Redirect to holdings after 3 s
-        setTimeout(() => router.push('/holdings'), 3000);
+        // Redirect to holdings after 3 s, unless there is a note to read first.
+        if (!extra) setTimeout(() => router.push('/holdings'), 3000);
       } catch (err) {
         setStatus('error');
         setMessage(err instanceof Error ? err.message : 'Something went wrong during sync.');
@@ -78,7 +89,7 @@ function BrokerageCallbackContent() {
           {status === 'success' && (
             <SuccessIcon className="h-16 w-16 text-primary" />
           )}
-          {(status === 'error' || status === 'cancelled') && (
+          {(status === 'error' || status === 'cancelled' || status === 'failed') && (
             <ErrorIcon className="h-16 w-16 text-destructive" />
           )}
         </div>
@@ -90,6 +101,7 @@ function BrokerageCallbackContent() {
             {status === 'success'  && 'Brokerage connected!'}
             {status === 'error'    && 'Something went wrong'}
             {status === 'cancelled' && 'Connection cancelled'}
+            {status === 'failed' && 'Could not connect your broker'}
           </h1>
           <p className="mt-2 text-muted-foreground text-sm">{message}</p>
         </div>
@@ -103,13 +115,20 @@ function BrokerageCallbackContent() {
         )}
 
         {/* Redirect notice or action buttons */}
-        {status === 'success' && (
+        {status === 'success' && note && (
+          <div className="space-y-4">
+            <p className="text-sm text-muted-foreground">{note}</p>
+            <Button variant="outline" onClick={() => router.push('/holdings')}>Go to Holdings</Button>
+          </div>
+        )}
+
+        {status === 'success' && !note && (
           <p className="text-xs text-muted-foreground">
             Redirecting you to My Holdings in a moment…
           </p>
         )}
 
-        {(status === 'error' || status === 'cancelled') && (
+        {(status === 'error' || status === 'cancelled' || status === 'failed') && (
           <div className="flex gap-3 justify-center">
             <Button variant="outline" onClick={() => router.push('/holdings')}>
               Go to Holdings
@@ -122,10 +141,12 @@ function BrokerageCallbackContent() {
                   .then((r) => r.json())
                   .then((json) => {
                     if (json.success) {
+                      const extra = syncNote(json);
+                      setNote(extra);
                       setSyncedCount(json.synced ?? 0);
                       setStatus('success');
                       setMessage(`Imported ${json.synced} position${json.synced === 1 ? '' : 's'}.`);
-                      setTimeout(() => router.push('/holdings'), 2500);
+                      if (!extra) setTimeout(() => router.push('/holdings'), 2500);
                     } else {
                       setStatus('error');
                       setMessage(json.error ?? 'Retry failed');
