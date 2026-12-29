@@ -165,7 +165,7 @@ export default function StockPageNext({ initialName, delisted = false, indices =
   }, [ticker, confirmedReal]);
 
   const { isAuthenticated } = useAuth();
-  const move = useStockMove(ticker);
+  const move = useStockMove(ticker, snapshot.data);
   const calm = useCalm(move.hasPrice, 'stock');
   const stats = snapshot.data?.statistics as Record<string, unknown> | null | undefined;
 

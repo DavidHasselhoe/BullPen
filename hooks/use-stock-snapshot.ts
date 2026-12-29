@@ -12,7 +12,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { StockQuote } from '@/lib/finnhub/finnhub-client';
 import type { CompanyStatistics } from '@/lib/twelvedata/twelvedata-client';
 
-interface SnapshotResponse {
+export interface SnapshotResponse {
   success: boolean;
   symbol: string;
   quote: {
@@ -27,6 +27,18 @@ interface SnapshotResponse {
   statsFetchedAt: string | null;
   instrumentType: string | null;
 }
+
+/** The snapshot's quote in the shape useStockQuote returns. */
+export const quoteFromSnapshot = (quote: NonNullable<SnapshotResponse['quote']>, quoteAt?: number | null): StockQuote => ({
+  c: quote.price,
+  d: quote.change,
+  dp: quote.changePercent,
+  h: quote.high,
+  l: quote.low,
+  o: quote.open,
+  pc: quote.previousClose,
+  t: Math.floor((quoteAt ?? Date.now()) / 1000),
+});
 
 export function useStockSnapshot(ticker: string | null) {
   const queryClient = useQueryClient();
@@ -52,16 +64,7 @@ export function useStockSnapshot(ticker: string | null) {
 
     // StockQuoteCard — useStockQuote uses ['stock-quote', ticker]
     if (quote) {
-      const mapped: StockQuote = {
-        c: quote.price,
-        d: quote.change,
-        dp: quote.changePercent,
-        h: quote.high,
-        l: quote.low,
-        o: quote.open,
-        pc: quote.previousClose,
-        t: Math.floor((quoteAt ?? Date.now()) / 1000),
-      };
+      const mapped = quoteFromSnapshot(quote, quoteAt);
       // A newer snapshot (the client's refetch of a server-rendered one) replaces an older quote.
       queryClient.setQueryData<StockQuote>(['stock-quote', ticker], (old) => (old && old.t >= mapped.t ? old : mapped));
     }

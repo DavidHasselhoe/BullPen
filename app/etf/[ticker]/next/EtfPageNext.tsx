@@ -190,7 +190,7 @@ export default function EtfPageNext({ initialName, dividends = false }: { initia
     void postStockVisit(ticker).catch(() => { /* a missed visit only skews Trending slightly */ });
   }, [ticker, confirmedReal]);
 
-  const move = useStockMove(ticker);
+  const move = useStockMove(ticker, snapshot.data);
   const calm = useCalm(move.hasPrice, 'stock');
   const stats = snapshot.data?.statistics as Record<string, unknown> | null | undefined;
   const { data: moves } = useFundMoves(ticker, !!inside && inside.kind !== 'bonds');

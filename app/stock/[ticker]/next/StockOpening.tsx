@@ -4,7 +4,7 @@
 // Bull's note, and four figures in a ruled line. The price chart and the
 // sections under it are still the old page's until their phases.
 
-import { useState, type CSSProperties } from 'react';
+import { useState, useSyncExternalStore, type CSSProperties } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useAIPanel } from '@/components/ai/AIPanelProvider';
@@ -21,17 +21,20 @@ import { useClock } from '@/hooks/use-clock';
 import { useIntlLocale } from '@/hooks/use-intl-locale';
 import { useLivePrices } from '@/hooks/use-live-prices';
 import { useStockQuote } from '@/hooks/use-stock-price';
-import { useIsOvernight, useTradingSession } from '@/hooks/use-trading-session';
+import { quoteFromSnapshot, type SnapshotResponse } from '@/hooks/use-stock-snapshot';
+import { getSessionState, useIsOvernight, useTradingSession } from '@/hooks/use-trading-session';
 import { useWhyTodayGate } from '@/hooks/use-why-today-gate';
 import { WHY_TODAY_MIN_MOVE, whyBullets } from '@/lib/ai/why-today-shared';
 import { trackEvent } from '@/lib/analytics/track';
 import { addDays, todayET } from '@/lib/dates/calendar-format';
-import { fmtClockTime, fmtTradingDate } from '@/lib/dates/clock';
+import { fmtClockDate, fmtClockTime, fmtTradingDate } from '@/lib/dates/clock';
 import { direction, lightStrength } from '@/lib/holdings/day-move';
 import { marketCloseMinutesET, previousTradingDay, tradingMinutesET } from '@/lib/market-data/trading-day';
 import { DELAYED_QUOTE_MINUTES, isLivePriceCovered } from '@/lib/market-data/ws-coverage';
 import type { ExtendedHoursQuote } from '@/lib/twelvedata/twelvedata-client';
 import { cn } from '@/lib/utils';
+
+const noSubscribe = () => () => {};
 
 type Stats = Record<string, unknown> | null | undefined;
 
@@ -47,11 +50,20 @@ const isFlat = (pct: number) => Math.abs(pct) < 0.005;
  * and the chart below always talk about the same number: live price against
  * the previous close in the session, the pre-market price against the last
  * close before the open, the regular close after it.
+ *
+ * The first HTML states the move too, from the server's snapshot: waiting for
+ * the browser put the headline at 8s on a slow phone (2026-12-29). That HTML
+ * can come from the CDN, so until hydration it is told as of the moment the
+ * quote was fetched, by weekday, never by the reader's clock.
  */
-export function useStockMove(ticker: string) {
-  const session = useTradingSession();
+export function useStockMove(ticker: string, snapshot?: SnapshotResponse) {
+  const hydrated = useSyncExternalStore(noSubscribe, () => true, () => false);
+  const asOf = !hydrated && snapshot?.quoteAt ? new Date(snapshot.quoteAt) : undefined;
+  const sessionNow = useTradingSession();
+  const session = asOf ? getSessionState(asOf) : sessionNow;
   const live = useLivePrices([ticker]).get(ticker);
-  const { data: q, isLoading } = useStockQuote(ticker);
+  const { data: quote, isLoading } = useStockQuote(ticker);
+  const q = quote ?? (snapshot?.quote && (hydrated || asOf) ? quoteFromSnapshot(snapshot.quote, snapshot.quoteAt) : undefined);
   // Same key and request as the price panel's, so the two share one fetch.
   const { data: extData } = useQuery<{ success: boolean; data: ExtendedHoursQuote | null }>({
     queryKey: ['extended-hours', ticker],
@@ -75,9 +87,9 @@ export function useStockMove(ticker: string) {
   const preMove = session === 'pre-market' && extActive && ext?.pre_or_post === 'pre';
 
   // The day the shown close is from: today once it has closed, else the trading day before.
-  const today = todayET();
-  const mins = tradingMinutesET();
-  const closeDay = mins != null && mins >= marketCloseMinutesET() ? today : previousTradingDay(today);
+  const today = todayET(asOf);
+  const mins = tradingMinutesET(asOf);
+  const closeDay = mins != null && mins >= marketCloseMinutesET(asOf) ? today : previousTradingDay(today);
 
   // What Why Today explains (the panel's whyMove): the pre-market move before the
   // open, the whole session with after hours once it has closed.
@@ -87,24 +99,28 @@ export function useStockMove(ticker: string) {
       ? { ticker, price: extPrice, change: extPrice - prev, changePct: ((extPrice - prev) / prev) * 100 }
       : { ticker, price, change: price - prev, changePct: pct };
 
-  const quoteAsOf = !live && q?.t ? fmtClockTime(new Date(q.t * 1000), clock) : null;
+  const quoteAsOf = asOf
+    ? fmtClockDate(asOf, { weekday: 'long', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' }, { ...clock, timeZone: 'America/New_York' })
+    : !live && q?.t ? fmtClockTime(new Date(q.t * 1000), clock) : null;
   const delayed = regular && !live && !isLivePriceCovered(ticker);
 
   return {
     session, isLoading: isLoading && !q && !live, hasPrice: price > 0,
     price, pct: preMove ? extPct : pct, when: (regular ? 'today' : preMove ? 'open' : 'closed') as 'today' | 'open' | 'closed',
     close, closeDay, extActive, extPrice, extPct, whyMove, quoteAsOf, delayed, live: !!live,
+    /** False in the server's HTML and through hydration, when "today" and "yesterday" may be another day's. */
+    settled: hydrated,
   };
 }
 
 export type Move = ReturnType<typeof useStockMove>;
 
-function useDayWord(day: string) {
+function useDayWord(day: string, settled: boolean) {
   const { t } = useTranslation('stock');
   const clock = useClock();
   const today = todayET();
-  if (day === today) return t('stockNextDayToday');
-  if (day === addDays(today, -1)) return t('stockNextDayYesterday');
+  if (settled && day === today) return t('stockNextDayToday');
+  if (settled && day === addDays(today, -1)) return t('stockNextDayYesterday');
   return t('stockNextDayOn', { weekday: fmtTradingDate(new Date(`${day}T12:00:00-05:00`), { weekday: 'long' }, clock) });
 }
 
@@ -112,7 +128,7 @@ function useDayWord(day: string) {
 export function StockHeadline({ name, ticker, move, delisted, calm }: { name: string; ticker: string; move: Move; delisted: boolean; calm: boolean }) {
   const { t } = useTranslation('stock');
   const overnight = useIsOvernight();
-  const day = useDayWord(move.closeDay);
+  const day = useDayWord(move.closeDay, move.settled);
 
   if (delisted && !move.hasPrice) {
     return (

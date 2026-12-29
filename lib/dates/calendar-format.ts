@@ -69,9 +69,9 @@ export function weekRangeOf(date: string): { from: string; to: string } {
  * "today" is already tomorrow — which would ring the wrong calendar cell and
  * mark a real trading day as being in the future.
  */
-export function todayET(): string {
+export function todayET(now = new Date()): string {
   // 'en-CA' is the locale trick used throughout the codebase to get YYYY-MM-DD.
-  return new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
+  return now.toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
 }
 
 /** Formats a YYYY-MM-DD string as "Mon, May 26". Uses noon UTC to avoid timezone boundary issues. */

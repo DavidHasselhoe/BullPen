@@ -90,6 +90,7 @@ export function useAssetMove(ticker: string, status: Status): Move {
     quoteAsOf: !live && q?.t ? fmtClockTime(new Date(q.t * 1000), clock) : null,
     delayed: false,
     live: !!live,
+    settled: true,
   };
 }
 
