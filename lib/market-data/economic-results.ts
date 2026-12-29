@@ -61,6 +61,8 @@ const pct = (now: number | undefined, then: number | undefined) =>
 interface KindDef {
   /** Every series the kind reads. The first one decides which period is newest. */
   series: string[];
+  /** Series whose FRED update stamp says the release is in, when `series` can't tell. */
+  stampedBy?: string[];
   /** Metrics in display order; the first is the headline. */
   metrics: Array<{ key: MetricKey; at: (s: SeriesMap, period: string) => number | null }>;
   /** How far back the stored history goes. */
@@ -114,6 +116,9 @@ const KINDS: Record<Exclude<ResultKind, 'fomc'>, KindDef> = {
   gdp: {
     // Real GDP, percent change at an annual rate: BEA's own headline number.
     series: ['A191RL1Q225SBEA'],
+    // FRED only moves the stamp when a value changes, and a revised estimate can
+    // confirm the last growth rate (4.3% twice, 2026-12-23). The level still moves.
+    stampedBy: ['GDPC1'],
     metrics: [{ key: 'gdp', at: (s, p) => get(s, 'A191RL1Q225SBEA', p) }],
     years: 10,
   },
@@ -318,10 +323,16 @@ export async function checkEconomicResults(now = new Date()): Promise<Record<str
   return status;
 }
 
+/** Whether FRED has taken in the release that came out at `releaseAt`. */
+export async function releaseIsIn(kind: Exclude<ResultKind, 'fomc'>, releaseAt: string): Promise<boolean> {
+  const { series, stampedBy = series } = KINDS[kind];
+  const updated = await Promise.all(stampedBy.map(fredLastUpdated));
+  return updated.every((d) => d.getTime() >= Date.parse(releaseAt));
+}
+
 async function fillRelease(event: EventRow): Promise<string> {
   const kind = event.kind as Exclude<ResultKind, 'fomc'>;
-  const updated = await Promise.all(KINDS[kind].series.map(fredLastUpdated));
-  if (updated.some((d) => d.getTime() < Date.parse(event.release_at))) return 'waiting';
+  if (!(await releaseIsIn(kind, event.release_at))) return 'waiting';
 
   const s = await syncKind(kind);
   const period = periodsOf(kind, s)[0];
