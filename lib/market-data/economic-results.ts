@@ -63,6 +63,8 @@ interface KindDef {
   series: string[];
   /** Series whose FRED update stamp says the release is in, when `series` can't tell. */
   stampedBy?: string[];
+  /** With `stampedBy`: whether the headline series has caught up with the stamped one. */
+  caughtUp?: (s: SeriesMap) => boolean;
   /** Metrics in display order; the first is the headline. */
   metrics: Array<{ key: MetricKey; at: (s: SeriesMap, period: string) => number | null }>;
   /** How far back the stored history goes. */
@@ -74,6 +76,20 @@ const get = (s: SeriesMap, id: string, period: string) => s[id]?.get(period) ?? 
 /** Month-on-month and 12-month change of an index, the way BLS and BEA headline them. */
 const yoy = (id: string) => (s: SeriesMap, p: string) => pct(s[id]?.get(p), s[id]?.get(shiftMonths(p, -12)));
 const mom = (id: string) => (s: SeriesMap, p: string) => pct(s[id]?.get(p), s[id]?.get(shiftMonths(p, -1)));
+
+/**
+ * FRED updates the GDP level and its growth rate minutes apart, so a fresh level
+ * can sit beside last quarter's rate. The level implies the rate: to within
+ * rounding (0.05) in every quarter since 2015.
+ */
+export function gdpCaughtUp(s: SeriesMap): boolean {
+  const newest = [...(s.GDPC1?.keys() ?? [])].sort().at(-1);
+  if (!newest) return false;
+  const now = get(s, 'GDPC1', newest);
+  const then = get(s, 'GDPC1', shiftMonths(newest, -3));
+  const rate = get(s, 'A191RL1Q225SBEA', newest);
+  return now != null && then != null && rate != null && Math.abs(((now / then) ** 4 - 1) * 100 - rate) < 0.055;
+}
 
 const KINDS: Record<Exclude<ResultKind, 'fomc'>, KindDef> = {
   // BLS headlines the 12-month change on the unadjusted index and the monthly
@@ -115,10 +131,11 @@ const KINDS: Record<Exclude<ResultKind, 'fomc'>, KindDef> = {
   },
   gdp: {
     // Real GDP, percent change at an annual rate: BEA's own headline number.
-    series: ['A191RL1Q225SBEA'],
+    series: ['A191RL1Q225SBEA', 'GDPC1'],
     // FRED only moves the stamp when a value changes, and a revised estimate can
     // confirm the last growth rate (4.3% twice, 2026-12-23). The level still moves.
     stampedBy: ['GDPC1'],
+    caughtUp: gdpCaughtUp,
     metrics: [{ key: 'gdp', at: (s, p) => get(s, 'A191RL1Q225SBEA', p) }],
     years: 10,
   },
@@ -335,6 +352,7 @@ async function fillRelease(event: EventRow): Promise<string> {
   if (!(await releaseIsIn(kind, event.release_at))) return 'waiting';
 
   const s = await syncKind(kind);
+  if (KINDS[kind].caughtUp?.(s) === false) return 'waiting';
   const period = periodsOf(kind, s)[0];
   const results = computeMetrics(kind, s, period);
   if (results.length === 0) return 'no data';

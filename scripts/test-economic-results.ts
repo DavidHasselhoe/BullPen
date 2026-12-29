@@ -5,7 +5,7 @@
  *   npx tsx scripts/test-economic-results.ts
  */
 import assert from 'node:assert/strict';
-import { parseFomcStatement, computeMetrics } from '../lib/market-data/economic-results';
+import { parseFomcStatement, computeMetrics, gdpCaughtUp } from '../lib/market-data/economic-results';
 
 // Real sentences from the 2026 statements (dissents use "preferred to" and must not match).
 assert.deepEqual(
@@ -36,6 +36,13 @@ assert.equal(m.find((x) => x.key === 'cpi_mom')?.actual, 0.2);
 assert.equal(m.find((x) => x.key === 'core_cpi_yoy'), undefined, 'missing data is left out, not zero');
 
 // Jobs: payrolls change in thousands, previous month as revised.
+// GDP: the level is stamped before the growth rate lands, so an old rate must read as not in yet.
+const level = new Map([['2026-04-01', 100], ['2026-07-01', 101]]); // 4.06% a year
+const gdp = (rate: Array<[string, number]>) => gdpCaughtUp({ GDPC1: level, A191RL1Q225SBEA: new Map(rate) });
+assert.equal(gdp([['2026-07-01', 4.1]]), true);
+assert.equal(gdp([['2026-07-01', 3.8]]), false); // revised level, last estimate's rate
+assert.equal(gdp([['2026-04-01', 2.0]]), false); // new quarter, no rate yet
+
 const j = computeMetrics('jobs', {
   PAYEMS: new Map([['2024-07-01', 158_700], ['2024-08-01', 158_800], ['2024-09-01', 159_054]]),
   UNRATE: new Map([['2024-08-01', 4.2], ['2024-09-01', 4.1]]),
