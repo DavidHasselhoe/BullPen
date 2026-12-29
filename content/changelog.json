@@ -1,5 +1,19 @@
 [
   {
+    "date": "2026-12-29",
+    "entries": [
+      {
+        "type": "fixed",
+        "text": "The economy page shows the latest GDP result again. When a new GDP report confirms the same number as last time, the result now appears instead of staying empty",
+        "highlight": true
+      },
+      {
+        "type": "fixed",
+        "text": "Weekly Pick is back this week, after a problem that stopped it from being published on Monday"
+      }
+    ]
+  },
+  {
     "date": "2026-12-23",
     "entries": [
       {
