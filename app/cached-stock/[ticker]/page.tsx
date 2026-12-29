@@ -27,10 +27,13 @@
  */
 
 import StockPage from '@/app/stock/[ticker]/page';
+import StockNextLayout from '@/app/stock/[ticker]/next/layout';
 import { NamespaceBundle } from '@/components/i18n/NamespaceBundle';
 import stockEn from '@/lib/i18n/locales/en/stock.json';
 import alertsEn from '@/lib/i18n/locales/en/alerts.json';
 import watchlistEn from '@/lib/i18n/locales/en/watchlist.json';
+import holdingsEn from '@/lib/i18n/locales/en/holdings.json';
+import { NEW_LOOK_DEFAULT } from '@/lib/look';
 
 export { generateMetadata } from '@/app/stock/[ticker]/layout';
 
@@ -43,6 +46,7 @@ export function generateStaticParams() {
 }
 
 export default function CachedStockPage({ params }: { params: Promise<{ ticker: string }> }) {
+  const page = <StockPage params={params} requireSnapshot next={NEW_LOOK_DEFAULT} />;
   return (
     // The same namespaces namespacesForPath gives /stock: the header's Alert
     // and Watch buttons need 'alerts' and 'watchlist' on first paint.
@@ -52,7 +56,10 @@ export default function CachedStockPage({ params }: { params: Promise<{ ticker: 
           {/* requireSnapshot: a snapshot that throws keeps a background regeneration
               serving the last good copy. One that comes back with no quote at all
               renders without it (the client fetches the price), not a 500. */}
-          <StockPage params={params} requireSnapshot />
+          {/* The new page's ledger help buttons take their copy from 'holdings'. */}
+          {NEW_LOOK_DEFAULT
+            ? <NamespaceBundle locale="en" ns="holdings" resources={holdingsEn}><StockNextLayout>{page}</StockNextLayout></NamespaceBundle>
+            : page}
         </NamespaceBundle>
       </NamespaceBundle>
     </NamespaceBundle>

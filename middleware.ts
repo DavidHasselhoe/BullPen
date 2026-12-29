@@ -7,12 +7,12 @@ import { NextResponse } from 'next/server';
 import type { NextFetchEvent, NextRequest } from 'next/server';
 import { createServerClient } from '@supabase/ssr';
 import { isSupportedLanguage, isValidLocale } from './lib/i18n/language-names';
+import { LOOK_COOKIE, NEW_LOOK_DEFAULT, isNewLook } from './lib/look';
 
 const LOCALE_COOKIE = 'bp_lang';
 const LOCALE_HEADER = 'x-bp-locale';
 const PATHNAME_HEADER = 'x-bp-pathname';
 const LOCALE_COOKIE_MAX_AGE = 60 * 60 * 24 * 365; // 1 year
-const LOOK_COOKIE = 'bp_look';
 /** Pages remade in Paper and Night: each is built beside the old one as <page>/next and served at <page> in the preview. */
 const REMADE_PAGES = ['/', '/holdings', '/dashboard', '/stock/[ticker]', '/watchlist', '/discover', '/etf/[ticker]', '/tools', '/tools/screener', '/tools/compare', '/tools/compare/[pair]', '/tools/calendar', '/tools/heatmap', '/tools/deep-dive', '/tools/deep-dive/[ticker]', '/tools/portfolio-builder', '/tools/economy', '/tools/economy/[kind]', '/tools/buy-here', '/tools/dividend', '/tools/alerts', '/tools/ai-chat', '/tools/market-mood', '/asset/[slug]', '/academy', '/academy/[course]', '/academy/[course]/[lesson]', '/academy/leaderboard', '/upgrade'];
 const isRemade = (path: string) =>
@@ -105,7 +105,7 @@ export async function middleware(request: NextRequest, event: NextFetchEvent) {
   // The Paper and Night preview (DESIGN.md section 8). /next/<path> turns it on
   // and lands on <path>, /next/off/<path> turns it off, and a remade page's own
   // address (/holdings/next) turns it on and lands on the page. app/layout.tsx
-  // reads the cookie. Removed at the switch.
+  // reads the cookie. The rule and the switch itself are in lib/look.ts.
   const path = request.nextUrl.pathname;
   const remade = path.endsWith('/next') && isRemade(path.slice(0, -5)) ? path.slice(0, -5) : undefined;
   const lookEntry = remade ? ['', remade] : path.match(/^\/next(\/.*)?$/);
@@ -116,18 +116,20 @@ export async function middleware(request: NextRequest, event: NextFetchEvent) {
     if (target.origin !== request.nextUrl.origin) target = new URL('/', request.url);
     target.search = request.nextUrl.search;
     const redirect = NextResponse.redirect(target, 307);
-    if (off) redirect.cookies.delete(LOOK_COOKIE);
-    else redirect.cookies.set(LOOK_COOKIE, 'next', { maxAge: 60 * 60 * 24 * 365, httpOnly: true, sameSite: 'lax', path: '/' });
+    // 'old' only means something once the new look is the default; before that,
+    // a saved 'old' would keep that visitor back at the switch.
+    if (off && !NEW_LOOK_DEFAULT) redirect.cookies.delete(LOOK_COOKIE);
+    else redirect.cookies.set(LOOK_COOKIE, off ? 'old' : 'next', { maxAge: 60 * 60 * 24 * 365, httpOnly: true, sameSite: 'lax', path: '/' });
     return redirect;
   }
-  const lookNext = request.cookies.get(LOOK_COOKIE)?.value === 'next';
+  const lookNext = isNewLook(request.cookies.get(LOOK_COOKIE)?.value);
 
   // Signed-out English visitors (crawlers, first visits) get the stock page and
   // its subpages from the CDN instead of a fresh render: see app/cached-stock.
   // Signed-in or non-English requests keep the per-request page.
   const stockPage = request.nextUrl.pathname.match(/^\/stock\/([A-Za-z0-9.\-]{1,15})(\/(?:dividends|congress-trades|fund-holders))?$/);
-  // The CDN copy is in the old look, so the preview renders fresh.
-  const serveCached = request.method === 'GET' && !hasSession && locale === 'en' && !lookNext;
+  // The CDN copy is in the default look, so a visitor on the other one renders fresh.
+  const serveCached = request.method === 'GET' && !hasSession && locale === 'en' && lookNext === NEW_LOOK_DEFAULT;
 
   // The public content pages, the same way: see app/cached-page, whose ROUTES
   // list these paths. Only without a query string: the cached copy cannot read one.

@@ -23,6 +23,8 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { NamespaceBundle } from '@/components/i18n/NamespaceBundle';
 import { namespacesForPath } from '@/lib/i18n/namespaces';
+import { NEW_LOOK_DEFAULT } from '@/lib/look';
+import ComparePairNextLayout from '@/app/tools/compare/[pair]/next/layout';
 
 export const dynamic = 'force-static';
 export const revalidate = 3600;
@@ -38,13 +40,17 @@ type PageModule = {
   metadata?: Metadata;
 };
 
-/** The paths served here. middleware.ts rewrites the same set (its contentPage regex): change both together. */
-const ROUTES: Array<{ re: RegExp; load: () => Promise<unknown>; params: (m: RegExpMatchArray) => Record<string, string> }> = [
+/**
+ * The paths served here. middleware.ts rewrites the same set (its contentPage
+ * regex): change both together. `next`: a page with its own remade route; the
+ * others get the new look from CSS alone.
+ */
+const ROUTES: Array<{ re: RegExp; load: () => Promise<unknown>; params: (m: RegExpMatchArray) => Record<string, string>; next?: { load: () => Promise<unknown>; Layout: typeof ComparePairNextLayout } }> = [
   { re: /^\/stocks$/, load: () => import('@/app/stocks/page'), params: () => ({}) },
   { re: /^\/stocks\/([^/]+)$/, load: () => import('@/app/stocks/[sector]/page'), params: (m) => ({ sector: m[1] }) },
   { re: /^\/glossary$/, load: () => import('@/app/glossary/page'), params: () => ({}) },
   { re: /^\/glossary\/([^/]+)$/, load: () => import('@/app/glossary/[term]/page'), params: (m) => ({ term: m[1] }) },
-  { re: /^\/tools\/compare\/([^/]+)$/, load: () => import('@/app/tools/compare/[pair]/page'), params: (m) => ({ pair: m[1] }) },
+  { re: /^\/tools\/compare\/([^/]+)$/, load: () => import('@/app/tools/compare/[pair]/page'), params: (m) => ({ pair: m[1] }), next: { load: () => import('@/app/tools/compare/[pair]/next/page'), Layout: ComparePairNextLayout } },
   { re: /^\/discover\/politicians$/, load: () => import('@/app/discover/politicians/page'), params: () => ({}) },
   { re: /^\/discover\/politicians\/([^/]+)$/, load: () => import('@/app/discover/politicians/[slug]/page'), params: (m) => ({ slug: m[1] }) },
   { re: /^\/discover\/institutions$/, load: () => import('@/app/discover/institutions/page'), params: () => ({}) },
@@ -60,7 +66,8 @@ async function resolve(props: Props) {
   const path = `/${(await props.params).path.map(decodeURIComponent).join('/')}`;
   for (const r of ROUTES) {
     const m = path.match(r.re);
-    if (m) return { path, mod: (await r.load()) as PageModule, params: Promise.resolve(r.params(m)) };
+    const next = NEW_LOOK_DEFAULT ? r.next : undefined;
+    if (m) return { path: next ? `${path}/next` : path, mod: (await (next ?? r).load()) as PageModule, Layout: next?.Layout, params: Promise.resolve(r.params(m)) };
   }
   return null;
 }
@@ -75,11 +82,12 @@ export default async function CachedPage(props: Props) {
   const hit = await resolve(props);
   if (!hit) notFound();
   const Page = hit.mod.default;
+  const page = <Page params={hit.params} />;
   const bundles = await Promise.all(
     namespacesForPath(hit.path).map(async (ns) => ({ ns, resources: ((await import(`@/lib/i18n/locales/en/${ns}.json`)) as { default: Record<string, unknown> }).default })),
   );
   return bundles.reduceRight<React.ReactNode>(
     (children, b) => <NamespaceBundle key={b.ns} locale="en" ns={b.ns} resources={b.resources}>{children}</NamespaceBundle>,
-    <Page params={hit.params} />,
+    hit.Layout ? <hit.Layout>{page}</hit.Layout> : page,
   );
 }

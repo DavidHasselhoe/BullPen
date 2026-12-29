@@ -74,7 +74,7 @@ export default function CookiePolicyPage() {
               </li>
               <li><strong>bp_lang</strong>: your language. 1 year.</li>
               <li><strong>bp_tz</strong>: your time zone, so times and greetings are right. 1 year.</li>
-              <li><strong>bp_look</strong>: remembers that you turned on a preview of our new design. 1 year.</li>
+              <li><strong>bp_look</strong>: remembers whether you chose our new or our old design. 1 year.</li>
               <li>
                 <strong>bp_ref</strong> and <strong>bp_inv</strong>: set when you open a shared card or an invite
                 link, so you and the person who sent it get the right reward if you sign up. 30 days.

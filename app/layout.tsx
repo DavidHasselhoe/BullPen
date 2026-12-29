@@ -30,6 +30,7 @@ import { isDarkTheme } from "@/components/theme/theme-choice";
 import { getServerProfile } from "@/lib/auth/server-session";
 
 import { SITE_URL } from '@/lib/site';
+import { LOOK_COOKIE, NEW_LOOK_DEFAULT, isNewLook } from "@/lib/look";
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
@@ -138,8 +139,8 @@ export default async function RootLayout({
   // signed in: user queries start at hydration instead of after a browser
   // round trip to Supabase. Null without a session cookie (no RPC at all).
   const [resources, initialUser] = await Promise.all([loadResources(locale, pathname), getServerProfile()]);
-  // The Paper and Night preview, turned on at /next (middleware.ts, DESIGN.md §8).
-  const lookNext = (await cookies()).get("bp_look")?.value === "next";
+  // Paper and Night, or the old look (lib/look.ts, DESIGN.md §8).
+  const lookNext = isNewLook((await cookies()).get(LOOK_COOKIE)?.value);
 
   // Theme from the saved profile (isDarkTheme). No profile (guest, or the
   // profile wait timed out) renders light; ThemeProvider corrects it on load.
@@ -182,7 +183,7 @@ export default async function RootLayout({
                 <Suspense fallback={null}><PwaBoot /></Suspense>
                 <PageTransition>{children}</PageTransition>
                 <AIPanelToggle />
-                {lookNext && <Suspense fallback={null}><LookPreviewPill /></Suspense>}
+                {lookNext && !NEW_LOOK_DEFAULT && <Suspense fallback={null}><LookPreviewPill /></Suspense>}
                 {process.env.VERCEL === '1' && (
                   <>
                     <VercelAnalytics />
