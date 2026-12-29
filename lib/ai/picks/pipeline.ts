@@ -33,7 +33,7 @@ import {
   TIEBREAK_SYSTEM_PROMPT, buildTiebreakPrompt,
 } from './system-prompt';
 import {
-  parseDiligence, parseModelPick, parseTiebreak,
+  parseDiligence, parseModelPick, parseTiebreak, COMMIT_FORMAT,
   type DiligenceReview, type ModelPick, type StoredThesis,
 } from './schema';
 import { groundCandidates, formatScorecards, toMetricsSnapshot, type GroundedCandidate } from './ground-candidates';
@@ -105,7 +105,7 @@ function tailText(content: Anthropic.ContentBlock[]): string {
 async function callClaude(
   client: Anthropic,
   trace: PipelineTrace,
-  opts: { feature: string; system: string; user: string; webSearch?: number; maxTokens: number; meta: Record<string, unknown> },
+  opts: { feature: string; system: string; user: string; webSearch?: number; format?: Anthropic.JSONOutputFormat; maxTokens: number; meta: Record<string, unknown> },
 ): Promise<string> {
   const messages: Anthropic.MessageParam[] = [{ role: 'user', content: opts.user }];
   let input = 0;
@@ -123,7 +123,7 @@ async function callClaude(
       // Opus 5.5: thinking can't be disabled and sampling params are rejected.
       // Effort defaults to medium on this model, so it's set explicitly.
       thinking: { type: 'adaptive' },
-      output_config: { effort: 'high' },
+      output_config: { effort: 'high', ...(opts.format && { format: opts.format }) },
       system: [{ type: 'text', text: opts.system, cache_control: { type: 'ephemeral' } }],
       // allowed_callers: ['direct'] keeps web search call-and-respond. The
       // default caller routes through code execution and ran away for 5+
@@ -314,6 +314,7 @@ export async function runWeeklyPickPipeline(params: { todayET: string }): Promis
         feature: 'weekly_pick_commit',
         system: COMMIT_SYSTEM_PROMPT,
         user: commitUser,
+        format: COMMIT_FORMAT,
         maxTokens: 32000,
         meta: { date: todayET, run, finalists: finalists.length },
       }).then(parseModelPick)),

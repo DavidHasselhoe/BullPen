@@ -23,7 +23,7 @@ import { runFactorScreen, rankUniverse, pickShortlist, ratiosDisagree, describeS
 import { runWeeklyPickPipeline, batchBySector } from '../lib/ai/picks/pipeline';
 import { quarterOf, quarterRange, quarterLabel } from '../lib/picks/quarters';
 import { extractJsonObject } from '../lib/ai/portfolio-builder/schema';
-import { stripCitations, parseDiligence } from '../lib/ai/picks/schema';
+import { stripCitations, parseDiligence, COMMIT_FORMAT } from '../lib/ai/picks/schema';
 
 const full = process.argv.includes('--full');
 
@@ -73,6 +73,12 @@ function checkPureHelpers() {
   }] }));
   assert.equal(rv.redFlags.length, 7);
   assert.ok(!rv.theme.includes('cite'));
+
+  // 2026-12-28: a misplaced bracket dropped evidence, risks and more from two
+  // runs. The API-enforced schema must require every one of those fields.
+  const commit = COMMIT_FORMAT.schema as { required: string[]; properties: { thesis: { required: string[] } } };
+  for (const f of ['debate', 'symbol', 'thesis', 'risks', 'invalidation', 'quarterCheckpoint']) assert.ok(commit.required.includes(f), f);
+  assert.deepEqual(commit.properties.thesis.required, ['sections', 'evidence']);
 
   // Currency-mismatched rows are caught; consistent and loss-making ones pass.
   assert.equal(ratiosDisagree({ pe_ratio: 6.66, ps_ratio: 0.12, profit_margin: 0.296 }), true);  // HMY

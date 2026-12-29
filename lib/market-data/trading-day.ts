@@ -184,6 +184,14 @@ export function isTradingDay(date: string): boolean {
   return day !== 0 && day !== 6 && !usMarketHolidays(Number(date.slice(0, 4))).has(date);
 }
 
+/** The first trading day strictly after `date`. */
+export function nextTradingDay(date: string): string {
+  const d = new Date(`${date}T12:00:00Z`);
+  do d.setUTCDate(d.getUTCDate() + 1);
+  while (!isTradingDay(d.toISOString().slice(0, 10)));
+  return d.toISOString().slice(0, 10);
+}
+
 /** The last trading day strictly before `date`. */
 export function previousTradingDay(date: string): string {
   const d = new Date(`${date}T12:00:00Z`);

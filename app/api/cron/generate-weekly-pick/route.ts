@@ -29,6 +29,7 @@ import { createServerClient } from '@/lib/supabase/client';
 import { createWeeklyPickNotification } from '@/lib/notifications/notification-creators';
 import { runWeeklyPickPipeline, PICK_MODEL } from '@/lib/ai/picks/pipeline';
 import { logAiCall } from '@/lib/billing/log-ai-call';
+import { isTradingDay, nextTradingDay } from '@/lib/market-data/trading-day';
 
 export const maxDuration = 300;
 
@@ -85,24 +86,20 @@ async function handleGET(request: NextRequest): Promise<NextResponse> {
   }
 
   // ── Timing guard ──────────────────────────────────────────────────────────
-  // entry_price is always stamped later from the real historical open (see
-  // header), so a late run doesn't corrupt that number. But the "published
-  // before pre-market" premise this cron is scheduled around can still slip —
-  // GitHub Actions has been observed delaying a scheduled run by hours (not
-  // just the ~5-15 min usually assumed), and a pick generated after the open
-  // no longer reflects what a same-day reader could have acted on. Surfacing
-  // this loudly (rather than publishing silently) is why this cron moved to
-  // Vercel's cron infra, which doesn't have GitHub's queueing drift — this
-  // stays as a backstop in case the schedule itself ever slips.
-  const lateGeneration = isPastMarketOpenET(now);
+  // entry_price is the open of the first session on or after pick_date. Once
+  // today's open has passed, dating the pick today would record a price nobody
+  // could still have paid, so a late run (a manual re-run, or a slipped
+  // schedule) is dated to the next session instead.
+  const lateGeneration = isTradingDay(todayET) && isPastMarketOpenET(now);
+  const pickDate = lateGeneration ? nextTradingDay(todayET) : todayET;
   if (lateGeneration) {
     console.warn(
-      `[weekly-pick] generating after 9:30 ET market open — scheduler drift, not a code bug. now=${now.toISOString()}`
+      `[weekly-pick] generating after the 9:30 ET open, dated to the next session ${pickDate}. now=${now.toISOString()}`
     );
   }
 
   // ── Generate ────────────────────────────────────────────────────────────
-  const result = await runWeeklyPickPipeline({ todayET });
+  const result = await runWeeklyPickPipeline({ todayET: pickDate });
   const { trace } = result;
   console.log('[weekly-pick] trace', JSON.stringify({
     timingsMs: trace.timingsMs, tokens: trace.costTokens, finalists: trace.finalists,
@@ -151,7 +148,7 @@ async function handleGET(request: NextRequest): Promise<NextResponse> {
         await createWeeklyPickNotification(u.id, {
           symbol: chosen.symbol,
           headline: pick.headline,
-          pickDate: todayET,
+          pickDate,
         });
       }
     } catch (err) {
@@ -161,7 +158,7 @@ async function handleGET(request: NextRequest): Promise<NextResponse> {
 
   return NextResponse.json({
     success: true,
-    date: todayET,
+    date: pickDate,
     symbol: chosen.symbol,
     company: chosen.name,
     headline: pick.headline,

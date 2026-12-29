@@ -14,6 +14,7 @@
  */
 
 import { z } from 'zod';
+import { zodOutputFormat } from '@anthropic-ai/sdk/helpers/zod';
 import { stripFences, extractJsonObject } from '@/lib/ai/portfolio-builder/schema';
 
 const lower = (v: unknown) => (typeof v === 'string' ? v.toLowerCase() : v);
@@ -140,6 +141,15 @@ export const ModelPickSchema = z.object({
 });
 
 export type ModelPick = z.infer<typeof ModelPickSchema>;
+
+/**
+ * The same schema, enforced by the API while the model writes. On 2026-12-28
+ * two of three runs closed a bracket too early after thesis.sections, which
+ * lost every field after it and cost the week its pick. The API guarantees the
+ * shape only, not lengths or counts, so parseModelPick still checks those.
+ */
+const { type, schema } = zodOutputFormat(ModelPickSchema);
+export const COMMIT_FORMAT = { type, schema };
 export type ThesisSection = z.infer<typeof ThesisSectionSchema>;
 export type EvidenceRow = z.infer<typeof EvidenceRowSchema>;
 export type PickRisk = z.infer<typeof RiskSchema>;

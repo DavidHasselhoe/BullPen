@@ -5,7 +5,7 @@
  *   npm run test-trading-day
  */
 import assert from 'node:assert/strict';
-import { usMarketHolidays, usEarlyCloses, marketCloseMinutesET, sessionDateET, isPreMarketET, secondsUntilNextOpenET, tradingMinutesET } from '../lib/market-data/trading-day';
+import { usMarketHolidays, usEarlyCloses, marketCloseMinutesET, sessionDateET, isPreMarketET, secondsUntilNextOpenET, tradingMinutesET, nextTradingDay } from '../lib/market-data/trading-day';
 import { getSessionState } from '../hooks/use-trading-session';
 import { calculateMarketStatus } from '../lib/market/market-status';
 import type { Exchange, ExchangeHoliday } from '../lib/types/database';
@@ -117,5 +117,8 @@ assert.equal(s.nextOpenTime?.toISOString(), '2026-11-25T14:30:00.000Z');
 // Before the open on a trading day: today's open.
 s = calculateMarketStatus(NYSE, HOLIDAYS, at('2026-11-24T12:00:00Z'));
 assert.equal(s.nextOpenTime?.toISOString(), '2026-11-24T14:30:00.000Z');
+
+assert.equal(nextTradingDay('2026-12-29'), '2026-12-30');
+assert.equal(nextTradingDay('2026-12-31'), '2027-01-04'); // New Year's Day, then a weekend
 
 console.log('trading day: ok');
